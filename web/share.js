@@ -38,12 +38,13 @@
   if(params.get('screen')==='show') screening.open=true;
   const ci = document.getElementById('show-ci');
   if(params.get('ci')==='off') ci.checked=false;
+  if(params.get('ci')==='on') ci.checked=true;
   function currentLink() {
     const url = new URL(root);
     for(const c of controls) if(c.value!==defaults.get(c.id)) url.searchParams.set(c.id,c.value);
     const filter=filters.find(b=>b.classList.contains('active'))?.dataset.filter;
     if(filter && filter!=='all') url.searchParams.set('filter',filter);
-    if(!ci.checked) url.searchParams.set('ci','off');
+    url.searchParams.set('ci',ci.checked?'on':'off');
     if(breakdown.open) url.searchParams.set('areas','show');
     if(screening.open) url.searchParams.set('screen','show');
     if (!document.getElementById('table-view').hidden) url.searchParams.set('view','table');

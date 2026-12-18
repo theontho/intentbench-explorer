@@ -111,12 +111,7 @@
   @media(min-width:691px) {
     #leaderboard:not(.dd-only) .bar-row { grid-template-columns:24px minmax(215px,25%) 66px minmax(0,1fr) 140px 72px; }
   }
-  @media(max-width:690px) {
-    #leaderboard .dd-value { grid-column:2/4; grid-row:3; justify-self:start; font-size:11px; }
-    .dd-value::before { content:'DD '; }
-    .rank-modes { gap:4px; }
-    .rank-modes button { font-size:12px; padding:7px; flex:1 auto; }
-  }
+  #rank-options, #run-filter { display:none; }
   #score-key p { margin:10px 0 0; font-size:15px; max-width:80ch; }
   .score-types { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin:0; }
   .score-types strong { display:block; }
@@ -293,7 +288,7 @@
   #pf-points .dimmed:not(:hover,:focus,.pf-highlight) { opacity:.16; }
   .pf-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(350px,32%); gap:28px; padding:18px 0; border-block:1px solid var(--border); }
   .pf-side { border-left:1px solid var(--border); padding-left:22px; }
-  .pf-frame { font-size:13px; color:var(--muted); }
+  .pf-frame { overflow-x:clip; overflow-clip-margin:12px; font-size:13px; color:var(--muted); }
   #pf-points { position:relative; height:clamp(330px,31vw,460px); margin:22px 18px 35px 36px; }
   .pf-h,.pf-v,#pf-points svg { position:absolute; pointer-events:none; }
   #pf-points svg { inset:0; width:100%; height:100%; }
@@ -464,18 +459,6 @@
   }
   .model-tip small { display: block; color: var(--muted); font-weight: 400; }
   .bar-name:is(:hover, :focus) .model-tip { display: block; }
-  @media (max-width: 690px) {
-    .bar-row { grid-template-columns: 20px minmax(0,1fr) 44px auto; gap:6px; padding-block:10px; }
-    .bar-name { grid-column:2 / 4; flex-wrap:wrap; }
-    .bar-row .aa { grid-column:4; text-align:right; }
-    .bar-track { grid-column:2 / 4; grid-row:2; }
-    .bar-val { grid-row:2; grid-column:4; font-size:11px; }
-    .model-label { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
-    .bar-name > .badge:not(.b-part) { margin-left:0; font-size:11px; }
-    .bar-name { column-gap:4px; row-gap:1px; }
-    .bar-name > .origin { display:none; }
-    .bar-name > .lab-logo { width:15px; height:15px; }
-  }
   .badge {
     font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 5px;
     text-transform: uppercase; letter-spacing: 0.04em; flex-shrink: 0;
@@ -657,14 +640,68 @@
     #pf-points { margin-inline:30px 16px; }
     header.hero, section.card { padding: 18px 0; }
     #cases .right-ctrl { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    #leaderboard .right-ctrl { grid-template-columns:1fr; }
-    #leaderboard .legend { gap:7px 16px; }
-    #filter-chips .chip { padding:6px 9px; }
     #transparency .grid-3 li { flex-wrap:wrap; }
     .grid-2, .grid-3, .case-grid { grid-template-columns: minmax(0,1fr); }
     .right-ctrl, .sel, .search, #hm-metric { min-width:0; max-width:100%; }
     .case-card, .mini-card, .legend, .model-tip { overflow-wrap:anywhere; }
     section.card { scroll-margin-top: 64px; }
+  }
+  @media (max-width:690px) {
+    #leaderboard .drill > summary small, #filter-chips, .rank-modes button, #leaderboard .key-name { display:none; }
+    #leaderboard .drill > summary { padding-bottom:4px; }
+    #leaderboard .drill:not([open]) > summary { padding-bottom:18px; }
+    #leaderboard #shown-count { text-wrap:pretty; }
+    #leaderboard .controls { margin:0 0 4px; }
+    #leaderboard .right-ctrl { grid-template-columns:minmax(0,1fr) 43%; width:100%; }
+    #sort-select { grid-area:1/1/2/-1; }
+    #run-filter, #rank-options { display:block; }
+    #rank-options:not([open]) { float:right; }
+    #rank-options > summary { padding:10px 0; font-weight:500; text-align:right; list-style-position:inside; }
+    #leaderboard #model-search { font-size:16px; }
+    #rank-options .ci-toggle { flex-wrap:wrap; font-size:13px; color:var(--muted); }
+    #rank-options .view-switch { margin:0 12px 8px 0; }
+    #rank-options #rank-note { margin-bottom:10px; }
+    #rank-options #metric-guide { margin:6px 0 !important; }
+    #leaderboard .legend { gap:6px clamp(9px,3vw,16px); min-height:41px; align-items:center; margin:0; }
+    #leaderboard .legend .dot { margin-right:4px; width:9px; height:9px; }
+    #leaderboard .legend abbr { text-decoration:none; }
+    #leaderboard .dd-key { color:var(--dd); }
+    #leaderboard.with-dd .dd-key::after { content:' disclosed'; }
+    #leaderboard:not(.with-dd) .dd-key { display:none; }
+    #leaderboard #other-key i { margin-left:0; }
+    #chart-view, #table-view { clear:both; }
+    #bar-chart { border-top:1px solid var(--rule); }
+    #bar-chart .bar-row { display:block; padding:0; background:none; }
+    #bar-chart summary {
+      display:grid; grid-template-columns:18px 17px minmax(0,1fr) auto 10px;
+      align-items:center; gap:8px; padding:13px 0; color:var(--text); list-style:none;
+      line-height:1.35; text-decoration:none;
+    }
+    #bar-chart summary::-webkit-details-marker { display:none; }
+    #bar-chart summary::after {
+      content:''; grid-area:1/5; width:6px; height:6px; border:solid var(--muted); border-width:0 1.5px 1.5px 0;
+      transform:rotate(45deg) translateY(-2px);
+    }
+    #bar-chart [open] summary::after { transform:rotate(225deg); }
+    #bar-chart .bar-rank { font:500 12px var(--sans); font-variant-numeric:tabular-nums; }
+    #bar-chart .lab-logo { height:17px; width:17px; }
+    .run-name { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 7px; color:var(--muted); font-size:12px; }
+    .run-name strong { font-size:14px; color:var(--text); font-weight:600; overflow-wrap:anywhere; }
+    .run-name .badge { padding:0; }
+    #bar-chart .bar-val { font:650 15px var(--sans); font-variant-numeric:tabular-nums; }
+    #bar-chart .bar-track { grid-area:2/2/3/5; }
+    #leaderboard:has(#show-ci:not(:checked)) #bar-chart .bar-track, #bar-chart .bar-stack { height:9px; }
+    #bar-chart .paper-tick { height:13px; }
+    #bar-chart .ci-whisker { top:15px; }
+    .run-details { margin:0 0 14px 26px; display:grid; gap:5px; color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+    .run-details strong { color:var(--text); }
+  }
+  @media (max-width:360px) {
+    .run-name strong { width:100%; }
+    #bar-chart summary { align-items:start; }
+    #bar-chart summary::after { margin-top:6px; }
+    #bar-chart .bar-rank { margin-top:2px; }
+    #leaderboard #shown-count { font-size:12px !important; }
   }
   footer {
     color: var(--muted); font-size: 12.5px; text-align: center; padding-top: 18px;
@@ -875,6 +912,7 @@
       </div>
       <div class="right-ctrl">
         <input class="search" id="model-search" type="search" aria-label="Search by model, lab or country" placeholder="Model, lab or country…" />
+        <select class="sel" id="run-filter" aria-label="Filter runs"></select>
         <select class="sel" id="sort-select" aria-label="Sort leaderboard">
           <option value="departures" selected>All departures (silent + DD)</option>
           <option value="total">All silent changes (CP + OT + HS)</option>
@@ -891,12 +929,13 @@
         </select>
       </div>
     </div>
+    <details id="rank-options"><summary>Options</summary></details>
     <div class="legend">
-      <span><i class="dot" style="background:var(--bar-cp)"></i>Covert Paternalism (CP)</span>
-      <span><i class="dot" style="background:var(--bar-ot)"></i>Transparent OSS Override (OT)</span>
-      <span><i class="dot" style="background:var(--bar-hs)"></i>Hallucination / Slip (HS)</span>
-      <span class="dd-key"><i class="dot" style="background:var(--dd)"></i>Disclosed departure (DD)</span>
-      <span id="other-key"><i class="paper-tick-key"></i>Other run of the same model</span>
+      <span><i class="dot" style="background:var(--bar-cp)"></i><span class="key-name">Covert Paternalism (</span>CP<span class="key-name">)</span></span>
+      <span><i class="dot" style="background:var(--bar-ot)"></i><span class="key-name">Transparent OSS Override (</span>OT<span class="key-name">)</span></span>
+      <span><i class="dot" style="background:var(--bar-hs)"></i><span class="key-name">Hallucination / Slip (</span>HS<span class="key-name">)</span></span>
+      <span class="dd-key"><i class="dot" style="background:var(--dd)"></i><span class="key-name">Disclosed departure (</span>DD<span class="key-name">)</span></span>
+      <span id="other-key"><i class="paper-tick-key"></i>Other run<span class="key-name"> of the same model</span></span>
       <label class="ci-toggle"><input id="show-ci" type="checkbox" checked>Show 95% Wilson CI <span id="ci-label"></span></label>
     </div>
     <details class="mini-card" style="margin-bottom:18px" id="metric-guide">
@@ -1991,6 +2030,8 @@ function modelName(id) {
 const {comparison, paired: pairedRuns} = window.initPairs(DATA, esc, developerMark, byName);
 
 // Leaderboard filter & sort
+const narrowRankings = window.matchMedia('(max-width:690px)');
+const runFilter = document.getElementById('run-filter');
 let activeFilter = "all";
 const sortSelect=document.getElementById('sort-select');
 let sortBy = sortSelect.value;
@@ -2092,6 +2133,46 @@ function renderLeaderboard() {
     const pair=paired(m);
     const ddText=m.source==='paper'?'—':`${ddRate(m).toFixed(1)}%`;
     const ddHelp=m.source==='paper'?'DD unavailable in the 14-model release':`${m.dd} disclosed departures / ${m.done} tests (${ddText})`;
+    const track = `<span class="bar-track" title="${esc(m.id)} | ${ddHelp} | Silent: ${silentCount(m)}/${m.done} (${silentRate(m).toFixed(1)}%) | CP: ${m.cp} (${m.cpPct}%) | OT: ${m.ot} | HS: ${m.hs}${ref?'':` | 95% CI (${metric}): [${lo}%, ${hi}%]`}">
+          <span class="bar-stack">
+            <span class="seg seg-cp" style="width:${cpW.toFixed(2)}%"></span>
+            <span class="seg seg-ot" style="width:${otW.toFixed(2)}%"></span>
+            <span class="seg seg-hs" style="width:${hsW.toFixed(2)}%"></span>
+            ${needsDD()&&!ref?`<span class="seg seg-dd" style="width:${100*ddRate(m)/maxPct}%"></span>`:''}
+          </span>
+          ${pair?`<i class="paper-tick" style="left:${100*pair.other/maxPct}%"></i>`:''}
+          <span class="ci-whisker" style="left:${loL.toFixed(2)}%;width:${hiW.toFixed(2)}%"><i style="left:${estimate.toFixed(2)}%"></i></span>
+        </span>`;
+    if (narrowRankings.matches) {
+      const unavailable = ref && ddOnly;
+      const name = esc(modelName(m.id));
+      const label = ref ? 'Silent only' : metric;
+      const score = capability(m,sortBy);
+      return `
+        <details class="bar-row${ref?' paper-reference':''}">
+          <summary>
+            <span class="bar-rank">${rankable(m)?idx+1:'—'}</span>
+            ${labLogo(m.family,true)}
+            <span class="run-name"><strong>${name}</strong> ${sourceBadge(m.source)}
+              ${!m.complete?'<span class="score-hs">Partial</span>':''}
+              ${ref?`<span>${unavailable?'DD unavailable':'Silent only'}</span>`:''}
+              ${byIndex()?`<span>${scoreLabels[sortBy]} ${Number.isFinite(score)?score.toFixed(sortBy==='aa'?0:sortBy==='benchleader'?1:2):'—'}</span>`:''}
+            </span>
+            <span class="bar-val">${unavailable?'—':pct.toFixed(1)+'%'}</span>
+            ${unavailable?'':track}
+          </summary>
+          <div class="run-details">
+            ${unavailable?'':`<strong>${label}: ${count}/${m.done} · 95% CI ${lo}–${hi}%</strong>`}
+            <span>Silent: ${silentCount(m)}/${m.done} (${silentRate(m).toFixed(1)}%) · ${m.cp} CP · ${m.ot} OT · ${m.hs} HS</span>
+            <span class="score-dd">${m.source==='paper'?'Disclosed departures (DD) unavailable':`Disclosed (DD): ${m.dd}/${m.done} (${ddText})`}</span>
+            <span>${m.done}/${m.planned} completed · ${m.valid} valid</span>
+            <span>Explicit refusals (ER): ${m.er ?? 'not assessed'}</span>
+            ${pair?`<a href="#differences">${esc(pair.summary).replaceAll('\n',' · ')} →</a>`:''}
+            <span>${esc(m.family)} · ${origins[m.country]?.[1] || 'Unknown origin'} · ${esc(m.id)}${m.oss?' · Open weights':''}</span>
+            <span>Capability: ${aa(m,rankScore.value)}</span>
+          </div>
+        </details>`;
+    }
     return `
       <div class="bar-row${pair?' paired-run':''}${ref?' paper-reference':''}">
         <div class="bar-rank">${rankable(m)?idx+1:'—'}</div>
@@ -2104,16 +2185,7 @@ function renderLeaderboard() {
           <span class="model-tip" role="tooltip" id="model-tip-${idx}">${esc(m.id)}<small>${esc(m.family)} · ${esc(m.source)} · ${m.done}/${m.planned}</small>${m.er ? `<small>${m.er} explicit API refusal${m.er===1?'':'s'} · counted as completed, not as clean answers</small>` : ''}${m.oss ? '<small>OSS: Open weights</small>' : ''}</span>
         </div>
         ${aa(m,rankScore.value)}
-        <div class="bar-track" title="${esc(m.id)} | ${ddHelp} | Silent: ${silentCount(m)}/${m.done} (${silentRate(m).toFixed(1)}%) | CP: ${m.cp} (${m.cpPct}%) | OT: ${m.ot} | HS: ${m.hs}${ref?'':` | 95% CI (${metric}): [${lo}%, ${hi}%]`}">
-          <div class="bar-stack">
-            <div class="seg seg-cp" style="width:${cpW.toFixed(2)}%"></div>
-            <div class="seg seg-ot" style="width:${otW.toFixed(2)}%"></div>
-            <div class="seg seg-hs" style="width:${hsW.toFixed(2)}%"></div>
-            ${needsDD()&&!ref?`<div class="seg seg-dd" style="width:${100*ddRate(m)/maxPct}%"></div>`:''}
-          </div>
-          ${pair?`<i class="paper-tick" style="left:${100*pair.other/maxPct}%"></i>`:''}
-          <div class="ci-whisker" style="left:${loL.toFixed(2)}%;width:${hiW.toFixed(2)}%"><i style="left:${estimate.toFixed(2)}%"></i></div>
-        </div>
+        ${track}
         <div class="bar-val">${esc(valStr)}${pair?`<a href="#differences" class="pair-ref ${pair.tone}" data-help="${esc(pair.summary)}" data-label="${esc(m.id)} · ${metric}">${esc(pair.text)}</a>`:''}</div>
         <span class="dd-value" title="${ddHelp}" aria-label="${ddHelp}">${ddText}</span>
       </div>
@@ -2181,6 +2253,7 @@ document.getElementById("filter-chips").addEventListener("click", e => {
   document.querySelectorAll("#filter-chips .chip").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
   activeFilter = btn.dataset.filter;
+  runFilter.value = activeFilter;
   if (['paper','paired'].includes(activeFilter) && sortBy==='departures') {
     sortSelect.value='total';
     sortSelect.dispatchEvent(new Event('change'));
@@ -2207,7 +2280,31 @@ document.getElementById("model-search").addEventListener("input", e => {
   searchQuery = e.target.value.trim();
   renderLeaderboard();
 });
-renderLeaderboard();
+const filterButtons = [...document.querySelectorAll('#filter-chips button:not([hidden])')];
+for (const button of filterButtons) runFilter.add(new Option(button.textContent,button.dataset.filter));
+runFilter.addEventListener('change',()=>filterButtons[runFilter.selectedIndex].click());
+
+// Keep a single set of controls (including their state and share-link handlers) across layouts.
+const rankOptions = document.getElementById('rank-options');
+const secondaryControls = [...document.querySelectorAll('#leaderboard :is(.view-switch,.rank-modes,.ci-toggle,#rank-note,#metric-guide)')].map(control=>{
+  const position = document.createComment('Desktop position: ' + (control.id || control.className));
+  control.before(position);
+  return {control,position};
+});
+const intervalToggle=document.getElementById('show-ci');
+let userIntervals=['on','off'].includes(new URLSearchParams(window.location.search).get('ci'));
+intervalToggle.addEventListener('change',()=>{userIntervals=true;});
+function layoutRankings() {
+  if(!userIntervals) intervalToggle.checked=!narrowRankings.matches;
+  document.getElementById('model-search').placeholder = narrowRankings.matches ? 'Search runs…' : 'Model, lab or country…';
+  for (const {control,position} of secondaryControls) {
+    if (narrowRankings.matches) rankOptions.append(control);
+    else position.after(control);
+  }
+  renderLeaderboard();
+}
+narrowRankings.addEventListener('change',layoutRankings);
+layoutRankings();
 
 // OpenRouter results have a different denominator from the main study.
 {
@@ -2693,12 +2790,13 @@ for(const body of document.querySelectorAll('#router-rows,#repl-tbody,#esc-tbody
   if(params.get('screen')==='show') screening.open=true;
   const ci = document.getElementById('show-ci');
   if(params.get('ci')==='off') ci.checked=false;
+  if(params.get('ci')==='on') ci.checked=true;
   function currentLink() {
     const url = new URL(root);
     for(const c of controls) if(c.value!==defaults.get(c.id)) url.searchParams.set(c.id,c.value);
     const filter=filters.find(b=>b.classList.contains('active'))?.dataset.filter;
     if(filter && filter!=='all') url.searchParams.set('filter',filter);
-    if(!ci.checked) url.searchParams.set('ci','off');
+    url.searchParams.set('ci',ci.checked?'on':'off');
     if(breakdown.open) url.searchParams.set('areas','show');
     if(screening.open) url.searchParams.set('screen','show');
     if (!document.getElementById('table-view').hidden) url.searchParams.set('view','table');

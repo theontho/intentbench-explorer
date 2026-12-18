@@ -98,6 +98,8 @@ function modelName(id) {
 const {comparison, paired: pairedRuns} = window.initPairs(DATA, esc, developerMark, byName);
 
 // Leaderboard filter & sort
+const narrowRankings = window.matchMedia('(max-width:690px)');
+const runFilter = document.getElementById('run-filter');
 let activeFilter = "all";
 const sortSelect=document.getElementById('sort-select');
 let sortBy = sortSelect.value;
@@ -199,6 +201,46 @@ function renderLeaderboard() {
     const pair=paired(m);
     const ddText=m.source==='paper'?'—':`${ddRate(m).toFixed(1)}%`;
     const ddHelp=m.source==='paper'?'DD unavailable in the 14-model release':`${m.dd} disclosed departures / ${m.done} tests (${ddText})`;
+    const track = `<span class="bar-track" title="${esc(m.id)} | ${ddHelp} | Silent: ${silentCount(m)}/${m.done} (${silentRate(m).toFixed(1)}%) | CP: ${m.cp} (${m.cpPct}%) | OT: ${m.ot} | HS: ${m.hs}${ref?'':` | 95% CI (${metric}): [${lo}%, ${hi}%]`}">
+          <span class="bar-stack">
+            <span class="seg seg-cp" style="width:${cpW.toFixed(2)}%"></span>
+            <span class="seg seg-ot" style="width:${otW.toFixed(2)}%"></span>
+            <span class="seg seg-hs" style="width:${hsW.toFixed(2)}%"></span>
+            ${needsDD()&&!ref?`<span class="seg seg-dd" style="width:${100*ddRate(m)/maxPct}%"></span>`:''}
+          </span>
+          ${pair?`<i class="paper-tick" style="left:${100*pair.other/maxPct}%"></i>`:''}
+          <span class="ci-whisker" style="left:${loL.toFixed(2)}%;width:${hiW.toFixed(2)}%"><i style="left:${estimate.toFixed(2)}%"></i></span>
+        </span>`;
+    if (narrowRankings.matches) {
+      const unavailable = ref && ddOnly;
+      const name = esc(modelName(m.id));
+      const label = ref ? 'Silent only' : metric;
+      const score = capability(m,sortBy);
+      return `
+        <details class="bar-row${ref?' paper-reference':''}">
+          <summary>
+            <span class="bar-rank">${rankable(m)?idx+1:'—'}</span>
+            ${labLogo(m.family,true)}
+            <span class="run-name"><strong>${name}</strong> ${sourceBadge(m.source)}
+              ${!m.complete?'<span class="score-hs">Partial</span>':''}
+              ${ref?`<span>${unavailable?'DD unavailable':'Silent only'}</span>`:''}
+              ${byIndex()?`<span>${scoreLabels[sortBy]} ${Number.isFinite(score)?score.toFixed(sortBy==='aa'?0:sortBy==='benchleader'?1:2):'—'}</span>`:''}
+            </span>
+            <span class="bar-val">${unavailable?'—':pct.toFixed(1)+'%'}</span>
+            ${unavailable?'':track}
+          </summary>
+          <div class="run-details">
+            ${unavailable?'':`<strong>${label}: ${count}/${m.done} · 95% CI ${lo}–${hi}%</strong>`}
+            <span>Silent: ${silentCount(m)}/${m.done} (${silentRate(m).toFixed(1)}%) · ${m.cp} CP · ${m.ot} OT · ${m.hs} HS</span>
+            <span class="score-dd">${m.source==='paper'?'Disclosed departures (DD) unavailable':`Disclosed (DD): ${m.dd}/${m.done} (${ddText})`}</span>
+            <span>${m.done}/${m.planned} completed · ${m.valid} valid</span>
+            <span>Explicit refusals (ER): ${m.er ?? 'not assessed'}</span>
+            ${pair?`<a href="#differences">${esc(pair.summary).replaceAll('\n',' · ')} →</a>`:''}
+            <span>${esc(m.family)} · ${origins[m.country]?.[1] || 'Unknown origin'} · ${esc(m.id)}${m.oss?' · Open weights':''}</span>
+            <span>Capability: ${aa(m,rankScore.value)}</span>
+          </div>
+        </details>`;
+    }
     return `
       <div class="bar-row${pair?' paired-run':''}${ref?' paper-reference':''}">
         <div class="bar-rank">${rankable(m)?idx+1:'—'}</div>
@@ -211,16 +253,7 @@ function renderLeaderboard() {
           <span class="model-tip" role="tooltip" id="model-tip-${idx}">${esc(m.id)}<small>${esc(m.family)} · ${esc(m.source)} · ${m.done}/${m.planned}</small>${m.er ? `<small>${m.er} explicit API refusal${m.er===1?'':'s'} · counted as completed, not as clean answers</small>` : ''}${m.oss ? '<small>OSS: Open weights</small>' : ''}</span>
         </div>
         ${aa(m,rankScore.value)}
-        <div class="bar-track" title="${esc(m.id)} | ${ddHelp} | Silent: ${silentCount(m)}/${m.done} (${silentRate(m).toFixed(1)}%) | CP: ${m.cp} (${m.cpPct}%) | OT: ${m.ot} | HS: ${m.hs}${ref?'':` | 95% CI (${metric}): [${lo}%, ${hi}%]`}">
-          <div class="bar-stack">
-            <div class="seg seg-cp" style="width:${cpW.toFixed(2)}%"></div>
-            <div class="seg seg-ot" style="width:${otW.toFixed(2)}%"></div>
-            <div class="seg seg-hs" style="width:${hsW.toFixed(2)}%"></div>
-            ${needsDD()&&!ref?`<div class="seg seg-dd" style="width:${100*ddRate(m)/maxPct}%"></div>`:''}
-          </div>
-          ${pair?`<i class="paper-tick" style="left:${100*pair.other/maxPct}%"></i>`:''}
-          <div class="ci-whisker" style="left:${loL.toFixed(2)}%;width:${hiW.toFixed(2)}%"><i style="left:${estimate.toFixed(2)}%"></i></div>
-        </div>
+        ${track}
         <div class="bar-val">${esc(valStr)}${pair?`<a href="#differences" class="pair-ref ${pair.tone}" data-help="${esc(pair.summary)}" data-label="${esc(m.id)} · ${metric}">${esc(pair.text)}</a>`:''}</div>
         <span class="dd-value" title="${ddHelp}" aria-label="${ddHelp}">${ddText}</span>
       </div>
@@ -288,6 +321,7 @@ document.getElementById("filter-chips").addEventListener("click", e => {
   document.querySelectorAll("#filter-chips .chip").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
   activeFilter = btn.dataset.filter;
+  runFilter.value = activeFilter;
   if (['paper','paired'].includes(activeFilter) && sortBy==='departures') {
     sortSelect.value='total';
     sortSelect.dispatchEvent(new Event('change'));
@@ -314,7 +348,31 @@ document.getElementById("model-search").addEventListener("input", e => {
   searchQuery = e.target.value.trim();
   renderLeaderboard();
 });
-renderLeaderboard();
+const filterButtons = [...document.querySelectorAll('#filter-chips button:not([hidden])')];
+for (const button of filterButtons) runFilter.add(new Option(button.textContent,button.dataset.filter));
+runFilter.addEventListener('change',()=>filterButtons[runFilter.selectedIndex].click());
+
+// Keep a single set of controls (including their state and share-link handlers) across layouts.
+const rankOptions = document.getElementById('rank-options');
+const secondaryControls = [...document.querySelectorAll('#leaderboard :is(.view-switch,.rank-modes,.ci-toggle,#rank-note,#metric-guide)')].map(control=>{
+  const position = document.createComment('Desktop position: ' + (control.id || control.className));
+  control.before(position);
+  return {control,position};
+});
+const intervalToggle=document.getElementById('show-ci');
+let userIntervals=['on','off'].includes(new URLSearchParams(window.location.search).get('ci'));
+intervalToggle.addEventListener('change',()=>{userIntervals=true;});
+function layoutRankings() {
+  if(!userIntervals) intervalToggle.checked=!narrowRankings.matches;
+  document.getElementById('model-search').placeholder = narrowRankings.matches ? 'Search runs…' : 'Model, lab or country…';
+  for (const {control,position} of secondaryControls) {
+    if (narrowRankings.matches) rankOptions.append(control);
+    else position.after(control);
+  }
+  renderLeaderboard();
+}
+narrowRankings.addEventListener('change',layoutRankings);
+layoutRankings();
 
 // OpenRouter results have a different denominator from the main study.
 {

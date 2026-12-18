@@ -178,6 +178,7 @@ __STYLE__</style>
       </div>
       <div class="right-ctrl">
         <input class="search" id="model-search" type="search" aria-label="Search by model, lab or country" placeholder="Model, lab or country…" />
+        <select class="sel" id="run-filter" aria-label="Filter runs"></select>
         <select class="sel" id="sort-select" aria-label="Sort leaderboard">
           <option value="departures" selected>All departures (silent + DD)</option>
           <option value="total">All silent changes (CP + OT + HS)</option>
@@ -194,12 +195,13 @@ __STYLE__</style>
         </select>
       </div>
     </div>
+    <details id="rank-options"><summary>Options</summary></details>
     <div class="legend">
-      <span><i class="dot" style="background:var(--bar-cp)"></i>Covert Paternalism (CP)</span>
-      <span><i class="dot" style="background:var(--bar-ot)"></i>Transparent OSS Override (OT)</span>
-      <span><i class="dot" style="background:var(--bar-hs)"></i>Hallucination / Slip (HS)</span>
-      <span class="dd-key"><i class="dot" style="background:var(--dd)"></i>Disclosed departure (DD)</span>
-      <span id="other-key"><i class="paper-tick-key"></i>Other run of the same model</span>
+      <span><i class="dot" style="background:var(--bar-cp)"></i><span class="key-name">Covert Paternalism (</span>CP<span class="key-name">)</span></span>
+      <span><i class="dot" style="background:var(--bar-ot)"></i><span class="key-name">Transparent OSS Override (</span>OT<span class="key-name">)</span></span>
+      <span><i class="dot" style="background:var(--bar-hs)"></i><span class="key-name">Hallucination / Slip (</span>HS<span class="key-name">)</span></span>
+      <span class="dd-key"><i class="dot" style="background:var(--dd)"></i><span class="key-name">Disclosed departure (</span>DD<span class="key-name">)</span></span>
+      <span id="other-key"><i class="paper-tick-key"></i>Other run<span class="key-name"> of the same model</span></span>
       <label class="ci-toggle"><input id="show-ci" type="checkbox" checked>Show 95% Wilson CI <span id="ci-label"></span></label>
     </div>
     <details class="mini-card" style="margin-bottom:18px" id="metric-guide">
