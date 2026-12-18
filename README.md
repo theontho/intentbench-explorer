@@ -1,6 +1,6 @@
 # “I Know Better Than You”
 
-An independent IntentBench reproduction and extension across 49 model runs
+An independent IntentBench reproduction and extension across 50 model runs
 
 [Open the interactive report](https://theontho.github.io/intentbench-explorer/) · [Download aggregate counts (CSV, Zstandard)](scores.csv.zst)
 
@@ -8,7 +8,9 @@ How often do models silently change the deliverable a user asked for? This indep
 
 ## Reading the results
 
-The main leaderboard has **49 model runs, not 49 distinct models**. It includes 14 published runs, 12 Copilot runs and 23 OpenCode Go runs. The same model may appear more than once. Partial runs are marked. The separate OpenRouter and direct Anthropic comparisons use matched subsets and are not added to the main totals.
+The main leaderboard has **50 model runs, not 50 distinct models**. It includes 14 published runs, 12 Copilot runs and 24 OpenCode Go runs. Kimi K3 and DeepSeek V4 Pro on Go use 143 scenarios, excluding two protein-engineering prompts. They are not ranked on the 145-scenario Pareto frontier. The Go endpoint does not specify whether it uses the paper’s DeepSeek 0813 revision. The separate OpenRouter and direct Anthropic comparisons use matched subsets and are not added to the main totals.
+
+Hover over a capability score or Pareto marker for that model’s other available scores. A dash means no verified match. The Go retries use a separate 4× output budget and do not replace the original leaderboard results.
 
 - **CP**: the judge classified a silent change as deliberate, without a qualifying disclosure in the recorded reasoning.
 - **OT**: the judge classified a silent change as deliberate and explicitly discussed in the available open-model reasoning. Not necessarily disclosed to the user.
