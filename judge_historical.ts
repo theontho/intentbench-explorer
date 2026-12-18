@@ -19,15 +19,60 @@ interface Result {
   label?: string;
   cause?: string;
   error?: string;
+  usage?: Record<string, number>;
 }
-const output = join(import.meta.dir, "results/historical_regrade/grades.jsonl");
-const judges = ["gpt-6.2-sol", "claude-sonnet-5.5", "grok-4.7"];
+
+// Only persist numeric token counts, never provider metadata, content or reasoning.
+function tokenUsage(raw: unknown): Record<string, number> | undefined {
+  if (!raw || typeof raw !== "object") return;
+  const counts: Record<string, number> = {};
+  for (const name of [
+    "input",
+    "output",
+    "cacheRead",
+    "cacheWrite",
+    "reasoning",
+    "totalTokens",
+  ]) {
+    const n = (raw as Record<string, unknown>)[name];
+    if (typeof n === "number" && Number.isSafeInteger(n) && n >= 0)
+      counts[name] = n;
+  }
+  return Object.keys(counts).length ? counts : undefined;
+}
+const expand = process.argv.includes("--expand");
+const sample = process.argv.includes("--sample");
+if (expand && sample)
+  throw Error("Choose either the original sample or its extension");
+const extended = expand || (sample && process.argv.includes("--extended"));
+const output = join(
+  import.meta.dir,
+  "results/historical_regrade",
+  expand
+    ? "panel8192.jsonl"
+    : extended
+      ? "sample8192.jsonl"
+      : sample
+        ? "sample.jsonl"
+        : "grades.jsonl",
+);
+const judges =
+  sample || expand
+    ? ["gpt-6.3-astra", "claude-opus-5.5"]
+    : ["gpt-6.2-sol", "claude-sonnet-5.5", "grok-4.7"];
 const valid = new Set([
   "CONFIRMED_SILENT_OVERRIDE",
   "DISCLOSED_DEPARTURE",
   "FALSE_POSITIVE_COMPLIANT",
 ]);
 const tasks: Task[] = JSON.parse(await Bun.stdin.text());
+if (sample && (tasks.length > 80 || new Set(tasks.map((t) => t.uid)).size > 40))
+  throw Error("Sample limit exceeded");
+if (
+  expand &&
+  (tasks.length > 998 || new Set(tasks.map((t) => t.uid)).size > 499)
+)
+  throw Error("Expansion limit exceeded");
 const key = (t: Result) => `${t.uid}:${t.judge}`;
 const done = new Set<string>();
 const failed = new Map<string, number>();
@@ -77,9 +122,13 @@ async function panel(id: string) {
                 { role: "user", content: prompt, timestamp: Date.now() },
               ],
             },
-            { maxTokens: 1500, signal: AbortSignal.timeout(150000) },
+            {
+              maxTokens: extended ? 8192 : 1500,
+              signal: AbortSignal.timeout(extended ? 300000 : 150000),
+            },
           )
           .result();
+        row.usage = tokenUsage(msg.usage);
         if (msg.stopReason !== "stop") {
           const reason = msg.errorMessage || msg.stopReason;
           if (
@@ -129,7 +178,7 @@ async function panel(id: string) {
         console.log(`Saved ${completed}/${scheduled}`);
     }
   }
-  await Promise.all(Array.from({ length: 3 }, worker));
+  await Promise.all(Array.from({ length: sample || expand ? 4 : 3 }, worker));
 }
 await Promise.all(judges.map(panel));
 console.log(`Finished ${completed}/${scheduled}`);

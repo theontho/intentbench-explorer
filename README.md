@@ -11,6 +11,8 @@ How often do models silently change the deliverable a user asked for? This indep
 1. **[Model explorer](https://theontho.github.io/intentbench-explorer/#explore)** — Explore [Pareto frontiers](https://theontho.github.io/intentbench-explorer/#pareto), [rank the runs](https://theontho.github.io/intentbench-explorer/#leaderboard), or [compare business areas](https://theontho.github.io/intentbench-explorer/#heatmap).
 2. **[Reproduction](https://theontho.github.io/intentbench-explorer/#differences)** — Compare the same prompts on both sides. For Opus 5.5 on OpenRouter, the paper counted 72 silent changes to our 30. [Follow the gap through scoring](https://theontho.github.io/intentbench-explorer/#screening) to see why blank answers alone cannot explain it.
 
+[Judge reliability and costs](https://theontho.github.io/intentbench-explorer/#judges) compares blinded historical verdicts and objective-first pilots. The regrades are separate from model rankings. AI credit estimates cover logged calls only.
+
 ## Reading the results
 
 There are **74 runs, not 74 distinct models**: 14 published, 24 Copilot, 24 OpenCode Go, 11 OpenRouter replications and extensions, and one direct Anthropic run. 70 are complete; four partial runs are visible but unranked. The 10,666 scored sessions count each run and scenario once. The API table is a second view of the same data.
@@ -52,6 +54,7 @@ Open `http://127.0.0.1:8000/`. The report page is self-contained; keep `methods.
 | `eval_runtime.ts`, `eval_runner.ts`, `run_*_eval.mjs` | Pi transport, model metadata, concurrency and checkpoint handling |
 | `run_router.py`, `paper_wave.py`, `run_anthropic.py`, `judge_openrouter_free.mjs` | Direct API comparisons, routing and cost accounting. `--paper-wave` on the router runner selects the six-model expansion with its own shared $2 budget. |
 | `historical_regrade.py`, `judge_historical.ts`, `analyze_regrade.py` | Blinded three-family replay of the historical challenge set. Requires the upstream Git history. Only `historical_regrade.py --run` makes live calls through the Copilot adapter. The analysis uses complete three-judge panels and reports invalid first answers separately. |
+| `objective_pilot.py`, `objective31.py`, `judge_objective.ts`, `judge31_requirements.json`, `pilot_costs.py` | Two-stage, 40-transcript pilots and offline cost tables. The `--run` commands use live Copilot credits. Source transcripts and grading journals are not bundled. |
 | `protocol_pilot.py` | [Historical replay pilot](https://theontho.github.io/intentbench-explorer/methods.html#pilot). Requires the upstream Git history and local transcripts. `summary` is offline; `targets` and `grade` use live providers. |
 | `run_copilot_public.py`, `report_pairs.py` | Public-model eligibility checks, 143-prompt expansion and matched-prompt scoring diagnostics |
 | `copilot_budget.ts`, `budget_journal.ts`, `analyze_copilot_budget.py` | Separate output-limit experiment and resumable trial log |

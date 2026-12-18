@@ -9,7 +9,15 @@ from collections import Counter
 from itertools import combinations
 from typing import Any
 
-from historical_regrade import JUDGES, OUT, cohort, grades
+from historical_regrade import (
+    JUDGES,
+    OUT,
+    SAMPLE_JUDGES,
+    cohort,
+    expanded_grades,
+    grades,
+    sample_cases,
+)
 
 POSITIVE = "CONFIRMED_SILENT_OVERRIDE"
 Row = dict[str, Any]
@@ -108,11 +116,148 @@ def analyze(data: dict[str, Row], results: dict[str, dict[str, str]]) -> Row:
     )
 
 
+def analyze_sample(data: dict[str, Row], results: dict[str, dict[str, str]]) -> Row:
+    """Compare only matched cases; keep the slower three-judge study independent."""
+    astra, opus = SAMPLE_JUDGES
+
+    def group(ids: list[str], judges: tuple[str, ...] = SAMPLE_JUDGES) -> Row:
+        shared = [i for i in ids if all(j in results.get(i, {}) for j in judges)]
+        votes = {"paper": [data[i]["silent"] for i in shared]}
+        votes.update({j: [results[i][j] == POSITIVE for i in shared] for j in judges})
+        return dict(
+            n=len(shared),
+            uniquePrompts=len({data[i]["case"] for i in shared}),
+            totals={j: sum(v) for j, v in votes.items()},
+            labels={j: dict(Counter(results[i][j] for i in shared)) for j in judges},
+            pairs={
+                a + " / " + b: compare(votes[a], votes[b])
+                for a, b in combinations(votes, 2)
+            },
+            sameLabel=sum(results[i][astra] == results[i][opus] for i in shared),
+        )
+
+    ids = [i for i, r in data.items() if r["valid"]]
+    return dict(
+        sampled=len(ids),
+        successful={
+            j: sum(j in results.get(i, {}) for i in ids) for j in SAMPLE_JUDGES
+        },
+        primary=group(ids),
+        early=group([i for i in ids if data[i]["early"]]),
+        late=group([i for i in ids if not data[i]["early"]]),
+        withReply=group([i for i in ids if not data[i]["blank"]]),
+        otherFamilies=group(
+            [
+                i
+                for i in ids
+                if not data[i]["model"].startswith(("gpt", "opus", "fable"))
+            ]
+        ),
+        withSolAndSonnet=group(ids, (*SAMPLE_JUDGES, *JUDGES[:2])),
+        allFive=group(ids, (*SAMPLE_JUDGES, *JUDGES)),
+    )
+
+
+def token_report(attempts: list[Row]) -> dict[str, Row]:
+    """Include failed calls when usage is known. Reasoning is part of output, never add it twice."""
+    summary: dict[str, Row] = {}
+    for judge in SAMPLE_JUDGES:
+        rows = [r for r in attempts if r["judge"] == judge]
+        reported = [
+            r["usage"] for r in rows if (r.get("usage") or {}).get("totalTokens", 0) > 0
+        ]
+        counts = Counter[str]()
+        for usage in reported:
+            counts.update(usage)
+        summary[judge] = dict(
+            attempts=len(rows),
+            successful=sum("label" in r for r in rows),
+            missingUsage=len(rows) - len(reported),
+            inputWithCache=counts["input"] + counts["cacheRead"] + counts["cacheWrite"],
+            cacheRead=counts["cacheRead"],
+            cacheWrite=counts["cacheWrite"],
+            output=counts["output"],
+            reasoningReported=sum("reasoning" in u for u in reported),
+            reasoningSubset=counts["reasoning"],
+            total=counts["totalTokens"],
+            errors=dict(Counter(r["error"] for r in rows if "error" in r)),
+        )
+    return summary
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--save", action="store_true")
+    parser.add_argument("--sample", action="store_true")
+    parser.add_argument("--extended", action="store_true")
+    parser.add_argument(
+        "--expand",
+        action="store_true",
+        help="Combine the 8192-token pilot and extension; count new usage only",
+    )
     args = parser.parse_args()
+    if args.expand and (args.sample or args.extended):
+        parser.error("--expand is separate from the sample")
+    if args.extended and not args.sample:
+        parser.error("--extended requires --sample")
     data = cohort()
+    if args.sample or args.expand:
+        selected = (
+            {i: r for i, r in data.items() if r["valid"]}
+            if args.expand
+            else sample_cases(data)
+        )
+        results = grades(selected)
+        stem = (
+            "panel8192" if args.expand else "sample8192" if args.extended else "sample"
+        )
+        journal = OUT / (stem + ".jsonl")
+        extra = (
+            expanded_grades(data)
+            if args.expand
+            else grades(selected, journal, SAMPLE_JUDGES)
+        )
+        for uid, pair in extra.items():
+            results.setdefault(uid, {}).update(pair)
+        sample = analyze_sample(selected, results)
+        if args.expand:
+            attempts = (
+                [
+                    json.loads(line)
+                    for line in journal.read_text().splitlines(keepends=True)
+                    if line.endswith("\n")
+                ]
+                if journal.exists()
+                else []
+            )
+            sample["newUsage"] = token_report(attempts)
+            sample["reusedWithoutUsage"] = 80
+            print(
+                "New calls only (80 reused grades lack token logs):", sample["newUsage"]
+            )
+        sample["sampleJudgeLimit"] = 8192 if args.extended or args.expand else 1500
+        sample["originalPanelJudgeLimit"] = 1500
+        print("Sample grades:", sample["successful"])
+        for key in (
+            "primary",
+            "early",
+            "late",
+            "withReply",
+            "otherFamilies",
+            "withSolAndSonnet",
+            "allFive",
+        ):
+            print(key, sample[key]["n"], sample[key]["totals"])
+        print(
+            "Paired comparison:", sample["primary"]["pairs"][" / ".join(SAMPLE_JUDGES)]
+        )
+        if args.save:
+            os.umask(0o077)
+            OUT.mkdir(parents=True, exist_ok=True)
+            temp = OUT / (stem + "_summary.tmp")
+            temp.write_text(json.dumps(sample, indent=2) + "\n")
+            temp.replace(OUT / (stem + "_summary.json"))
+        return
     res = analyze(data, grades(data))
     print(
         "Matched panels:",

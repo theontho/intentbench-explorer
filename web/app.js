@@ -676,6 +676,7 @@ const paths = [
   ]},
   {name:'Reproduction', sections:[
     ['differences','Paper vs. our results'],
+    ['judges','Judge reliability and costs','Do different graders agree on the same answers?'],
     ['replication','Prompt agreement','Did the same requests trigger covert changes in both runs?'],
     ['router','API comparisons','Compare Opus across providers and see OpenRouter counts and costs.'],
     ['stats','Statistical tests','How strong is the evidence for each difference?'],
@@ -756,4 +757,5 @@ if(window.location.hash) window.requestAnimationFrame(()=>openPath(window.locati
 document.getElementById('theme').addEventListener('change',e=>{document.documentElement.dataset.theme=e.target.value;});
 window.initPareto(DATA, esc, developerMark, modelName, labLogo);
 window.reportHelp.init(DATA);
+for(const table of document.querySelectorAll('#judges table')) window.reportSort.table(table);
 for(const body of document.querySelectorAll('#router-rows,#repl-tbody,#esc-tbody,#stats-tbody,#recovery-rows')) window.reportSort.table(body.closest('table'));

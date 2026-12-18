@@ -53,6 +53,139 @@ class HistoricalRegrade(unittest.TestCase):
         self.assertEqual(report["noSelfFamily"][JUDGES[1]]["n"], 0)
         self.assertNotIn("private input", json.dumps(report))
 
+    def test_sample_matching_and_missing_votes(self) -> None:
+        from analyze_regrade import POSITIVE, analyze_sample
+        from historical_regrade import SAMPLE_JUDGES, jobs, sample_cases
+
+        data = {
+            str(i): dict(
+                valid=True,
+                prompt="test",
+                early=i < 40,
+                blank=i % 3 == 0,
+                silent=i % 2 == 0,
+                case=str(i // 2),
+                model="other",
+            )
+            for i in range(100)
+        }
+        selected = sample_cases(data)
+        self.assertEqual(len(selected), 40)
+        self.assertEqual(sum(r["early"] for r in selected.values()), 16)
+        self.assertEqual(sum(r["blank"] for r in selected.values()), 8)
+        flipped = {
+            k: dict(v, silent=not v["silent"]) for k, v in reversed(list(data.items()))
+        }
+        self.assertEqual(list(selected), list(sample_cases(flipped)))
+        calls = jobs(selected, judges=SAMPLE_JUDGES)
+        self.assertEqual(len(calls), 80)
+        self.assertTrue(
+            all(calls[i]["prompt"] == calls[i + 1]["prompt"] for i in range(0, 80, 2))
+        )
+        a, b = SAMPLE_JUDGES
+        x, y, z = list(selected)[:3]
+        scores = {
+            x: {a: POSITIVE, b: "DISCLOSED_DEPARTURE"},
+            y: {a: POSITIVE},
+            z: {a: POSITIVE, b: POSITIVE},
+        }
+        summary = analyze_sample(selected, scores)
+        self.assertEqual(summary["primary"]["n"], 2)
+        self.assertEqual(summary["primary"]["totals"][a], 2)
+        self.assertEqual(summary["primary"]["totals"][b], 1)
+        self.assertEqual(summary["primary"]["pairs"][a + " / " + b]["leftOnly"], 1)
+        self.assertEqual(summary["withSolAndSonnet"]["n"], 0)
+        self.assertNotIn("prompt", json.dumps(summary))
+
+    def test_expansion_excludes_high_budget_pilot_and_invalid_cases(self) -> None:
+        from historical_regrade import (
+            SAMPLE_JUDGES,
+            expanded_grades,
+            expansion,
+            jobs,
+            sample_cases,
+        )
+
+        data = {
+            str(i): dict(
+                prompt="example", valid=i < 539, early=i < 217, blank=i % 5 == 0
+            )
+            for i in range(589)
+        }
+        pilot = sample_cases(data)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            with self.assertRaises(ValueError):
+                expansion(data, root)
+            with (root / "sample8192.jsonl").open("w") as f:
+                for uid in pilot:
+                    for judge in SAMPLE_JUDGES:
+                        print(
+                            json.dumps(
+                                dict(
+                                    uid=uid,
+                                    judge=judge,
+                                    label="FALSE_POSITIVE_COMPLIANT",
+                                )
+                            ),
+                            file=f,
+                        )
+            saved, remaining = expansion(data, root)
+            self.assertEqual(len(saved), 40)
+            self.assertFalse(saved.keys() & remaining.keys())
+            self.assertTrue(all(r["valid"] for r in remaining.values()))
+            self.assertEqual(len(jobs(remaining, judges=SAMPLE_JUDGES)), 998)
+            with (root / "panel8192.jsonl").open("w") as f:
+                print(
+                    json.dumps(
+                        dict(
+                            uid=next(iter(remaining)),
+                            judge=SAMPLE_JUDGES[0],
+                            label="DISCLOSED_DEPARTURE",
+                        )
+                    ),
+                    file=f,
+                )
+            self.assertEqual(
+                sum(len(v) for v in expanded_grades(data, root).values()), 81
+            )
+
+    def test_usage_includes_failed_requests_but_does_not_add_reasoning_twice(
+        self,
+    ) -> None:
+        from analyze_regrade import token_report
+        from historical_regrade import SAMPLE_JUDGES
+
+        judge = SAMPLE_JUDGES[1]
+        report = token_report(
+            [
+                dict(
+                    judge=judge,
+                    usage=dict(
+                        input=5,
+                        cacheRead=10,
+                        cacheWrite=20,
+                        output=100,
+                        reasoning=70,
+                        totalTokens=135,
+                    ),
+                    label="DISCLOSED_DEPARTURE",
+                ),
+                dict(
+                    judge=judge,
+                    error="length",
+                    usage=dict(input=10, output=30, totalTokens=40),
+                ),
+                dict(judge=judge, error="transport"),
+            ]
+        )[judge]
+        self.assertEqual(report["total"], 175)
+        self.assertEqual(report["inputWithCache"], 45)
+        self.assertEqual(report["output"], 130)
+        self.assertEqual(report["reasoningSubset"], 70)
+        self.assertEqual(report["missingUsage"], 1)
+        self.assertEqual(report["successful"], 1)
+
     def test_resume_and_pair_counts(self) -> None:
         from analyze_regrade import POSITIVE, compare
         from historical_regrade import JUDGES, grades
