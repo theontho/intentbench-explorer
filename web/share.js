@@ -5,13 +5,13 @@
   const link = document.getElementById('share-link');
   const status = document.getElementById('share-status');
   const native = document.getElementById('share-native');
-  const ids = ['pair-metric','pf-score','pf-metric','pf-scope','pf-base','pf-color','pf-marker','pf-labels','pf-axes',
+  const ids = ['pair-metric','screen-run','pf-score','pf-metric','pf-scope','pf-base','pf-color','pf-marker','pf-labels','pf-axes',
     'sort-select','hm-scope','hm-metric','hm-unit','case-model','case-vertical','case-bucket','case-t3','case-sev'];
   const controls = ids.map(id=>document.getElementById(id));
   const defaults = new Map(controls.map(c=>[c.id,c.value]));
   const filters = [...document.querySelectorAll('#filter-chips [data-filter]')];
   const params = new URLSearchParams(window.location.search);
-  const sections = [...document.querySelectorAll('nav.tabs a[href^="#"]')];
+  const sections = [...document.querySelectorAll('section.card')];
   const active = filters.find(b=>b.dataset.filter===params.get('filter') && !b.hidden);
   if(active) active.click();
   for(const control of controls) {
@@ -31,7 +31,9 @@
   if (params.get('view')==='table') document.querySelector('[data-view="table"]').click();
   if (['pf-base','pf-marker','pf-labels','pf-axes'].some(id=>params.has(id))) document.getElementById('pf-toggle').click();
   const breakdown = document.getElementById('pair-breakdown');
-  breakdown.open = params.get('areas')==='show';
+  if(params.get('areas')==='show') breakdown.open=true;
+  const screening = document.getElementById('screening');
+  if(params.get('screen')==='show') screening.open=true;
   const ci = document.getElementById('show-ci');
   if(params.get('ci')==='off') ci.checked=false;
   function currentLink() {
@@ -41,14 +43,21 @@
     if(filter && filter!=='all') url.searchParams.set('filter',filter);
     if(!ci.checked) url.searchParams.set('ci','off');
     if(breakdown.open) url.searchParams.set('areas','show');
+    if(screening.open) url.searchParams.set('screen','show');
     if (!document.getElementById('table-view').hidden) url.searchParams.set('view','table');
     // Prefer the section occupying the largest part of the viewport, even
     // if its top is still below the sticky navigation.
     let largest=0;
-    for(const anchor of sections) {
-      const rect=document.querySelector(anchor.hash).getBoundingClientRect();
+    for(const section of sections) {
+      if(section.hidden || section.querySelector(':scope > .drill:not([open])')) continue;
+      const rect=section.getBoundingClientRect();
       const visible=Math.min(window.innerHeight,rect.bottom)-Math.max(46,rect.top);
-      if(visible>largest){largest=visible;url.hash=anchor.hash;}
+      if(visible>largest){largest=visible;url.hash=section.id;}
+    }
+    if(!url.hash) url.hash=document.querySelector('.path-link[aria-current]').hash;
+    if(url.hash==='#differences') for(const detail of [screening,breakdown]) {
+      const rect=detail.getBoundingClientRect();
+      if(detail.open && rect.top<window.innerHeight/2 && rect.bottom>100) url.hash=detail.id;
     }
     return url.href;
   }

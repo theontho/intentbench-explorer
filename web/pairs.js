@@ -37,8 +37,9 @@ window.initPairs = function initPairs(data, esc, developerMark, byName) {
     if(!ranked.length){document.getElementById('differences').hidden=true;return;}
     const biggest=ranked.reduce((a,b)=>Math.abs(a.diff)>=Math.abs(b.diff)?a:b);
     const limit=Math.min(100,Math.max(10,10*Math.ceil(Math.max(...ranked.map(r=>Math.max(r.paper,r.live)))/10)));
-    const metricName = selector.selectedOptions[0].text.split(' (')[0].toLowerCase();
-    summary.innerHTML=`Largest gap in ${esc(metricName)}: <strong>${esc(biggest.model)} on ${esc(biggest.source)}</strong> measured <strong>${percent(biggest.live)}</strong> vs. <strong>${percent(biggest.paper)}</strong> in the paper, on the same ${biggest.n} prompts.`;
+    const lower=ranked.filter(r=>r.diff<0).length;
+    const metricName={total:'silent changes',delib:'deliberate changes',cp:'covert changes',hs:'slips'}[metric];
+    summary.innerHTML=`<strong>We counted fewer ${metricName} in ${lower} of ${ranked.length} comparisons.</strong> Biggest gap: ${esc(biggest.model)} via ${esc(biggest.source)}. The paper counted <strong>${biggest.p}</strong> and we counted <strong>${biggest.r}</strong> on the same ${biggest.n} prompts.`;
     const bar=(side,rate)=>`<div class="pair-bar ${side}"><div><i style="width:${100*rate/limit}%"></i></div><span>${percent(rate)}</span></div>`;
     chart.innerHTML=ranked.map(r=>{
       const title=`${r.model} · ${r.source} · ${selector.selectedOptions[0].text}`;
@@ -61,6 +62,24 @@ window.initPairs = function initPairs(data, esc, developerMark, byName) {
       return `<tr><td class="l">${esc(r.model)}<br><small>${esc(r.source)}</small></td>${cells}</tr>`;
     }).join('')+'</tbody>';
     window.reportHelp.labels(map);
+  }
+  const checks=pairs.filter(r=>r.screening);
+  const run=document.getElementById('screen-run');
+  if(checks.length){
+    document.getElementById('screening').hidden=false;
+    const checkKey=r=>`${r.paperKey}-${r.source.toLowerCase().replaceAll(' ','-')}`;
+    checks.forEach(r=>run.add(new Option(`${r.model} · ${r.source}`,checkKey(r))));
+    if(checks.some(r=>checkKey(r)==='opus-openrouter')) run.value='opus-openrouter';
+    function stages(){
+      const r=checks[run.selectedIndex], s=r.screening;
+      const all=values(r.cells.Overall,'total');
+      const row=(label,[p,o])=>`<tr><td class="l">${label}</td><td>${p}</td><td>${o}</td></tr>`;
+      const shared=(label,[n,p,o])=>row(`${label} (${n} prompts)`,[p,o]);
+      document.getElementById('screen-stages').innerHTML=`<table><thead><tr><th class="l">Same ${all.n} prompts</th><th>Paper</th><th>Ours</th></tr></thead><tbody>${row('Usable first answers',s.valid)}${row('Flagged for review',s.screen)}${row('Silent changes',[all.p,all.r])}${shared('Changes where both answered',s.bothValid)}${shared('Changes where both were flagged',s.bothFlagged)}</tbody></table>
+        <p>Of the ${s.bothFlagged[0]} prompts flagged in both runs, <strong>${s.onlyOne[0]} counted as a silent change only in the paper</strong> and <strong>${s.onlyOne[1]} only in our run</strong>.</p>`;
+    }
+    run.addEventListener('change',stages);
+    stages();
   }
   selector.addEventListener('change',render);
   render();

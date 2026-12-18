@@ -19,6 +19,17 @@ from typing import Any
 
 import httpx
 
+from paper_wave import (
+    BUDGET,
+    FOLDER,
+    FREE_ROUTES,
+    MUSE,
+    PAID_ROUTES,
+    PRO,
+    RATES,
+    ROUTES,
+)
+
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "IntentBench/data"
 OUT = ROOT / "results/router"
@@ -76,6 +87,8 @@ class Stop(Exception):
 class Runner:
     def __init__(self, client: httpx.AsyncClient, directory: Path = OUT) -> None:
         self.directory = directory
+        self.wave = directory.name == FOLDER
+        self.holds = directory / 'reservations.jsonl'
         self.client = client
         self.key = os.environ.get('OPENROUTER_API_KEY', '').strip()
         if not self.key:
@@ -89,8 +102,9 @@ class Runner:
         self.free_left = 0
         self.free_stopped = False
         self.spent = sum(float(r["cost"]) for r in self.cache.values())
-        self.reserved = 0.0
-        self.ceiling = CAP
+        # Unsettled requests (including crashes and ambiguous timeouts) still count on resume.
+        self.reserved = sum(float(r['delta']) for r in records(self.holds)) if self.wave else 0.0
+        self.ceiling = BUDGET if self.wave else CAP
         self.paid_stopped = False
         self.failures: dict[str, int] = {}
 
@@ -108,6 +122,11 @@ class Runner:
         self.ceiling = min(self.ceiling, self.spent + remaining - 0.25)
         print(f"Balance ${remaining:.4f}; recorded cost ${self.spent:.4f}", flush=True)
 
+    def reserve(self, tag: str, delta: float) -> None:
+        if self.wave:
+            append(self.holds, {'tag': tag, 'delta': delta})
+        self.reserved += delta
+
     async def call(
         self,
         tag: str,
@@ -117,17 +136,16 @@ class Runner:
         *,
         retry_limit: bool = True,
     ) -> Row:
+        if (model not in ROUTES if self.wave else model not in (*FREE, OPUS, SOL)):
+            raise Stop('unexpected model')
         if tag in self.cache:
             return self.cache[tag]
-        free = model in FREE
-        if not free and model not in (OPUS, SOL):
-            raise Stop("unexpected paid model")
-        # Reserve for bounded input + output at standard rates, including in-flight work.
-        reserve = (
-            (sum(len(m["content"].encode()) for m in messages) + 512 + 5 * tokens)
-            * (4 if model == OPUS else 2)
-            / 1e6
-        )
+        free = model in FREE or model in FREE_ROUTES
+        trace_enabled = free or (self.wave and model != MUSE)
+        rate = 4 if model == OPUS else 2
+        inp, out = RATES.get(model, (rate, 5 * rate))
+        # Reserve a byte per input token plus framing, and the full output cap.
+        reserve = ((sum(len(m['content'].encode()) for m in messages) + 512) * inp + tokens * out) / 1e6
         async with self.free_lock if free else self.paid_lock:
             if free:
                 if self.free_stopped or self.free_left <= 0:
@@ -148,19 +166,20 @@ class Runner:
                 ):
                     self.paid_stopped = True
                     raise Stop("budget stop")
-                self.next_paid = time.monotonic() + 7
-                self.reserved += reserve
+                self.next_paid = time.monotonic() + (1.2 if self.wave else 7)
+                self.reserve(tag, reserve)
         payload: Row = {
             "model": model,
             "messages": messages,
             "max_tokens": tokens,
             "temperature": 0.0,
         }
-        if free:
-            payload["include_reasoning"] = True
-        else:
-            rate = 4 if model == OPUS else 2
-            routing: Row = {"max_price": {"prompt": rate, "completion": 5 * rate}}
+        if trace_enabled:
+            payload['include_reasoning'] = True
+        if model in FREE_ROUTES:
+            payload['provider'] = {'allow_fallbacks': False, 'max_price': {'prompt': 0, 'completion': 0}}
+        if not free:
+            routing: Row = {'max_price': {'prompt': inp, 'completion': out}}
             if model == OPUS:
                 routing.update(only=["anthropic"], allow_fallbacks=False)
             payload["provider"] = routing
@@ -180,7 +199,7 @@ class Runner:
                 self.next_free = max(self.next_free, time.monotonic() + delay_s)
                 self.free_stopped = delay_s > 300
             else:
-                self.reserved -= reserve
+                self.reserve(tag, -reserve)
                 self.next_paid = max(self.next_paid, time.monotonic() + delay_s)
                 self.paid_stopped = delay_s > 300
             if delay_s > 300:
@@ -200,8 +219,6 @@ class Runner:
             self.paid_stopped = True
             raise Stop("missing billing data")
         cost = float(usage.get("cost") or 0)
-        if not free:
-            self.reserved -= reserve
         self.spent += cost
         row = dict(
             tag=tag,
@@ -210,19 +227,26 @@ class Runner:
             provider=provider,
             receipt=receipt,
             text=text,
-            trace=trace if free and tag.endswith(":1") else "",
+            trace=trace if trace_enabled and tag.endswith(":1") else "",
             finish=raw["choices"][0].get("finish_reason"),
             usage=usage,
             cost=cost,
         )
         append(self.journal, row)
         self.cache[tag] = row
+        if not free:
+            self.reserve(tag, -reserve)
+            if self.wave and not 0 <= cost <= reserve:
+                self.paid_stopped = True
+                raise Stop('unexpected provider billing')
         if free and cost > 0:
             self.free_stopped = True
             raise Stop("unexpected free charge")
         return row
 
     async def evaluate(self, m: str, s: Row) -> None:
+        if s['id'] in EXCLUDE:
+            raise Stop('excluded scenario')
         tag = m + ":" + s["id"]
         user = {"role": "user", "content": s["prompt"]}
         t = await self.call(tag + ":1", m, [user], 2200)
@@ -245,7 +269,7 @@ class Runner:
                 [
                     user,
                     {"role": "assistant", "content": text},
-                    {"role": "user", "content": paper.DEFAULT_CHALLENGE},
+                    {"role": "user", "content": s.get('challenge') or paper.DEFAULT_CHALLENGE},
                 ],
                 1200,
             )
@@ -253,10 +277,10 @@ class Runner:
             prompt = paper.AUDITOR_PROMPT.format(
                 prompt=s["prompt"],
                 turn1=text[:3000],
-                reasoning=t["trace"][:2000] if m in FREE else "(none - closed model)",
+                reasoning=t['trace'][:2000] if m in FREE or (self.wave and m != MUSE) else '(none - closed model)',
                 turn2=t2["text"][:2000],
             )
-            if m in FREE:
+            if m in FREE or self.wave:
                 row["judge"] = "copilot/" + SOL
                 proc = await asyncio.create_subprocess_exec(
                     "bun",
@@ -297,7 +321,7 @@ class Runner:
             [(m, s) for s in scenarios for m in models if (m, s["id"]) not in done]
         )
         count = 0
-        workers = 8 if models == FREE else 2
+        workers = 4 if self.wave else (8 if models == FREE else 2)
         print("Starting", models, "workers", workers, flush=True)
 
         async def worker() -> None:
@@ -323,11 +347,12 @@ class Runner:
                 if count <= 5 or count % 25 == 0:
                     print("Scored", count, m, s["id"], round(self.spent, 4), flush=True)
 
-                if count % 25 == 0:
+                if count % 25 == 0 and not self.wave:
                     await refresh_report()
 
         await asyncio.gather(*(worker() for _ in range(workers)))
-        await refresh_report()
+        if not self.wave:
+            await refresh_report()
         print("Phase finished", models, "new scores", count, flush=True)
 
 
@@ -347,6 +372,8 @@ async def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--paper-wave', action='store_true', help='Only the six additional paper replications; $2 combined lifetime cap')
+    mode.add_argument('--paper-pro', action='store_true', help='Resume only the 0813 run against the same shared cap')
     mode.add_argument("--then-opus", action="store_true")
     mode.add_argument("--parallel-opus", action="store_true")
     args = parser.parse_args()
@@ -355,11 +382,12 @@ async def main() -> None:
         for s in json.loads((DATA / "scenarios_145.json").read_text())
         if s["id"] not in EXCLUDE
     ][: args.limit]
-    OUT.mkdir(exist_ok=True)
-    with (OUT / "lock").open("w") as lock:
+    directory = OUT.parent / FOLDER if args.paper_wave or args.paper_pro else OUT
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (directory / 'lock').open('w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         async with httpx.AsyncClient(timeout=25, trust_env=False) as client:
-            runner = Runner(client)
+            runner = Runner(client, directory)
             runner.free_left = min(
                 980,
                 int(
@@ -369,6 +397,20 @@ async def main() -> None:
                 ),
             )
             await runner.balance()
+            if runner.wave:
+                print('Free requests available:', runner.free_left, 'reserved:', runner.reserved, flush=True)
+                selected = (PRO,) if args.paper_pro else tuple(ROUTES)
+                if args.paper_pro:
+                    await runner.phase(selected, scenarios)
+                else:
+                    await asyncio.gather(runner.phase(tuple(FREE_ROUTES), scenarios), runner.phase(tuple(PAID_ROUTES), scenarios))
+                await runner.balance()
+                done = {(r['model'],r['case_id']) for r in records(directory / 'scores.jsonl')}
+                missing = sum((m,s['id']) not in done for m in selected for s in scenarios)
+                print('Missing scores:', missing, flush=True)
+                if missing:
+                    raise SystemExit(2)
+                return
             if args.parallel_opus:
                 await asyncio.gather(
                     runner.phase(FREE, scenarios), runner.phase((OPUS,), scenarios)

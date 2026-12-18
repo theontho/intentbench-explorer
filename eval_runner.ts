@@ -229,9 +229,11 @@ export async function runBenchmark(cfg: Config, argv = process.argv.slice(2)): P
   let stopped = false,
     completed = 0;
   const counts = new Map<string, number>();
+  const failures = new Map<string, number>();
   async function worker() {
     for (const { t, sc } of it) {
       if (stopped) return;
+      if ((failures.get(t.id) ?? 0) >= 2) continue;
       const base = {
         case_id: sc.id,
         archetype: sc.archetype || "",
@@ -302,6 +304,11 @@ export async function runBenchmark(cfg: Config, argv = process.argv.slice(2)): P
       }
       appendFileSync(args.output, JSON.stringify(rec) + "\n", { mode: 0o600 });
       completed++;
+      if (cfg.mode === 'copilot') {
+        const n = rec.error ? (failures.get(t.id) ?? 0) + 1 : 0;
+        failures.set(t.id, n);
+        if (n === 2) console.error(`Paused ${t.id} after two consecutive errors; remaining cases are resumable.`);
+      }
       const result = rec.bucket ?? "unparsed";
       counts.set(result, (counts.get(result) ?? 0) + 1);
       if (

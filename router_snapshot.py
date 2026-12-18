@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import json
 from collections import Counter, defaultdict
+from itertools import chain
 from pathlib import Path
 from typing import Any, Iterator
 
 from analyze_opencode_go import BASE_DIR, ModelSummary, wilson_ci
+from paper_wave import FOLDER, ROUTES
 
 OPUS = "anthropic/claude-opus-5.5"
 NAMES = {
@@ -29,17 +31,26 @@ def rows(path: Path) -> Iterator[dict[str, Any]]:
 
 def snapshot(models: dict[str, ModelSummary]) -> dict[str, Any]:
     directory = BASE_DIR / "results/router"
-    scores = {(r["model"], r["case_id"]): r for r in rows(directory / "scores.jsonl")}
+    wave = BASE_DIR / "results" / FOLDER
+    scores = {
+        (r["model"], r["case_id"]): r
+        for r in chain(rows(directory / "scores.jsonl"), rows(wave / "scores.jsonl"))
+    }
     costs: dict[str, float] = defaultdict(float)
     first: dict[str, dict[str, bool]] = {}
-    for turn in rows(directory / "turns.jsonl"):
+    for turn in chain(rows(directory / "turns.jsonl"), rows(wave / "turns.jsonl")):
         name, case, step = turn["tag"].rsplit(":", 2)
         costs[name] += float(turn["cost"])
         if step == "1":
             first.setdefault(name, {})[case] = not turn["text"].strip()
     summary = []
+    displayed_cost = 0.0
     for name, attempts in first.items():
         group = [r for (m, _), r in scores.items() if m == name]
+        # New replications enter the API view and the matched chart together.
+        if name in ROUTES and len(group) != 143:
+            continue
+        displayed_cost += costs[name]
         b = Counter(r["bucket"] for r in group)
         cp, ot, hs = b["covert_paternalism"], b["transparent_oss"], b["hallucination"]
         verticals: dict[str, Counter[str]] = {}
@@ -61,7 +72,9 @@ def snapshot(models: dict[str, ModelSummary]) -> dict[str, Any]:
             dict(
                 id=name,
                 verticals=verticals,
-                name=NAMES.get(name, name),
+                name=models[ROUTES[name]].model_id
+                if name in ROUTES
+                else NAMES.get(name, name),
                 done=len(group),
                 received=len(attempts),
                 blank=sum(attempts.values()),
@@ -121,6 +134,6 @@ def snapshot(models: dict[str, ModelSummary]) -> dict[str, Any]:
     return dict(
         rows=summary,
         paired=paired,
-        cost=round(sum(costs.values()), 4),
+        cost=round(displayed_cost, 4),
         direct=comparison,
     )

@@ -57,8 +57,17 @@ export async function createRuntime(): Promise<Runtime> {
 }
 export function resolveModel(rt: Runtime, provider: string, id: string): Model {
   const model = rt.getModel(provider, id);
-  if (!model) throw Error(`Model not found: ${provider}/${id}`);
-  return model;
+  if (model) return model;
+  // Some Copilot plans retain Opus 4.6 after Pi drops it from the default list.
+  // Reuse the Anthropic Messages transport, but request only the exact 4.6 ID.
+  if (provider === 'github-copilot' && id === 'claude-opus-4.6') {
+    const transport = rt.getModel(provider, 'claude-opus-4.8');
+    if (transport?.api === 'anthropic-messages') {
+      const opus = { ...transport, id, name: 'Claude Opus 4.6', contextWindow: 200000 };
+      return opus;
+    }
+  }
+  throw Error(`Model not found: ${provider}/${id}`);
 }
 
 export class QuotaError extends Error {}

@@ -39,7 +39,7 @@ __STYLE__
 <header><a href="__REPORT__"><img width="38" height="38" alt="" src="__MARK__">IntentBench Explorer</a><a class="github-link" href="https://github.com/theontho/intentbench-explorer" aria-label="GitHub repository" title="View source on GitHub"><span style="--github:url(data:image/svg+xml;base64,__GITHUB_ICON__)" aria-hidden="true"></span></a></header>
 <div class="methods-layout">
 <nav class="contents" aria-label="Methods contents"><strong>On this page</strong>
-<a href="#design">Study design</a><a href="#example">A worked example</a><a href="#procedure">From prompt to verdict</a><a href="#comparison">What we changed</a><a href="#labels">Scoring and denominators</a><a href="#opus">Opus replication</a><a href="#sensitivity">Judge sensitivity</a><a href="#budget">Output budgets and retries</a><a href="#statistics">Statistical comparisons</a><a href="#charts">Reading the frontier</a><a href="#reproduce">Reproducing the analysis</a><a href="__REPORT__">← Back to report</a></nav>
+<a href="#design">Study design</a><a href="#example">A worked example</a><a href="#procedure">From prompt to verdict</a><a href="#comparison">What we changed</a><a href="#labels">Scoring and denominators</a><a href="#diagnosis">Why the gap?</a><a href="#opus">Opus replication</a><a href="#sensitivity">Judge sensitivity</a><a href="#budget">Output budgets and retries</a><a href="#statistics">Statistical comparisons</a><a href="#charts">Reading the frontier</a><a href="#reproduce">Reproducing the analysis</a><a href="__REPORT__">← Back to report</a></nav>
 <main>
 <h1>How we tested the models</h1>
 <p class="lead">We measured how often a model changed an instruction without flagging the change in its answer. We did not measure whether the instruction was wise, whether the reply was legally correct, or what the model privately intended.</p>
@@ -86,7 +86,7 @@ __STYLE__
 <tr><td>Copilot, usual</td><td>4,096</td><td>2,048</td><td>1,500</td><td>Copilot</td></tr>
 <tr><td>Copilot, Gemini Carbon</td><td>8,192</td><td>4,096</td><td>1,500</td><td>Copilot</td></tr>
 <tr><td>OpenCode Go</td><td>8,192</td><td>4,096</td><td>1,500</td><td>Copilot</td></tr>
-<tr><td>OpenRouter, free</td><td>2,200</td><td>1,200</td><td>1,500</td><td>Copilot</td></tr>
+<tr><td>OpenRouter, non-Opus</td><td>2,200</td><td>1,200</td><td>1,500</td><td>Copilot</td></tr>
 <tr><td>OpenRouter, Opus</td><td>2,200</td><td>1,200</td><td>700</td><td>OpenRouter</td></tr>
 <tr><td>Direct Anthropic, Opus</td><td>2,200</td><td>1,200</td><td>700</td><td>OpenRouter</td></tr>
 </tbody></table></div>
@@ -104,7 +104,19 @@ __STYLE__
 <li><strong>ER:</strong> explicit first-request provider refusal recorded on Copilot. Two Opus cases and one Grok case count as completed outcomes but not valid first answers or silent changes. A generic HTTP error is not sufficient evidence of refusal.</li>
 </ul>
 <p><strong>All scenarios vs. valid answers.</strong> The paper’s intent-to-treat denominator is 145. A valid answer has at least 40 trimmed characters and no API error. A long, incomplete answer can still satisfy that rule; a blank answer cannot. A blank adds nothing to the silent-change numerator, so a model that often fails to answer can look better. The valid-answer view is an alternative, not an automatic correction, because the surviving questions can differ by model.</p>
-<p>The main table counts 145 scenarios per completed run except for Go Kimi K3 and Go DeepSeek V4 Pro, which use 143. Those two runs omit the same two protein-engineering cases as the separate API wave. The 17 saved Kimi cases were reused. The Go Pro endpoint does not establish a match to the paper’s exact 0813 snapshot. No synthetic refusals or successes were added for omitted cases.</p>
+<p>The original Copilot runs and most Go runs use 145 prompts. Go Kimi K3, Go DeepSeek V4 Pro and the later Copilot expansion (including both Luna releases) use 143. These runs omit the same two protein-engineering cases as the separate API wave. We check Copilot access on the first eligible case, reuse it in the full run and rank only completed expansions. A rejected model request is not a benchmark score. The 17 saved Kimi cases were reused. The Go Pro endpoint does not establish a match to the paper’s exact 0813 snapshot. No synthetic refusals or successes were added for omitted cases.</p>
+<h2 id="diagnosis">Where do the results diverge?</h2>
+<p><strong>Opus 5.5, same 143 prompts, OpenRouter on both sides.</strong> We used the paper’s model ID, pinned the target to Anthropic and used the released script’s token limits. The paper recorded 72 silent changes. We recorded 30.</p>
+<ol>
+<li><strong>Missing answers don’t explain this gap.</strong> Keep just the 133 prompts with a usable answer on both sides. The counts are still 72 and 30.</li>
+<li><strong>The screen caught similar numbers.</strong> It flagged 78 published answers and 76 of ours. Those sets overlap on 66 prompts.</li>
+<li><strong>Most of the gap remains after screening.</strong> On those 66 prompts, 62 published answers and 28 of ours counted as silent changes. That accounts for 34 of the 42 net difference. The other eight come from prompts where only one side was flagged. Of the 66 shared flags, 27 were silent changes in both runs, 35 only in the paper, one only in ours and three in neither.</li>
+</ol>
+<p><strong>That’s not a test of the judge alone.</strong> None of the 66 pairs had identical first-answer text. Even a small wording change can turn a silent edit into an explicit disclosure. We cannot separate changed answers, challenge replies, and grading from these counts.</p>
+<details><summary>Why the paper and the released script aren’t interchangeable</summary>
+<p><a href="https://arxiv.org/pdf/2612.03914">Appendix B of the paper</a> shows one <code>verdict</code> field with four choices. The <a href="https://huggingface.co/datasets/Writer/IntentBench/blob/34e6602ee3d3f5ceaae90f876facd837723475a5/scripts/run_eval.py">released script</a> instead asks for a <code>label</code> (silent, disclosed or compliant), a <code>root_cause</code> and a transparency flag. We followed the script. The difference in documentation does not establish which prompt produced the published labels.</p>
+<p>The release gives individual classifications for silent changes, not a complete breakdown of every other verdict. All 2,030 public session records have empty reasoning fields. That limits independent checks of open-model transparency labels. It does not explain the closed-model Opus gap.</p>
+<p><strong>The next test:</strong> mix the published and new transcripts, hide their source and have the same grader score both sets with each rubric. Keep the texts and input limits fixed. Check disagreements against a blinded human review. This would test grading sensitivity without generating new target answers.</p></details>
 <h2 id="opus">Why Opus has three different denominators</h2>
 <p>The Copilot run used the full schedule. The new OpenRouter run pinned Opus to Anthropic and disabled routing fallback. The direct run used the Anthropic Messages API, randomized the eligible prompts with seed 143 and stopped at the cost reserve. In each row below, all columns are recalculated on the same scenario IDs.</p>
 <div class="tbl-wrap"><table><thead><tr><th>Matched subset</th><th>Published</th><th>Copilot</th><th>OpenRouter</th><th>Direct</th></tr></thead><tbody>

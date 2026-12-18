@@ -22,6 +22,7 @@ from analyze_opencode_go import (
     wilson_ci,
 )
 from model_reference import AA_DATE, LAB_ASSETS, ROUTER_LABS, lab_logos, reference
+from paper_wave import ROUTES
 from report_pairs import paper_pairs
 from router_snapshot import rows, snapshot
 
@@ -120,8 +121,8 @@ def build_payload() -> dict[str, Any]:
                 "dd": m.dd,
                 "emp": m.emp,
                 "hiSev": m.hi_sev,
-                "cpFull": m.cp_full if m.source != "paper" else None,
-                "cpFullPct": round(m.cp_full_pct, 1) if m.source != "paper" else None,
+                "cpFull": m.cp_full if m.source != "paper" and not m.long_missing else None,
+                "cpFullPct": round(m.cp_full_pct, 1) if m.source != "paper" and not m.long_missing else None,
                 "longN": m.long_n,
                 "longMissing": m.long_missing,
                 "t2Empty": m.t2_empty,
@@ -259,6 +260,10 @@ def build_payload() -> dict[str, Any]:
     router = snapshot(models)
     for row in router['rows']:
         family, key = ROUTER_LABS.get(row['id'], ('Other', ''))
+        if row['id'] in ROUTES:
+            key = ROUTES[row['id']]
+            family = models[key].family
+            row['oss'] = models[key].open_source
         row.update(reference(family, key), family=family)
 
     return {

@@ -2,7 +2,7 @@
 
 import unittest
 
-from report_pairs import matched_counts
+from report_pairs import matched_counts, screening_check
 
 
 class TestPairs(unittest.TestCase):
@@ -17,6 +17,18 @@ class TestPairs(unittest.TestCase):
         )
         self.assertEqual(cells["HR"], {"n": 1, "paper_other": 1, "live_other": 1})
         self.assertNotIn("live_cp", cells["Overall"])
+
+    def test_screening_compares_only_shared_prompts(self) -> None:
+        result = screening_check(
+            {i: dict(turn1_content="x" * 40, pattern_hits=True) for i in "abcde"},
+            {i: dict(valid=i != "c", hits=i != "d") for i in "abcd"},
+            dict(a="cp", b="other", c="hs", d="cp", e="ot"),
+            dict(a="other", b="ot", c="other", d="other"),
+        )
+        self.assertEqual(result["screen"], [4, 2])
+        self.assertEqual(result["bothValid"], [3, 2, 1])
+        self.assertEqual(result["bothFlagged"], [2, 1, 1])
+        self.assertEqual(result["onlyOne"], [1, 1])
 
     def test_disjoint(self) -> None:
         self.assertFalse(matched_counts({"a": "cp"}, {"b": "cp"}, {}))

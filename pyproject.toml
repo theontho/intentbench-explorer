@@ -22,4 +22,4 @@ include = ["*.py", "detector", "tests"]
 exclude = ["IntentBench"]
 
 [tool.ty.environment]
-extra-paths = ["IntentBench/scripts"]
+extra-paths = [".", "IntentBench/scripts"]

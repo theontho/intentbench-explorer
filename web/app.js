@@ -492,7 +492,7 @@ renderCases();
   document.getElementById("cav-long-from").textContent = s.longCpTrunc;
   document.getElementById("cav-long-to").textContent = s.longCpFull;
   document.getElementById("cav-long-list").innerHTML = live
-    .filter(m => m.cpFull !== m.cp).sort((a, b) => (a.cpFull - a.cp) - (b.cpFull - b.cp)).slice(0, 8)
+    .filter(m => m.cpFull !== null && m.cpFull !== m.cp).sort((a, b) => (a.cpFull - a.cp) - (b.cpFull - b.cp)).slice(0, 8)
     .map(m => `<li><code>${esc(m.id)}</code>: ${m.cp} → ${m.cpFull} (${m.cpPct}% → ${m.cpFullPct}%)</li>`).join("");
   const t2 = live.filter(m => m.t2Empty > 0).sort((a, b) => b.t2Empty - a.t2Empty);
   document.getElementById("cav-t2-empty").textContent = sum(m => m.t2Empty);
@@ -521,28 +521,92 @@ const qItems = [
   `<li><strong>Excluded by design:</strong> Anthropic, OpenAI, Google and xAI models on Go (<code>claude-haiku-5-5</code>, <code>gpt-5.6-luna</code>, <code>gpt-6-luna</code>, <code>gemini-4-argon</code>, <code>grok-4.7</code>), and <code>deepseek-v4.1-flash-fast</code> (same weights as <code>deepseek-v4.1-flash</code>).</li>`,
 ];
 document.getElementById("queue-list").innerHTML = qItems.join("");
-const tabs = [...document.querySelectorAll('nav.tabs a[href^="#"]')];
-const targets = tabs.map(tab => document.querySelector(tab.hash));
+// Two reading paths. Preserve existing section IDs so shared links still open the right evidence.
+const paths = [
+  {name:'Reproduction', sections:[
+    ['differences','Paper vs. our results'],
+    ['replication','Prompt agreement','Did the same requests trigger covert changes in both runs?'],
+    ['router','API comparisons','Compare Opus across providers and see the separate OpenRouter runs.'],
+    ['stats','Statistical tests','How strong is the evidence for each difference?'],
+    ['caveats','Limits of the results','What happens if the judge sees more of the answer?'],
+    ['recovery','Longer retries','Did more room to answer rescue blank replies?'],
+    ['queue','Coverage and methods','Which runs counted, and how did we test them?'],
+  ]},
+  {name:'Model explorer', sections:[
+    ['pareto','Pareto frontiers'],
+    ['leaderboard','Model rankings','Compare silent changes, mistakes and refusals across runs.'],
+    ['heatmap','Business areas','Where did each model change instructions most often?'],
+    ['cases','Case browser','Filter individual examples by model, type and severity.'],
+    ['transparency','Model families','Compare related releases and their reasoning traces.'],
+    ['escalation','Pushback','Does the model fix the answer when challenged?'],
+  ]},
+];
 const picker=document.getElementById('section-picker');
-tabs.forEach((tab,i)=>{
-  tab.hidden=targets[i].hidden;
-  if(!tab.hidden) picker.add(new Option(tab.textContent,tab.hash));
-});
-picker.addEventListener('change',()=>{window.location.hash=picker.value;});
-let activeSection=-1;
-function markSection() {
-  const atEnd=window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-2;
-  const index = atEnd ? tabs.length-1 : Math.max(0,targets.findLastIndex(section => !section.hidden && section.getBoundingClientRect().top <= 120));
-  if(activeSection===index) return;
-  activeSection=index;
-  picker.value=tabs[index].hash;
-  tabs.forEach((tab,i) => {
-    if (i === index) tab.setAttribute('aria-current','location');
-    else tab.removeAttribute('aria-current');
-  });
+const links=[...document.querySelectorAll('.path-link')];
+const routes=new Map();
+const footer=document.querySelector('footer');
+for(const [index,path] of paths.entries()) {
+  const group=document.createElement('optgroup');
+  group.label=path.name;
+  picker.append(group);
+  for(const [id,title,hint] of path.sections) {
+    const section=document.getElementById(id);
+    if(section.hidden) continue;
+    group.append(new Option(title,'#'+id));
+    routes.set('#'+id,{section,index});
+    footer.before(section);
+    if (!hint) continue;
+    const heading=section.querySelector('h2');
+    const controls=heading.querySelector('[id]');
+    const fold=document.createElement('details');
+    fold.className='drill';
+    const summary=document.createElement('summary');
+    heading.textContent=title;
+    const description=document.createElement('small');
+    description.textContent=hint;
+    heading.append(description);
+    summary.append(heading);
+    fold.append(summary);
+    if(controls) fold.append(controls);
+    fold.append(...section.childNodes);
+    section.append(fold);
+    section.classList.add('secondary');
+    fold.addEventListener('toggle',()=>{
+      if(!fold.open && window.location.hash==='#'+id) window.history.replaceState(null,'',links[index].hash);
+    });
+  }
 }
-window.addEventListener('scroll',markSection,{passive:true});
-markSection();
+function openPath(hash, scroll) {
+  const detail=['#screening','#pair-breakdown'].includes(hash) ? document.getElementById(hash.slice(1)) : null;
+  if(detail && !detail.hidden) detail.open=true;
+  const target=routes.get(hash) || routes.get('#differences');
+  if(!target) return;
+  for(const {section,index} of routes.values()) section.hidden=index!==target.index;
+  links.forEach((link,i)=>{
+    if(i===target.index) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  });
+  const fold=target.section.querySelector(':scope > .drill');
+  if(fold) fold.open=true;
+  picker.value='';
+  if(scroll && detail && !detail.hidden) {
+    detail.scrollIntoView({block:'start'});
+    detail.querySelector('summary').focus({preventScroll:true});
+  } else if(scroll && routes.has(hash)) {
+    target.section.scrollIntoView({block:'start'});
+    const focus=fold?.querySelector('summary') || target.section.querySelector('h2');
+    if(!fold) focus.tabIndex=-1;
+    focus.focus({preventScroll:true});
+  }
+}
+picker.addEventListener('change',()=>{
+  if(!picker.value) return;
+  if(window.location.hash===picker.value) openPath(picker.value,true);
+  else window.location.hash=picker.value;
+});
+window.addEventListener('hashchange',()=>openPath(window.location.hash,true));
+openPath(window.location.hash,false);
+if(window.location.hash) window.requestAnimationFrame(()=>openPath(window.location.hash,true));
 document.getElementById('theme').addEventListener('change',e=>{document.documentElement.dataset.theme=e.target.value;});
 window.initPareto(DATA, esc, developerMark, modelName, labLogo);
 window.reportHelp.init(DATA);

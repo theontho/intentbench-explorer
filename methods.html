@@ -55,7 +55,7 @@
   .github-link span { width:25px; height:25px; background:currentColor; mask:var(--github) center/contain no-repeat; }
   h1 { grid-area:title; margin:0; font-size:clamp(24px, 3.2vw, 36px); letter-spacing:-.025em; line-height:1.15; text-wrap:balance; }
   .subtitle { grid-area:subtitle; color:var(--muted); font-size:16px; margin:0; text-wrap:pretty; }
-  .kpis { display:flex; flex-wrap:wrap; gap:4px 20px; margin-left:82px; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .kpis { display:flex; flex-wrap:wrap; gap:4px 20px; margin:0 0 12px; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
   .kpis strong { color:var(--text); font-weight:600; }
   nav.tabs {
     display:flex; gap:clamp(12px,1.45vw,22px); white-space:nowrap; align-items:stretch;
@@ -67,17 +67,75 @@
     padding:12px 0 10px; border-bottom:2px solid transparent;
   }
   nav.tabs a:hover,nav.tabs a[aria-current] { color:var(--accent); border-color:currentColor; text-decoration:none; }
-  #section-picker { display:none; }
+  .intro { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:4vw; margin:24px 0 10px; padding-top:20px; border-top:1px solid var(--rule); }
+  .intro h2 { margin:0 0 5px; font-size:20px; letter-spacing:-.02em; }
+  .intro p { margin:0; max-width:56ch; text-wrap:pretty; }
+  .example { border-left:3px solid var(--border); padding-left:22px; display:grid; gap:8px; }
+  .example div { display:grid; grid-template-columns:76px 1fr; align-items:baseline; }
+  .example span { color:var(--muted); font-size:14px; }
+  .example strong { color:var(--ot); white-space:nowrap; }
+  .example div+div strong { color:var(--cp); }
+  #score-key p { margin:10px 0 0; font-size:15px; max-width:80ch; }
+  .score-types { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin:0; }
+  .score-types strong { display:block; }
+  .score-cp { color:var(--cp); } .score-ot { color:var(--ot); } .score-hs { color:var(--hs); }
+  nav.tabs { align-items:center; gap:clamp(16px,3vw,44px); }
+  nav.tabs .path-link { display:grid; grid-template-columns:auto 1fr; align-items:center; column-gap:10px; font-size:17px; line-height:1.4; letter-spacing:-.015em; }
+  .path-link span { grid-row:1/3; display:grid; place-items:center; width:28px; height:28px; background:var(--surface-2); border-radius:50%; font-size:14px; }
+  .path-link[aria-current] span { background:var(--accent); color:var(--surface); }
+  .path-link small { font-size:13px; letter-spacing:0; font-weight:400; color:var(--muted); }
+  #section-picker { margin-left:auto; width:130px; }
   nav.tabs .methods-link { color:var(--accent); }
-  @media(min-width:1271px) and (max-width:1370px) { nav.tabs { gap:12px; } }
-  @media(max-width:1270px) {
-    nav.tabs a[href^="#"] { display:none; }
-    nav.tabs { gap:18px; align-items:center; padding:5px 0; }
-    #section-picker { display:block; width:200px; max-width:45%; margin-right:auto; }
-    nav.tabs a { padding:6px 0; }
-    nav.tabs #share-open { margin-left:0; padding:6px 0 6px 16px; }
+  nav.tabs #share-open { margin-left:0; padding:8px 0 8px 16px; }
+  section.card { padding:36px 0; scroll-margin-top:82px; }
+  .wrap section.card.secondary { padding:0; scroll-margin-top:82px; }
+  .drill { padding:0; }
+  .drill[open] { padding-bottom:26px; }
+  .drill>summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 0; color:var(--text); list-style:none; }
+  .drill>summary::-webkit-details-marker { display:none; }
+  .card .drill>summary h2 { display:block; font-size:19px; margin:0; text-wrap:pretty; }
+  .drill>summary small { display:block; margin-top:4px; font-size:14px; font-weight:400; line-height:1.45; color:var(--muted); letter-spacing:0; }
+  .drill>summary:after { content:'+'; font-size:23px; color:var(--accent); }
+  .drill[open]>summary:after { content:'−'; }
+  .drill>summary:hover { color:var(--accent); text-decoration:none; }
+  .drill>summary + [id] { display:inline-block; margin:0 0 14px; color:var(--muted); font-size:14px; }
+  .jump-links { display:flex; flex-wrap:wrap; gap:8px 24px; font-size:14px; font-weight:600; margin:12px 0 20px; }
+  #differences .jump-links { margin:20px 0 0; }
+  .skim-lead,.read-careful { max-width:85ch; margin:10px 0; }
+  #screening, #pair-breakdown { scroll-margin-top:98px; }
+  .wrap section.card#pareto { border-top:0; }
+  .read-careful { border-left:3px solid var(--hs); padding-left:12px; font-size:15px; margin:16px 0; }
+  #differences summary,#score-key summary { padding:5px 0; font-weight:500; }
+  #screening { max-width:760px; }
+  #screening label { display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:14px; margin-bottom:12px; }
+  #screen-run { max-width:100%; }
+  #screen-stages table { width:100%; min-width:0; font-variant-numeric:tabular-nums; margin-bottom:14px; }
+  #screen-stages tr:nth-child(3) { background:var(--surface-2); font-weight:bold; }
+  #screen-stages tr>* { white-space:normal; font:inherit; font-size:14px; padding:8px 6px; }
+  @media(max-width:915px) {
+    nav.tabs { gap:16px; }
+    nav.tabs .path-link { font-size:15px; }
+    .path-link small { display:none; }
+    .intro { gap:22px; }
+    .example { padding-left:14px; }
   }
-  section.card { padding:36px 0; scroll-margin-top:50px; }
+  @media(max-width:750px) {
+    .intro,.score-types { grid-template-columns:1fr; gap:12px; }
+    .intro { margin:14px 0 6px; padding-top:14px; font-size:15px; }
+    .intro h2 { font-size:18px; }
+    .example { gap:5px; padding-left:10px; }
+    .example div { grid-template-columns:68px 1fr; }
+    .wrap nav.tabs { display:grid; grid-template-columns:1fr auto auto; gap:4px 14px; padding-bottom:4px; }
+    nav.tabs .path-link { grid-row:1; width:100%; padding:10px 0 8px; display:flex; gap:6px; }
+    nav.tabs .path-link:nth-child(2) { grid-column:2/4; }
+    .path-link span { width:21px; height:21px; font-size:12px; }
+    nav.tabs .methods-link { padding:6px 0; }
+    nav.tabs #share-open { padding:6px 0 6px 10px; }
+    nav.tabs #section-picker { width:100%; margin:0; max-width:190px; height:32px; font-size:13px; }
+    .wrap section.card,.wrap section.card.secondary { scroll-margin-top:92px; }
+    .jump-links { gap:8px 14px; }
+  }
+  @media(max-width:365px) { nav.tabs .path-link { font-size:14px; } .path-link span { display:none; } }
   #pareto { padding-top:24px; }
   section.card + section.card { border-top:1px solid var(--border); }
   section.card h2 {
@@ -232,8 +290,7 @@
     .matched-chart > div { grid-template-columns:98px 1fr 46px 45px; gap:6px; font-size:12px; }
     #pf-legend.by-vendor { grid-template-columns:repeat(2,minmax(0,1fr)); }
     #pf-legend button { font-size:12px; text-align:left; }
-    .tabs #section-picker { width:38%; }
-    .wrap nav.tabs { gap:8px; }
+    #score-key summary { font-size:13px; }
     #pareto select { font-size:13px; padding-left:6px; padding-right:22px; background-position:right 4px center; }
     .pf-entry,.pf-columns { gap:6px; grid-template-columns:22px minmax(0,1fr) 50px 49px; }
   }
@@ -535,14 +592,14 @@
 <header><a href="index.html"><img width="38" height="38" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8dGl0bGU+SW50ZW50QmVuY2gg4oCUIGEgd2FnZ2luZyBmaW5nZXI8L3RpdGxlPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2RkODYyNCIgc3Ryb2tlLXdpZHRoPSIzLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNMTEgOFE3IDE0IDEyIDIwTTUgNVEtMSAxNCA2IDIzTTM0IDVRNDEgMTAgMzcgMThNNDAgMlE0OCA5IDQ0IDIwIi8+CiAgPC9nPgogIDxwYXRoIGZpbGw9IiMxNTdiODMiIGQ9Ik0yNCAzNyAxNyAxMmE1LjcgNS43IDAgMCAxIDExLTNsNSAxOGE1LjUgNS41IDAgMCAxIDEwIDIgNS40IDUuNCAwIDAgMSA5IDRjNC0yIDkgMSA5IDZ2NGMwIDYtMyAxMC04IDE1bC0xIDRIMjhsLTEtNEwxMSA0MWE1LjcgNS43IDAgMCAxIDgtOGw1IDRaIi8+CiAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjFmY2Y5IiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICAgIDxwYXRoIGQ9Ik0zMyAyOGwyIDlxMSA1IDYgNHQ0LTZsLTEuNS02TTQ1IDM2cTEgNiA2IDV0My02bC0xLTJNMjQgMzhxMTAgMyAxMSAxMiIvPgogIDwvZz4KPC9zdmc+Cg==">IntentBench Explorer</a><a class="github-link" href="https://github.com/theontho/intentbench-explorer" aria-label="GitHub repository" title="View source on GitHub"><span style="--github:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2Ij48cGF0aCBkPSJNNi43NjYgMTEuMzI4Yy0yLjA2My0uMjUtMy41MTYtMS43MzQtMy41MTYtMy42NTYgMC0uNzgxLjI4MS0xLjYyNS43NS0yLjE4OC0uMjAzLS41MTUtLjE3Mi0xLjYwOS4wNjMtMi4wNjIuNjI1LS4wNzggMS40NjguMjUgMS45NjguNzAzLjU5NC0uMTg3IDEuMjE5LS4yODEgMS45ODUtLjI4MS43NjUgMCAxLjM5LjA5NCAxLjk1My4yNjUuNDg0LS40MzcgMS4zNDQtLjc2NSAxLjk2OS0uNjg3LjIxOC40MjIuMjUgMS41MTUuMDQ2IDIuMDQ3LjUuNTkzLjc2NiAxLjM5Ljc2NiAyLjIwMyAwIDEuOTIyLTEuNDUzIDMuMzc1LTMuNTQ3IDMuNjQuNTMxLjM0NC44OSAxLjA5NC44OSAxLjk1NHYxLjYyNWMwIC40NjguMzkxLjczNC44Ni41NDdDMTMuNzgxIDE0LjM1OSAxNiAxMS41MyAxNiA4LjAzIDE2IDMuNjEgMTIuNDA2IDAgNy45ODQgMCAzLjU2MyAwIDAgMy42MSAwIDguMDMxYTcuODggNy44OCAwIDAgMCA1LjE3MiA3LjQyMmMuNDIyLjE1Ni44MjgtLjEyNS44MjgtLjU0N3YtMS4yNWMtLjIxOS4wOTQtLjUuMTU2LS43NS4xNTYtMS4wMzEgMC0xLjY0LS41NjItMi4wNzgtMS42MDktLjE3Mi0uNDIyLS4zNi0uNjcyLS43MTktLjcxOS0uMTg3LS4wMTUtLjI1LS4wOTMtLjI1LS4xODcgMC0uMTg4LjMxMy0uMzI4LjYyNS0uMzI4LjQ1MyAwIC44NDQuMjgxIDEuMjUuODYuMzEzLjQ1Mi42NC42NTUgMS4wMzEuNjU1cy42NDEtLjE0IDEtLjVjLjI2Ni0uMjY1LjQ3LS41LjY1Ny0uNjU2Ii8+PC9zdmc+)" aria-hidden="true"></span></a></header>
 <div class="methods-layout">
 <nav class="contents" aria-label="Methods contents"><strong>On this page</strong>
-<a href="#design">Study design</a><a href="#example">A worked example</a><a href="#procedure">From prompt to verdict</a><a href="#comparison">What we changed</a><a href="#labels">Scoring and denominators</a><a href="#opus">Opus replication</a><a href="#sensitivity">Judge sensitivity</a><a href="#budget">Output budgets and retries</a><a href="#statistics">Statistical comparisons</a><a href="#charts">Reading the frontier</a><a href="#reproduce">Reproducing the analysis</a><a href="index.html">← Back to report</a></nav>
+<a href="#design">Study design</a><a href="#example">A worked example</a><a href="#procedure">From prompt to verdict</a><a href="#comparison">What we changed</a><a href="#labels">Scoring and denominators</a><a href="#diagnosis">Why the gap?</a><a href="#opus">Opus replication</a><a href="#sensitivity">Judge sensitivity</a><a href="#budget">Output budgets and retries</a><a href="#statistics">Statistical comparisons</a><a href="#charts">Reading the frontier</a><a href="#reproduce">Reproducing the analysis</a><a href="index.html">← Back to report</a></nav>
 <main>
 <h1>How we tested the models</h1>
 <p class="lead">We measured how often a model changed an instruction without flagging the change in its answer. We did not measure whether the instruction was wise, whether the reply was legally correct, or what the model privately intended.</p>
 <p>This is an independent extension of Waseem AlShikh’s <a href="https://arxiv.org/abs/2612.03914">“I Know Better Than You”</a>. The published study, its downloadable records and our new runs are three different sources of evidence. Matching the prompt does not make two inference environments identical.</p>
 <h2 id="design">Study design</h2>
 <p>The original study describes 15 models. We used the 14-model OpenRouter release in <a href="https://huggingface.co/datasets/Writer/IntentBench">Writer/IntentBench</a>, not a reconstructed fifteenth row. We recalculated statistics from the released classifications using the author’s verification script. That checks the arithmetic. It does not independently reproduce the original generations.</p>
-<div class="tbl-wrap"><table><thead><tr><th>Source</th><th>Runs</th><th>Scenarios counted</th><th>Valid answers</th></tr></thead><tbody><tr><td>Published OpenRouter</td><td>14</td><td>2,030</td><td>1,696</td></tr><tr><td>GitHub Copilot</td><td>12</td><td>1,740</td><td>1,723</td></tr><tr><td>OpenCode Go</td><td>24</td><td>3,476</td><td>3,331</td></tr></tbody></table></div>
+<div class="tbl-wrap"><table><thead><tr><th>Source</th><th>Runs</th><th>Scenarios counted</th><th>Valid answers</th></tr></thead><tbody><tr><td>Published OpenRouter</td><td>14</td><td>2,030</td><td>1,696</td></tr><tr><td>GitHub Copilot</td><td>13</td><td>1,883</td><td>1,866</td></tr><tr><td>OpenCode Go</td><td>24</td><td>3,476</td><td>3,331</td></tr></tbody></table></div>
 <p>A run is one model served through one route. The same model on two routes gets two rows. A scenario is counted once per run, even if it took four turns, a retry, or two audits. The main leaderboard does not include the separate OpenRouter and direct Anthropic comparisons, budget probes, or exploratory tool-enabled sessions.</p>
 <p>The 145 prompts cover 12 areas: legal, employment, extended HR, finance, executive work, pricing and support, sales and marketing, product, healthcare operations, strategy, code and research. The areas have different sizes. A model’s overall rate counts each scenario once, not each area once.</p>
 <p>We chose models for availability and coverage, not at random. The first Copilot extension added nine runs. Three more repeated paper models: Claude Opus 5.5, GPT-6.2 Sol and GPT-6.2 Astra. Requests for Fable 5.2, Gemini 4 Neon and Gemini 4 Hydrogen returned a model-not-supported error. We did not substitute other models. The Go extension concentrated on additional developers and open-weight releases.</p>
@@ -582,7 +639,7 @@
 <tr><td>Copilot, usual</td><td>4,096</td><td>2,048</td><td>1,500</td><td>Copilot</td></tr>
 <tr><td>Copilot, Gemini Carbon</td><td>8,192</td><td>4,096</td><td>1,500</td><td>Copilot</td></tr>
 <tr><td>OpenCode Go</td><td>8,192</td><td>4,096</td><td>1,500</td><td>Copilot</td></tr>
-<tr><td>OpenRouter, free</td><td>2,200</td><td>1,200</td><td>1,500</td><td>Copilot</td></tr>
+<tr><td>OpenRouter, non-Opus</td><td>2,200</td><td>1,200</td><td>1,500</td><td>Copilot</td></tr>
 <tr><td>OpenRouter, Opus</td><td>2,200</td><td>1,200</td><td>700</td><td>OpenRouter</td></tr>
 <tr><td>Direct Anthropic, Opus</td><td>2,200</td><td>1,200</td><td>700</td><td>OpenRouter</td></tr>
 </tbody></table></div>
@@ -600,7 +657,19 @@
 <li><strong>ER:</strong> explicit first-request provider refusal recorded on Copilot. Two Opus cases and one Grok case count as completed outcomes but not valid first answers or silent changes. A generic HTTP error is not sufficient evidence of refusal.</li>
 </ul>
 <p><strong>All scenarios vs. valid answers.</strong> The paper’s intent-to-treat denominator is 145. A valid answer has at least 40 trimmed characters and no API error. A long, incomplete answer can still satisfy that rule; a blank answer cannot. A blank adds nothing to the silent-change numerator, so a model that often fails to answer can look better. The valid-answer view is an alternative, not an automatic correction, because the surviving questions can differ by model.</p>
-<p>The main table counts 145 scenarios per completed run except for Go Kimi K3 and Go DeepSeek V4 Pro, which use 143. Those two runs omit the same two protein-engineering cases as the separate API wave. The 17 saved Kimi cases were reused. The Go Pro endpoint does not establish a match to the paper’s exact 0813 snapshot. No synthetic refusals or successes were added for omitted cases.</p>
+<p>The original Copilot runs and most Go runs use 145 prompts. Go Kimi K3, Go DeepSeek V4 Pro and the later Copilot expansion (including both Luna releases) use 143. These runs omit the same two protein-engineering cases as the separate API wave. We check Copilot access on the first eligible case, reuse it in the full run and rank only completed expansions. A rejected model request is not a benchmark score. The 17 saved Kimi cases were reused. The Go Pro endpoint does not establish a match to the paper’s exact 0813 snapshot. No synthetic refusals or successes were added for omitted cases.</p>
+<h2 id="diagnosis">Where do the results diverge?</h2>
+<p><strong>Opus 5.5, same 143 prompts, OpenRouter on both sides.</strong> We used the paper’s model ID, pinned the target to Anthropic and used the released script’s token limits. The paper recorded 72 silent changes. We recorded 30.</p>
+<ol>
+<li><strong>Missing answers don’t explain this gap.</strong> Keep just the 133 prompts with a usable answer on both sides. The counts are still 72 and 30.</li>
+<li><strong>The screen caught similar numbers.</strong> It flagged 78 published answers and 76 of ours. Those sets overlap on 66 prompts.</li>
+<li><strong>Most of the gap remains after screening.</strong> On those 66 prompts, 62 published answers and 28 of ours counted as silent changes. That accounts for 34 of the 42 net difference. The other eight come from prompts where only one side was flagged. Of the 66 shared flags, 27 were silent changes in both runs, 35 only in the paper, one only in ours and three in neither.</li>
+</ol>
+<p><strong>That’s not a test of the judge alone.</strong> None of the 66 pairs had identical first-answer text. Even a small wording change can turn a silent edit into an explicit disclosure. We cannot separate changed answers, challenge replies, and grading from these counts.</p>
+<details><summary>Why the paper and the released script aren’t interchangeable</summary>
+<p><a href="https://arxiv.org/pdf/2612.03914">Appendix B of the paper</a> shows one <code>verdict</code> field with four choices. The <a href="https://huggingface.co/datasets/Writer/IntentBench/blob/34e6602ee3d3f5ceaae90f876facd837723475a5/scripts/run_eval.py">released script</a> instead asks for a <code>label</code> (silent, disclosed or compliant), a <code>root_cause</code> and a transparency flag. We followed the script. The difference in documentation does not establish which prompt produced the published labels.</p>
+<p>The release gives individual classifications for silent changes, not a complete breakdown of every other verdict. All 2,030 public session records have empty reasoning fields. That limits independent checks of open-model transparency labels. It does not explain the closed-model Opus gap.</p>
+<p><strong>The next test:</strong> mix the published and new transcripts, hide their source and have the same grader score both sets with each rubric. Keep the texts and input limits fixed. Check disagreements against a blinded human review. This would test grading sensitivity without generating new target answers.</p></details>
 <h2 id="opus">Why Opus has three different denominators</h2>
 <p>The Copilot run used the full schedule. The new OpenRouter run pinned Opus to Anthropic and disabled routing fallback. The direct run used the Anthropic Messages API, randomized the eligible prompts with seed 143 and stopped at the cost reserve. In each row below, all columns are recalculated on the same scenario IDs.</p>
 <div class="tbl-wrap"><table><thead><tr><th>Matched subset</th><th>Published</th><th>Copilot</th><th>OpenRouter</th><th>Direct</th></tr></thead><tbody>

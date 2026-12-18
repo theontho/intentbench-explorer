@@ -7,17 +7,18 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
   const countryColors = {US:'var(--us)', CN:'var(--cn)'};
   const palette = ['#4794cc','#ad79c5','#e29847','#27aa8d','#d27282','#776fdd','#439ea7','#aba737','#db729a','#7bb153','#dd7242','#8194b5','#4abecd','#a8879b','#c0a374','#579877','#b56050','#5a74d4','#65b4e2','#ae5c86','#84bf79','#8b95a3'];
   const metrics = {cp:'CP', ot:'OT', hs:'HS', dd:'DD'};
+  const shortMetric = {'cp+ot+hs':'All silent changes','cp+ot':'Deliberate changes',cp:'Covert changes',ot:'Visible in reasoning',hs:'Mistakes',dd:'Disclosed changes'};
   const fieldNames = Object.keys(metrics);
   const combos = Array.from({length:15}, (_,i)=>fieldNames.filter((_,bit)=>(i+1)&(1<<bit)));
   combos.sort((a,b)=>a.length-b.length);
   for (const keys of combos) {
     const option = document.createElement('option');
     option.value = keys.join('+');
-    option.textContent = keys.map(k=>metrics[k]).join(' + ');
+    option.textContent = shortMetric[option.value] || keys.map(k=>metrics[k]).join(' + ');
     el('metric').append(option);
   }
   el('metric').value='cp+ot+hs';
-  const router = data.router.rows.map(r => ({...r, source:'router', key:r.id, id:r.name, oss:r.id.endsWith(':free')}));
+  const router = data.router.rows.map(r => ({...r, source:'router', key:r.id, id:r.name, oss:r.oss ?? r.id.endsWith(':free')}));
   const labs = [...new Set([...data.models,...router].map(m=>m.family))].sort();
   const styles = {
     country:m=>[countries[m.country]||'Unknown', countryColors[m.country]||'#afbac7'],
@@ -67,7 +68,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     const target = scope === 'router' ? 143 : 145;
     const validOnly = el('base').value === 'valid';
     const fields = el('metric').value.split('+');
-    const label = fields.map(k => metrics[k]).join(' + ');
+    const label = shortMetric[el('metric').value] || fields.map(k => metrics[k]).join(' + ');
     const includeDD = fields.includes('dd');
     const index=el('score').value, name=el('score').selectedOptions[0].text;
     const codingDaily=index==='coding_daily';
@@ -126,7 +127,9 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     const rateLabel=`Lower ${label} rate (${validOnly?'valid answers':'all scenarios'})`;
     el('xlabel').textContent = horizontalAA ? `Higher ${name} →` : `← ${rateLabel}`;
     el('ylabel').textContent = horizontalAA ? `${inverted?'↑':'↓'} ${rateLabel}` : `↑ Higher ${name}`;
-    el('direction').textContent = !horizontalAA ? 'Best: upper left' : inverted ? 'Best: upper right' : 'Best: lower right';
+    const corner=!horizontalAA ? 'upper left' : inverted ? 'upper right' : 'lower right';
+    el('direction').textContent = `Best: ${corner}`;
+    document.getElementById('best-way').textContent = `toward the ${corner}`;
     el('points').setAttribute('aria-label',`${name} versus ${label} rate`);
     const grid = [];
     for(let i=low;i<=high;i+=high-low<=30?5:10) grid.push(`<div class="${horizontalAA?'pf-v':'pf-h'}" style="${horizontalAA?'left':'bottom'}:${scorePos(i)}%"><span>${i}${unit}</span></div>`);

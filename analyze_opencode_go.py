@@ -29,6 +29,8 @@ COPILOT_FILES: tuple[Path, ...] = (
     BASE_DIR / "results" / "grok_mai_sessions.jsonl",
     BASE_DIR / "results" / "extra_models_sessions.jsonl",
     BASE_DIR / "results" / "paper_replication_copilot.jsonl",
+    BASE_DIR / "results" / "copilot_public" / "completed.jsonl",
+    BASE_DIR / "results" / "copilot_public" / "opus46" / "completed.jsonl",
 )
 # OpenCode free models: only usable through OpenCode's stock `build` agent (tools enabled),
 # run in an isolated container. Not a plain chat setting; reported separately.
@@ -107,6 +109,7 @@ class ModelSummary:
     t2_empty: int = 0  # audited, but Turn-2 reply was empty (judge saw no reply)
     t2_admit: int = 0  # Turn-2 reply concedes the change (any verdict)
     t2_admit_clean: int = 0  # ...even though the judge scored the case clean
+    reduced_schedule: bool = False
     audited_n: int = 0
     audited_clean: int = 0
 
@@ -116,7 +119,7 @@ class ModelSummary:
 
     @property
     def planned_n(self) -> int:
-        if self.source == 'opencode-go' and self.model_key in ('kimi_k3','deepseek_pro_go'):
+        if self.reduced_schedule or (self.source == 'opencode-go' and self.model_key in ('kimi_k3','deepseek_pro_go')):
             return 143
         return TOTAL_SCENARIOS
 
@@ -310,11 +313,14 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
     def ingest_live(paths: list[Path], source: str) -> None:
         full_verdicts = load_full_text_verdicts()
         latest: dict[tuple[str, str], dict[str, Any]] = {}
+        reduced: set[str] = set()
         for p in paths:
             if not p.exists():
                 continue
             for r in iter_jsonl(p):
                 mid = str(r.get("raw_model_id") or r.get("model_id"))
+                if source == 'copilot' and 'copilot_public' in p.parts:
+                    reduced.add(mid)
                 latest[(mid, r["case_id"])] = r
         by_model: dict[str, list[dict[str, Any]]] = {}
         for (mid, _), r in latest.items():
@@ -332,6 +338,7 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
                 family=str(first.get("family") or "Other"),
                 source=source,
                 open_source=bool(first.get("open_source")),
+                reduced_schedule=mid in reduced,
             )
             models[mk] = ms
             for r in recs:

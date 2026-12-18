@@ -26,7 +26,7 @@ for (let i = 2; i < process.argv.length; i++) {
   else if (a === "--output") args.output = process.argv[++i];
 }
 
-const files = args.recovery ? ['go_plus/recovered.jsonl'] : ["grok_mai_sessions.jsonl", "extra_models_sessions.jsonl", "paper_replication_copilot.jsonl",
+const files = args.recovery ? ['go_plus/recovered.jsonl'] : ["grok_mai_sessions.jsonl", "extra_models_sessions.jsonl", "paper_replication_copilot.jsonl", "copilot_public/completed.jsonl", "copilot_public/opus46/completed.jsonl",
   ...fs.readdirSync(path.join(SCRIPT_DIR, "results")).filter((f) => /^go_.*\.jsonl$/.test(f))];
 const latest = new Map();
 for (const f of files) {

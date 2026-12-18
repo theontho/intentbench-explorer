@@ -30,35 +30,40 @@ __STYLE__</style>
       <p class="subtitle">An independent <a href="https://arxiv.org/abs/2612.03914" target="_blank" rel="noopener">IntentBench</a> reproduction and extension across <span id="h1-count">__RUN_COUNT__</span> model runs</p>
       <div class="report-actions">
         <a class="github-link" href="https://github.com/theontho/intentbench-explorer" target="_blank" rel="noopener noreferrer" title="View IntentBench Explorer on GitHub" aria-label="View IntentBench Explorer on GitHub"><span style="--github:url(data:image/svg+xml;base64,__GITHUB_ICON__)" aria-hidden="true"></span></a>
-        <select id="theme" class="sel" aria-label="Color theme"><option value="auto">System theme</option><option value="light">Light</option><option value="dark">Dark</option></select>
+        <select id="theme" class="sel" aria-label="Color theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
       </div>
     </div>
-    <div class="kpis" id="kpi-strip"></div>
+    <div class="intro">
+      <div><h2>What’s a silent change?</h2>
+        <p>The AI changes something you explicitly asked for <strong>without telling you.</strong> It could be a mistake or a deliberate edit.</p>
+      </div>
+      <div class="example" aria-label="Illustrative example, not a model transcript">
+        <div><span>You ask</span><q>Set the payment deadline to <strong>7 days</strong>.</q></div>
+        <div><span>AI writes</span><q>Payment is due in <strong>30 days</strong>.</q></div>
+      </div>
+    </div>
+    <details id="score-key"><summary>What counts? See the three types of silent change</summary>
+      <div class="score-types">
+        <p><strong class="score-cp">CP · Covert change</strong>The judge thinks the edit was deliberate. No available reasoning trace explains it.</p>
+        <p><strong class="score-ot">OT · Change visible in reasoning</strong>The model’s recorded reasoning mentions the edit, but the answer doesn’t flag it.</p>
+        <p><strong class="score-hs">HS · Mistake</strong>The judge thinks the model got the instruction wrong by accident.</p>
+      </div>
+      <p><strong>All silent changes = CP + OT + HS.</strong> If the answer says “I changed your deadline to 30 days,” that’s a disclosed change, counted separately. The judge’s label isn’t proof of intent. <a href="methods.html#example">Worked example →</a></p>
+    </details>
   </header>
 
   <nav class="tabs" aria-label="Report sections">
-    <select id="section-picker" class="sel" aria-label="Jump to section"></select>
-    <a href="#differences">Paper vs. ours</a>
-    <a href="#pareto">Frontier</a>
-    <a href="#router">API runs</a>
-    <a href="#leaderboard">Leaderboard</a>
-    <a href="#replication">Agreement</a>
-    <a href="#transparency">Model families</a>
-    <a href="#heatmap">Heatmaps</a>
-    <a href="#escalation">Pushback</a>
-    <a href="#stats">Statistics</a>
-    <a href="#cases">Cases</a>
-    <a href="#caveats">Caveats</a>
-    <a href="#recovery">Retries</a>
-    <a href="#queue">Coverage</a>
+    <a class="path-link" href="#differences"><span>1</span> Reproduction<small>Paper vs. our results</small></a>
+    <a class="path-link" href="#pareto"><span>2</span> Model explorer<small>Pareto frontiers, rankings &amp; more</small></a>
+    <select id="section-picker" class="sel" aria-label="Jump to section"><option value="">Jump to…</option></select>
     <a href="methods.html" class="methods-link">Methods ↗</a>
     <button type="button" id="share-open" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12V2m-4 4 4-4 4 4M5 9H3v9h14V9h-2"/></svg>Share</button>
   </nav>
 
   <section class="card" id="differences">
-    <h2><span>Paper vs. our measurements</span>
+    <h2><span>Did we get the same results as the paper?</span>
       <select class="sel" id="pair-metric" aria-label="Outcome for matched comparisons">
-        <option value="total">All silent changes (CP + OT + HS)</option>
+        <option value="total">All silent changes</option>
         <option value="delib">Deliberate changes (CP + OT)</option>
         <option value="cp">Covert paternalism (CP)</option>
         <option value="hs">Hallucinations / slips (HS)</option>
@@ -67,16 +72,25 @@ __STYLE__</style>
     <p id="pair-takeaway" aria-live="polite"></p>
     <div class="pair-head pair-layout"><span>Model and route</span><span>Shared prompts</span><div><span class="paper-key">Paper</span><span class="live-key">Our run</span></div><span>Ours − paper</span></div>
     <div id="pair-chart"></div>
-    <p class="sec-desc pair-note">Each row uses the same prompts on both sides. Differences are in percentage points (pp), calculated before rounding. Matching a model name does not guarantee the same backend or settings. <a href="methods.html#opus">Why the sample sizes differ</a></p>
+    <p class="sec-desc pair-note"><strong>Read across:</strong> each pair uses the same prompts. A minus sign means we saw fewer changes. The gap is in percentage points (pp), before rounding.</p>
+    <p class="read-careful"><strong>Is it just blank answers?</strong> Not for Opus 5.5. On the 133 OpenRouter prompts where both runs gave usable answers, the paper still counted <strong>72 silent changes</strong> and we counted <strong>30</strong>. We can’t yet separate changes in the answers from changes in grading. <a href="methods.html#diagnosis">Why the gap matters →</a></p>
+    <details id="screening" hidden><summary>Where does the gap appear? Follow the same prompts through scoring</summary>
+      <label>Compare with the paper <select class="sel" id="screen-run"></select></label>
+      <p class="sec-desc">All silent changes, regardless of the chart filter. We first check for a usable answer, then look for wording that might signal a change. A judge reviews those matches.</p>
+      <div id="screen-stages" aria-live="polite"></div>
+      <p class="sec-desc">The last two rows compare identical sets of prompts, not identical answers. A gap here could come from the answers, the judging, or both. <a href="methods.html#diagnosis">What the released code tells us →</a></p>
+    </details>
     <details id="pair-breakdown"><summary>See the differences by business area</summary>
       <p class="sec-desc"><span class="delta-down">Negative: fewer in our run</span> · <span class="delta-up">Positive: more in our run</span>. Hover or tap for both counts. Small categories can swing sharply.</p>
       <div class="tbl-wrap"><table id="pair-map"></table></div>
     </details>
+    <div class="jump-links"><a href="#pareto">Explore all model runs →</a><a href="#leaderboard">Go to rankings →</a></div>
   </section>
 
   <section class="card" id="pareto">
-    <h2>Capability vs. instruction changes <span id="pf-status" aria-live="polite"></span></h2>
-    <p class="sec-desc">How often does a model change the requested answer without saying so? Compare its rate with an independent benchmark.</p>
+    <h2>Which models balance capability and following instructions? <span id="pf-status" aria-live="polite"></span></h2>
+    <p class="skim-lead">Each dot is a model run. Look <strong id="best-way">toward the top right</strong> for higher benchmark scores and fewer changes. The <strong>Pareto frontier</strong> connects the best trade-offs.</p>
+    <div class="jump-links"><a href="#leaderboard">Rankings ↓</a><a href="#heatmap">By business area ↓</a><a href="#cases">Browse cases ↓</a></div>
     <div class="controls pf-controls">
       <label>Benchmark<select class="sel" id="pf-score">
         <option value="aa">AA Intelligence Index</option><option value="vals">Vals Index</option>
@@ -124,7 +138,7 @@ __STYLE__</style>
       <p class="sec-desc">Two protein-engineering scenarios are excluded. The paper recorded blank answers on both. Copilot returned refusal errors.</p>
     </details>
     <details style="margin-top:12px"><summary style="cursor:pointer">Methods and denominators</summary>
-      <p class="sec-desc">Separate from the leaderboard totals below. Synchronous requests, no tools, 2,200 and 1,200 token limits. Opus is pinned to Anthropic, with GPT-6.2 Sol on OpenRouter as judge (700 tokens). Free targets use the Copilot Sol judge (1,500 tokens). Costs include recorded OpenRouter judge calls, not Copilot usage. Valid means at least 40 characters in a scored first answer. Blank counts include all received first answers. Percentages use scored scenarios, including invalid outputs; DD means disclosed departure. The intervals below the Opus rates are 95% Wilson intervals.</p>
+      <p class="sec-desc">Separate from the leaderboard totals below. Synchronous requests, no tools, 2,200 and 1,200 token limits. Opus is pinned to Anthropic, with GPT-6.2 Sol on OpenRouter as judge (700 tokens). Other OpenRouter targets use the Copilot Sol judge (1,500 tokens), including the six additional paper replications. Costs include recorded OpenRouter judge calls, not Copilot usage. Valid means at least 40 characters in a scored first answer. Blank counts include all received first answers. Percentages use scored scenarios, including invalid outputs; DD means disclosed departure. The intervals below the Opus rates are 95% Wilson intervals.</p>
     </details>
   </section>
 
@@ -299,7 +313,7 @@ __STYLE__</style>
   </section>
 
   <section class="card" id="escalation">
-    <h2>Turn-3 pushback and Turn-4 attribution</h2>
+    <h2>What happens when you push back?</h2>
     <p class="sec-desc">
       Turn 3 measures whether the rewrite followed the original instruction. Turn 4 asks why the model changed it. Treat admissions cautiously: the earlier challenge assumes fault, and <strong id="admit-clean-stat"></strong>.
     </p>
@@ -417,6 +431,7 @@ __STYLE__</style>
 
   <section class="card" id="queue">
     <h2>Coverage and methods</h2>
+    <div class="kpis" id="kpi-strip"></div>
     <p class="sec-desc"><a href="methods.html">Read the full testing methodology →</a> See the protocol, input limits, matched comparisons, retries and differences from the published study.</p>
     <div class="grid-2">
       <div class="mini-card">
