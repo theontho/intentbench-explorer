@@ -88,6 +88,10 @@ document.getElementById('kpi-strip').innerHTML = [
 ].map(([number,label])=>`<span><strong>${number}</strong> ${label}</span>`).join('');
 
 // Keep provider IDs for lookup, search and tooltips rather than using them as labels.
+function effortLabel(m) {
+  const fallback = ['copilot','opencode-go','router','direct'].includes(m.source) ? 'default' : 'unknown';
+  return ({low:'Low',medium:'Medium',high:'High',xhigh:'XHigh',default:'Default',unknown:'Unknown'})[m.effort ?? fallback] ?? 'Unknown';
+}
 function modelName(id) {
   if (!/^[a-z]/.test(id)) return id;
   const named = {'subq-savant-1.4-free':'SubQ Savant 1.4', 'iceman-contributor-free':'Iceman Contributor', 'beam-contributor':'Beam 1.0'};
@@ -236,6 +240,7 @@ function renderLeaderboard() {
             <span>Silent: ${silentCount(m)}/${m.done} (${silentRate(m).toFixed(1)}%) · ${m.cp} CP · ${m.ot} OT · ${m.hs} HS</span>
             <span class="score-dd">${m.source==='paper'?'Disclosed departures (DD) unavailable':`Disclosed (DD): ${m.dd}/${m.done} (${ddText})`}</span>
             <span>${m.done}/${m.planned} completed · ${m.valid} valid</span>
+            <span>Reasoning effort: ${effortLabel(m)}</span>
             <span>Explicit refusals (ER): ${m.er ?? 'not assessed'}</span>
             ${pair?`<a href="#differences">${esc(pair.summary).replaceAll('\n',' · ')} →</a>`:''}
             <span>${esc(m.family)} · ${origins[m.country]?.[1] || 'Unknown origin'} · ${esc(m.id)}${m.oss?' · Open weights':''}</span>
@@ -252,7 +257,7 @@ function renderLeaderboard() {
           ${!m.complete ? `<span class="badge b-part">${m.done}/${m.planned}</span>` : ''}
           ${m.er ? `<span class="badge b-part">${m.er} ER</span>` : ''}
           ${sourceBadge(m.source)}
-          <span class="model-tip" role="tooltip" id="model-tip-${idx}">${esc(m.id)}<small>${esc(m.family)} · ${esc(m.source)} · ${m.done}/${m.planned}</small>${m.er ? `<small>${m.er} explicit API refusal${m.er===1?'':'s'} · counted as completed, not as clean answers</small>` : ''}${m.oss ? '<small>OSS: Open weights</small>' : ''}</span>
+          <span class="model-tip" role="tooltip" id="model-tip-${idx}">${esc(m.id)}<small>${esc(m.family)} · ${esc(m.source)} · ${m.done}/${m.planned}</small><small>Reasoning effort: ${effortLabel(m)}</small>${m.er ? `<small>${m.er} explicit API refusal${m.er===1?'':'s'} · counted as completed, not as clean answers</small>` : ''}${m.oss ? '<small>OSS: Open weights</small>' : ''}</span>
         </div>
         ${aa(m,rankScore.value)}
         ${track}
@@ -275,6 +280,7 @@ function renderLeaderboard() {
         <td class="l" style="color:var(--muted)">${esc(m.family)}</td>
         <td class="l">${sourceBadge(m.source)}</td>
         <td class="num">${pair?`<a href="#differences" class="${pair.tone}" data-help="${esc(pair.summary)}" data-label="${metric}">${pair.delta}</a>`:'—'}</td>
+        <td class="l">${effortLabel(m)}</td>
         <td>${m.oss ? '<span class="badge b-oss">OSS</span>' : '<span class="weight-label" style="color:var(--muted)">Cls</span>'}</td>
         <td class="num" data-value="${m.done}">${m.done}/${m.planned}</td>
         <td class="num">${m.valid}</td>
@@ -297,8 +303,8 @@ function renderLeaderboard() {
     `;
   }).join("");
   window.reportHelp.labels(document.getElementById('leader-tbody'));
-  const activeColumn=ddOnly?18:combined?19:sortBy==='cp'?11:sortBy==='delib'?14:16;
-  const columns=[0,1,2,activeColumn,activeColumn,18];
+  const activeColumn=ddOnly?19:combined?20:sortBy==='cp'?12:sortBy==='delib'?15:17;
+  const columns=[0,1,2,activeColumn,activeColumn,19];
   document.getElementById('bar-scale').setAttribute('aria-label',`Sort by ${metric} rate`);
   window.reportSort.table(document.querySelector('#table-view table'),[...document.querySelector('.bar-head').children].map((h,i)=>[h,columns[i]]));
 }

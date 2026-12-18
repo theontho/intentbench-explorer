@@ -27,6 +27,7 @@ COLUMNS = (
     "id",
     "family",
     "source",
+    "effort",
     "country",
     "planned",
     "complete",
@@ -90,6 +91,11 @@ def export(site: Path, snapshot: Path | None = None) -> None:
         for case in payload["cases"]
         if "petase" not in case["caseId"]
     ]
+    # The capability index's aaMode describes a different benchmark.
+    for model in payload["models"]:
+        default = "default" if model["source"] in {"copilot", "opencode-go", "router", "direct"} else "unknown"
+        if model.setdefault("effort", default) not in {"default", "unknown", "low", "medium", "high", "xhigh"}:
+            raise ValueError("Unexpected reasoning effort")
     html = render_html(payload)
     # Only self-contained data and script tags. External source links are user-initiated.
     html = html.replace(

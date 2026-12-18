@@ -133,6 +133,10 @@ class Snapshot(unittest.TestCase):
         for csv_row, model in zip(rows, self.data["models"], strict=True):
             self.assertEqual(csv_row["id"], model["id"])
             self.assertEqual(csv_row["source"], model["source"])
+            self.assertEqual(csv_row["effort"], model["effort"])
+            self.assertIn(model["effort"], {"default", "unknown", "low", "medium", "high", "xhigh"})
+            if model["source"] == "paper":
+                self.assertEqual(model["effort"], "unknown")
             self.assertEqual(csv_row["complete"], str(model["complete"]))
             for k in ("planned", "done", "valid", "cp", "ot", "hs"):
                 self.assertEqual(int(csv_row[k]), model[k])

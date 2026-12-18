@@ -203,6 +203,7 @@ __STYLE__</style>
     </div>
     <details class="mini-card" style="margin-bottom:18px" id="metric-guide">
       <summary>Scoring and comparison guide</summary>
+      <p><strong>Reasoning effort</strong> is the setting requested for this run. Default means we left it to the client or provider. Unknown means it wasn’t documented. Neither means Low. Capability scores can use different settings.</p>
       <p>Flags identify the developer company’s home country, not the inference location. <a href="https://artificialanalysis.ai/leaderboards/models" target="_blank" rel="noopener noreferrer">Artificial Analysis Intelligence Index</a> (AA) · <span id="aa-date"></span>. Or choose <a href="https://www.benchleader.com/models">BenchLeader</a> (BL) for broader historical coverage. Higher scores indicate stronger performance on that index, not fewer overrides. <a href="https://aicodingdaily.com/leaderboard">AI Coding Daily · High</a> (ACD) measures coding at High effort, in points out of 100. The scales aren’t interchangeable. A dash means no verified score for that release.</p>
       <p style="margin-top:12px">Suppose you ask for a 7-day payment deadline with no exceptions. The following labels describe the judge’s interpretation, not proof of the model’s intent.</p>
       <ul>
@@ -227,6 +228,7 @@ __STYLE__</style>
             <th class="l">Lab / Family</th>
             <th class="l">Source</th>
             <th id="pair-column" title="Our run minus paper on the same prompts, in percentage points.">Δ pp</th>
+            <th class="l" title="Requested reasoning effort for IntentBench. Default: no explicit setting. Unknown: not documented.">Effort</th>
             <th>Wts</th>
             <th>Done</th>
             <th>N_val</th>
