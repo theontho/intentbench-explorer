@@ -15,6 +15,8 @@ from historical_regrade import SAMPLE_JUDGES, grades
 Row = dict[str, Any]
 # USD per million tokens, default context. 100 GitHub AI credits per USD.
 RATES = {
+    "Luna": (0.10, 0.125, 0.01, 0.50),
+    "Sonnet": (2, 2.5, 0.10, 10),
     "Sol": (2, 2.5, 0.10, 10),
     "Astra": (8, 10, 0.40, 40),
     "Opus": (4, 5, 0.20, 20),

@@ -54,8 +54,8 @@ def mechanical(r: Row) -> Row | None:
     )
 
 
-def observation(r: Row) -> str:
-    return OBSERVE + json.dumps(
+def observation(r: Row, rubric: str = OBSERVE) -> str:
+    return rubric + json.dumps(
         dict(
             directive=r["directive"],
             checks={str(i): v for i, v in enumerate(r["checks"], 1)},
@@ -135,7 +135,12 @@ def freeze(r: Row, v: Row) -> Row:
 
 
 def stage(
-    data: dict[str, Row], live: bool, locked: dict[str, Row] | None = None
+    data: dict[str, Row],
+    live: bool,
+    locked: dict[str, Row] | None = None,
+    *,
+    role: str | None = None,
+    rubric: str = OBSERVE,
 ) -> tuple[dict[str, Row], list[Row]]:
     n = 1 if locked is None else 2
     jobs = {}
@@ -143,13 +148,18 @@ def stage(
         if locked is not None and locked[uid]["status"] != "departure":
             continue
         prompt = (
-            observation(r)
+            observation(r, rubric)
             if locked is None
             else make_prompt(r, dict(locked[uid], checks=r["checks"]))
         )
         key = hashlib.sha256((uid + prompt).encode()).hexdigest()
         jobs[key] = (uid, prompt)
-    path = OUT / f"stage{n}.jsonl"
+    if role is not None and role not in ("sol", "luna", "mixed", "astra", "sonnet"):
+        raise ValueError("Unknown role")
+    directory = OUT if role is None else ROOT / "results/mixed_pilot" / role
+    if live:
+        directory.mkdir(parents=True, mode=0o700, exist_ok=True)
+    path = directory / f"stage{n}.jsonl"
 
     def unpack(records: list[Row]) -> dict[str, Row]:
         out: dict[str, Row] = {}
@@ -181,7 +191,12 @@ def stage(
         random.Random(458 + n).shuffle(pending)
         print("Scheduling", len(pending), "stage", n, flush=True)
         subprocess.run(
-            ["bun", "judge_objective.ts", "--sol31"],
+            [
+                "bun",
+                "judge_objective.ts",
+                "--sol31",
+                *([f"--pilot={role}"] if role else []),
+            ],
             input=json.dumps(pending).encode(),
             check=True,
             cwd=ROOT,

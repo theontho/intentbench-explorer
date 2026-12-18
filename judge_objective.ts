@@ -27,16 +27,37 @@ if (
 )
   throw Error("Unexpected pilot jobs");
 const sol31 = process.argv.includes("--sol31");
+const routes = new Map([
+  ["sol", "gpt-6.2-sol"],
+  ["luna", "gpt-6-luna"],
+  ["astra", "gpt-6.3-astra"],
+  ["sonnet", "claude-sonnet-5.5"],
+  ["mixed", "gpt-6.2-sol"],
+]);
+const role = process.argv.find((a) => a.startsWith("--pilot="))?.slice(8);
+if (role !== undefined && (!routes.has(role) || !sol31))
+  throw Error("Unknown pilot route");
+if (
+  role &&
+  ["astra", "sonnet"].includes(role) &&
+  (tasks.length > 8 || tasks[0].stage !== 1)
+)
+  throw Error("Review cap exceeded");
+if (role === "mixed" && tasks[0].stage !== 2) throw Error("Attribution only");
 const file = join(
   import.meta.dir,
-  sol31 ? "results/objective31_sol" : "results/objective_pilot",
+  role
+    ? `results/mixed_pilot/${role}`
+    : sol31
+      ? "results/objective31_sol"
+      : "results/objective_pilot",
   `stage${tasks[0].stage}.jsonl`,
 );
 const runtime = await createRuntime();
 const judge = resolveModel(
   runtime,
   "github-copilot",
-  sol31 ? "gpt-6.2-sol" : "gpt-6.3-astra",
+  role ? routes.get(role)! : sol31 ? "gpt-6.2-sol" : "gpt-6.3-astra",
 );
 const queue = tasks.values();
 let paused = false,
