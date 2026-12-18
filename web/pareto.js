@@ -198,6 +198,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
         for(const event of ['mouseleave','blur']) a.addEventListener(event,()=>b.classList.remove('pf-highlight'));
       }
     });
+    window.reportSort.chart(el('list'),el('list').querySelectorAll('.pf-columns span'),'.pf-entry',front.map(g=>[modelName(g.id),g.score,g.rate]));
   }
   for (const id of ['scope','base','metric','axes','color','labels','score','marker']) el(id).addEventListener('change',render);
   render();

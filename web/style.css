@@ -491,6 +491,18 @@
     font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; position: sticky; top: 0;
   }
   th.l, td.l { text-align: left; }
+  .sortable { cursor:pointer; touch-action:manipulation; user-select:none; }
+  th.sortable > button { display:block; width:100%; text-align:inherit; text-transform:inherit; font:inherit; letter-spacing:inherit; background:none; color:inherit; padding:0; border:0; cursor:pointer; }
+  th.sortable > button::after, .sortable[role="button"]::after { content:'↕'; margin-left:3px; font:500 11px/1 var(--sans); color:var(--muted); opacity:.65; }
+  .sortable[data-order], .sortable:hover { color:var(--accent); }
+  .sortable[data-order="ascending"] > button::after, .sortable[role="button"][data-order="ascending"]::after { content:'↑'; opacity:1; color:var(--accent); }
+  .sortable[data-order="descending"] > button::after, .sortable[role="button"][data-order="descending"]::after { content:'↓'; opacity:1; color:var(--accent); }
+  #bar-scale.sortable::after { display:none; }
+  @media(max-width:830px){
+    .pair-head .sortable:nth-child(2):not([data-order])::after { content:'N ↕'; font-size:12px; }
+    .pair-head .sortable:nth-child(2)[data-order]::before { content:'N'; font-size:12px; }
+    .pf-columns span.sortable:not([data-order])::after { display:none; }
+  }
   tbody tr:hover { background: rgba(106,166,255,0.06); }
   .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 

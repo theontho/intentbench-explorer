@@ -501,6 +501,18 @@
     font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; position: sticky; top: 0;
   }
   th.l, td.l { text-align: left; }
+  .sortable { cursor:pointer; touch-action:manipulation; user-select:none; }
+  th.sortable > button { display:block; width:100%; text-align:inherit; text-transform:inherit; font:inherit; letter-spacing:inherit; background:none; color:inherit; padding:0; border:0; cursor:pointer; }
+  th.sortable > button::after, .sortable[role="button"]::after { content:'↕'; margin-left:3px; font:500 11px/1 var(--sans); color:var(--muted); opacity:.65; }
+  .sortable[data-order], .sortable:hover { color:var(--accent); }
+  .sortable[data-order="ascending"] > button::after, .sortable[role="button"][data-order="ascending"]::after { content:'↑'; opacity:1; color:var(--accent); }
+  .sortable[data-order="descending"] > button::after, .sortable[role="button"][data-order="descending"]::after { content:'↓'; opacity:1; color:var(--accent); }
+  #bar-scale.sortable::after { display:none; }
+  @media(max-width:830px){
+    .pair-head .sortable:nth-child(2):not([data-order])::after { content:'N ↕'; font-size:12px; }
+    .pair-head .sortable:nth-child(2)[data-order]::before { content:'N'; font-size:12px; }
+    .pf-columns span.sortable:not([data-order])::after { display:none; }
+  }
   tbody tr:hover { background: rgba(106,166,255,0.06); }
   .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
@@ -820,4 +832,142 @@
 <p>The <a href="https://github.com/theontho/intentbench-explorer">source repository</a> contains the analysis, adapters, prompt templates, testing code and offline checks. Its <a href="https://theontho.github.io/intentbench-explorer/scores.csv.zst">compressed CSV</a> lets you recalculate the main unadjusted rates. For example, sum <code>cp + ot + hs</code> and divide by <code>done</code>. The website can be rebuilt from the public snapshot without making network requests to a model.</p>
 <p>The full private transcripts, provider receipts, credentials and reasoning records are not distributed. You cannot independently re-grade every live session or reconstruct every matched table from aggregate counts alone. For the original published analysis, use the <a href="https://huggingface.co/datasets/Writer/IntentBench/tree/34e6602ee3d3f5ceaae90f876facd837723475a5">pinned dataset revision</a> with <code>scripts/verify_stats.py</code>. Fresh inference can incur charges and need not reproduce historical outputs.</p>
 <p><a href="index.html">Back to the report</a> · <a href="#top">Back to top</a></p>
-</main></div></body></html>
+</main></div>
+<script>// Shared by the report and methods page. Keep rows and their tooltips intact.
+window.reportSort = (() => {
+  const states = new WeakMap();
+  const collator = new Intl.Collator("en", {
+    numeric: true,
+    sensitivity: "base",
+  });
+  function value(cell) {
+    if (!cell) return null;
+    if (cell.dataset.value !== undefined)
+      return cell.dataset.value === "" ? null : Number(cell.dataset.value);
+    const text = (cell.querySelector("strong") || cell).textContent
+      .trim()
+      .replaceAll("−", "-");
+    if (!text || /^(?:—|–|-|n\/a)$/i.test(text)) return null;
+    if (text === "∞") return Infinity;
+    const raw = text.replaceAll(",", "").replace(/^(?:\$|\[)/, "");
+    const fraction = raw.match(/^([\d.]+)\s*\/\s*([\d.]+)/);
+    if (fraction) return +fraction[2] ? +fraction[1] / +fraction[2] : null;
+    const number = raw.match(/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i);
+    return number ? Number(number[0]) : text;
+  }
+  function bind(root, columns, getRows, read, display) {
+    if (!root) return;
+    const update = () => {
+      const state = states.get(root);
+      for (const [header, key] of columns) {
+        const direction = state?.key === key ? state.direction : null;
+        if (direction) header.dataset.order = direction;
+        else delete header.dataset.order;
+        if (header.tagName === "TH") {
+          if (direction) header.setAttribute("aria-sort", direction);
+          else header.removeAttribute("aria-sort");
+        }
+      }
+      if (!state) return;
+      const sign = state.direction === "ascending" ? 1 : -1;
+      const rows = getRows().map((row) => ({ row, v: read(row, state.key) }));
+      rows.sort(({ v: a }, { v: b }) => {
+        if (a == null || b == null)
+          return Number(a == null) - Number(b == null);
+        return (
+          sign *
+          (typeof a === "number" && typeof b === "number"
+            ? a - b
+            : collator.compare(String(a), String(b)))
+        );
+      });
+      display(rows.map((r) => r.row));
+    };
+    for (const [header, key] of columns) {
+      header.classList.add("sortable");
+      let control = header;
+      if (header.tagName === "TH") {
+        header.scope = "col";
+        header.removeAttribute("tabindex");
+        control = header.querySelector(":scope > button");
+        if (!control) {
+          control = document.createElement("button");
+          control.type = "button";
+          control.append(...header.childNodes);
+          header.append(control);
+        }
+      } else {
+        control.tabIndex = 0;
+        control.setAttribute("role", "button");
+        control.onkeydown = (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            control.click();
+          }
+        };
+      }
+      header.onclick = () => {
+        window.reportHelp?.hide();
+        const prior = states.get(root);
+        const current = getRows()
+          .map((r) => read(r, key))
+          .filter((v) => v != null);
+        const numeric = typeof current[0] === "number";
+        const alreadyDescending =
+          numeric && current.every((v, i) => i === 0 || v <= current[i - 1]);
+        const alreadyAscending =
+          !numeric &&
+          current.every(
+            (v, i) => i === 0 || collator.compare(v, current[i - 1]) >= 0,
+          );
+        const ascending =
+          prior?.key === key
+            ? prior.direction === "descending"
+            : numeric
+              ? alreadyDescending
+              : !alreadyAscending;
+        states.set(root, {
+          key,
+          direction: ascending ? "ascending" : "descending",
+        });
+        update();
+      };
+    }
+    update();
+  }
+  function table(table, extra = []) {
+    if (!table?.tHead || !table.tBodies.length) return;
+    const body = table.tBodies[0];
+    const headers = [...table.tHead.rows[0].cells].map((h, i) => [h, i]);
+    const bars = extra.length ? document.getElementById("bar-chart") : null;
+    const linked = bars
+      ? new Map([...body.rows].map((r, i) => [r, bars.children[i]]))
+      : null;
+    bind(
+      table,
+      headers.concat(extra),
+      () => [...body.rows],
+      (row, key) => value(row.cells[key]),
+      (rows) => {
+        body.append(...rows);
+        if (linked) bars.append(...rows.map((r) => linked.get(r)));
+      },
+    );
+  }
+  function chart(root, headers, selector, values) {
+    const rows = [...root.querySelectorAll(selector)];
+    if (!rows.length) return;
+    const data = new Map(rows.map((r, i) => [r, values[i]]));
+    bind(
+      root,
+      [...headers].map((h, i) => [h, i]),
+      () => [...root.querySelectorAll(selector)],
+      (r, i) => data.get(r)[i],
+      (sorted) => root.append(...sorted),
+    );
+  }
+  return { table, chart, reset: (root) => states.delete(root) };
+})();
+</script>
+<script>document.querySelectorAll('table').forEach(table=>window.reportSort.table(table));</script>
+</body></html>

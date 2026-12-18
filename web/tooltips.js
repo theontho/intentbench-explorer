@@ -42,7 +42,7 @@ const reportHelp = (() => {
     el.removeAttribute('title');
     el.dataset.help = lines.join('\n');
     el.setAttribute('aria-description', el.dataset.help);
-    if (!el.matches('a,button,select')) el.tabIndex = 0;
+    if (!el.matches('a,button,select,th.sortable')) el.tabIndex = 0;
   }
   function labels(root) {
     root.querySelectorAll('th, button:not(.report-mark), .badge, .weight-label, nav a').forEach(el => {
@@ -154,6 +154,6 @@ const reportHelp = (() => {
       select(el);
     });
   }
-  return {init, labels, text, select};
+  return {init, labels, text, select, hide};
 })();
 window.reportHelp = reportHelp;

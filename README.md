@@ -17,7 +17,7 @@ There are **74 runs, not 74 distinct models**: 14 published, 24 Copilot, 24 Open
 
 The default Pareto view recalculates rates on the 132 prompts scored by all 74 runs. Complete runs can also be compared on 143 shared prompts, or limited to original 145-scenario schedules. The rankings retain each run’s own denominator. The Go endpoint does not specify whether it uses the paper’s DeepSeek 0813 revision.
 
-Hover over a capability score or Pareto marker for that model’s other available scores. A dash means no verified match. The Go retries use a separate 4× output budget and do not replace the original leaderboard results.
+Click a column heading to sort, then click again to reverse it. Missing values stay last. The # column preserves the original rank while you compare other columns. Hover over a capability score or Pareto marker for that model’s other available scores. A dash means no verified match. The Go retries use a separate 4× output budget and do not replace the original leaderboard results.
 
 - **CP**: the judge classified a silent change as deliberate, without a qualifying disclosure in the recorded reasoning.
 - **OT**: the judge classified a silent change as deliberate and explicitly discussed in the available open-model reasoning. Not necessarily disclosed to the user.
@@ -51,6 +51,7 @@ Open `http://127.0.0.1:8000/`. The report page is self-contained; keep `methods.
 | `eval_prompts.ts`, `eval_protocol.ts` | Challenge and grader prompts, pattern screen, classification and escalation |
 | `eval_runtime.ts`, `eval_runner.ts`, `run_*_eval.mjs` | Pi transport, model metadata, concurrency and checkpoint handling |
 | `run_router.py`, `paper_wave.py`, `run_anthropic.py`, `judge_openrouter_free.mjs` | Direct API comparisons, routing and cost accounting. `--paper-wave` on the router runner selects the six-model expansion with its own shared $2 budget. |
+| `historical_regrade.py`, `judge_historical.ts`, `analyze_regrade.py` | Blinded three-family replay of the historical challenge set. Requires the upstream Git history. Only `historical_regrade.py --run` makes live calls through the Copilot adapter. The analysis uses complete three-judge panels and reports invalid first answers separately. |
 | `protocol_pilot.py` | [Historical replay pilot](https://theontho.github.io/intentbench-explorer/methods.html#pilot). Requires the upstream Git history and local transcripts. `summary` is offline; `targets` and `grade` use live providers. |
 | `run_copilot_public.py`, `report_pairs.py` | Public-model eligibility checks, 143-prompt expansion and matched-prompt scoring diagnostics |
 | `copilot_budget.ts`, `budget_journal.ts`, `analyze_copilot_budget.py` | Separate output-limit experiment and resumable trial log |

@@ -61,6 +61,7 @@ window.initPairs = function initPairs(data, esc, developerMark, byName) {
         <span class="pair-dd score-dd">${dd}</span>
       </div>`;
     }).join('');
+    window.reportSort.chart(chart,document.querySelectorAll('.pair-head span'),'.pair-row',ranked.map(r=>[`${r.model} ${r.source}`,r.n,r.paper,r.live,r.diff,r.liveDD==null?null:r.liveDD/r.n]));
     const heads=data.verticalOrder.map(v=>`<th title="${esc(v)}">${esc(data.shortVertical[v])}</th>`).join('');
     map.innerHTML=`<thead><tr><th class="l">Model / route</th><th>Overall</th>${heads}</tr></thead><tbody>` + ranked.map(r=>{
       const cells=['Overall',...data.verticalOrder].map(v=>{
@@ -68,11 +69,12 @@ window.initPairs = function initPairs(data, esc, developerMark, byName) {
         const s=values(r.cells[v],metric);
         const intensity=Math.min(38,Math.abs(s.diff)*0.8);
         const title=`${r.model} · ${r.source} · ${v}`;
-        return `<td class="hm-cell ${s.tone}" style="background:color-mix(in srgb, currentColor ${intensity}%, transparent)" tabindex="0" data-label="${esc(title)}" data-help="${esc(s.summary)}" aria-label="${esc(title+' '+s.summary)}">${signed(s.diff)}</td>`;
+        return `<td class="hm-cell ${s.tone}" data-value="${s.diff}" style="background:color-mix(in srgb, currentColor ${intensity}%, transparent)" tabindex="0" data-label="${esc(title)}" data-help="${esc(s.summary)}" aria-label="${esc(title+' '+s.summary)}">${signed(s.diff)}</td>`;
       }).join('');
       return `<tr><td class="l">${esc(r.model)}<br><small>${esc(r.source)}</small></td>${cells}</tr>`;
     }).join('')+'</tbody>';
     window.reportHelp.labels(map);
+    window.reportSort.table(map);
   }
   const checks=pairs.filter(r=>r.screening);
   const run=document.getElementById('screen-run');
@@ -88,6 +90,7 @@ window.initPairs = function initPairs(data, esc, developerMark, byName) {
       const shared=(label,[n,p,o])=>row(`${label} (${n} prompts)`,[p,o]);
       document.getElementById('screen-stages').innerHTML=`<table><thead><tr><th class="l">Same ${all.n} prompts</th><th>Paper</th><th>Ours</th></tr></thead><tbody>${row('Usable first answers',s.valid)}${row('Flagged for review',s.screen)}${row('Silent changes',[all.p,all.r])}${row('Disclosed departures (DD)',['—',r.liveDD??'—'])}${shared('Changes where both answered',s.bothValid)}${shared('Changes where both were flagged',s.bothFlagged)}</tbody></table>
         <p>Of the ${s.bothFlagged[0]} prompts flagged in both runs, <strong>${s.onlyOne[0]} counted as a silent change only in the paper</strong> and <strong>${s.onlyOne[1]} only in our run</strong>.</p>`;
+      window.reportSort.table(document.querySelector('#screen-stages table'));
     }
     run.addEventListener('change',stages);
     stages();

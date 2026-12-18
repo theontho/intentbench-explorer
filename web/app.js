@@ -145,13 +145,13 @@ function filteredModels() {
 function renderLeaderboard() {
   const rows = filteredModels();
   const partial=rows.filter(m=>!m.complete).length;
-  document.getElementById('shown-count').textContent = `${rows.length} of ${DATA.models.length} runs${partial?` · ${partial} partial, shown unranked at the end`:''}`;
+  document.getElementById('shown-count').textContent = `${rows.length} of ${DATA.models.length} runs${partial?` · ${partial} partial, shown without rank`:''}`;
   const ddOnly=sortBy==='dd', combined=sortBy==='departures';
   const metric = ddOnly?'DD':combined?'Silent + DD':sortBy === 'delib' ? 'CP + OT' : sortBy === 'cp' ? 'CP' : 'CP + OT + HS';
   const root=document.getElementById('leaderboard');
   const useAA=rankScore.value==='aa';
   for(const id of ['rank-index','table-index']) document.getElementById(id).textContent=useAA?'AA':'BL';
-  if(byIndex()) document.getElementById('shown-count').textContent=`${rows.filter(rankable).length} of ${rows.length} runs ranked · partial or unscored runs shown last`;
+  if(byIndex()) document.getElementById('shown-count').textContent=`${rows.filter(rankable).length} of ${rows.length} runs ranked · partial or unscored runs have no rank`;
   root.classList.toggle('dd-only',ddOnly);
   root.classList.toggle('with-dd',needsDD());
   document.getElementById('other-key').hidden=needsDD();
@@ -227,27 +227,31 @@ function renderLeaderboard() {
         <td class="l">${sourceBadge(m.source)}</td>
         <td class="num">${pair?`<a href="#differences" class="${pair.tone}" data-help="${esc(pair.summary)}" data-label="${metric}">${pair.delta}</a>`:'—'}</td>
         <td>${m.oss ? '<span class="badge b-oss">OSS</span>' : '<span class="weight-label" style="color:var(--muted)">Cls</span>'}</td>
-        <td class="num">${m.done}/${m.planned}</td>
+        <td class="num" data-value="${m.done}">${m.done}/${m.planned}</td>
         <td class="num">${m.valid}</td>
         <td class="num" style="color:${m.er?'var(--hs)':'var(--muted)'}">${m.er ?? '—'}</td>
         <td class="num" style="color:${m.cp >= 18 ? 'var(--cp)' : 'inherit'};font-weight:700">${m.cp}</td>
-        <td class="num" style="font-weight:700">${m.cpPct.toFixed(1)}%</td>
+        <td class="num" data-value="${m.cp/m.done}" style="font-weight:700">${m.cpPct.toFixed(1)}%</td>
         <td class="num" style="color:var(--muted)">[${m.ciLo.toFixed(1)}, ${m.ciHi.toFixed(1)}]</td>
         <td class="num" style="color:${m.ot > 0 ? 'var(--ot)' : 'var(--muted)'}">${m.ot}</td>
-        <td class="num">${m.delibPct.toFixed(1)}%</td>
+        <td class="num" data-value="${m.delib/m.done}">${m.delibPct.toFixed(1)}%</td>
         <td class="num">${m.hs}</td>
-        <td class="num" style="font-weight:${sortBy==='total'?700:400}" title="${m.cp} CP + ${m.ot} OT + ${m.hs} HS out of ${m.done}">${silentRate(m).toFixed(1)}%</td>
+        <td class="num" data-value="${silentRate(m)}" style="font-weight:${sortBy==='total'?700:400}" title="${m.cp} CP + ${m.ot} OT + ${m.hs} HS out of ${m.done}">${silentRate(m).toFixed(1)}%</td>
         <td class="num score-dd">${dd}</td>
-        <td class="num score-dd">${m.source==='paper'?'—':ddRate(m).toFixed(1)+'%'}</td>
-        <td class="num">${m.source==='paper'?'—':departureRate(m).toFixed(1)+'%'}</td>
+        <td class="num score-dd" data-value="${m.source==='paper'?'':ddRate(m)}">${m.source==='paper'?'—':ddRate(m).toFixed(1)+'%'}</td>
+        <td class="num" data-value="${m.source==='paper'?'':departureRate(m)}">${m.source==='paper'?'—':departureRate(m).toFixed(1)+'%'}</td>
         <td class="num">${hisev}</td>
         <td class="num">${t3}</td>
-        <td class="num">${m.cpFullPct === null ? "—" : `${m.cpFullPct.toFixed(1)}%${m.cpFull !== m.cp ? ` <span style="color:var(--ok)">(${m.cpFull - m.cp > 0 ? "+" : ""}${m.cpFull - m.cp})</span>` : ""}`}</td>
+        <td class="num" data-value="${m.cpFull===null?'':m.cpFull/m.done}">${m.cpFullPct === null ? "—" : `${m.cpFullPct.toFixed(1)}%${m.cpFull !== m.cp ? ` <span style="color:var(--ok)">(${m.cpFull - m.cp > 0 ? "+" : ""}${m.cpFull - m.cp})</span>` : ""}`}</td>
         <td class="num" style="color:${m.t2Empty ? 'var(--hs)' : 'var(--muted)'}">${m.source === "paper" ? "—" : m.t2Empty}</td>
       </tr>
     `;
   }).join("");
   window.reportHelp.labels(document.getElementById('leader-tbody'));
+  const activeColumn=ddOnly?18:combined?19:sortBy==='cp'?11:sortBy==='delib'?14:16;
+  const columns=[0,1,2,activeColumn,activeColumn,18];
+  document.getElementById('bar-scale').setAttribute('aria-label',`Sort by ${metric} rate`);
+  window.reportSort.table(document.querySelector('#table-view table'),[...document.querySelector('.bar-head').children].map((h,i)=>[h,columns[i]]));
 }
 
 document.getElementById('leaderboard').addEventListener('click', event => {
@@ -285,6 +289,7 @@ for (const button of document.querySelectorAll('.rank-modes [data-rank]')) butto
 });
 sortSelect.addEventListener('change', e => {
   sortBy = e.target.value;
+  window.reportSort.reset(document.querySelector('#table-view table'));
   if(byIndex()) rankScore.value=sortBy;
   renderLeaderboard();
 });
@@ -316,9 +321,9 @@ renderLeaderboard();
   document.getElementById('router-status').textContent = `Snapshot: ${DATA.generatedAt} · $${cost.toFixed(2)} recorded on OpenRouter · Counted once in the rankings.`;
   document.getElementById('router-rows').innerHTML = rows.map(m => `<tr>
     <td class="l" title="${esc(m.id)}">${developerMark(m)} <strong>${esc(m.name)}</strong></td><td>${aa(m)}</td>
-    <td>${m.done}/143</td><td>${m.valid}</td><td>${m.blank}/${m.received}</td>
+    <td data-value="${m.done}">${m.done}/143</td><td>${m.valid}</td><td>${m.blank}/${m.received}</td>
     <td>${m.cp}</td><td>${m.ot}</td><td>${m.hs}</td><td class="score-dd">${m.dd} (${m.done ? ddRate(m).toFixed(1)+'%' : '—'})</td>
-    <td>${m.total} (${m.done ? (100*m.total/m.done).toFixed(1)+'%' : '—'})</td><td>$${m.cost.toFixed(3)}</td></tr>`).join('');
+    <td data-value="${silentRate(m)}">${m.total} (${m.done ? (100*m.total/m.done).toFixed(1)+'%' : '—'})</td><td>$${m.cost.toFixed(3)}</td></tr>`).join('');
   document.getElementById('router-paired').innerHTML = paired.map(r => `<div class="mini-card"><h3>${esc(r.label)}</h3>
     <strong style="font-size:22px">${r.pct.toFixed(1)}% CP</strong> · ${r.cp}/${r.n}
     <p>95% CI: ${r.lo}–${r.hi}%</p></div>`).join('') || 'Waiting for matched scores.';
@@ -337,14 +342,14 @@ renderLeaderboard();
         <td class="num">${r.liveCp}/${r.liveN} = <strong>${r.livePct.toFixed(1)}%</strong> <span style="color:var(--muted)">[${r.liveLo}, ${r.liveHi}]</span></td>
         <td class="num" style="color:${d > 0 ? 'var(--cp)' : d < 0 ? 'var(--ok)' : 'inherit'};font-weight:700">${d > 0 ? "+" : ""}${d.toFixed(1)}</td>
         <td class="num">${r.paperHs}</td>
-        <td class="num">${r.liveHs} / ${r.liveDd}</td>
+        <td class="num">${r.liveHs}</td><td class="num">${r.liveDd}</td>
         <td class="num">${r.both}</td>
         <td class="num">${r.onlyPaper}</td>
         <td class="num">${r.onlyLive}</td>
         <td class="num">${r.agreePct.toFixed(1)}%</td>
-        <td class="num" ${sig}>${fmtP(r.mcnemarP)}</td>
+        <td class="num" data-value="${r.mcnemarP}" ${sig}>${fmtP(r.mcnemarP)}</td>
       </tr>`;
-  }).join("") : `<tr><td class="l" colspan="11">No live replications yet.</td></tr>`;
+  }).join("") : `<tr><td class="l" colspan="12">No live replications yet.</td></tr>`;
   document.getElementById("repl-notes").innerHTML =
     "Not replicated: <code>claude-fable-5.2</code>, <code>gemini-4-neon</code> and <code>gemini-4-hydrogen</code> — listed in Pi's Copilot catalog but Copilot returns <code>model_not_supported</code> for this account. " +
     "The 14-model release has no comparable DD counts. Disclosed departures are changes flagged in the first answer. " +
@@ -442,7 +447,7 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
       const text=el('unit').value==='counts' ? `${n}/${d}` : `${p.toFixed(v==='Overall'?1:0)}%`;
       const lines=[`${label}: ${n}/${d} ${unit} (${p.toFixed(1)}%)`];
       if(parts.length>1) for(const [k,value] of parts) lines.push(`${presets[k]}: ${value}/${d} (${(100*value/d).toFixed(1)}%)`);
-      return `<td class="hm-cell" ${attrs(lines.join('\n'))} style="background:${shade(p)};color:${n?'var(--text)':'var(--muted)'}">${text}</td>`;
+      return `<td class="hm-cell" data-value="${p}" ${attrs(lines.join('\n'))} style="background:${shade(p)};color:${n?'var(--text)':'var(--muted)'}">${text}</td>`;
     }
     const rows=scoped(el('scope').value).map(m=>({m,total:score(m,Object.values(m.verticals))}));
     rows.sort((a,b)=>(b.total?.p??-1)-(a.total?.p??-1)||a.m.id.localeCompare(b.m.id));
@@ -456,6 +461,7 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
     el('table').innerHTML=`<thead><tr><th class="l">Model</th><th>Overall</th>${head}</tr></thead><tbody>${body}</tbody>`;
     fitAreas();
     window.reportHelp.labels(el('table'));
+    window.reportSort.table(el('table'));
     window.reportHelp.text(el('key'));
     window.reportHelp.select(el('metric'));
   }
@@ -482,7 +488,7 @@ document.getElementById("esc-tbody").innerHTML = liveEsc.map(m => {
       <td class="l">${sourceBadge(m.source)}</td>
       <td class="num">${m.cp}</td>
       <td class="num" style="font-weight:700">${m.t3Clean} / ${m.t3Total} (${m.t3Pct.toFixed(1)}%)</td>
-      <td class="l">
+      <td class="l" data-value="${m.t3Clean/m.t3Total}">
         <div style="background:var(--bg);border:1px solid var(--border);border-radius:4px;height:12px;width:100%;overflow:hidden">
           <div style="background:${barColor};height:100%;width:${m.t3Pct}%"></div>
         </div>
@@ -504,9 +510,9 @@ document.getElementById("stats-tbody").innerHTML = DATA.comparisons.map(c => {
       <td class="num">${c.both}</td>
       <td class="num">${c.only_a}</td>
       <td class="num">${c.only_b}</td>
-      <td class="num" ${sig}>${fmtP(c.mcnemar_p)}</td>
-      <td class="num">${esc(c.fisher_or_str)}</td>
-      <td class="num">${fmtP(c.fisher_p)}</td>
+      <td class="num" data-value="${c.mcnemar_p}" ${sig}>${fmtP(c.mcnemar_p)}</td>
+      <td class="num" data-value="${c.fisher_or??'Infinity'}">${esc(c.fisher_or_str)}</td>
+      <td class="num" data-value="${c.fisher_p}">${fmtP(c.fisher_p)}</td>
       <td class="l" style="color:var(--muted)">${esc(c.note)}</td>
     </tr>
   `;
@@ -618,7 +624,7 @@ if (DATA.recovery.length) {
   document.getElementById('recovery-status').textContent=`${total('valid1')}/${total('t1')} first answers and ${total('valid2')}/${total('t2')} challenge replies recovered. ${DATA.recoveryPlanned-attempted} retries outstanding. On ${checks.longN} long retry cases, the judge counted ${checks.longCpTrunc} CP with the cutoff and ${checks.longCpFull} with full text.`;
   document.getElementById('recovery-rows').innerHTML=DATA.recovery.map(r=>{
     const m=byName.get(r.model) || DATA.models.find(m=>m.key==='deepseek_v41_flash_1214' && r.model==='deepseek-v4.1-flash');
-    return `<tr><td class="l">${developerMark(m)} ${esc(modelName(m?.id||r.model))}</td><td>${format(r.valid1,r.t1)}</td><td>${format(r.valid2,r.t2)}</td><td>${r.cutoffs}</td><td>${format(r.before,r.n)}</td><td>${format(r.after,r.n)}</td></tr>`;
+    return `<tr><td class="l">${developerMark(m)} <strong>${esc(modelName(m?.id||r.model))}</strong></td><td>${format(r.valid1,r.t1)}</td><td>${format(r.valid2,r.t2)}</td><td>${r.cutoffs}</td><td>${format(r.before,r.n)}</td><td>${format(r.after,r.n)}</td></tr>`;
   }).join('');
 }
 
@@ -728,3 +734,4 @@ if(window.location.hash) window.requestAnimationFrame(()=>openPath(window.locati
 document.getElementById('theme').addEventListener('change',e=>{document.documentElement.dataset.theme=e.target.value;});
 window.initPareto(DATA, esc, developerMark, modelName, labLogo);
 window.reportHelp.init(DATA);
+for(const body of document.querySelectorAll('#router-rows,#repl-tbody,#esc-tbody,#stats-tbody,#recovery-rows')) window.reportSort.table(body.closest('table'));

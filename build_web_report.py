@@ -484,6 +484,7 @@ def render_html(payload: dict[str, Any]) -> str:
     html = html.replace('__FAVICON__', 'data:image/svg+xml;base64,' + favicon)
     for marker, asset in {
         "__STYLE__": "style.css",
+        "__SORT_JS__": "sort.js",
         "__TOOLTIP_JS__": "tooltips.js",
         "__PARETO_JS__": "pareto.js",
         "__PAIRS_JS__": "pairs.js",
@@ -501,6 +502,7 @@ def render_methods(payload: dict[str, Any], *, public: bool = False) -> str:
     web = BASE_DIR / 'web'
     page = (web/'methods.html').read_text(encoding='utf-8')
     page = page.replace('__STYLE__', (web/'style.css').read_text(encoding='utf-8'))
+    page = page.replace('__SORT_JS__', (web/'sort.js').read_text(encoding='utf-8'))
     page = page.replace('__REPORT__','index.html' if public else 'report.html')
     for marker, asset in [('__FAVICON__',web/'favicon.svg'),('__MARK__',web/'mark.svg'),
                           ('__GITHUB_ICON__',BASE_DIR/'assets/github/mark.svg')]:

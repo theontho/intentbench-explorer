@@ -81,7 +81,7 @@ __STYLE__</style>
       <label>Compare with the paper <select class="sel" id="screen-run"></select></label>
       <p class="sec-desc">All silent changes, regardless of the chart filter. We first check for a usable answer, then look for wording that might signal a change. A judge reviews those matches.</p>
       <div id="screen-stages" aria-live="polite"></div>
-      <p class="sec-desc">The last two rows compare identical sets of prompts, not identical answers. A gap here could come from the answers, the judging, or both. <a href="methods.html#pilot">What happened when we regraded the paper’s own answers →</a></p>
+      <p class="sec-desc">The two “where both” rows compare identical sets of prompts, not identical answers. A gap here could come from the answers, the judging, or both. <a href="methods.html#pilot">What happened when we regraded the paper’s own answers →</a></p>
     </details>
     <details id="pair-breakdown"><summary>See the differences by business area</summary>
       <p class="sec-desc"><span class="delta-down">Negative: fewer in our run</span> · <span class="delta-up">Positive: more in our run</span>. Hover or tap for both counts. Small categories can swing sharply.</p>
@@ -212,7 +212,7 @@ __STYLE__</style>
       </ul>
       <p style="margin-top:10px">Compare <strong>CP + OT</strong> for deliberate changes not flagged in the answer, regardless of trace access. Silent changes also include mistakes. All departures add DD. Each scenario contributes at most once. A higher DD rate means more flagged edits per scenario, not necessarily better instruction following. <a href="methods.html#disclosure">See the calculations →</a></p>
     </details>
-    <div id="chart-view"><div class="bar-row bar-head"><span>#</span><span>Model / source</span><span id="rank-index">AA</span><div id="bar-scale"></div><span id="bar-metric"></span><span class="dd-value">DD rate</span></div>
+    <div id="chart-view"><div class="bar-row bar-head"><span>#</span><span>Model / source</span><span id="rank-index">AA</span><div id="bar-scale" aria-label="Sort by silent change rate"></div><span id="bar-metric"></span><span class="dd-value">DD rate</span></div>
       <div class="chart-list" id="bar-chart"></div></div>
     <p id="leader-empty" class="empty-state" hidden>No runs match this search and filter.</p>
     <div class="tbl-wrap" id="table-view" hidden>
@@ -264,7 +264,7 @@ __STYLE__</style>
             <th>Live CP (95% CI)</th>
             <th>Δ pp</th>
             <th>Paper HS</th>
-            <th>Live HS / DD</th>
+            <th>Live HS</th><th>Live DD</th>
             <th>Both CP</th>
             <th>Paper only</th>
             <th>Live only</th>
@@ -497,6 +497,7 @@ __GITHUB_LICENSE__</div></details>
 </dialog>
 <aside id="help-popover" role="tooltip" hidden></aside>
 <audio id="mascot-sound" preload="auto" src="data:audio/mpeg;base64,__MASCOT_SOUND__"></audio>
+<script>__SORT_JS__</script>
 <script>__TOOLTIP_JS__</script>
 <script>__PARETO_JS__</script>
 <script>__PAIRS_JS__</script>
