@@ -31,7 +31,7 @@
     }
   }
   if (params.get('view')==='table') document.querySelector('[data-view="table"]').click();
-  if (['pf-base','pf-labels','pf-axes'].some(id=>params.has(id))) document.getElementById('pf-toggle').click();
+  if (['pf-base','pf-labels','pf-axes','pf-color','pf-marker'].some(id=>params.has(id))) document.getElementById('pf-toggle').click();
   const breakdown = document.getElementById('pair-breakdown');
   if(params.get('areas')==='show') breakdown.open=true;
   const screening = document.getElementById('screening');

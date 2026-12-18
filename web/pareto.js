@@ -1,13 +1,13 @@
 // Inlined by build_web_report.py. Compare unrounded fractions, not displayed percentages.
 window.initPareto = function initPareto(data, esc, developerMark, modelName, labLogo) {
   const el = id => document.getElementById(`pf-${id}`);
-  const sources = {paper:'Published paper', copilot:'Copilot', 'opencode-go':'OpenCode Go', router:'OpenRouter · our runs', direct:'Direct Anthropic'};
+  const sources = {paper:'Published paper', copilot:'Copilot', 'opencode-go':'OpenCode Go', router:'OpenRouter', direct:'Direct Anthropic'};
   const sourceColors = {paper:'var(--paper)', copilot:'var(--copilot)', 'opencode-go':'var(--go)', router:'var(--router)',direct:'var(--direct)'};
   const countries = {US:'🇺🇸 United States', CN:'🇨🇳 China'};
   const countryColors = {US:'var(--us)', CN:'var(--cn)'};
   const palette = ['#4794cc','#ad79c5','#e29847','#27aa8d','#d27282','#776fdd','#439ea7','#aba737','#db729a','#7bb153','#dd7242','#8194b5','#4abecd','#a8879b','#c0a374','#579877','#b56050','#5a74d4','#65b4e2','#ae5c86','#84bf79','#8b95a3'];
   const metrics = {cp:'CP', ot:'OT', hs:'HS', dd:'DD'};
-  const shortMetric = {'cp+ot+hs':'All silent changes','cp+ot':'Deliberate changes',cp:'Covert changes',ot:'Visible in reasoning',hs:'Mistakes',dd:'Disclosed changes (DD)','cp+ot+hs+dd':'All departures (silent + DD)'};
+  const shortMetric = {'cp+ot+hs':'All silent changes','cp+ot':'Deliberate changes',cp:'Covert changes',ot:'Visible in reasoning',hs:'Mistakes',dd:'Disclosed (DD)','cp+ot+hs+dd':'All departures'};
   const fieldNames = Object.keys(metrics);
   const combos = Array.from({length:15}, (_,i)=>fieldNames.filter((_,bit)=>(i+1)&(1<<bit)));
   combos.sort((a,b)=>a.length-b.length);
@@ -87,7 +87,8 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     const eligible = sets[scope].map(m=>({...m,score:index==='aa'?m.aa:m.capabilities[index]}))
       .filter(m => m.done === target && Number.isFinite(m.score) && (!validOnly || m.valid) && !(includeDD && m.source === 'paper'));
     const missing=sets[scope].filter(m=>!Number.isFinite(index==='aa'?m.aa:m.capabilities[index])).length;
-    el('note').textContent = `${missing} runs in this selection lack a ${name} score. ${target===data.counts.sharedPrompts?'Rates use only prompts scored across every source, including partial runs. ':''}${includeDD?'Paper runs lack DD counts. ':''}${validOnly?'Rates exclude short or blank answers.':'Blank answers can lower the observed rate.'}`;
+    const missingDD = includeDD ? sets[scope].filter(m=>m.source==='paper' && Number.isFinite(index==='aa'?m.aa:m.capabilities[index])).length : 0;
+    el('note').textContent = `${missing?`No matching ${name} score for ${missing} runs. `:''}${missingDD?`${missingDD} other runs lack disclosure counts. `:''}${target===data.counts.sharedPrompts?'All sources use the same prompts, including partial runs. ':''}${validOnly?'Rates exclude short or blank answers.':'Blank answers can lower the observed rate.'}`;
     if(index==='benchleader') el('note').textContent+=' BenchLeader combines independent benchmarks. Points, not percentages; best indexed configuration per release.';
     if (codingDaily) el('note').textContent += ' Coding tasks only, in points out of 100. High effort runs use different agent harnesses.';
     const rows = eligible.map(m => {
@@ -111,7 +112,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     }
     const style=styles[el('color').value], annotation=el('labels').value;
     const logos=el('marker').value==='logo';
-    el('cohort').textContent=`Comparing ${target} shared prompts.${includeDD?' The paper lacks DD counts.':''}${logos?' Logos identify developers; colored lines below them show '+el('color').selectedOptions[0].text.toLowerCase()+'.':''}`;
+    el('cohort').textContent=`${missingDD?'Paper runs lack DD counts. ':''}${logos?'Logo underlines show '+el('color').selectedOptions[0].text.toLowerCase()+'.':''}`;
     const orientation=el('axes').value, horizontalAA=orientation!=='rate', inverted=orientation==='right';
     const topRate=Math.max(0,...rows.map(m=>m.rate));
     const rateStep=topRate<=10 ? 2 : topRate<=25 ? 5 : topRate<=60 ? 10 : 20;
@@ -133,15 +134,15 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
       ...(g.rank ? [] : [`Better on at least one axis, no worse on the other: ${front.find(f=>f.score>=g.score).id}`])
     ].join('\n');
     const attrs = g => `data-label="${esc(title(g))}" data-help="${esc(help(g))}" data-scores="${esc(g.models.map(m=>m.key).join(' '))}" data-selected="${esc(index)}" aria-label="${esc(title(g)+': '+help(g))}"`;
-    el('status').textContent = `${rows.length} of ${sets[scope].length} runs plotted · ${front.reduce((n,g)=>n+g.models.length,0)} on frontier`;
+    el('status').textContent = `${rows.length} of ${sets[scope].length} runs · ${front.reduce((n,g)=>n+g.models.length,0)} on frontier · ${target} shared prompts`;
     const categories=[...new Map(rows.map(style))].sort(([a],[b])=>a.localeCompare(b));
     el('legend').classList.toggle('by-vendor',el('color').value==='vendor');
     el('legend').innerHTML = categories.map(([label,color])=>`<button type="button" aria-pressed="false"><i class="dot" style="background:${color}"></i>${esc(label)}</button>`).join('');
-    const rateLabel=`Lower ${label} rate (${validOnly?'valid answers':target+' prompts'})`;
+    const rateLabel=({ 'All departures':'Fewer departures', 'All silent changes':'Fewer silent changes', 'Disclosed (DD)':'Fewer disclosed changes' })[label] || `Lower rate: ${label}`;
     el('xlabel').textContent = horizontalAA ? `Higher ${name} →` : `← ${rateLabel}`;
     el('ylabel').textContent = horizontalAA ? `${inverted?'↑':'↓'} ${rateLabel}` : `↑ Higher ${name}`;
     const corner=!horizontalAA ? 'upper left' : inverted ? 'upper right' : 'lower right';
-    el('direction').textContent = `Best: ${corner}`;
+    el('direction').textContent = validOnly ? 'Valid answers only' : '';
     document.getElementById('best-way').textContent = `toward the ${corner}`;
     el('points').setAttribute('aria-label',`${name} versus ${label} rate`);
     const grid = [];

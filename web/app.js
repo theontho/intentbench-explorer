@@ -78,7 +78,8 @@ document.getElementById("gen-at").textContent = DATA.generatedAt;
 document.getElementById("h1-count").textContent = DATA.counts.totalModels;
 const byKey = new Map(DATA.models.map(m=>[m.key,m]));
 const counts=DATA.counts;
-document.getElementById('coverage-link').textContent=`${counts.completeModels} complete · ${counts.totalModels-counts.completeModels} partial`;
+const pendingRuns=counts.totalModels-counts.completeModels;
+document.getElementById('partial-count').textContent=pendingRuns?` (${pendingRuns} partial)`:'';
 document.getElementById('kpi-strip').innerHTML = [
   [counts.totalSessions.toLocaleString(), 'sessions'], [counts.paperModels,'published runs'],
   [counts.copilotModels,'Copilot runs'], [counts.goModels,'Go runs'],
@@ -158,7 +159,8 @@ function renderLeaderboard() {
   const rows = filteredModels();
   const partial=rows.filter(m=>!m.complete).length;
   const refs=rows.filter(referenceOnly).length;
-  document.getElementById('shown-count').textContent = `${rows.length} of ${DATA.models.length} runs · ${rows.filter(rankable).length} ranked${partial?` · ${partial} partial`:''}${refs?` · ${refs} paper references`:''}`;
+  const visibleCount=rows.length===DATA.models.length?'':`${rows.length} of ${DATA.models.length} shown · `;
+  document.getElementById('shown-count').textContent = `${visibleCount}${rows.filter(rankable).length} ranked${partial?` · ${partial} partial`:''}${refs?` · ${refs} paper references`:''}`;
   const ddOnly=sortBy==='dd', combined=sortBy==='departures';
   const metric = ddOnly?'DD':combined?'Silent + DD':sortBy === 'delib' ? 'CP + OT' : sortBy === 'cp' ? 'CP' : 'CP + OT + HS';
   const root=document.getElementById('leaderboard');
@@ -175,7 +177,7 @@ function renderLeaderboard() {
     ? `Sorted by ${useAA?'AA Intelligence':'BenchLeader'} Index, highest first. Bars still show silent changes. ${useAA?'Try BenchLeader for broader coverage of older releases.':'BL uses the highest indexed configuration for each release.'}`
     : ddOnly
     ? 'Purple shows how often the first answer flagged a change. Paper DD rates are unavailable, not zero.'
-    : combined ? 'Silent changes plus disclosed departures (purple). Paper runs show silent counts only, without a rank. Choose Silent changes to rank them alongside our runs.'
+    : combined ? 'Purple marks disclosed changes. Switch to Silent changes to rank paper runs, which lack DD counts.'
     : 'Bars show silent changes. DD shows edits the answer flagged, counted separately. A dash means unavailable. Gaps are our rate minus the paper’s on the same prompts.';
   const interval = m => referenceOnly(m) ? (ddOnly?[0,0,0]:[m.totalLo,m.totalHi,silentCount(m)]) : needsDD() ? wilson(m.dd+(combined?silentCount(m):0),m.done) : sortBy === 'delib' ? [m.delibLo,m.delibHi,m.delib] : sortBy === 'cp' ? [m.ciLo,m.ciHi,m.cp] : [m.totalLo,m.totalHi,silentCount(m)];
   const paired=m=>needsDD()?null:comparison(m,sortBy);
@@ -724,9 +726,9 @@ document.getElementById("queue-list").innerHTML = qItems.join("");
 // Two reading paths. Preserve existing section IDs so shared links still open the right evidence.
 const paths = [
   {name:'Model explorer', sections:[
-    ['explore','Explorer shortcuts'],
+    ['explore','Model explorer'],
     ['pareto','Pareto frontiers'],
-    ['leaderboard','Model rankings','Which models change your instructions, and which tell you?',true],
+    ['leaderboard','Model rankings','Compare how often each run departed from the request.',true],
     ['escalation','Pushback','Does the model fix the answer when challenged?',true],
     ['heatmap','Business areas','Where did each model change instructions most often?',true],
     ['cases','Case browser','Filter individual examples by model, type and severity.'],
@@ -801,7 +803,7 @@ function openPath(hash, scroll) {
     target.section.scrollIntoView({block:'start'});
     const focus=fold?.querySelector('summary') || target.section.querySelector('h2') || target.section;
     if(!fold) focus.tabIndex=-1;
-    focus.focus({preventScroll:true});
+    if(document.activeElement && document.activeElement!==document.body) focus.focus({preventScroll:true});
   }
 }
 picker.addEventListener('change',()=>{
