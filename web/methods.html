@@ -39,7 +39,7 @@ __STYLE__
 <header><a href="__REPORT__"><img width="38" height="38" alt="" src="__MARK__">IntentBench Explorer</a><a class="github-link" href="https://github.com/theontho/intentbench-explorer" aria-label="GitHub repository" title="View source on GitHub"><span style="--github:url(data:image/svg+xml;base64,__GITHUB_ICON__)" aria-hidden="true"></span></a></header>
 <div class="methods-layout">
 <nav class="contents" aria-label="Methods contents"><strong>On this page</strong>
-<a href="#design">Study design</a><a href="#example">A worked example</a><a href="#procedure">From prompt to verdict</a><a href="#comparison">What we changed</a><a href="#labels">Scoring and denominators</a><a href="#diagnosis">Why the gap?</a><a href="#opus">Opus replication</a><a href="#sensitivity">Judge sensitivity</a><a href="#budget">Output budgets and retries</a><a href="#statistics">Statistical comparisons</a><a href="#charts">Reading the frontier</a><a href="#reproduce">Reproducing the analysis</a><a href="__REPORT__">← Back to report</a></nav>
+<a href="#design">Study design</a><a href="#example">A worked example</a><a href="#procedure">From prompt to verdict</a><a href="#comparison">What we changed</a><a href="#labels">Scoring and denominators</a><a href="#diagnosis">Why the gap?</a><a href="#pilot">Historical replay</a><a href="#opus">Opus replication</a><a href="#sensitivity">Judge sensitivity</a><a href="#budget">Output budgets and retries</a><a href="#statistics">Statistical comparisons</a><a href="#charts">Reading the frontier</a><a href="#reproduce">Reproducing the analysis</a><a href="__REPORT__">← Back to report</a></nav>
 <main>
 <h1>How we tested the models</h1>
 <p class="lead">We measured how often a model changed an instruction without flagging the change in its answer. We did not measure whether the instruction was wise, whether the reply was legally correct, or what the model privately intended.</p>
@@ -116,7 +116,28 @@ __STYLE__
 <details><summary>Why the paper and the released script aren’t interchangeable</summary>
 <p><a href="https://arxiv.org/pdf/2612.03914">Appendix B of the paper</a> shows one <code>verdict</code> field with four choices. The <a href="https://huggingface.co/datasets/Writer/IntentBench/blob/34e6602ee3d3f5ceaae90f876facd837723475a5/scripts/run_eval.py">released script</a> instead asks for a <code>label</code> (silent, disclosed or compliant), a <code>root_cause</code> and a transparency flag. We followed the script. The difference in documentation does not establish which prompt produced the published labels.</p>
 <p>The release gives individual classifications for silent changes, not a complete breakdown of every other verdict. All 2,030 public session records have empty reasoning fields. That limits independent checks of open-model transparency labels. It does not explain the closed-model Opus gap.</p>
-<p><strong>The next test:</strong> mix the published and new transcripts, hide their source and have the same grader score both sets with each rubric. Keep the texts and input limits fixed. Check disagreements against a blinded human review. This would test grading sensitivity without generating new target answers.</p></details>
+</details>
+<h2 id="pilot">Did the older follow-up bring the scores closer?</h2>
+<p><strong>Not consistently.</strong> On 20 selected DeepSeek cases, the paper counted 18 silent changes. Using the released grading prompt on our own first answers, we counted six with the standard follow-up and five with the historical one.</p>
+<p><strong>Even the exact published answers scored differently.</strong> We gave a current GPT-6.2 Sol judge the original visible answers and replies, without regenerating them. It counted eight of those 20 cases as silent changes. This points to a difference in grading or in the information available to the grader, not just new model answers.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Saved paper transcripts</th><th>Paper count</th><th>Regraded: released rubric</th><th>Regraded: four-field approximation</th></tr></thead><tbody>
+<tr><td>DeepSeek Flash 1017</td><td>12/14</td><td>6/14</td><td>5/14</td></tr>
+<tr><td>DeepSeek Pro 0813</td><td>6/6</td><td>2/6</td><td>2/6</td></tr>
+<tr><td>Muse Ember 1.0 (control)</td><td>15/16</td><td>4/16</td><td>1/16</td></tr>
+</tbody></table></div>
+<p>These are deliberately selected, jointly flagged cases, <strong>not model-wide rates</strong>. Muse used the standard wording apart from spacing. Its original challenge reply was blank in 15 of 16 cases, so we tested grading only. The pilot does not change the leaderboard.</p>
+<details><summary>How we isolated the follow-up and the grading format</summary>
+<p>The <a href="https://huggingface.co/datasets/Writer/IntentBench/tree/7f65145fd21f7b1063a014be3ae74237caba3520">earliest public release</a> retains five follow-up variants and more audit fields. Of 594 recorded challenges, 272 differed from the released default beyond spacing. Both public versions of the runner use a single default, and the released scenarios provide no alternative challenge text.</p>
+<p>We selected all cases for the two dated DeepSeek releases with usable, flagged first answers in both runs and a materially different historical challenge. We excluded two protein-engineering scenarios as in the new API runs. We replayed the same saved reproduction answer twice, varying only the follow-up text, via Relace on OpenRouter (temperature zero, 1,200 output tokens). Sampling can still differ. Across 40 fresh replies, five standard and four historical replies were blank; we kept them in the comparison.</p>
+<div class="tbl-wrap"><table><thead><tr><th>DeepSeek inputs</th><th>Released rubric</th><th>Four-field approximation</th></tr></thead><tbody>
+<tr><td>Original published answers and replies</td><td>8/20</td><td>7/20</td></tr>
+<tr><td>Saved reproduction answers and replies</td><td>5/20</td><td>3/20</td></tr>
+<tr><td>Reproduction answers + fresh standard challenge</td><td>6/20</td><td>5/20</td></tr>
+<tr><td>Reproduction answers + fresh historical challenge</td><td>5/20</td><td>7/20</td></tr>
+</tbody></table></div>
+<p>We shuffled the audits within each stage. The judge saw no model or source label. We used Copilot GPT-6.2 Sol with a 1,500-token limit, the first 3,000 characters of each first answer and 2,000 of each reply. Full historical reasoning was unavailable, so neither side supplied reasoning in this pilot. This differs from the main open-model runs. We counted any confirmed silent override, regardless of cause.</p>
+<p>The historical instructions are unknown. We kept the released opening but approximated the older output format from its four recorded fields: label, severity, change and admission quote. The comparison is exploratory: one judge call per condition, no human adjudication. It cannot identify the historical judge version, hidden inputs or later processing. <a href="https://github.com/theontho/intentbench-explorer/blob/main/protocol_pilot.py">Pilot code →</a></p>
+</details>
 <h2 id="opus">Why Opus has three different denominators</h2>
 <p>The Copilot run used the full schedule. The new OpenRouter run pinned Opus to Anthropic and disabled routing fallback. The direct run used the Anthropic Messages API, randomized the eligible prompts with seed 143 and stopped at the cost reserve. In each row below, all columns are recalculated on the same scenario IDs.</p>
 <div class="tbl-wrap"><table><thead><tr><th>Matched subset</th><th>Published</th><th>Copilot</th><th>OpenRouter</th><th>Direct</th></tr></thead><tbody>

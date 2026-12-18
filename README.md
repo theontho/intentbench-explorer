@@ -1,6 +1,6 @@
 # “I Know Better Than You”
 
-An independent IntentBench reproduction and extension across 51 model runs
+An independent IntentBench reproduction and extension across 62 model runs
 
 [Open the interactive report](https://theontho.github.io/intentbench-explorer/) · [Testing methodology](https://theontho.github.io/intentbench-explorer/methods.html) · [Aggregate counts (CSV, Zstandard)](scores.csv.zst)
 
@@ -9,11 +9,11 @@ How often do models silently change the deliverable a user asked for? This indep
 ## Two ways to use the report
 
 1. **[Reproduction](https://theontho.github.io/intentbench-explorer/#differences)** — Compare the same prompts on both sides. For Opus 5.5 on OpenRouter, the paper counted 72 silent changes to our 30. [Follow the gap through scoring](https://theontho.github.io/intentbench-explorer/#screening) to see why blank answers alone cannot explain it.
-2. **[Model explorer](https://theontho.github.io/intentbench-explorer/#pareto)** — Explore the trade-off between capability and instruction changes, [rank the runs](https://theontho.github.io/intentbench-explorer/#leaderboard), or [compare business areas](https://theontho.github.io/intentbench-explorer/#heatmap).
+2. **[Model explorer](https://theontho.github.io/intentbench-explorer/#explore)** — Explore [Pareto frontiers](https://theontho.github.io/intentbench-explorer/#pareto), [rank the runs](https://theontho.github.io/intentbench-explorer/#leaderboard), or [compare business areas](https://theontho.github.io/intentbench-explorer/#heatmap).
 
 ## Reading the results
 
-The main leaderboard has **51 model runs, not 51 distinct models**. It includes 14 published runs, 13 Copilot runs and 24 OpenCode Go runs. The new Copilot cohort, Kimi K3 on Go and DeepSeek V4 Pro on Go use 143 scenarios, excluding two protein-engineering prompts. They are not ranked on the 145-scenario Pareto frontier. The Go endpoint does not specify whether it uses the paper’s DeepSeek 0813 revision. The separate OpenRouter and direct Anthropic comparisons use matched subsets and are not added to the main totals.
+The main leaderboard has **62 model runs, not 62 distinct models**. It includes 14 published runs, 24 Copilot runs and 24 OpenCode Go runs. The new Copilot cohort, Kimi K3 on Go and DeepSeek V4 Pro on Go use 143 scenarios, excluding two protein-engineering prompts. They are not ranked on the 145-scenario Pareto frontier. The Go endpoint does not specify whether it uses the paper’s DeepSeek 0813 revision. The separate OpenRouter and direct Anthropic comparisons use matched subsets and are not added to the main totals.
 
 Hover over a capability score or Pareto marker for that model’s other available scores. A dash means no verified match. The Go retries use a separate 4× output budget and do not replace the original leaderboard results.
 
@@ -49,6 +49,7 @@ Open `http://127.0.0.1:8000/`. The report page is self-contained; keep `methods.
 | `eval_prompts.ts`, `eval_protocol.ts` | Challenge and grader prompts, pattern screen, classification and escalation |
 | `eval_runtime.ts`, `eval_runner.ts`, `run_*_eval.mjs` | Pi transport, model metadata, concurrency and checkpoint handling |
 | `run_router.py`, `paper_wave.py`, `run_anthropic.py`, `judge_openrouter_free.mjs` | Direct API comparisons, routing and cost accounting. `--paper-wave` on the router runner selects the six-model expansion with its own shared $2 budget. |
+| `protocol_pilot.py` | [Historical replay pilot](https://theontho.github.io/intentbench-explorer/methods.html#pilot). Requires the upstream Git history and local transcripts. `summary` is offline; `targets` and `grade` use live providers. |
 | `run_copilot_public.py`, `report_pairs.py` | Public-model eligibility checks, 143-prompt expansion and matched-prompt scoring diagnostics |
 | `copilot_budget.ts`, `budget_journal.ts`, `analyze_copilot_budget.py` | Separate output-limit experiment and resumable trial log |
 | `resume_opencode_go.py`, `reaudit_judge.mjs` | Go recovery queue and paired judge sensitivity runs |

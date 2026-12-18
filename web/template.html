@@ -25,7 +25,7 @@ __STYLE__</style>
 <div class="wrap">
   <header class="hero">
     <div class="hero-tools">
-      <img class="report-mark" src="__MARK__" width="64" height="64" alt="" />
+      <img class="report-mark" src="__MARK__" width="64" height="64" alt="" title="Nuh-uh!" />
       <h1>“I Know Better Than You”</h1>
       <p class="subtitle">An independent <a href="https://arxiv.org/abs/2612.03914" target="_blank" rel="noopener">IntentBench</a> reproduction and extension across <span id="h1-count">__RUN_COUNT__</span> model runs</p>
       <div class="report-actions">
@@ -54,7 +54,7 @@ __STYLE__</style>
 
   <nav class="tabs" aria-label="Report sections">
     <a class="path-link" href="#differences"><span>1</span> Reproduction<small>Paper vs. our results</small></a>
-    <a class="path-link" href="#pareto"><span>2</span> Model explorer<small>Pareto frontiers, rankings &amp; more</small></a>
+    <a class="path-link" href="#explore"><span>2</span> Model explorer<small>Rankings, pushback &amp; frontiers</small></a>
     <select id="section-picker" class="sel" aria-label="Jump to section"><option value="">Jump to…</option></select>
     <a href="methods.html" class="methods-link">Methods ↗</a>
     <button type="button" id="share-open" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12V2m-4 4 4-4 4 4M5 9H3v9h14V9h-2"/></svg>Share</button>
@@ -78,19 +78,22 @@ __STYLE__</style>
       <label>Compare with the paper <select class="sel" id="screen-run"></select></label>
       <p class="sec-desc">All silent changes, regardless of the chart filter. We first check for a usable answer, then look for wording that might signal a change. A judge reviews those matches.</p>
       <div id="screen-stages" aria-live="polite"></div>
-      <p class="sec-desc">The last two rows compare identical sets of prompts, not identical answers. A gap here could come from the answers, the judging, or both. <a href="methods.html#diagnosis">What the released code tells us →</a></p>
+      <p class="sec-desc">The last two rows compare identical sets of prompts, not identical answers. A gap here could come from the answers, the judging, or both. <a href="methods.html#pilot">What happened when we regraded the paper’s own answers →</a></p>
     </details>
     <details id="pair-breakdown"><summary>See the differences by business area</summary>
       <p class="sec-desc"><span class="delta-down">Negative: fewer in our run</span> · <span class="delta-up">Positive: more in our run</span>. Hover or tap for both counts. Small categories can swing sharply.</p>
       <div class="tbl-wrap"><table id="pair-map"></table></div>
     </details>
-    <div class="jump-links"><a href="#pareto">Explore all model runs →</a><a href="#leaderboard">Go to rankings →</a></div>
+    <div class="jump-links"><a href="#explore">Explore all model runs →</a><a href="#pareto">See Pareto frontiers →</a></div>
   </section>
 
+  <section class="card" id="explore" aria-label="Model explorer shortcuts">
+    <div class="jump-links"><a href="#leaderboard">Rankings</a><a href="#escalation">Pushback</a><a href="#heatmap">Business areas</a><a href="#pareto">Pareto<span> frontiers</span></a></div>
+  </section>
   <section class="card" id="pareto">
     <h2>Which models balance capability and following instructions? <span id="pf-status" aria-live="polite"></span></h2>
     <p class="skim-lead">Each dot is a model run. Look <strong id="best-way">toward the top right</strong> for higher benchmark scores and fewer changes. The <strong>Pareto frontier</strong> connects the best trade-offs.</p>
-    <div class="jump-links"><a href="#leaderboard">Rankings ↓</a><a href="#heatmap">By business area ↓</a><a href="#cases">Browse cases ↓</a></div>
+    <div class="jump-links"><a href="#leaderboard">Rankings ↑</a><a href="#heatmap">By business area ↑</a><a href="#cases">Browse cases ↓</a></div>
     <div class="controls pf-controls">
       <label>Benchmark<select class="sel" id="pf-score">
         <option value="aa">AA Intelligence Index</option><option value="vals">Vals Index</option>
@@ -147,7 +150,7 @@ __STYLE__</style>
       <span>Model leaderboard</span>
       <span id="shown-count" style="font-size:13px;font-weight:500;color:var(--muted)"></span>
     </h2>
-    <p class="sec-desc">Bars show all silent changes. The dot and interval refer to the selected rate. For paired runs, the gap is always <strong>Copilot minus paper</strong> in percentage points. A negative gap means fewer changes in our run.</p>
+    <p class="sec-desc">Longer bars mean more silent changes. The dot marks the selected rate. Paired gaps show <strong>Copilot minus paper</strong> in percentage points.</p>
     <div class="view-switch" role="group" aria-label="Leaderboard view"><button type="button" aria-pressed="true" data-view="chart">Chart</button><button type="button" aria-pressed="false" data-view="table">Full table</button></div>
     <div class="controls">
       <div class="chips" id="filter-chips">

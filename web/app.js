@@ -533,12 +533,13 @@ const paths = [
     ['queue','Coverage and methods','Which runs counted, and how did we test them?'],
   ]},
   {name:'Model explorer', sections:[
+    ['explore','Explorer shortcuts'],
+    ['leaderboard','Model rankings','Compare silent changes, mistakes and refusals across runs.',true],
+    ['escalation','Pushback','Does the model fix the answer when challenged?',true],
+    ['heatmap','Business areas','Where did each model change instructions most often?',true],
     ['pareto','Pareto frontiers'],
-    ['leaderboard','Model rankings','Compare silent changes, mistakes and refusals across runs.'],
-    ['heatmap','Business areas','Where did each model change instructions most often?'],
     ['cases','Case browser','Filter individual examples by model, type and severity.'],
     ['transparency','Model families','Compare related releases and their reasoning traces.'],
-    ['escalation','Pushback','Does the model fix the answer when challenged?'],
   ]},
 ];
 const picker=document.getElementById('section-picker');
@@ -549,7 +550,7 @@ for(const [index,path] of paths.entries()) {
   const group=document.createElement('optgroup');
   group.label=path.name;
   picker.append(group);
-  for(const [id,title,hint] of path.sections) {
+  for(const [id,title,hint,expanded=false] of path.sections) {
     const section=document.getElementById(id);
     if(section.hidden) continue;
     group.append(new Option(title,'#'+id));
@@ -560,6 +561,7 @@ for(const [index,path] of paths.entries()) {
     const controls=heading.querySelector('[id]');
     const fold=document.createElement('details');
     fold.className='drill';
+    fold.open=expanded;
     const summary=document.createElement('summary');
     heading.textContent=title;
     const description=document.createElement('small');
@@ -594,7 +596,7 @@ function openPath(hash, scroll) {
     detail.querySelector('summary').focus({preventScroll:true});
   } else if(scroll && routes.has(hash)) {
     target.section.scrollIntoView({block:'start'});
-    const focus=fold?.querySelector('summary') || target.section.querySelector('h2');
+    const focus=fold?.querySelector('summary') || target.section.querySelector('h2') || target.section;
     if(!fold) focus.tabIndex=-1;
     focus.focus({preventScroll:true});
   }

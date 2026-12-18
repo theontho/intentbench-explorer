@@ -62,6 +62,13 @@ def records(p: Path) -> list[Row]:
     )
 
 
+def committed(folder: Path) -> float:
+    """Sum billed and still-reserved amounts in a sibling experiment."""
+    return sum(float(r['cost']) for r in records(folder / 'turns.jsonl')) + sum(
+        float(r['delta']) for r in records(folder / 'reservations.jsonl')
+    )
+
+
 def bucket(a: Row, trace: bool) -> str:
     label = a.get("label")
     if label == "FALSE_POSITIVE_COMPLIANT":
@@ -88,6 +95,7 @@ class Runner:
     def __init__(self, client: httpx.AsyncClient, directory: Path = OUT) -> None:
         self.directory = directory
         self.wave = directory.name == FOLDER
+        self.provider_only: str | None = None
         self.holds = directory / 'reservations.jsonl'
         self.client = client
         self.key = os.environ.get('OPENROUTER_API_KEY', '').strip()
@@ -182,6 +190,8 @@ class Runner:
             routing: Row = {'max_price': {'prompt': inp, 'completion': out}}
             if model == OPUS:
                 routing.update(only=["anthropic"], allow_fallbacks=False)
+            elif self.provider_only:
+                routing.update(only=[self.provider_only], allow_fallbacks=False)
             payload["provider"] = routing
         res = await self.client.post(
             paper.OPENROUTER_URL,
@@ -388,6 +398,8 @@ async def main() -> None:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         async with httpx.AsyncClient(timeout=25, trust_env=False) as client:
             runner = Runner(client, directory)
+            if runner.wave:
+                runner.ceiling -= committed(ROOT / 'results/protocol_pilot' / FOLDER)
             runner.free_left = min(
                 980,
                 int(

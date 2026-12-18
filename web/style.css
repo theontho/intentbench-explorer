@@ -93,7 +93,14 @@
   #differences .jump-links { margin:20px 0 0; }
   .skim-lead,.read-careful { max-width:85ch; margin:10px 0; }
   #screening, #pair-breakdown { scroll-margin-top:98px; }
-  .wrap section.card#pareto { border-top:0; }
+  .wrap section.card#explore { border-top:0; padding:0; }
+  #explore .jump-links { margin:0; padding:12px 0; gap:4px 22px; }
+  #explore a { padding-block:5px; }
+  #explore:focus { outline:none; }
+  @media(max-width:500px) {
+    #explore .jump-links { justify-content:space-between; gap:0 6px; font-size:13px; }
+    #explore a span { display:none; }
+  }
   .read-careful { border-left:3px solid var(--hs); padding-left:12px; font-size:15px; margin:16px 0; }
   #differences summary,#score-key summary { padding:5px 0; font-weight:500; }
   #screening { max-width:760px; }
@@ -332,7 +339,8 @@
     .pair-name small { grid-column:2; }
     .pair-ref { font-size:11px; }
     .bar-val { min-width:0; }
-    .paired-run .bar-val { width:128px; justify-self:end; }
+    .paired-run .bar-val { width:132px; justify-self:end; }
+    .paired-run .pair-ref { text-wrap:balance; }
     #pair-map tr>:first-child { font-size:12px; white-space:normal; min-width:98px; }
   }
   /* Bar Chart */
