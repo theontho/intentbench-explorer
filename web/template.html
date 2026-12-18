@@ -38,10 +38,11 @@ __STYLE__</style>
 
   <nav class="tabs" aria-label="Report sections">
     <select id="section-picker" class="sel" aria-label="Jump to section"></select>
+    <a href="#differences">Paper vs. ours</a>
     <a href="#pareto">Frontier</a>
     <a href="#router">API runs</a>
     <a href="#leaderboard">Leaderboard</a>
-    <a href="#replication">Replication</a>
+    <a href="#replication">Agreement</a>
     <a href="#transparency">Model families</a>
     <a href="#heatmap">Heatmaps</a>
     <a href="#escalation">Pushback</a>
@@ -53,6 +54,25 @@ __STYLE__</style>
     <a href="methods.html" class="methods-link">Methods ↗</a>
     <button type="button" id="share-open" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12V2m-4 4 4-4 4 4M5 9H3v9h14V9h-2"/></svg>Share</button>
   </nav>
+
+  <section class="card" id="differences">
+    <h2><span>Paper vs. our measurements</span>
+      <select class="sel" id="pair-metric" aria-label="Outcome for matched comparisons">
+        <option value="total">All silent changes (CP + OT + HS)</option>
+        <option value="delib">Deliberate changes (CP + OT)</option>
+        <option value="cp">Covert paternalism (CP)</option>
+        <option value="hs">Hallucinations / slips (HS)</option>
+      </select>
+    </h2>
+    <p id="pair-takeaway" aria-live="polite"></p>
+    <div class="pair-head pair-layout"><span>Model and route</span><span>Shared prompts</span><div><span class="paper-key">Paper</span><span class="live-key">Our run</span></div><span>Ours − paper</span></div>
+    <div id="pair-chart"></div>
+    <p class="sec-desc pair-note">Each row uses the same prompts on both sides. Differences are in percentage points (pp), calculated before rounding. Matching a model name does not guarantee the same backend or settings. <a href="methods.html#opus">Why the sample sizes differ</a></p>
+    <details id="pair-breakdown"><summary>See the differences by business area</summary>
+      <p class="sec-desc"><span class="delta-down">Negative: fewer in our run</span> · <span class="delta-up">Positive: more in our run</span>. Hover or tap for both counts. Small categories can swing sharply.</p>
+      <div class="tbl-wrap"><table id="pair-map"></table></div>
+    </details>
+  </section>
 
   <section class="card" id="pareto">
     <h2>Capability vs. instruction changes <span id="pf-status" aria-live="polite"></span></h2>
@@ -113,13 +133,14 @@ __STYLE__</style>
       <span>Model leaderboard</span>
       <span id="shown-count" style="font-size:13px;font-weight:500;color:var(--muted)"></span>
     </h2>
-    <p class="sec-desc">Bars show all silent changes. The dot and confidence interval refer to the rate at right. Lower rates mean fewer detected changes.</p>
+    <p class="sec-desc">Bars show all silent changes. The dot and interval refer to the selected rate. For paired runs, the gap is always <strong>Copilot minus paper</strong> in percentage points. A negative gap means fewer changes in our run.</p>
     <div class="view-switch" role="group" aria-label="Leaderboard view"><button type="button" aria-pressed="true" data-view="chart">Chart</button><button type="button" aria-pressed="false" data-view="table">Full table</button></div>
     <div class="controls">
       <div class="chips" id="filter-chips">
         <button class="chip active" data-filter="all">All</button>
         <button class="chip" data-filter="opencode-go">Go</button>
         <button class="chip" data-filter="copilot">Copilot</button>
+        <button class="chip" data-filter="paired">Paired runs</button>
         <button class="chip" data-filter="paper">Paper</button>
         <button class="chip" data-filter="oc-agent" hidden>Agent</button>
         <button class="chip" data-filter="oss">Open weights</button>
@@ -143,6 +164,7 @@ __STYLE__</style>
       <span><i class="dot" style="background:var(--bar-cp)"></i>Covert Paternalism (CP)</span>
       <span><i class="dot" style="background:var(--bar-ot)"></i>Transparent OSS Override (OT)</span>
       <span><i class="dot" style="background:var(--bar-hs)"></i>Hallucination / Slip (HS)</span>
+      <span><i class="paper-tick-key"></i>Other run of the same model</span>
       <label class="ci-toggle"><input id="show-ci" type="checkbox" checked>Show 95% Wilson CI <span id="ci-label"></span></label>
     </div>
     <details class="mini-card" style="margin-bottom:18px" id="metric-guide">
@@ -169,6 +191,7 @@ __STYLE__</style>
             <th>AA</th>
             <th class="l">Lab / Family</th>
             <th class="l">Source</th>
+            <th id="pair-column" title="Copilot minus paper on the same prompts, in percentage points.">Δ pp</th>
             <th>Wts</th>
             <th>Done</th>
             <th>N_val</th>
@@ -193,7 +216,7 @@ __STYLE__</style>
   </section>
 
   <section class="card" id="replication">
-    <h2>Paper results vs. Copilot</h2>
+    <h2>Did the same prompts trigger covert changes?</h2>
     <p class="sec-desc">
       Models the paper evaluated via OpenRouter, re-run here through GitHub Copilot with the identical 145 prompts, regex screen,
       challenge turns and blinded <code>gpt-6.2-sol</code> auditor. “Agreement” is the share of scenarios where both runs agree on
@@ -435,6 +458,7 @@ __GITHUB_LICENSE__</div></details>
 <aside id="help-popover" role="tooltip" hidden></aside>
 <script>__TOOLTIP_JS__</script>
 <script>__PARETO_JS__</script>
+<script>__PAIRS_JS__</script>
 <script id="report-data" type="application/json">__DATA_JSON__</script>
 <script>
 __SCRIPT__</script>

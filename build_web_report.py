@@ -22,6 +22,7 @@ from analyze_opencode_go import (
     wilson_ci,
 )
 from model_reference import AA_DATE, LAB_ASSETS, ROUTER_LABS, lab_logos, reference
+from report_pairs import paper_pairs
 from router_snapshot import rows, snapshot
 
 OUTPUT_HTML = BASE_DIR / "report.html"
@@ -281,6 +282,7 @@ def build_payload() -> dict[str, Any]:
         "comparisons": comparisons,
         "findings": findings,
         "replication": replication,
+        "paperPairs": paper_pairs(models),
         "sensitivity": judge_sensitivity(),
         "recovery": recovery_snapshot(),
         "router": router,
@@ -449,6 +451,7 @@ def render_html(payload: dict[str, Any]) -> str:
         "__STYLE__": "style.css",
         "__TOOLTIP_JS__": "tooltips.js",
         "__PARETO_JS__": "pareto.js",
+        "__PAIRS_JS__": "pairs.js",
         "__SCRIPT__": "app.js",
         "__SHARE_JS__": "share.js",
     }.items():

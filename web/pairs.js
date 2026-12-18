@@ -1,0 +1,68 @@
+// Recalculate every rate (including the paper's) on the same case IDs as its peer.
+window.initPairs = function initPairs(data, esc, developerMark, byName) {
+  const selector = document.getElementById('pair-metric');
+  const pairs = data.paperPairs;
+  const paired = new Map();
+  for (const pair of pairs) {
+    if (!pair.liveKey) continue; // The 143/137-prompt Opus subsets are not leaderboard rows.
+    paired.set(pair.liveKey, pair);
+    paired.set(pair.paperKey, pair);
+  }
+  const metrics = {total:['cp','ot','hs'], delib:['cp','ot'], cp:['cp'], hs:['hs']};
+  const percent = n => `${n.toFixed(1)}%`;
+  const signed = d => `${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d).toFixed(1)}`;
+  function values(cell, metric) {
+    const keys = metrics[metric] || metrics.total;
+    const sum = side => keys.reduce((n,key)=>n+(cell[`${side}_${key}`] || 0),0);
+    const n=cell.n, p=sum('paper'), r=sum('live');
+    const paper=100*p/n, live=100*r/n, diff=100*(r-p)/n;
+    const summary=`Paper: ${p}/${n} (${percent(paper)})\nOur run: ${r}/${n} (${percent(live)})\nDifference: ${signed(diff)} pp`;
+    return {n,p,r,paper,live,diff,summary,tone:diff<0?'delta-down':diff>0?'delta-up':''};
+  }
+  function comparison(m,metric) {
+    const pair=paired.get(m.key);
+    if (!pair) return null;
+    const rates=values(pair.cells.Overall,metric);
+    const published = pair.paperKey===m.key;
+    const other = published ? rates.live : rates.paper;
+    const text=`${published ? pair.source : 'Paper'} ${percent(other)} · ${signed(rates.diff)} pp`;
+    return {other,text,summary:rates.summary,tone:rates.tone,delta:signed(rates.diff)};
+  }
+  function render() {
+    const metric=selector.value;
+    const ranked=pairs.map(pair=>({...pair,...values(pair.cells.Overall,metric)}));
+    const chart=document.getElementById('pair-chart');
+    const map=document.getElementById('pair-map');
+    const summary=document.getElementById('pair-takeaway');
+    if(!ranked.length){document.getElementById('differences').hidden=true;return;}
+    const biggest=ranked.reduce((a,b)=>Math.abs(a.diff)>=Math.abs(b.diff)?a:b);
+    const limit=Math.min(100,Math.max(10,10*Math.ceil(Math.max(...ranked.map(r=>Math.max(r.paper,r.live)))/10)));
+    const metricName = selector.selectedOptions[0].text.split(' (')[0].toLowerCase();
+    summary.innerHTML=`Largest gap in ${esc(metricName)}: <strong>${esc(biggest.model)} on ${esc(biggest.source)}</strong> measured <strong>${percent(biggest.live)}</strong> vs. <strong>${percent(biggest.paper)}</strong> in the paper, on the same ${biggest.n} prompts.`;
+    const bar=(side,rate)=>`<div class="pair-bar ${side}"><div><i style="width:${100*rate/limit}%"></i></div><span>${percent(rate)}</span></div>`;
+    chart.innerHTML=ranked.map(r=>{
+      const title=`${r.model} · ${r.source} · ${selector.selectedOptions[0].text}`;
+      return `<div class="pair-layout pair-row" tabindex="0" data-label="${esc(title)}" data-help="${esc(r.summary)}" aria-label="${esc(title+' '+r.summary)}">
+        <div class="pair-name">${developerMark(byName.get(r.model))}<strong>${esc(r.model)}</strong><small>${esc(r.source)}</small></div>
+        <div class="pair-n">${r.n}</div>
+        <div class="pair-bars">${bar('published',r.paper)}${bar('measured',r.live)}</div>
+        <strong class="pair-delta ${r.tone}">${signed(r.diff)} pp</strong>
+      </div>`;
+    }).join('');
+    const heads=data.verticalOrder.map(v=>`<th title="${esc(v)}">${esc(data.shortVertical[v])}</th>`).join('');
+    map.innerHTML=`<thead><tr><th class="l">Model / route</th><th>Overall</th>${heads}</tr></thead><tbody>` + ranked.map(r=>{
+      const cells=['Overall',...data.verticalOrder].map(v=>{
+        if(!r.cells[v]) return '<td>—</td>';
+        const s=values(r.cells[v],metric);
+        const intensity=Math.min(38,Math.abs(s.diff)*0.8);
+        const title=`${r.model} · ${r.source} · ${v}`;
+        return `<td class="hm-cell ${s.tone}" style="background:color-mix(in srgb, currentColor ${intensity}%, transparent)" tabindex="0" data-label="${esc(title)}" data-help="${esc(s.summary)}" aria-label="${esc(title+' '+s.summary)}">${signed(s.diff)}</td>`;
+      }).join('');
+      return `<tr><td class="l">${esc(r.model)}<br><small>${esc(r.source)}</small></td>${cells}</tr>`;
+    }).join('')+'</tbody>';
+    window.reportHelp.labels(map);
+  }
+  selector.addEventListener('change',render);
+  render();
+  return {comparison, paired};
+};

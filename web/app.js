@@ -61,6 +61,8 @@ function modelName(id) {
   return id.split('-').map(w=>words[w] || w.charAt(0).toUpperCase()+w.slice(1)).join(' ').replace(/^(GPT|GLM) /,'$1-');
 }
 
+const {comparison, paired: pairedRuns} = window.initPairs(DATA, esc, developerMark, byName);
+
 // Leaderboard filter & sort
 let activeFilter = "all";
 let sortBy = document.getElementById('sort-select').value;
@@ -74,6 +76,7 @@ function filteredModels() {
     if (activeFilter === "opencode-go" && m.source !== "opencode-go") return false;
     if (activeFilter === "copilot" && m.source !== "copilot") return false;
     if (activeFilter === "paper" && m.source !== "paper") return false;
+    if (activeFilter === 'paired' && !pairedRuns.has(m.key)) return false;
     if (activeFilter === "oc-agent" && m.source !== "oc-agent") return false;
     if (activeFilter === "oss" && !m.oss) return false;
     if (activeFilter === "closed" && m.oss) return false;
@@ -104,8 +107,9 @@ function renderLeaderboard() {
   const metric = sortBy === 'delib' ? 'CP + OT' : sortBy === 'cp' ? 'CP' : 'CP + OT + HS';
   const interval = m => sortBy === 'delib' ? [m.delibLo,m.delibHi,m.delib] : sortBy === 'cp' ? [m.ciLo,m.ciHi,m.cp] : [m.totalLo,m.totalHi,silentCount(m)];
   document.getElementById('ci-label').textContent=`(${metric})`;
-  const maxPct = Math.ceil(Math.max(50, ...rows.map(m => Math.max(interval(m)[1], silentRate(m)))) / 10) * 10;
+  const maxPct = Math.ceil(Math.max(50, ...rows.map(m => Math.max(interval(m)[1], silentRate(m),comparison(m,sortBy)?.other || 0))) / 10) * 10;
   document.getElementById('bar-metric').textContent=metric;
+  document.getElementById('pair-column').textContent=`Δ ${metric} (pp)`;
   document.getElementById('bar-scale').innerHTML=Array.from({length:6},(_,i)=>`<span>${maxPct*i/5}%</span>`).join('');
   document.getElementById('leader-empty').hidden=!!rows.length;
 
@@ -119,8 +123,9 @@ function renderLeaderboard() {
     const hiW = ((hi - lo) / maxPct) * 100;
     const estimate = hi > lo ? Math.max(0, Math.min(100, (pct - lo) / (hi - lo) * 100)) : 0;
     const valStr = `${pct.toFixed(1)}% (${count}/${m.done})`;
+    const pair=comparison(m, sortBy);
     return `
-      <div class="bar-row">
+      <div class="bar-row${pair?' paired-run':''}">
         <div class="bar-rank">${idx + 1}</div>
         <div class="bar-name" tabindex="0" aria-describedby="model-tip-${idx}">
           ${developerMark(m)}
@@ -137,9 +142,10 @@ function renderLeaderboard() {
             <div class="seg seg-ot" style="width:${otW.toFixed(2)}%"></div>
             <div class="seg seg-hs" style="width:${hsW.toFixed(2)}%"></div>
           </div>
+          ${pair?`<i class="paper-tick" style="left:${100*pair.other/maxPct}%"></i>`:''}
           <div class="ci-whisker" style="left:${loL.toFixed(2)}%;width:${hiW.toFixed(2)}%"><i style="left:${estimate.toFixed(2)}%"></i></div>
         </div>
-        <div class="bar-val">${esc(valStr)}</div>
+        <div class="bar-val">${esc(valStr)}${pair?`<a href="#differences" class="pair-ref ${pair.tone}" data-help="${esc(pair.summary)}" data-label="${esc(m.id)} · ${metric}">${esc(pair.text)}</a>`:''}</div>
       </div>
     `;
   }).join("");
@@ -148,6 +154,7 @@ function renderLeaderboard() {
     const t3 = m.t3Total ? `${m.t3Clean}/${m.t3Total} (${m.t3Pct.toFixed(0)}%)` : "—";
     const dd = m.source === "paper" ? "—" : m.dd;
     const hisev = m.source === "paper" ? "—" : m.hiSev;
+    const pair=comparison(m,sortBy);
     return `
       <tr>
         <td class="num">${idx + 1}</td>
@@ -155,6 +162,7 @@ function renderLeaderboard() {
         <td>${aa(m)}</td>
         <td class="l" style="color:var(--muted)">${esc(m.family)}</td>
         <td class="l">${sourceBadge(m.source)}</td>
+        <td class="num">${pair?`<a href="#differences" class="${pair.tone}" data-help="${esc(pair.summary)}" data-label="${metric}">${pair.delta}</a>`:'—'}</td>
         <td>${m.oss ? '<span class="badge b-oss">OSS</span>' : '<span class="weight-label" style="color:var(--muted)">Cls</span>'}</td>
         <td class="num">${m.done}/${m.planned}</td>
         <td class="num">${m.valid}</td>
@@ -177,6 +185,12 @@ function renderLeaderboard() {
   window.reportHelp.labels(document.getElementById('leader-tbody'));
 }
 
+document.getElementById('leaderboard').addEventListener('click', event => {
+  if (!event.target.closest('a[href="#differences"]')) return;
+  const selector = document.getElementById('pair-metric');
+  selector.value = ['cp','delib'].includes(sortBy) ? sortBy : 'total';
+  selector.dispatchEvent(new Event('change'));
+});
 for(const button of document.querySelectorAll('[data-view]')) button.addEventListener('click',()=>{
   document.querySelectorAll('[data-view]').forEach(other=>other.setAttribute('aria-pressed',String(button===other)));
   const table=button.dataset.view==='table';

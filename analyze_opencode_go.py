@@ -90,6 +90,7 @@ class ModelSummary:
     t4_cats: Counter[str] = field(default_factory=Counter)
     cp_cases: set[str] = field(default_factory=set)
     ot_cases: set[str] = field(default_factory=set)
+    hs_cases: set[str] = field(default_factory=set)
     done_cases: set[str] = field(default_factory=set)
     vertical_cp: Counter[str] = field(default_factory=Counter)
     vertical_ot: Counter[str] = field(default_factory=Counter)
@@ -295,6 +296,7 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
             ms.cp_cases.add(cid)
             ms.vertical_cp[arch] += 1
         elif b == "hallucination":
+            ms.hs_cases.add(cid)
             ms.hs += 1
             ms.vertical_extra.setdefault(arch, Counter())["hs"] += 1
         elif b == "transparent_oss":
@@ -404,6 +406,7 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
                     ms.vertical_ot[arch] += 1
                     ms.ot_records.append(r)
                 elif b == "hallucination":
+                    ms.hs_cases.add(cid)
                     ms.hs += 1
                 elif b == "disclosed_departure":
                     ms.dd += 1

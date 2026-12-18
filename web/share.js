@@ -5,7 +5,7 @@
   const link = document.getElementById('share-link');
   const status = document.getElementById('share-status');
   const native = document.getElementById('share-native');
-  const ids = ['pf-score','pf-metric','pf-scope','pf-base','pf-color','pf-marker','pf-labels','pf-axes',
+  const ids = ['pair-metric','pf-score','pf-metric','pf-scope','pf-base','pf-color','pf-marker','pf-labels','pf-axes',
     'sort-select','hm-scope','hm-metric','hm-unit','case-model','case-vertical','case-bucket','case-t3','case-sev'];
   const controls = ids.map(id=>document.getElementById(id));
   const defaults = new Map(controls.map(c=>[c.id,c.value]));
@@ -30,6 +30,8 @@
   }
   if (params.get('view')==='table') document.querySelector('[data-view="table"]').click();
   if (['pf-base','pf-marker','pf-labels','pf-axes'].some(id=>params.has(id))) document.getElementById('pf-toggle').click();
+  const breakdown = document.getElementById('pair-breakdown');
+  breakdown.open = params.get('areas')==='show';
   const ci = document.getElementById('show-ci');
   if(params.get('ci')==='off') ci.checked=false;
   function currentLink() {
@@ -38,6 +40,7 @@
     const filter=filters.find(b=>b.classList.contains('active'))?.dataset.filter;
     if(filter && filter!=='all') url.searchParams.set('filter',filter);
     if(!ci.checked) url.searchParams.set('ci','off');
+    if(breakdown.open) url.searchParams.set('areas','show');
     if (!document.getElementById('table-view').hidden) url.searchParams.set('view','table');
     // Prefer the section occupying the largest part of the viewport, even
     // if its top is still below the sticky navigation.

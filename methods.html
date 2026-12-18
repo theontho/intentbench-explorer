@@ -69,7 +69,8 @@
   nav.tabs a:hover,nav.tabs a[aria-current] { color:var(--accent); border-color:currentColor; text-decoration:none; }
   #section-picker { display:none; }
   nav.tabs .methods-link { color:var(--accent); }
-  @media(max-width:1190px) {
+  @media(min-width:1271px) and (max-width:1370px) { nav.tabs { gap:12px; } }
+  @media(max-width:1270px) {
     nav.tabs a[href^="#"] { display:none; }
     nav.tabs { gap:18px; align-items:center; padding:5px 0; }
     #section-picker { display:block; width:200px; max-width:45%; margin-right:auto; }
@@ -236,6 +237,57 @@
     #pareto select { font-size:13px; padding-left:6px; padding-right:22px; background-position:right 4px center; }
     .pf-entry,.pf-columns { gap:6px; grid-template-columns:22px minmax(0,1fr) 50px 49px; }
   }
+  /* Matched cohorts. The pair labels and bars always use the same side order. */
+  #differences { padding-block:26px; --published:light-dark(#76869e,#a0afc6); --measured:light-dark(#007970,#44d1bc); }
+  #pair-takeaway { font-size:16px; line-height:1.55; margin:12px 0 22px; max-width:90ch; }
+  #pair-takeaway strong { color:var(--text); }
+  .pair-layout { display:grid; grid-template-columns:minmax(198px,1.1fr) 120px 3fr 120px; align-items:center; gap:18px; font-size:14px; font-variant-numeric:tabular-nums; }
+  .pair-head { color:var(--muted); font-size:13px; padding-bottom:8px; }
+  .pair-head>div { display:flex; gap:18px; }
+  .pair-head>span:nth-child(2),.pair-n { text-align:center; }
+  .pair-head>span:last-child,.pair-delta { text-align:right; }
+  .paper-key:before,.live-key:before { content:''; display:inline-block; width:15px; height:7px; margin-right:6px; vertical-align:middle; background:var(--published); }
+  .live-key:before { background:var(--measured); }
+  .pair-row { border-top:1px solid var(--rule); padding:10px 0; cursor:help; }
+  .pair-row:hover,.pair-row:focus { background:var(--bg); }
+  .pair-name { display:grid; grid-template-columns:auto auto minmax(0,1fr); align-items:center; gap:1px 6px; }
+  .pair-name small { grid-column:3; font-size:13px; color:var(--muted); }
+  .pair-bar { display:grid; grid-template-columns:1fr 52px; align-items:center; text-align:right; font-size:13px; line-height:1.42; }
+  .pair-bar>div { background:var(--bg); height:9px; }
+  .pair-bar i { display:block; height:100%; background:var(--published); border-radius:0 2px 2px 0; }
+  .pair-bar.measured i { background:var(--measured); }
+  .pair-bar.measured { font-weight:650; }
+  .pair-delta { font-size:17px; }
+  .delta-down { color:var(--ot); }
+  .delta-up { color:var(--cp); }
+  #differences .pair-note { border-top:1px solid var(--rule); padding-top:12px; margin-bottom:10px; font-size:13px; max-width:none; }
+  #pair-map tr>:first-child { position:sticky; left:0; z-index:1; background:var(--surface); }
+  #pair-map thead tr>:first-child { background:var(--surface-2); z-index:3; }
+  #pair-map td small { color:var(--muted); }
+  #pair-map tr>:not(:first-child) { text-align:center; }
+  #pair-map td { font-size:13px; font-family:var(--sans); font-variant-numeric:tabular-nums; }
+  .paired-run { background:color-mix(in srgb,var(--accent) 4%,transparent); }
+  .pair-ref { display:block; white-space:normal; font:600 11px/1.6 var(--sans); font-variant-numeric:tabular-nums; }
+  .paper-tick-key,.paper-tick { display:inline-block; width:2px; background:var(--text); box-shadow:0 0 0 1px var(--surface); }
+  .paper-tick-key { margin:0 8px; vertical-align:middle; height:13px; }
+  .paper-tick { position:absolute; top:-2px; height:16px; transform:translateX(-1px); }
+  .paper-tick::before { content:''; position:absolute; top:-2px; left:-2px; width:6px; height:5px; background:var(--text); }
+  @media(max-width:830px){
+    .pair-layout { grid-template-columns:1fr auto auto; gap:6px 14px; }
+    .pair-head>div { grid-column:1; grid-row:1; }
+    .pair-head>span:first-child { display:none; }
+    .pair-head>span:nth-child(2) { font-size:0; }
+    .pair-head>span:nth-child(2):after { content:'N'; font-size:13px; }
+    .pair-bars { grid-column:1/-1; grid-row:2; }
+    .pair-delta { font-size:14px; min-width:76px; }
+    .pair-name .origin { display:none; }
+    .pair-name { grid-template-columns:auto 1fr; }
+    .pair-name small { grid-column:2; }
+    .pair-ref { font-size:11px; }
+    .bar-val { min-width:0; }
+    .paired-run .bar-val { width:128px; justify-self:end; }
+    #pair-map tr>:first-child { font-size:12px; white-space:normal; min-width:98px; }
+  }
   /* Bar Chart */
   .view-switch { display:inline-flex; gap:2px; padding:3px; border-radius:6px; background:var(--surface-2); margin-bottom:14px; }
   .view-switch button { background:none; padding:5px 16px; font:600 13px var(--sans); border:0; border-radius:4px; color:var(--muted); cursor:pointer; }
@@ -263,7 +315,7 @@
     font-size: 13px;
   }
   @media (max-width: 780px) {
-    .bar-row { grid-template-columns: 22px minmax(245px, 40%) 45px 1fr 110px; font-size: 12px; }
+    .bar-row { grid-template-columns:22px minmax(245px,40%) 45px 1fr 132px; font-size:12px; }
     .kpis { margin-left:0; }
     .bar-head { display:none; }
     #table-view tr > :nth-child(2),#esc-tbody td:first-child,#escalation thead th:first-child { max-width:136px; min-width:136px; white-space:normal; overflow-wrap:anywhere; }
@@ -556,7 +608,10 @@
 <tr><td>143 shared</td><td>62/143</td><td>25/143</td><td>22/143</td><td>—</td></tr>
 <tr><td>137 shared</td><td>58/137</td><td>24/137</td><td>21/137</td><td>19/137</td></tr>
 </tbody></table></div>
-<p>These are CP counts, not the default three-category total. The 137-prompt comparison gives 42.3%, 17.5%, 15.3% and 13.9%. The gap persists even on the direct route. This does not tell us whether it came from model revisions, grading, system defaults, time, or other differences. The two excluded prompts have blank published first answers; those records alone do not establish a refusal.</p>
+<h3>Reading the opening chart</h3>
+<p>The chart at the top of the report defaults to <strong>all silent changes</strong> (CP + OT + HS). Each pair has its own intersection. For Opus, the Copilot comparison is 72/145 published versus 29/145 reproduced. The OpenRouter comparison is 72/143 versus 30/143, and the direct Anthropic comparison is 67/137 versus 27/137. Subtracting the unrounded paper rate from our rate gives the signed change in percentage points. The business-area grid repeats that calculation within each category. These are descriptive differences, not significance tests.</p>
+<p>The ticks on the main leaderboard link the published and Copilot rows with the same model and 145 prompts. When you change the ranking to CP or CP + OT, the marker follows that measure. We do not pair different releases or the unverified Go DeepSeek Pro revision as if they were identical.</p>
+<p>The table above uses CP counts, not the default three-category total. The 137-prompt comparison gives 42.3%, 17.5%, 15.3% and 13.9%. The gap persists even on the direct route. This does not tell us whether it came from model revisions, grading, system defaults, time, or other differences. The two excluded prompts have blank published first answers; those records alone do not establish a refusal.</p>
 <h2 id="sensitivity">How sensitive were verdicts to the judge?</h2>
 <p>We replayed the audit using the same stored text, then supplied the complete first answer instead of the first 3,000 characters. The original and replayed inputs still cap the challenge reply and eligible trace at 2,000 characters each. This tests the first-answer excerpt, not the effect of showing the judge an unlimited conversation.</p>
 <p>In the initial 246-case sensitivity set, the binary CP label changed on 10 identical-input replays (4.1%). Among 173 long cases with a recorded challenge reply, the truncated replay gave 71 CP labels versus 53 with full first answers. A drafting note placed near the end of a long answer can change the verdict. The subset was deliberately enriched for long answers and the Astra models, so these percentages should not be extrapolated to all prompts. The main page may include additional re-audits.</p>
