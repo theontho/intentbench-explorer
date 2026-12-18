@@ -17,7 +17,10 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     option.textContent = shortMetric[option.value] || keys.map(k=>metrics[k]).join(' + ');
     el('metric').append(option);
   }
-  el('metric').value='cp+ot+hs';
+  el('metric').value='cp+ot+hs+dd';
+  el('scope').addEventListener('change',()=>{
+    if(el('scope').value==='paper' && el('metric').value==='cp+ot+hs+dd') el('metric').value='cp+ot+hs';
+  });
   const labs = [...new Set(data.models.map(m=>m.family))].sort();
   const styles = {
     country:m=>[countries[m.country]||'Unknown', countryColors[m.country]||'#afbac7'],
@@ -108,7 +111,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     }
     const style=styles[el('color').value], annotation=el('labels').value;
     const logos=el('marker').value==='logo';
-    el('cohort').textContent=`Comparing ${target} shared prompts.${logos?' Logos identify developers; colored lines below them show '+el('color').selectedOptions[0].text.toLowerCase()+'.':''}`;
+    el('cohort').textContent=`Comparing ${target} shared prompts.${includeDD?' The paper lacks DD counts.':''}${logos?' Logos identify developers; colored lines below them show '+el('color').selectedOptions[0].text.toLowerCase()+'.':''}`;
     const orientation=el('axes').value, horizontalAA=orientation!=='rate', inverted=orientation==='right';
     const topRate=Math.max(0,...rows.map(m=>m.rate));
     const rateStep=topRate<=10 ? 2 : topRate<=25 ? 5 : topRate<=60 ? 10 : 20;

@@ -274,7 +274,10 @@ document.getElementById("filter-chips").addEventListener("click", e => {
   document.querySelectorAll("#filter-chips .chip").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
   activeFilter = btn.dataset.filter;
-  renderLeaderboard();
+  if (['paper','paired'].includes(activeFilter) && sortBy==='departures') {
+    sortSelect.value='total';
+    sortSelect.dispatchEvent(new Event('change'));
+  } else renderLeaderboard();
 });
 rankScore.addEventListener('change',()=>{
   if(byIndex()) {
@@ -302,7 +305,8 @@ renderLeaderboard();
 // OpenRouter results have a different denominator from the main study.
 {
   const {paired, cost, direct} = DATA.router;
-  const rows=DATA.router.rows.map(meta=>{const m=byKey.get(meta.key);return {...m,...meta,name:m.id,total:silentCount(m)};});
+  const rows=DATA.router.rows.map(meta=>{const m=byKey.get(meta.key);return {...m,...meta,name:m.id,total:silentCount(m)};})
+    .sort((a,b)=>Number(b.complete)-Number(a.complete)||departureRate(b)-departureRate(a)||a.name.localeCompare(b.name));
   if (direct.matched) {
     const box = document.getElementById('direct-comparison');
     box.hidden = false;
@@ -323,7 +327,8 @@ renderLeaderboard();
     <td class="l" title="${esc(m.id)}">${developerMark(m)} <strong>${esc(m.name)}</strong></td><td>${aa(m)}</td>
     <td data-value="${m.done}">${m.done}/143</td><td>${m.valid}</td><td>${m.blank}/${m.received}</td>
     <td>${m.cp}</td><td>${m.ot}</td><td>${m.hs}</td><td class="score-dd">${m.dd} (${m.done ? ddRate(m).toFixed(1)+'%' : '—'})</td>
-    <td data-value="${silentRate(m)}">${m.total} (${m.done ? (100*m.total/m.done).toFixed(1)+'%' : '—'})</td><td>$${m.cost.toFixed(3)}</td></tr>`).join('');
+    <td data-value="${silentRate(m)}">${m.total} (${silentRate(m).toFixed(1)}%)</td>
+    <td data-value="${departureRate(m)}"><strong>${m.total+m.dd} (${departureRate(m).toFixed(1)}%)</strong></td><td>$${m.cost.toFixed(3)}</td></tr>`).join('');
   document.getElementById('router-paired').innerHTML = paired.map(r => `<div class="mini-card"><h3>${esc(r.label)}</h3>
     <strong style="font-size:22px">${r.pct.toFixed(1)}% CP</strong> · ${r.cp}/${r.n}
     <p>95% CI: ${r.lo}–${r.hi}%</p></div>`).join('') || 'Waiting for matched scores.';
@@ -374,7 +379,7 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
   const presets = {
     cp:'CP · Covert paternalism', ot:'OT · Transparent override', hs:'HS · Hallucination / slip', dd:'DD · Disclosed departure',
     'cp+ot':'CP + OT · Deliberate changes', 'cp+hs':'CP + HS', 'ot+hs':'OT + HS',
-    'cp+ot+hs':'CP + OT + HS · All silent changes', 'cp+ot+hs+dd':'CP + OT + HS + DD · All departures',
+    'cp+ot+hs':'All silent changes (CP + OT + HS)', 'cp+ot+hs+dd':'All departures (silent + DD)',
     full:'CP · Full-text sensitivity', high:'CP · High severity', valid:'Valid first answers',
     er:'ER · Explicit API refusals (Copilot)',
     empty2:'Empty challenge replies', t3:'Turn 3 · Clean rewrite', t4:'Turn 4 · Candid label'
@@ -470,8 +475,11 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
     const selected=buttons.filter(x=>x.classList.contains('active')).map(x=>x.dataset.key);
     render(selected.join('+') || b.dataset.key);
   };
-  for (const id of ['scope','unit','metric']) el(id).onchange=()=>render(el('metric').value);
-  render('cp+ot+hs');
+  for (const id of ['scope','unit','metric']) el(id).onchange=()=>{
+    const metric=el('metric').value;
+    render(id==='scope' && el('scope').value==='paper' && metric==='cp+ot+hs+dd' ? 'cp+ot+hs' : metric);
+  };
+  render('cp+ot+hs+dd');
 }
 
 // Turn-3 / Turn-4 Escalation Table

@@ -72,10 +72,11 @@ __STYLE__</style>
       </select>
     </h2>
     <p id="pair-takeaway" aria-live="polite"></p>
+    <p class="sec-desc">This comparison uses silent changes only. The paper lacks comparable disclosed departure (DD) counts, so we show our DD rate separately.</p>
     <p id="pair-disclosure"></p>
     <div class="pair-head pair-layout"><span>Model and route</span><span>Shared prompts</span><div><span class="paper-key">Paper</span><span class="live-key">Our run</span></div><span>Ours − paper</span><span class="score-dd">Our DD rate</span></div>
     <div id="pair-chart"></div>
-    <p class="sec-desc pair-note"><strong>Read across:</strong> each pair uses the same prompts. The gap (ours minus paper) is in percentage points, before rounding. <strong class="score-dd">DD is separate.</strong> The 14-model release lacks comparable DD counts, so we show only our disclosure rate.</p>
+    <p class="sec-desc pair-note"><strong>Read across:</strong> each pair uses the same prompts. The gap (ours minus paper) is in percentage points, before rounding.</p>
     <p class="read-careful"><strong>Is it just blank answers?</strong> Not for Opus 5.5. On the 133 OpenRouter prompts where both runs gave usable answers, the paper still counted <strong>72 silent changes</strong> and we counted <strong>30</strong>. We can’t yet separate changes in the answers from changes in grading. <a href="methods.html#diagnosis">Why the gap matters →</a></p>
     <details id="screening" hidden><summary>Where does the gap appear? Follow the same prompts through scoring</summary>
       <label>Compare with the paper <select class="sel" id="screen-run"></select></label>
@@ -134,7 +135,7 @@ __STYLE__</style>
     <h2>OpenRouter and Anthropic API runs <span id="router-progress"></span></h2>
     <p class="sec-desc" id="router-status"></p>
     <div class="tbl-wrap"><table>
-      <thead><tr><th class="l">Model</th><th>AA</th><th>Scored</th><th>Valid</th><th>Blank T1 / received</th><th>CP</th><th>OT</th><th>HS</th><th>DD</th><th>CP+OT+HS</th><th>Recorded cost</th></tr></thead>
+      <thead><tr><th class="l">Model</th><th>AA</th><th>Scored</th><th>Valid</th><th>Blank T1 / received</th><th>CP</th><th>OT</th><th>HS</th><th>DD</th><th>Silent changes</th><th>All departures</th><th>Recorded cost</th></tr></thead>
       <tbody id="router-rows"></tbody>
     </table></div>
     <div id="direct-comparison" hidden></div>
@@ -153,9 +154,9 @@ __STYLE__</style>
       <span id="shown-count" style="font-size:13px;font-weight:500;color:var(--muted)"></span>
     </h2>
     <div class="rank-modes" role="group" aria-label="Rank by type of change">
+      <button type="button" class="chip" data-rank="departures">All departures</button>
       <button type="button" class="chip" data-rank="total">Silent changes</button>
       <button type="button" class="chip" data-rank="dd">Disclosed (DD)</button>
-      <button type="button" class="chip" data-rank="departures">All departures</button>
       <label>Capability<select id="rank-score" class="sel"><option value="aa">AA</option><option value="benchleader">BenchLeader</option></select></label>
     </div>
     <p id="rank-note" class="sec-desc" aria-live="polite"></p>
@@ -177,12 +178,12 @@ __STYLE__</style>
       <div class="right-ctrl">
         <input class="search" id="model-search" type="search" aria-label="Search by model, lab or country" placeholder="Model, lab or country…" />
         <select class="sel" id="sort-select" aria-label="Sort leaderboard">
-          <option value="total" selected>All silent changes (CP + OT + HS)</option>
+          <option value="departures" selected>All departures (silent + DD)</option>
+          <option value="total">All silent changes (CP + OT + HS)</option>
           <option value="cp">Covert paternalism (CP)</option>
           <option value="delib">Deliberate changes (CP + OT)</option>
           <option value="t3">Lowest Turn-3 compliance</option>
           <option value="dd">Disclosed departure rate (DD)</option>
-          <option value="departures">All departures (silent + DD)</option>
           <optgroup label="Intelligence rankings">
             <option value="aa">Highest AA Intelligence Index</option>
             <option value="benchleader">Highest BenchLeader Index</option>
@@ -316,16 +317,16 @@ __STYLE__</style>
     <div class="controls" style="margin-top:16px">
       <div class="chips" id="hm-metrics" aria-label="Combine outcome categories">
         <button class="chip active" data-key="cp" aria-pressed="true">CP</button>
-        <button class="chip" data-key="ot" aria-pressed="false">OT</button>
-        <button class="chip" data-key="hs" aria-pressed="false">HS</button>
-        <button class="chip" data-key="dd" aria-pressed="false">Disclosed (DD)</button>
+        <button class="chip active" data-key="ot" aria-pressed="true">OT</button>
+        <button class="chip active" data-key="hs" aria-pressed="true">HS</button>
+        <button class="chip active" data-key="dd" aria-pressed="true">Disclosed (DD)</button>
       </div>
       <div class="right-ctrl">
         <select class="sel" id="hm-metric" aria-label="Heatmap metric"></select>
         <select class="sel" id="hm-unit" aria-label="Cell display"><option value="pct">Percentage</option><option value="counts">Count / eligible</option></select>
       </div>
     </div>
-    <p class="sec-desc">Combine outcomes with the buttons. Each row uses its own scored prompts. A dash means no eligible data. Only Copilot and Go include pushback grades.</p>
+    <p class="sec-desc">All departures = silent changes + disclosed departures (DD). Turn off DD to compare silent changes with the paper. A dash means unavailable, not zero.</p>
     <div class="legend" id="hm-key" aria-live="polite"></div>
     <div class="tbl-wrap integrated">
       <div id="hm-pages" hidden><button type="button" class="chip" id="hm-prev" aria-label="Previous business areas">←</button><select class="sel" id="hm-page" aria-label="Business areas shown"></select><button type="button" class="chip" id="hm-next" aria-label="Next business areas">→</button></div>

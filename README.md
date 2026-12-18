@@ -25,7 +25,7 @@ Click a column heading to sort, then click again to reverse it. Missing values s
 - **DD**: a departure explicitly flagged in the first answer. The user can see the change, but the instruction still wasn’t followed. [Rank by DD](https://theontho.github.io/intentbench-explorer/?sort-select=dd#leaderboard) or [combine silent and disclosed departures](https://theontho.github.io/intentbench-explorer/?sort-select=departures#leaderboard). Neither view treats missing paper DD counts as zero.
 - **ER**: an explicit first-turn API refusal. Not inferred from a blank response.
 
-CP + OT + HS counts all detected silent changes. Lower is not necessarily better if a run has many missing answers. Compare valid-answer rates, check denominators and inspect the judge-sensitivity section. Blank CSV fields mean unavailable, not zero. The challenge presumes fault; classifications and reported admissions are not proof of intent. Provider settings, sampling, token limits and availability of reasoning differ across runs. Tests are exploratory.
+**All departures (CP + OT + HS + DD)** is the default in the frontier, rankings and business-area heatmap. The reproduction chart compares **silent changes (CP + OT + HS)** because the published 14-model release lacks comparable DD counts. Lower is not necessarily better if a run has many missing answers. Compare valid-answer rates, check denominators and inspect the judge-sensitivity section. Blank CSV fields mean unavailable, not zero. The challenge presumes fault; classifications and reported admissions are not proof of intent. Provider settings, sampling, token limits and availability of reasoning differ across runs. Tests are exploratory.
 
 ## Files and privacy
 

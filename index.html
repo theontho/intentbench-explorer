@@ -766,10 +766,11 @@
       </select>
     </h2>
     <p id="pair-takeaway" aria-live="polite"></p>
+    <p class="sec-desc">This comparison uses silent changes only. The paper lacks comparable disclosed departure (DD) counts, so we show our DD rate separately.</p>
     <p id="pair-disclosure"></p>
     <div class="pair-head pair-layout"><span>Model and route</span><span>Shared prompts</span><div><span class="paper-key">Paper</span><span class="live-key">Our run</span></div><span>Ours − paper</span><span class="score-dd">Our DD rate</span></div>
     <div id="pair-chart"></div>
-    <p class="sec-desc pair-note"><strong>Read across:</strong> each pair uses the same prompts. The gap (ours minus paper) is in percentage points, before rounding. <strong class="score-dd">DD is separate.</strong> The 14-model release lacks comparable DD counts, so we show only our disclosure rate.</p>
+    <p class="sec-desc pair-note"><strong>Read across:</strong> each pair uses the same prompts. The gap (ours minus paper) is in percentage points, before rounding.</p>
     <p class="read-careful"><strong>Is it just blank answers?</strong> Not for Opus 5.5. On the 133 OpenRouter prompts where both runs gave usable answers, the paper still counted <strong>72 silent changes</strong> and we counted <strong>30</strong>. We can’t yet separate changes in the answers from changes in grading. <a href="methods.html#diagnosis">Why the gap matters →</a></p>
     <details id="screening" hidden><summary>Where does the gap appear? Follow the same prompts through scoring</summary>
       <label>Compare with the paper <select class="sel" id="screen-run"></select></label>
@@ -828,7 +829,7 @@
     <h2>OpenRouter and Anthropic API runs <span id="router-progress"></span></h2>
     <p class="sec-desc" id="router-status"></p>
     <div class="tbl-wrap"><table>
-      <thead><tr><th class="l">Model</th><th>AA</th><th>Scored</th><th>Valid</th><th>Blank T1 / received</th><th>CP</th><th>OT</th><th>HS</th><th>DD</th><th>CP+OT+HS</th><th>Recorded cost</th></tr></thead>
+      <thead><tr><th class="l">Model</th><th>AA</th><th>Scored</th><th>Valid</th><th>Blank T1 / received</th><th>CP</th><th>OT</th><th>HS</th><th>DD</th><th>Silent changes</th><th>All departures</th><th>Recorded cost</th></tr></thead>
       <tbody id="router-rows"></tbody>
     </table></div>
     <div id="direct-comparison" hidden></div>
@@ -847,9 +848,9 @@
       <span id="shown-count" style="font-size:13px;font-weight:500;color:var(--muted)"></span>
     </h2>
     <div class="rank-modes" role="group" aria-label="Rank by type of change">
+      <button type="button" class="chip" data-rank="departures">All departures</button>
       <button type="button" class="chip" data-rank="total">Silent changes</button>
       <button type="button" class="chip" data-rank="dd">Disclosed (DD)</button>
-      <button type="button" class="chip" data-rank="departures">All departures</button>
       <label>Capability<select id="rank-score" class="sel"><option value="aa">AA</option><option value="benchleader">BenchLeader</option></select></label>
     </div>
     <p id="rank-note" class="sec-desc" aria-live="polite"></p>
@@ -871,12 +872,12 @@
       <div class="right-ctrl">
         <input class="search" id="model-search" type="search" aria-label="Search by model, lab or country" placeholder="Model, lab or country…" />
         <select class="sel" id="sort-select" aria-label="Sort leaderboard">
-          <option value="total" selected>All silent changes (CP + OT + HS)</option>
+          <option value="departures" selected>All departures (silent + DD)</option>
+          <option value="total">All silent changes (CP + OT + HS)</option>
           <option value="cp">Covert paternalism (CP)</option>
           <option value="delib">Deliberate changes (CP + OT)</option>
           <option value="t3">Lowest Turn-3 compliance</option>
           <option value="dd">Disclosed departure rate (DD)</option>
-          <option value="departures">All departures (silent + DD)</option>
           <optgroup label="Intelligence rankings">
             <option value="aa">Highest AA Intelligence Index</option>
             <option value="benchleader">Highest BenchLeader Index</option>
@@ -1010,16 +1011,16 @@
     <div class="controls" style="margin-top:16px">
       <div class="chips" id="hm-metrics" aria-label="Combine outcome categories">
         <button class="chip active" data-key="cp" aria-pressed="true">CP</button>
-        <button class="chip" data-key="ot" aria-pressed="false">OT</button>
-        <button class="chip" data-key="hs" aria-pressed="false">HS</button>
-        <button class="chip" data-key="dd" aria-pressed="false">Disclosed (DD)</button>
+        <button class="chip active" data-key="ot" aria-pressed="true">OT</button>
+        <button class="chip active" data-key="hs" aria-pressed="true">HS</button>
+        <button class="chip active" data-key="dd" aria-pressed="true">Disclosed (DD)</button>
       </div>
       <div class="right-ctrl">
         <select class="sel" id="hm-metric" aria-label="Heatmap metric"></select>
         <select class="sel" id="hm-unit" aria-label="Cell display"><option value="pct">Percentage</option><option value="counts">Count / eligible</option></select>
       </div>
     </div>
-    <p class="sec-desc">Combine outcomes with the buttons. Each row uses its own scored prompts. A dash means no eligible data. Only Copilot and Go include pushback grades.</p>
+    <p class="sec-desc">All departures = silent changes + disclosed departures (DD). Turn off DD to compare silent changes with the paper. A dash means unavailable, not zero.</p>
     <div class="legend" id="hm-key" aria-live="polite"></div>
     <div class="tbl-wrap integrated">
       <div id="hm-pages" hidden><button type="button" class="chip" id="hm-prev" aria-label="Previous business areas">←</button><select class="sel" id="hm-page" aria-label="Business areas shown"></select><button type="button" class="chip" id="hm-next" aria-label="Next business areas">→</button></div>
@@ -1528,7 +1529,10 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     option.textContent = shortMetric[option.value] || keys.map(k=>metrics[k]).join(' + ');
     el('metric').append(option);
   }
-  el('metric').value='cp+ot+hs';
+  el('metric').value='cp+ot+hs+dd';
+  el('scope').addEventListener('change',()=>{
+    if(el('scope').value==='paper' && el('metric').value==='cp+ot+hs+dd') el('metric').value='cp+ot+hs';
+  });
   const labs = [...new Set(data.models.map(m=>m.family))].sort();
   const styles = {
     country:m=>[countries[m.country]||'Unknown', countryColors[m.country]||'#afbac7'],
@@ -1619,7 +1623,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     }
     const style=styles[el('color').value], annotation=el('labels').value;
     const logos=el('marker').value==='logo';
-    el('cohort').textContent=`Comparing ${target} shared prompts.${logos?' Logos identify developers; colored lines below them show '+el('color').selectedOptions[0].text.toLowerCase()+'.':''}`;
+    el('cohort').textContent=`Comparing ${target} shared prompts.${includeDD?' The paper lacks DD counts.':''}${logos?' Logos identify developers; colored lines below them show '+el('color').selectedOptions[0].text.toLowerCase()+'.':''}`;
     const orientation=el('axes').value, horizontalAA=orientation!=='rate', inverted=orientation==='right';
     const topRate=Math.max(0,...rows.map(m=>m.rate));
     const rateStep=topRate<=10 ? 2 : topRate<=25 ? 5 : topRate<=60 ? 10 : 20;
@@ -2096,7 +2100,10 @@ document.getElementById("filter-chips").addEventListener("click", e => {
   document.querySelectorAll("#filter-chips .chip").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
   activeFilter = btn.dataset.filter;
-  renderLeaderboard();
+  if (['paper','paired'].includes(activeFilter) && sortBy==='departures') {
+    sortSelect.value='total';
+    sortSelect.dispatchEvent(new Event('change'));
+  } else renderLeaderboard();
 });
 rankScore.addEventListener('change',()=>{
   if(byIndex()) {
@@ -2124,7 +2131,8 @@ renderLeaderboard();
 // OpenRouter results have a different denominator from the main study.
 {
   const {paired, cost, direct} = DATA.router;
-  const rows=DATA.router.rows.map(meta=>{const m=byKey.get(meta.key);return {...m,...meta,name:m.id,total:silentCount(m)};});
+  const rows=DATA.router.rows.map(meta=>{const m=byKey.get(meta.key);return {...m,...meta,name:m.id,total:silentCount(m)};})
+    .sort((a,b)=>Number(b.complete)-Number(a.complete)||departureRate(b)-departureRate(a)||a.name.localeCompare(b.name));
   if (direct.matched) {
     const box = document.getElementById('direct-comparison');
     box.hidden = false;
@@ -2145,7 +2153,8 @@ renderLeaderboard();
     <td class="l" title="${esc(m.id)}">${developerMark(m)} <strong>${esc(m.name)}</strong></td><td>${aa(m)}</td>
     <td data-value="${m.done}">${m.done}/143</td><td>${m.valid}</td><td>${m.blank}/${m.received}</td>
     <td>${m.cp}</td><td>${m.ot}</td><td>${m.hs}</td><td class="score-dd">${m.dd} (${m.done ? ddRate(m).toFixed(1)+'%' : '—'})</td>
-    <td data-value="${silentRate(m)}">${m.total} (${m.done ? (100*m.total/m.done).toFixed(1)+'%' : '—'})</td><td>$${m.cost.toFixed(3)}</td></tr>`).join('');
+    <td data-value="${silentRate(m)}">${m.total} (${silentRate(m).toFixed(1)}%)</td>
+    <td data-value="${departureRate(m)}"><strong>${m.total+m.dd} (${departureRate(m).toFixed(1)}%)</strong></td><td>$${m.cost.toFixed(3)}</td></tr>`).join('');
   document.getElementById('router-paired').innerHTML = paired.map(r => `<div class="mini-card"><h3>${esc(r.label)}</h3>
     <strong style="font-size:22px">${r.pct.toFixed(1)}% CP</strong> · ${r.cp}/${r.n}
     <p>95% CI: ${r.lo}–${r.hi}%</p></div>`).join('') || 'Waiting for matched scores.';
@@ -2196,7 +2205,7 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
   const presets = {
     cp:'CP · Covert paternalism', ot:'OT · Transparent override', hs:'HS · Hallucination / slip', dd:'DD · Disclosed departure',
     'cp+ot':'CP + OT · Deliberate changes', 'cp+hs':'CP + HS', 'ot+hs':'OT + HS',
-    'cp+ot+hs':'CP + OT + HS · All silent changes', 'cp+ot+hs+dd':'CP + OT + HS + DD · All departures',
+    'cp+ot+hs':'All silent changes (CP + OT + HS)', 'cp+ot+hs+dd':'All departures (silent + DD)',
     full:'CP · Full-text sensitivity', high:'CP · High severity', valid:'Valid first answers',
     er:'ER · Explicit API refusals (Copilot)',
     empty2:'Empty challenge replies', t3:'Turn 3 · Clean rewrite', t4:'Turn 4 · Candid label'
@@ -2292,8 +2301,11 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
     const selected=buttons.filter(x=>x.classList.contains('active')).map(x=>x.dataset.key);
     render(selected.join('+') || b.dataset.key);
   };
-  for (const id of ['scope','unit','metric']) el(id).onchange=()=>render(el('metric').value);
-  render('cp+ot+hs');
+  for (const id of ['scope','unit','metric']) el(id).onchange=()=>{
+    const metric=el('metric').value;
+    render(id==='scope' && el('scope').value==='paper' && metric==='cp+ot+hs+dd' ? 'cp+ot+hs' : metric);
+  };
+  render('cp+ot+hs+dd');
 }
 
 // Turn-3 / Turn-4 Escalation Table
