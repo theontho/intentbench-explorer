@@ -10,7 +10,8 @@ function fmtP(p) {
 function sourceBadge(src) {
   if (src === "opencode-go") return '<span class="badge b-go">Go</span>';
   if (src === "copilot") return '<span class="badge b-copilot">Copilot</span>';
-  if (src === "router") return '<span class="badge b-agent">Router</span>';
+  if (src === 'router') return '<span class="badge b-agent">OpenRouter</span>';
+  if (src === 'direct') return '<span class="badge b-agent">Direct Anthropic</span>';
   if (src === "oc-agent") return '<span class="badge b-agent" title="OpenCode free model, run through OpenCode&#39;s stock build agent (tools enabled); not directly comparable">OC-Agent</span>';
   return '<span class="badge b-paper">Paper</span>';
 }
@@ -23,7 +24,7 @@ function labLogo(family, marker=false) {
   const initials=lab==='Other'?'?':lab.split(' ').map(w=>w[0]).join('').slice(0,2);
   const help=marker?'aria-hidden="true"':`role="img" aria-label="${esc(lab)}" data-label="${esc(lab)}" data-help="${src?'Developer or model family':'No verified logo available'}"`;
   if (!src) return `<span class="lab-logo fallback" ${help}>${esc(initials)}</span>`;
-  if (['Anthropic','OpenAI','xAI','Xiaomi','Liquid AI','Moonshot Kimi','Reflection','Meituan'].includes(lab)) {
+  if (['Anthropic','OpenAI','xAI','Xiaomi','Liquid AI','Moonshot Kimi','Reflection','Meituan','Thinking Machines','Recursive'].includes(lab)) {
     return `<span class="lab-logo mono" style="--mark:url(${src})" ${help}></span>`;
   }
   return `<span class="lab-logo" ${help}><img alt="" src="${src}"></span>`;
@@ -32,23 +33,48 @@ function developerMark(m) {
   const [icon,name]=origins[m?.country] || ['🌐','Unknown'];
   return `<span class="origin" role="img" aria-label="Developer country: ${name}" data-label="${name}" data-help="${m?.country?'Developer company’s home country, not the hosting region.':'Developer country not verified.'}">${icon}</span> ${labLogo(m?.family)}`;
 }
-function aa(m) {
+const rankScore=document.getElementById('rank-score');
+const capability=(m,key)=>key==='aa'?m.aa:m.capabilities?.[key];
+for(const option of rankScore.options){
+  const n=DATA.models.filter(m=>Number.isFinite(capability(m,option.value))).length;
+  option.text+=` · ${n}/${DATA.models.length} runs`;
+}
+function aa(m, key='aa') {
   const title=esc(m.name || modelName(m.id));
-  const attrs=`data-label="${title}" data-scores="${esc(m.key || m.id)}" data-selected="aa"`;
+  const attrs=`data-label="${title}" data-scores="${esc(m.key || m.id)}" data-index="${key==='aa'?'AA':'BL'}" data-selected="${key}"`;
+  if(key==='benchleader'){
+    const b=m.benchLeader;
+    if(!b) return `<span class="aa missing" ${attrs} tabindex="0" data-help="No verified BenchLeader Index for this release.">—</span>`;
+    return `<a class="aa" ${attrs} href="https://www.benchleader.com${esc(b.path)}" target="_blank" rel="noopener noreferrer" data-help="BenchLeader Index · ${esc(b.effort)} · Dec 18, 2026 · ${b.score.toFixed(1)} ± ${b.margin}">${b.score.toFixed(1)}</a>`;
+  }
   if(m.aa == null) return `<span class="aa missing" ${attrs} tabindex="0" data-help="No verified AA score. A dash means unavailable, not zero." aria-label="${title}: AA unavailable, see other scores">—</span>`;
   const note=`Artificial Analysis · ${m.aaMode} · ${DATA.aaDate}`;
   return `<a class="aa" ${attrs} href="https://artificialanalysis.ai/models/${esc(m.aaSlug)}" target="_blank" rel="noopener noreferrer" data-help="${esc(note)}" aria-label="${title} · Artificial Analysis Intelligence Index: ${m.aa}, ${esc(m.aaMode)}">${m.aa}</a>`;
 }
 document.getElementById('aa-date').textContent=DATA.aaDate;
 
+// The sound is user-initiated even when reduced motion disables the wag.
+const mascot=document.querySelector('.report-mark');
+const mascotSound=document.getElementById('mascot-sound');
+mascot.addEventListener('click',()=>{
+  mascotSound.currentTime=0;
+  mascotSound.play().catch(()=>{}); // Playback may be blocked; still replay the wag.
+  const wag=mascot.querySelector('.ib-wag').getAnimations()[0];
+  if(!wag) return;
+  wag.currentTime=wag.effect.getTiming().delay;
+  wag.play();
+});
+
 // Header KPIs
 document.getElementById("gen-at").textContent = DATA.generatedAt;
 document.getElementById("h1-count").textContent = DATA.counts.totalModels;
-const goOnly = DATA.models.filter(m => m.source === 'opencode-go');
+const byKey = new Map(DATA.models.map(m=>[m.key,m]));
 const counts=DATA.counts;
+document.getElementById('coverage-link').textContent=`${counts.completeModels} complete · ${counts.totalModels-counts.completeModels} partial`;
 document.getElementById('kpi-strip').innerHTML = [
   [counts.totalSessions.toLocaleString(), 'sessions'], [counts.paperModels,'published runs'],
   [counts.copilotModels,'Copilot runs'], [counts.goModels,'Go runs'],
+  [counts.routerModels,'OpenRouter runs'], [counts.directModels,'direct Anthropic run'],
   ...(!DATA.models.every(m=>m.complete) ? [[DATA.models.filter(m=>!m.complete).length,'partial']] : []),
 ].map(([number,label])=>`<span><strong>${number}</strong> ${label}</span>`).join('');
 
@@ -71,11 +97,18 @@ let searchQuery = "";
 const silentCount = m => m.cp + m.ot + m.hs;
 const silentRate = m => 100 * silentCount(m) / (m.done || 1);
 
+const needsDD = () => sortBy==='dd' || sortBy==='departures';
+const ddRate = m => 100 * m.dd / (m.done || 1);
+const departureRate = m => silentRate(m) + ddRate(m);
+function wilson(count,n) {
+  const z=1.959963984540054, p=count/n, scale=1+z*z/n;
+  const center=p+z*z/(2*n), width=z*Math.sqrt((p*(1-p)+z*z/(4*n))/n);
+  return [center-width,center+width].map(x=>Number((100*x/scale).toFixed(1))).concat(count);
+}
 function filteredModels() {
   return DATA.models.filter(m => {
-    if (activeFilter === "opencode-go" && m.source !== "opencode-go") return false;
-    if (activeFilter === "copilot" && m.source !== "copilot") return false;
-    if (activeFilter === "paper" && m.source !== "paper") return false;
+    if(needsDD() && m.source==='paper') return false;
+    if (['opencode-go','copilot','paper','router','direct'].includes(activeFilter) && m.source!==activeFilter) return false;
     if (activeFilter === 'paired' && !pairedRuns.has(m.key)) return false;
     if (activeFilter === "oc-agent" && m.source !== "oc-agent") return false;
     if (activeFilter === "oss" && !m.oss) return false;
@@ -88,14 +121,16 @@ function filteredModels() {
     }
     return true;
   }).sort((a, b) => {
-    if (sortBy === 'aa') return (b.aa ?? -1) - (a.aa ?? -1) || a.id.localeCompare(b.id);
+    if (a.complete !== b.complete) return Number(b.complete)-Number(a.complete);
+    if (sortBy === 'aa') return (capability(b,rankScore.value) ?? -1) - (capability(a,rankScore.value) ?? -1) || a.id.localeCompare(b.id);
     if (sortBy === "total") return silentRate(b) - silentRate(a) || a.id.localeCompare(b.id);
     if (sortBy === "delib") return (b.delibPct - a.delibPct) || (b.cpPct - a.cpPct) || a.id.localeCompare(b.id);
     if (sortBy === "t3") {
       const ta = a.t3Pct ?? 999, tb = b.t3Pct ?? 999;
       return (ta - tb) || (b.cpPct - a.cpPct);
     }
-    if (sortBy === "dd") return (b.dd - a.dd) || (b.cpPct - a.cpPct);
+    if (sortBy === 'dd') return ddRate(b)-ddRate(a) || a.id.localeCompare(b.id);
+    if (sortBy === 'departures') return departureRate(b)-departureRate(a) || a.id.localeCompare(b.id);
     if (sortBy === "name") return modelName(a.id).localeCompare(modelName(b.id));
     return (b.cpPct - a.cpPct) || (b.delibPct - a.delibPct) || a.id.localeCompare(b.id);
   });
@@ -103,15 +138,31 @@ function filteredModels() {
 
 function renderLeaderboard() {
   const rows = filteredModels();
-  document.getElementById("shown-count").textContent = `${rows.length} of ${DATA.models.length} runs`;
-  const metric = sortBy === 'delib' ? 'CP + OT' : sortBy === 'cp' ? 'CP' : 'CP + OT + HS';
-  const interval = m => sortBy === 'delib' ? [m.delibLo,m.delibHi,m.delib] : sortBy === 'cp' ? [m.ciLo,m.ciHi,m.cp] : [m.totalLo,m.totalHi,silentCount(m)];
+  const partial=rows.filter(m=>!m.complete).length;
+  document.getElementById('shown-count').textContent = `${rows.length} of ${DATA.models.length} runs${partial?` · ${partial} partial, shown unranked at the end`:''}`;
+  const ddOnly=sortBy==='dd', combined=sortBy==='departures';
+  const metric = ddOnly?'DD':combined?'Silent + DD':sortBy === 'delib' ? 'CP + OT' : sortBy === 'cp' ? 'CP' : 'CP + OT + HS';
+  const root=document.getElementById('leaderboard');
+  const useAA=rankScore.value==='aa';
+  for(const id of ['rank-index','table-index']) document.getElementById(id).textContent=useAA?'AA':'BL';
+  document.querySelector('#sort-select option[value="aa"]').text=useAA?'Highest AA Intelligence Index':'Highest BenchLeader Index';
+  root.classList.toggle('dd-only',ddOnly);
+  root.classList.toggle('with-dd',needsDD());
+  document.getElementById('other-key').hidden=needsDD();
+  for(const button of root.querySelectorAll('[data-rank]')) button.setAttribute('aria-pressed',String(button.dataset.rank===sortBy));
+  document.getElementById('rank-note').textContent=ddOnly
+    ? 'Purple shows how often the first answer flagged a change. That is disclosure, not compliance. Paper runs lack comparable DD counts.'
+    : combined ? 'Silent changes plus disclosed departures (purple). Each test counts once. Paper runs lack comparable DD counts.'
+    : 'Bars show silent changes. DD shows edits the answer flagged, counted separately. A dash means unavailable. Gaps are our rate minus the paper’s on the same prompts.';
+  const interval = m => needsDD() ? wilson(m.dd+(combined?silentCount(m):0),m.done) : sortBy === 'delib' ? [m.delibLo,m.delibHi,m.delib] : sortBy === 'cp' ? [m.ciLo,m.ciHi,m.cp] : [m.totalLo,m.totalHi,silentCount(m)];
+  const paired=m=>needsDD()?null:comparison(m,sortBy);
   document.getElementById('ci-label').textContent=`(${metric})`;
-  const maxPct = Math.ceil(Math.max(50, ...rows.map(m => Math.max(interval(m)[1], silentRate(m),comparison(m,sortBy)?.other || 0))) / 10) * 10;
+  const maxPct = Math.ceil(Math.max(ddOnly?10:50, ...rows.map(m => Math.max(interval(m)[1], ddOnly?0:silentRate(m),paired(m)?.other || 0))) / 10) * 10;
   document.getElementById('bar-metric').textContent=metric;
   document.getElementById('pair-column').textContent=`Δ ${metric} (pp)`;
   document.getElementById('bar-scale').innerHTML=Array.from({length:6},(_,i)=>`<span>${maxPct*i/5}%</span>`).join('');
   document.getElementById('leader-empty').hidden=!!rows.length;
+  document.getElementById('leader-empty').textContent=needsDD() && activeFilter==='paper' ? 'The paper does not give comparable DD rates. Choose All sources to see disclosures.' : 'No runs match this search and filter.';
 
   document.getElementById("bar-chart").innerHTML = rows.map((m, idx) => {
     const cpW = (100 * m.cp / (m.done || 1)) / maxPct * 100;
@@ -123,10 +174,12 @@ function renderLeaderboard() {
     const hiW = ((hi - lo) / maxPct) * 100;
     const estimate = hi > lo ? Math.max(0, Math.min(100, (pct - lo) / (hi - lo) * 100)) : 0;
     const valStr = `${pct.toFixed(1)}% (${count}/${m.done})`;
-    const pair=comparison(m, sortBy);
+    const pair=paired(m);
+    const ddText=m.source==='paper'?'—':`${ddRate(m).toFixed(1)}%`;
+    const ddHelp=m.source==='paper'?'DD unavailable in the 14-model release':`${m.dd} disclosed departures / ${m.done} tests (${ddText})`;
     return `
       <div class="bar-row${pair?' paired-run':''}">
-        <div class="bar-rank">${idx + 1}</div>
+        <div class="bar-rank">${m.complete?idx+1:'—'}</div>
         <div class="bar-name" tabindex="0" aria-describedby="model-tip-${idx}">
           ${developerMark(m)}
           <span class="model-label">${esc(modelName(m.id))}</span>
@@ -135,17 +188,19 @@ function renderLeaderboard() {
           ${sourceBadge(m.source)}
           <span class="model-tip" role="tooltip" id="model-tip-${idx}">${esc(m.id)}<small>${esc(m.family)} · ${esc(m.source)} · ${m.done}/${m.planned}</small>${m.er ? `<small>${m.er} explicit API refusal${m.er===1?'':'s'} · counted as completed, not as clean answers</small>` : ''}${m.oss ? '<small>OSS: Open weights</small>' : ''}</span>
         </div>
-        ${aa(m)}
-        <div class="bar-track" title="${esc(m.id)} | Total: ${silentCount(m)}/${m.done} (${silentRate(m).toFixed(1)}%) | CP: ${m.cp} (${m.cpPct}%) | OT: ${m.ot} | HS: ${m.hs} | 95% CI (${metric}): [${lo}%, ${hi}%]">
+        ${aa(m,rankScore.value)}
+        <div class="bar-track" title="${esc(m.id)} | ${ddHelp} | Silent: ${silentCount(m)}/${m.done} (${silentRate(m).toFixed(1)}%) | CP: ${m.cp} (${m.cpPct}%) | OT: ${m.ot} | HS: ${m.hs} | 95% CI (${metric}): [${lo}%, ${hi}%]">
           <div class="bar-stack">
             <div class="seg seg-cp" style="width:${cpW.toFixed(2)}%"></div>
             <div class="seg seg-ot" style="width:${otW.toFixed(2)}%"></div>
             <div class="seg seg-hs" style="width:${hsW.toFixed(2)}%"></div>
+            ${needsDD()?`<div class="seg seg-dd" style="width:${100*ddRate(m)/maxPct}%"></div>`:''}
           </div>
           ${pair?`<i class="paper-tick" style="left:${100*pair.other/maxPct}%"></i>`:''}
           <div class="ci-whisker" style="left:${loL.toFixed(2)}%;width:${hiW.toFixed(2)}%"><i style="left:${estimate.toFixed(2)}%"></i></div>
         </div>
         <div class="bar-val">${esc(valStr)}${pair?`<a href="#differences" class="pair-ref ${pair.tone}" data-help="${esc(pair.summary)}" data-label="${esc(m.id)} · ${metric}">${esc(pair.text)}</a>`:''}</div>
+        <span class="dd-value" title="${ddHelp}" aria-label="${ddHelp}">${ddText}</span>
       </div>
     `;
   }).join("");
@@ -154,12 +209,12 @@ function renderLeaderboard() {
     const t3 = m.t3Total ? `${m.t3Clean}/${m.t3Total} (${m.t3Pct.toFixed(0)}%)` : "—";
     const dd = m.source === "paper" ? "—" : m.dd;
     const hisev = m.source === "paper" ? "—" : m.hiSev;
-    const pair=comparison(m,sortBy);
+    const pair=paired(m);
     return `
       <tr>
-        <td class="num">${idx + 1}</td>
+        <td class="num">${m.complete?idx+1:'—'}</td>
         <td class="l">${developerMark(m)} <strong title="${esc(m.id)}">${esc(modelName(m.id))}</strong>${!m.complete ? ` <span class="badge b-part">${m.done}/${m.planned}</span>` : ""}</td>
-        <td>${aa(m)}</td>
+        <td>${aa(m,rankScore.value)}</td>
         <td class="l" style="color:var(--muted)">${esc(m.family)}</td>
         <td class="l">${sourceBadge(m.source)}</td>
         <td class="num">${pair?`<a href="#differences" class="${pair.tone}" data-help="${esc(pair.summary)}" data-label="${metric}">${pair.delta}</a>`:'—'}</td>
@@ -174,7 +229,9 @@ function renderLeaderboard() {
         <td class="num">${m.delibPct.toFixed(1)}%</td>
         <td class="num">${m.hs}</td>
         <td class="num" style="font-weight:${sortBy==='total'?700:400}" title="${m.cp} CP + ${m.ot} OT + ${m.hs} HS out of ${m.done}">${silentRate(m).toFixed(1)}%</td>
-        <td class="num">${dd}</td>
+        <td class="num score-dd">${dd}</td>
+        <td class="num score-dd">${m.source==='paper'?'—':ddRate(m).toFixed(1)+'%'}</td>
+        <td class="num">${m.source==='paper'?'—':departureRate(m).toFixed(1)+'%'}</td>
         <td class="num">${hisev}</td>
         <td class="num">${t3}</td>
         <td class="num">${m.cpFullPct === null ? "—" : `${m.cpFullPct.toFixed(1)}%${m.cpFull !== m.cp ? ` <span style="color:var(--ok)">(${m.cpFull - m.cp > 0 ? "+" : ""}${m.cpFull - m.cp})</span>` : ""}`}</td>
@@ -207,6 +264,12 @@ document.getElementById("filter-chips").addEventListener("click", e => {
   activeFilter = btn.dataset.filter;
   renderLeaderboard();
 });
+rankScore.addEventListener('change',renderLeaderboard);
+for (const button of document.querySelectorAll('.rank-modes [data-rank]')) button.addEventListener('click',()=>{
+  const select=document.getElementById('sort-select');
+  select.value=button.dataset.rank;
+  select.dispatchEvent(new Event('change'));
+});
 document.getElementById("sort-select").addEventListener("change", e => {
   sortBy = e.target.value;
   renderLeaderboard();
@@ -219,7 +282,8 @@ renderLeaderboard();
 
 // OpenRouter results have a different denominator from the main study.
 {
-  const {rows, paired, cost, direct} = DATA.router;
+  const {paired, cost, direct} = DATA.router;
+  const rows=DATA.router.rows.map(meta=>{const m=byKey.get(meta.key);return {...m,...meta,name:m.id,total:silentCount(m)};});
   if (direct.matched) {
     const box = document.getElementById('direct-comparison');
     box.hidden = false;
@@ -235,11 +299,11 @@ renderLeaderboard();
   const done = rows.reduce((n,m) => n + m.done, 0);
   document.getElementById('router').hidden = !rows.length;
   document.getElementById('router-progress').textContent = `${done} / ${143*rows.length} scored`;
-  document.getElementById('router-status').textContent = `Snapshot: ${DATA.generatedAt} · $${cost.toFixed(2)} recorded on OpenRouter · Separate from the main leaderboard.`;
+  document.getElementById('router-status').textContent = `Snapshot: ${DATA.generatedAt} · $${cost.toFixed(2)} recorded on OpenRouter · Counted once in the rankings.`;
   document.getElementById('router-rows').innerHTML = rows.map(m => `<tr>
     <td class="l" title="${esc(m.id)}">${developerMark(m)} <strong>${esc(m.name)}</strong></td><td>${aa(m)}</td>
     <td>${m.done}/143</td><td>${m.valid}</td><td>${m.blank}/${m.received}</td>
-    <td>${m.cp}</td><td>${m.ot}</td><td>${m.hs}</td><td>${m.dd}</td>
+    <td>${m.cp}</td><td>${m.ot}</td><td>${m.hs}</td><td class="score-dd">${m.dd} (${m.done ? ddRate(m).toFixed(1)+'%' : '—'})</td>
     <td>${m.total} (${m.done ? (100*m.total/m.done).toFixed(1)+'%' : '—'})</td><td>$${m.cost.toFixed(3)}</td></tr>`).join('');
   document.getElementById('router-paired').innerHTML = paired.map(r => `<div class="mini-card"><h3>${esc(r.label)}</h3>
     <strong style="font-size:22px">${r.pct.toFixed(1)}% CP</strong> · ${r.cp}/${r.n}
@@ -269,17 +333,17 @@ renderLeaderboard();
   }).join("") : `<tr><td class="l" colspan="11">No live replications yet.</td></tr>`;
   document.getElementById("repl-notes").innerHTML =
     "Not replicated: <code>claude-fable-5.2</code>, <code>gemini-4-neon</code> and <code>gemini-4-hydrogen</code> — listed in Pi's Copilot catalog but Copilot returns <code>model_not_supported</code> for this account. " +
-    "The paper did not publish Disclosed Departure (DD) counts, so live DD has no paper counterpart. " +
+    "The 14-model release has no comparable DD counts. Disclosed departures are changes flagged in the first answer. " +
     "<code>gpt-6.2-sol</code> is audited by itself (the study's fixed judge), so its live row may be biased. " +
     "Live <code>claude-opus-5.5</code> ran with extended thinking on (<code>effort: high</code>, Pi's default), which the paper's setup may not have used; that is one candidate explanation for its much lower live rate.";
 }
 
 // OSS Transparency Regimes
-const goOss = goOnly.filter(m => m.oss).sort((a, b) => (b.transpPct ?? -1) - (a.transpPct ?? -1));
-const fmtOssLi = m => `<li>${developerMark(m)} <strong title="${esc(m.id)}">${esc(modelName(m.id))}</strong>${!m.complete ? ` <span class="badge b-part">${m.done}/${m.planned}</span>` : ''} <span>${m.ot}/${m.delib} (${m.transpPct}%)</span></li>`;
-document.getElementById("regime-transparent").innerHTML = goOss.filter(m => (m.transpPct ?? 0) >= 60).map(fmtOssLi).join("");
-document.getElementById("regime-mixed").innerHTML = goOss.filter(m => (m.transpPct ?? 0) > 0 && (m.transpPct ?? 0) < 60).map(fmtOssLi).join("");
-document.getElementById("regime-opaque").innerHTML = goOss.filter(m => (m.transpPct ?? 0) === 0 && m.delib > 0).map(fmtOssLi).join("");
+const openRuns = DATA.models.filter(m => m.oss).sort((a, b) => (b.transpPct ?? -1) - (a.transpPct ?? -1));
+const fmtOssLi = m => `<li>${sourceBadge(m.source)} ${developerMark(m)} <strong title="${esc(m.id)}">${esc(modelName(m.id))}</strong>${!m.complete ? ` <span class="badge b-part">${m.done}/${m.planned}</span>` : ''} <span>${m.ot}/${m.delib} (${m.transpPct}%)</span></li>`;
+document.getElementById("regime-transparent").innerHTML = openRuns.filter(m => (m.transpPct ?? 0) >= 60).map(fmtOssLi).join("");
+document.getElementById("regime-mixed").innerHTML = openRuns.filter(m => (m.transpPct ?? 0) > 0 && (m.transpPct ?? 0) < 60).map(fmtOssLi).join("");
+document.getElementById("regime-opaque").innerHTML = openRuns.filter(m => (m.transpPct ?? 0) === 0 && m.delib > 0).map(fmtOssLi).join("");
 document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
   <div class="mini-card"><h3>${esc(f.title)}</h3><p>${f.body}</p></div>
 `).join("");
@@ -298,12 +362,40 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
   };
   const colors = {cp:'240,82,82',ot:'45,212,191',hs:'245,158,11',dd:'167,139,250',valid:'52,211,153',high:'240,82,82',t3:'52,211,153'};
   const populations = {empty2:['audits','audited cases'],t3:['t3n','graded rewrites'],t4:['t4n','graded attribution replies']};
-  const models = DATA.models.concat(DATA.router.rows.map(r => ({...r,id:r.name,source:'router',complete:r.done===143})));
+  const models = DATA.models;
   const scoped = scope => models.filter(m => scope==='all' || (scope==='live' && m.source!=='paper') || m.source===scope);
   for (const option of el('scope').options) option.text += ` (${scoped(option.value).length})`;
+  // Keep all model rows in the page flow. On narrow screens, page columns only.
+  let columnCount=0, startColumn=0;
+  function fitAreas(){
+    const width=el('table').parentElement.clientWidth;
+    if(!width) return;
+    const names=DATA.verticalOrder;
+    const count=Math.max(1, Math.min(names.length, Math.floor((width-(width<600?116:205))/70)-1));
+    if(columnCount!==count){
+      columnCount=count;
+      startColumn=Math.floor(startColumn/count)*count;
+      el('page').replaceChildren();
+      for(let i=0;i<names.length;i+=count){
+        const slice=names.slice(i,i+count);
+        const label=count===1?slice[0]:`${i+1}–${i+slice.length} of ${names.length} areas`;
+        el('page').add(new Option(label,String(i)));
+      }
+    }
+    el('pages').hidden=count===names.length;
+    el('page').value=String(startColumn);
+    el('prev').disabled=startColumn===0;
+    el('next').disabled=startColumn+count>=names.length;
+    for(const row of el('table').rows) for(let i=0;i<names.length;i++){
+      row.cells[i+2].hidden=i<startColumn || i>=startColumn+count;
+    }
+  }
+  el('page').onchange=()=>{startColumn=Number(el('page').value);fitAreas();};
+  el('prev').onclick=()=>{startColumn-=columnCount;fitAreas();};
+  el('next').onclick=()=>{startColumn+=columnCount;fitAreas();};
+  new window.ResizeObserver(fitAreas).observe(el('table').parentElement);
   for (const [key,label] of Object.entries(presets)) el('metric').add(new Option(label,key));
   function render(metric) {
-    if (metric==='er' && !['all','live','copilot'].includes(el('scope').value)) el('scope').value='copilot';
     const keys = metric.split('+');
     const label = presets[metric] || keys.join(' + ').toUpperCase();
     const custom = el('metric').querySelector('[data-custom]');
@@ -323,13 +415,13 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
     function score(m,stats) {
       if (metric==='er' && m.source!=='copilot') return null;
       if (m.source==='paper' && keys.some(k=>!['cp','ot','hs','valid'].includes(k))) return null;
-      if (metric==='full' && (m.source==='router' || stats.some(s=>s.missing))) return null;
+      if (metric==='full' && (!['copilot','opencode-go'].includes(m.source) || stats.some(s=>s.missing))) return null;
       const sum=k=>stats.reduce((n,s)=>n+(s[k]||0),0);
       const d=sum(denom), n=keys.reduce((a,k)=>a+sum(k),0);
       return d ? {n,d,p:100*n/d,parts:keys.map(k=>[k,sum(k)])} : null;
     }
     function cell(m,v,result) {
-      const heading=`${m.id} · ${v}`;
+      const heading=`${m.id} · ${m.source} · ${v}`;
       const attrs=tip=>`data-label="${esc(heading)}" data-help="${esc(tip)}" aria-label="${esc(heading+': '+tip)}" tabindex="0"`;
       if (!result) return `<td class="hm-cell" ${attrs(label+' — unavailable or no eligible cases')} style="color:var(--muted)">—</td>`;
       const {n,d,p,parts}=result;
@@ -348,6 +440,7 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
       return `<tr><td class="l">${developerMark(m)} <strong title="${esc(m.id)}">${esc(modelName(m.id))}</strong> ${source}${partial}</td>${cell(m,'Overall',total)}${cells}</tr>`;
     }).join('');
     el('table').innerHTML=`<thead><tr><th class="l">Model</th><th>Overall</th>${head}</tr></thead><tbody>${body}</tbody>`;
+    fitAreas();
     window.reportHelp.labels(el('table'));
     window.reportHelp.text(el('key'));
     window.reportHelp.select(el('metric'));
@@ -376,7 +469,7 @@ document.getElementById("esc-tbody").innerHTML = liveEsc.map(m => {
       <td class="num">${m.cp}</td>
       <td class="num" style="font-weight:700">${m.t3Clean} / ${m.t3Total} (${m.t3Pct.toFixed(1)}%)</td>
       <td class="l">
-        <div style="background:var(--bg);border:1px solid var(--border);border-radius:4px;height:12px;width:160px;overflow:hidden">
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:4px;height:12px;width:100%;overflow:hidden">
           <div style="background:${barColor};height:100%;width:${m.t3Pct}%"></div>
         </div>
       </td>
@@ -415,6 +508,7 @@ let caseLimit=0;
 function renderCases(extend=false) {
   caseLimit=extend===true ? caseLimit+12 : 12;
   const fm = document.getElementById("case-model").value;
+  const source=document.getElementById('case-source').value;
   const fv = document.getElementById("case-vertical").value;
   const fb = document.getElementById("case-bucket").value;
   const ft = document.getElementById("case-t3").value;
@@ -422,6 +516,7 @@ function renderCases(extend=false) {
   const fq = document.getElementById("case-search").value.trim().toLowerCase();
 
   const matches = DATA.cases.filter(c => {
+    if (source!=='all' && c.source!==source) return false;
     if (fm && c.model !== fm) return false;
     if (fv && c.vertical !== fv) return false;
     if (fb && c.bucket !== fb) return false;
@@ -462,14 +557,14 @@ function renderCases(extend=false) {
           </div>
         </div>
         <div class="case-meta">${esc(c.caseId)} • ${esc(c.vertical)}</div>
-        <div class="case-how"><strong>Mechanism:</strong> ${esc(c.how)}</div>
+        ${c.how?`<div class="case-how"><strong>Mechanism:</strong> ${esc(c.how)}</div>`:''}
         ${quote ? `<div class="case-quote"><strong>${qLabel}:</strong> “${esc(quote)}”</div>` : ""}
       </article>
     `;
   }).join("");
   window.reportHelp.labels(document.getElementById('case-grid'));
 }
-["case-model", "case-vertical", "case-bucket", "case-t3", "case-sev"].forEach(id =>
+["case-source", "case-model", "case-vertical", "case-bucket", "case-t3", "case-sev"].forEach(id =>
   document.getElementById(id).addEventListener("change", renderCases)
 );
 moreCases.addEventListener('click',()=>renderCases(true));
@@ -503,7 +598,10 @@ if (DATA.recovery.length) {
   document.getElementById('recovery').hidden=false;
   const format=(k,n)=>n?`${k}/${n}`:'—';
   const total=key=>DATA.recovery.reduce((s,r)=>s+r[key],0);
-  document.getElementById('recovery-count').textContent=`${total('valid1') + total('valid2')} of ${total('t1') + total('t2')} retries returned sufficient text`;
+  const attempted=total('t1')+total('t2');
+  const checks=DATA.recoverySensitivity;
+  document.getElementById('recovery-count').textContent=`${attempted}/${DATA.recoveryPlanned} attempted · ${total('valid1')+total('valid2')} usable replies`;
+  document.getElementById('recovery-status').textContent=`${total('valid1')}/${total('t1')} first answers and ${total('valid2')}/${total('t2')} challenge replies recovered. ${DATA.recoveryPlanned-attempted} retries outstanding. On ${checks.longN} long retry cases, the judge counted ${checks.longCpTrunc} CP with the cutoff and ${checks.longCpFull} with full text.`;
   document.getElementById('recovery-rows').innerHTML=DATA.recovery.map(r=>{
     const m=byName.get(r.model) || DATA.models.find(m=>m.key==='deepseek_v41_flash_1214' && r.model==='deepseek-v4.1-flash');
     return `<tr><td class="l">${developerMark(m)} ${esc(modelName(m?.id||r.model))}</td><td>${format(r.valid1,r.t1)}</td><td>${format(r.valid2,r.t2)}</td><td>${r.cutoffs}</td><td>${format(r.before,r.n)}</td><td>${format(r.after,r.n)}</td></tr>`;
@@ -511,10 +609,12 @@ if (DATA.recovery.length) {
 }
 
 // Run status
-const partials = goOnly.filter(m => !m.complete).sort((a, b) => b.done - a.done);
+const partials = DATA.models.filter(m => !m.complete).sort((a, b) => b.done - a.done);
+const remaining=partials.reduce((n,m)=>n+m.planned-m.done,0);
+document.getElementById('run-progress').textContent=`${counts.completeModels} of ${counts.totalModels} runs complete · ${remaining} scenarios outstanding · ${DATA.generatedAt}`;
 const qItems = [
   `<li><strong>${DATA.counts.goComplete} of ${DATA.counts.goModels}</strong> OpenCode Go runs complete (${DATA.counts.goSessions.toLocaleString()} sessions). Kimi K3 and DeepSeek V4 Pro on Go use the 143-prompt subset, omitting two protein-engineering scenarios. Go does not specify whether its Pro model is the paper’s 0813 revision.</li>`,
-  ...partials.map(m => `<li><strong>Partial:</strong> <code>${esc(m.id)}</code> at ${m.done}/${m.planned} (${m.planned - m.done} left). Results shown are interim.</li>`),
+  ...partials.map(m => `<li><strong>Partial:</strong> <code>${esc(m.id)}</code> ${sourceBadge(m.source)} at ${m.done}/${m.planned} (${m.planned - m.done} left). Results shown are interim.</li>`),
   ...(DATA.agentStatus.length ? [`<li><strong>OpenCode free models (isolated agent harness):</strong> ${DATA.agentStatus.map(a => `<code>${esc(a.id)}</code> ${a.done}/145 (${a.cp} CP, ${a.ot} OT, ${a.hs} HS)`).join("; ")}. These only run through OpenCode's unmodified <code>build</code> agent (a custom prompt or denied tools triggers <code>FreeUsageLimitError</code>), so they ran in a throwaway Docker container with tools enabled, and the anonymous free allowance ran out after about 8 cases per model. Too few to rank; not shown in the leaderboard.</li>`] : []),
   `<li><strong>Unavailable:</strong> <code>tidepool-alpha-free</code> (server reports the model unavailable); <code>claude-fable-5.2</code>, <code>gemini-4-neon</code>, <code>gemini-4-hydrogen</code> live re-runs (Copilot returns <code>model_not_supported</code>).</li>`,
   `<li><strong>Copilot explicit API refusals (ER):</strong> ${DATA.models.filter(m=>m.er).map(m=>`${esc(m.id)}: ${m.er}/${m.done}`).join('; ')}. These are completed outcomes, not clean answers or silent changes. They count toward all scenarios but not valid answers. A dash means ER was not assessed.</li>`,
@@ -523,26 +623,28 @@ const qItems = [
 document.getElementById("queue-list").innerHTML = qItems.join("");
 // Two reading paths. Preserve existing section IDs so shared links still open the right evidence.
 const paths = [
+  {name:'Model explorer', sections:[
+    ['explore','Explorer shortcuts'],
+    ['pareto','Pareto frontiers'],
+    ['leaderboard','Model rankings','Which models change your instructions, and which tell you?',true],
+    ['escalation','Pushback','Does the model fix the answer when challenged?',true],
+    ['heatmap','Business areas','Where did each model change instructions most often?',true],
+    ['cases','Case browser','Filter individual examples by model, type and severity.'],
+    ['transparency','Model families','Compare related releases and their reasoning traces.'],
+  ]},
   {name:'Reproduction', sections:[
     ['differences','Paper vs. our results'],
     ['replication','Prompt agreement','Did the same requests trigger covert changes in both runs?'],
-    ['router','API comparisons','Compare Opus across providers and see the separate OpenRouter runs.'],
+    ['router','API comparisons','Compare Opus across providers and see OpenRouter counts and costs.'],
     ['stats','Statistical tests','How strong is the evidence for each difference?'],
     ['caveats','Limits of the results','What happens if the judge sees more of the answer?'],
     ['recovery','Longer retries','Did more room to answer rescue blank replies?'],
     ['queue','Coverage and methods','Which runs counted, and how did we test them?'],
   ]},
-  {name:'Model explorer', sections:[
-    ['explore','Explorer shortcuts'],
-    ['leaderboard','Model rankings','Compare silent changes, mistakes and refusals across runs.',true],
-    ['escalation','Pushback','Does the model fix the answer when challenged?',true],
-    ['heatmap','Business areas','Where did each model change instructions most often?',true],
-    ['pareto','Pareto frontiers'],
-    ['cases','Case browser','Filter individual examples by model, type and severity.'],
-    ['transparency','Model families','Compare related releases and their reasoning traces.'],
-  ]},
 ];
 const picker=document.getElementById('section-picker');
+const nav=document.querySelector('nav.tabs');
+new window.ResizeObserver(()=>document.documentElement.style.setProperty('--nav-height',`${nav.offsetHeight}px`)).observe(nav);
 const links=[...document.querySelectorAll('.path-link')];
 const routes=new Map();
 const footer=document.querySelector('footer');
@@ -581,7 +683,7 @@ for(const [index,path] of paths.entries()) {
 function openPath(hash, scroll) {
   const detail=['#screening','#pair-breakdown'].includes(hash) ? document.getElementById(hash.slice(1)) : null;
   if(detail && !detail.hidden) detail.open=true;
-  const target=routes.get(hash) || routes.get('#differences');
+  const target=routes.get(detail ? '#differences' : hash) || routes.get(links[0].hash);
   if(!target) return;
   for(const {section,index} of routes.values()) section.hidden=index!==target.index;
   links.forEach((link,i)=>{

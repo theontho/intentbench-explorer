@@ -1,16 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <title>IntentBench — Nuh-uh!</title>
   <style>
     @media (prefers-reduced-motion: no-preference) {
-      .ib-wag { transform-origin: 15px 51px; animation: ib-nope 850ms 180ms ease-in-out 1; }
+      .ib-wag { transform-origin: 15px 51px; animation: ib-nope 1220ms 180ms ease-in-out 1 both; }
       @keyframes ib-nope {
         0%, 100% { transform: rotate(0deg) }
-        19%, 64% { transform: rotate(12deg) }
-        41%, 84% { transform: rotate(-2deg) }
+        13%, 44%, 75% { transform: rotate(12deg) }
+        28%, 59%, 90% { transform: rotate(-2deg) }
       }
     }
   </style>
-  <g stroke-linejoin="round" stroke-linecap="round">
+  <g transform="translate(3 -2) scale(.86)" stroke-linejoin="round" stroke-linecap="round">
     <!-- A tilted face, one brow cocked and both eyes looking back at the reader. -->
     <g transform="rotate(-7 37 30)">
       <circle cx="37" cy="30" r="26.2" fill="#ffd453" stroke="#fff9e6" stroke-width="2"/>
@@ -32,14 +31,16 @@
     </g>
     <!-- The glove stays readable even without animation. -->
     <g class="ib-wag">
-      <g fill="none" stroke="#16a399" stroke-width="2.5">
-        <path d="M3 31Q1 26 4 21M13 15Q17 16 18 20"/>
-      </g>
       <path fill="none" stroke="#fffdf5" stroke-width="4.2" d="M11 43L6 26C4.7 20.5 12 19.1 13.5 24L17 35C19 33 22 34 23 36C26 35 28 36 29 39C34 39 34 45 32 49Q31 53 26 56L27 60L12 62L11 58L3 48C0 44 4 40 7 41Z"/>
       <path fill="#fffdf5" stroke="#182338" stroke-width="2.4" d="M11 43L6 26C4.7 20.5 12 19.1 13.5 24L17 35C19 33 22 34 23 36C26 35 28 36 29 39C34 39 34 45 32 49Q31 53 26 56L27 60L12 62L11 58L3 48C0 44 4 40 7 41Z"/>
       <path d="M6 49Q21 57 32 46Q31 52 25 55L12 57Z" fill="#bbd8e8"/>
       <path d="M17 35L18 40Q19 44 24 42L23 36M24 42Q25 46 30 44L29 39M10 43Q16 43 17 49" fill="none" stroke="#182338" stroke-width="1.8"/>
       <path d="M11 56L26 54Q29 54 29 60L12 62Q9 62 11 56Z" fill="#19b6a3" stroke="#182338" stroke-width="2.3"/>
     </g>
+  </g>
+  <!-- Block lettering on a solid backing, even at mobile size. -->
+  <g aria-label="NUH UH">
+    <rect x="3" y="46" width="61" height="18" rx="4" fill="#fffdf7"/>
+    <path d="M7 60V50L14 60V50 M18 50V57Q18 60 21.5 60T25 57V50 M29 50V60M29 55H36M36 50V60 M42 50V57Q42 60 45.5 60T49 57V50 M53 50V60M53 55H60M60 50V60" fill="none" stroke="#c81020" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="square"/>
   </g>
 </svg>

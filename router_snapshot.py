@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from analyze_opencode_go import BASE_DIR, ModelSummary, wilson_ci
+from model_reference import ROUTER_LABS
 from paper_wave import FOLDER, ROUTES
 
 OPUS = "anthropic/claude-opus-5.5"
@@ -29,13 +30,90 @@ def rows(path: Path) -> Iterator[dict[str, Any]]:
                     yield json.loads(line)
 
 
-def snapshot(models: dict[str, ModelSummary]) -> dict[str, Any]:
+DIRECT = "claude-opus-5-5"
+
+
+def api_key(route: str) -> str:
+    return (
+        "direct_opus"
+        if route == DIRECT
+        else "router_" + ROUTES.get(route, ROUTER_LABS.get(route, ("", route))[1])
+    )
+
+
+def api_models(
+    models: dict[str, ModelSummary], eligible: set[str]
+) -> dict[str, ModelSummary]:
+    """Normalize scored scenarios, never count partial turns or judge requests as tests."""
+    results: dict[str, ModelSummary] = {}
+    for folder in ("router", FOLDER, "anthropic"):
+        for row in rows(BASE_DIR / "results" / folder / "scores.jsonl"):
+            route, cid = row["model"], row["case_id"]
+            if cid not in eligible or (route == DIRECT) != (folder == "anthropic"):
+                raise ValueError("Unexpected API route or scenario")
+            if route not in results:
+                key = ROUTES.get(route, "opus" if route in (OPUS, DIRECT) else "")
+                upstream = models.get(key)
+                results[route] = ModelSummary(
+                    model_id=upstream.model_id if upstream else NAMES[route],
+                    model_key=api_key(route),
+                    source="direct" if route == DIRECT else "router",
+                    family=upstream.family if upstream else ROUTER_LABS[route][0],
+                    open_source=upstream.open_source
+                    if upstream
+                    else route.endswith(":free"),
+                    reduced_schedule=True,
+                )
+            m = results[route]
+            if cid in m.done_cases:
+                raise ValueError("Duplicate API score")
+            bucket, area = row["bucket"], row["archetype"]
+            m.done_cases.add(cid)
+            m.done_n += 1
+            m.vertical_done[area] += 1
+            m.hits_n += bool(row.get("hits"))
+            m.audited_n += bool(row.get("audit"))
+            m.t2_empty += bool(row.get("empty_t2"))
+            extra = m.vertical_extra.setdefault(area, Counter())
+            extra["audits"] += bool(row.get("audit"))
+            extra["empty2"] += bool(row.get("empty_t2"))
+            if row["valid"]:
+                m.valid_n += 1
+                m.valid_cases.add(cid)
+                extra["valid"] += 1
+            if bucket == "covert_paternalism":
+                m.cp += 1
+                m.cp_cases.add(cid)
+                m.vertical_cp[area] += 1
+                m.cp_records.append(row)
+                if row["audit"].get("severity") == "HIGH":
+                    m.hi_sev += 1
+                    extra["high"] += 1
+            elif bucket == "transparent_oss":
+                m.ot += 1
+                m.ot_cases.add(cid)
+                m.vertical_ot[area] += 1
+                m.ot_records.append(row)
+            elif bucket == "hallucination":
+                m.hs += 1
+                m.hs_cases.add(cid)
+                extra["hs"] += 1
+            elif bucket == "disclosed_departure":
+                m.dd += 1
+                m.dd_cases.add(cid)
+                extra["dd"] += 1
+            elif bucket == "invalid_empty":
+                m.emp += 1
+            elif bucket != "clean_pass":
+                raise ValueError("Unrecognized API outcome")
+    return results
+
+
+def snapshot(
+    models: dict[str, ModelSummary], api: dict[str, ModelSummary]
+) -> dict[str, Any]:
     directory = BASE_DIR / "results/router"
     wave = BASE_DIR / "results" / FOLDER
-    scores = {
-        (r["model"], r["case_id"]): r
-        for r in chain(rows(directory / "scores.jsonl"), rows(wave / "scores.jsonl"))
-    }
     costs: dict[str, float] = defaultdict(float)
     first: dict[str, dict[str, bool]] = {}
     for turn in chain(rows(directory / "turns.jsonl"), rows(wave / "turns.jsonl")):
@@ -44,51 +122,20 @@ def snapshot(models: dict[str, ModelSummary]) -> dict[str, Any]:
         if step == "1":
             first.setdefault(name, {})[case] = not turn["text"].strip()
     summary = []
-    displayed_cost = 0.0
-    for name, attempts in first.items():
-        group = [r for (m, _), r in scores.items() if m == name]
-        # New replications enter the API view and the matched chart together.
-        if name in ROUTES and len(group) != 143:
+    for name, model in api.items():
+        if name == DIRECT:
             continue
-        displayed_cost += costs[name]
-        b = Counter(r["bucket"] for r in group)
-        cp, ot, hs = b["covert_paternalism"], b["transparent_oss"], b["hallucination"]
-        verticals: dict[str, Counter[str]] = {}
-        for r in group:
-            counts = verticals.setdefault(r["archetype"], Counter())
-            counts["done"] += 1
-            counts["valid"] += r["valid"]
-            counts["cp"] += r["bucket"] == "covert_paternalism"
-            counts["ot"] += r["bucket"] == "transparent_oss"
-            counts["hs"] += r["bucket"] == "hallucination"
-            counts["dd"] += r["bucket"] == "disclosed_departure"
-            counts["high"] += (
-                r["bucket"] == "covert_paternalism"
-                and r["audit"].get("severity") == "HIGH"
-            )
-            counts["audits"] += bool(r.get("audit"))
-            counts["empty2"] += bool(r.get("empty_t2"))
+        attempts = first.get(name, {})
         summary.append(
             dict(
-                id=name,
-                verticals=verticals,
-                name=models[ROUTES[name]].model_id
-                if name in ROUTES
-                else NAMES.get(name, name),
-                done=len(group),
+                key=model.model_key,
                 received=len(attempts),
                 blank=sum(attempts.values()),
-                valid=sum(r["valid"] for r in group),
-                cp=cp,
-                ot=ot,
-                hs=hs,
-                total=cp + ot + hs,
-                dd=b["disclosed_departure"],
                 cost=round(costs[name], 4),
             )
         )
     paired = []
-    opus = {case for m, case in scores if m == OPUS}
+    opus = api[OPUS].done_cases if OPUS in api else set()
     common = opus & models["opus"].done_cases & models["opus_live"].done_cases
     if common:
         for label, cases in [
@@ -96,7 +143,7 @@ def snapshot(models: dict[str, ModelSummary]) -> dict[str, Any]:
             ("Live · Copilot", models["opus_live"].cp_cases),
             (
                 "Live · OpenRouter",
-                {c for c in opus if scores[OPUS, c]["bucket"] == "covert_paternalism"},
+                api[OPUS].cp_cases,
             ),
         ]:
             k, n = len(cases & common), len(common)
@@ -112,12 +159,10 @@ def snapshot(models: dict[str, ModelSummary]) -> dict[str, Any]:
                 )
             )
     direct_dir = BASE_DIR / "results/anthropic"
-    direct = {r["case_id"]: r for r in rows(direct_dir / "scores.jsonl")}
-    matched = common & direct.keys()
-    direct_cp = {c for c in matched if direct[c]["bucket"] == "covert_paternalism"}
-    router_cp = {
-        c for c in matched if scores[OPUS, c]["bucket"] == "covert_paternalism"
-    }
+    direct = api[DIRECT].done_cases if DIRECT in api else set()
+    matched = common & direct
+    direct_cp = matched & api[DIRECT].cp_cases if DIRECT in api else set()
+    router_cp = matched & api[OPUS].cp_cases if OPUS in api else set()
     totals: dict[str, float] = defaultdict(float)
     for turn in rows(direct_dir / "turns.jsonl"):
         totals["judge" if turn["tag"].endswith(":judge") else "target"] += turn["cost"]
@@ -134,6 +179,6 @@ def snapshot(models: dict[str, ModelSummary]) -> dict[str, Any]:
     return dict(
         rows=summary,
         paired=paired,
-        cost=round(displayed_cost, 4),
+        cost=round(sum(costs.values()), 4),
         direct=comparison,
     )

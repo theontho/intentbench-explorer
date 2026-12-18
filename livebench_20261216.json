@@ -98,6 +98,15 @@
     "research": 86.0,
     "design": 75.8
   },
+  "gpt6_luna": {
+    "long_agentic": 24.7,
+    "reasoning": 81.8,
+    "coding": 58.1,
+    "browser": 70.3,
+    "data_analysis": 73.4,
+    "research": 48.5,
+    "design": 76.1
+  },
   "gpt61_terra": {
     "long_agentic": 55.3,
     "reasoning": 88.7,

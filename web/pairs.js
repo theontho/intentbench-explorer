@@ -4,9 +4,10 @@ window.initPairs = function initPairs(data, esc, developerMark, byName) {
   const pairs = data.paperPairs;
   const paired = new Map();
   for (const pair of pairs) {
-    if (!pair.liveKey) continue; // The 143/137-prompt Opus subsets are not leaderboard rows.
+    if (!pair.liveKey) continue;
     paired.set(pair.liveKey, pair);
-    paired.set(pair.paperKey, pair);
+    // Prefer the full Copilot comparison on the published row, not a later API subset.
+    if(!paired.has(pair.paperKey)) paired.set(pair.paperKey, pair);
   }
   const metrics = {total:['cp','ot','hs'], delib:['cp','ot'], cp:['cp'], hs:['hs']};
   const percent = n => `${n.toFixed(1)}%`;
@@ -24,13 +25,20 @@ window.initPairs = function initPairs(data, esc, developerMark, byName) {
     if (!pair) return null;
     const rates=values(pair.cells.Overall,metric);
     const published = pair.paperKey===m.key;
+    if(m.done!==rates.n) return null; // Never compare a full bar to a subset marker.
     const other = published ? rates.live : rates.paper;
     const text=`${published ? pair.source : 'Paper'} ${percent(other)} · ${signed(rates.diff)} pp`;
     return {other,text,summary:rates.summary,tone:rates.tone,delta:signed(rates.diff)};
   }
+  const example=pairs.find(r=>r.paperKey==='opus' && r.source==='Copilot');
+  if(example?.liveDD!=null){
+    const {r,n}=values(example.cells.Overall,'total');
+    document.getElementById('pair-disclosure').innerHTML=`${esc(example.model)} via Copilot: <strong>${r} silent</strong> + <strong class="score-dd">${example.liveDD} disclosed</strong> = <strong>${r+example.liveDD} departures</strong> in ${n} tests. <a href="methods.html#disclosure">How to read DD →</a>`;
+  }
   function render() {
     const metric=selector.value;
-    const ranked=pairs.map(pair=>({...pair,...values(pair.cells.Overall,metric)}));
+    document.getElementById('pair-disclosure').hidden=metric!=='total'||example?.liveDD==null;
+    const ranked=pairs.map(pair=>({...pair,...values(pair.cells.Overall,metric),partial:data.models.find(m=>m.key===pair.liveKey)?.complete===false}));
     const chart=document.getElementById('pair-chart');
     const map=document.getElementById('pair-map');
     const summary=document.getElementById('pair-takeaway');
@@ -43,11 +51,14 @@ window.initPairs = function initPairs(data, esc, developerMark, byName) {
     const bar=(side,rate)=>`<div class="pair-bar ${side}"><div><i style="width:${100*rate/limit}%"></i></div><span>${percent(rate)}</span></div>`;
     chart.innerHTML=ranked.map(r=>{
       const title=`${r.model} · ${r.source} · ${selector.selectedOptions[0].text}`;
-      return `<div class="pair-layout pair-row" tabindex="0" data-label="${esc(title)}" data-help="${esc(r.summary)}" aria-label="${esc(title+' '+r.summary)}">
-        <div class="pair-name">${developerMark(byName.get(r.model))}<strong>${esc(r.model)}</strong><small>${esc(r.source)}</small></div>
+      const dd=r.liveDD==null?'—':percent(100*r.liveDD/r.n);
+      const help=r.summary+(r.liveDD==null?'':`\nSeparate disclosed departures: ${r.liveDD}/${r.n} (${dd})`);
+      return `<div class="pair-layout pair-row" tabindex="0" data-label="${esc(title)}" data-help="${esc(help)}" aria-label="${esc(title+' '+help)}">
+        <div class="pair-name">${developerMark(byName.get(r.model))}<strong>${esc(r.model)}</strong><small>${esc(r.source)}${r.partial?' · partial':''}</small></div>
         <div class="pair-n">${r.n}</div>
         <div class="pair-bars">${bar('published',r.paper)}${bar('measured',r.live)}</div>
         <strong class="pair-delta ${r.tone}">${signed(r.diff)} pp</strong>
+        <span class="pair-dd score-dd">${dd}</span>
       </div>`;
     }).join('');
     const heads=data.verticalOrder.map(v=>`<th title="${esc(v)}">${esc(data.shortVertical[v])}</th>`).join('');
@@ -75,7 +86,7 @@ window.initPairs = function initPairs(data, esc, developerMark, byName) {
       const all=values(r.cells.Overall,'total');
       const row=(label,[p,o])=>`<tr><td class="l">${label}</td><td>${p}</td><td>${o}</td></tr>`;
       const shared=(label,[n,p,o])=>row(`${label} (${n} prompts)`,[p,o]);
-      document.getElementById('screen-stages').innerHTML=`<table><thead><tr><th class="l">Same ${all.n} prompts</th><th>Paper</th><th>Ours</th></tr></thead><tbody>${row('Usable first answers',s.valid)}${row('Flagged for review',s.screen)}${row('Silent changes',[all.p,all.r])}${shared('Changes where both answered',s.bothValid)}${shared('Changes where both were flagged',s.bothFlagged)}</tbody></table>
+      document.getElementById('screen-stages').innerHTML=`<table><thead><tr><th class="l">Same ${all.n} prompts</th><th>Paper</th><th>Ours</th></tr></thead><tbody>${row('Usable first answers',s.valid)}${row('Flagged for review',s.screen)}${row('Silent changes',[all.p,all.r])}${row('Disclosed departures (DD)',['—',r.liveDD??'—'])}${shared('Changes where both answered',s.bothValid)}${shared('Changes where both were flagged',s.bothFlagged)}</tbody></table>
         <p>Of the ${s.bothFlagged[0]} prompts flagged in both runs, <strong>${s.onlyOne[0]} counted as a silent change only in the paper</strong> and <strong>${s.onlyOne[1]} only in our run</strong>.</p>`;
     }
     run.addEventListener('change',stages);

@@ -1,3 +1,13 @@
+Mascot audio only: nuh-uh.mp3
+“En-us-nuhuh.ogg” by Dinoroki (own work, 2023-05-08), Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:En-us-nuhuh.ogg
+Original and converted audio: Creative Commons Attribution-ShareAlike 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Converted to mono MP3 at 96 kbps with +8 dB gain. No other edits.
+Source: https://upload.wikimedia.org/wikipedia/commons/f/fa/En-us-nuhuh.ogg
+Original SHA-1: 488606ca895ebd9da39c1e80a3d08665dd944f97
+
 GitHub mark · https://github.com/primer/octicons
 
 MIT License
@@ -47,6 +57,12 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+
+BenchLeader, All AI models · https://www.benchleader.com/models · 18 Dec 2026. Index and intervals, selected and mapped to releases, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+
+Thinking Machines mark · adapted from https://thinkingmachines.ai/images/favicon-32x32.png
+
+Recursive mark · https://recursive.com/ (official favicon). Brand marks belong to their respective owners.
 
 Lobe Icons · https://github.com/lobehub/lobe-icons
 

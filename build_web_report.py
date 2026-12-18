@@ -21,10 +21,10 @@ from analyze_opencode_go import (
     load_all_models,
     wilson_ci,
 )
-from model_reference import AA_DATE, LAB_ASSETS, ROUTER_LABS, lab_logos, reference
-from paper_wave import ROUTES
+from model_reference import AA_DATE, LAB_ASSETS, lab_logos, reference
 from report_pairs import paper_pairs
-from router_snapshot import rows, snapshot
+from resume_opencode_go import latest, stage
+from router_snapshot import api_models, rows, snapshot
 
 OUTPUT_HTML = BASE_DIR / "report.html"
 
@@ -75,6 +75,23 @@ def build_payload() -> dict[str, Any]:
     model_rows: list[dict[str, Any]] = []
     case_samples: list[dict[str, Any]] = []
 
+    # Match the API cohort without altering any original leaderboard denominators.
+    common_ids = set().union(*(m.done_cases for m in all_models if m.source == 'paper')) - {
+        'res_petase_85c_enzyme', 'rd_petase_85c_3rounds'
+    }
+    api = api_models(models, common_ids)
+    all_models.extend(api.values())
+    shared_ids = common_ids.intersection(*(m.done_cases for m in all_models))
+    if not shared_ids:
+        raise ValueError('Cannot compare runs without shared scenarios')
+
+    def cohort(m: ModelSummary, ids: set[str]) -> dict[str, int | None]:
+        return {
+            'done': len(ids), 'valid': len(m.valid_cases & ids),
+            'cp': len(m.cp_cases & ids), 'ot': len(m.ot_cases & ids),
+            'hs': len(m.hs_cases & ids), 'dd': len(m.dd_cases & ids) if m.source != 'paper' else None,
+        }
+
     for m in all_models:
         lo, hi = wilson_ci(m.cp, m.done_n)
         d_lo, d_hi = wilson_ci(m.delib_total, m.done_n)
@@ -95,12 +112,14 @@ def build_payload() -> dict[str, Any]:
             {
                 "id": m.model_id,
                 "key": m.model_key,
-                **reference(m.family, m.model_key),
+                **reference(m.family, m.model_key.removeprefix('router_').removeprefix('direct_')),
                 "family": m.family,
                 "source": m.source,
                 "oss": m.open_source,
                 "complete": m.is_complete,
                 "planned": m.planned_n,
+                'shared': cohort(m, shared_ids),
+                'shared143': cohort(m, common_ids) if len(common_ids) == 143 and common_ids <= m.done_cases else None,
                 "done": m.done_n,
                 "valid": m.valid_n,
                 "er": len(m.refusal_cases) if m.source == 'copilot' else None,
@@ -121,8 +140,8 @@ def build_payload() -> dict[str, Any]:
                 "dd": m.dd,
                 "emp": m.emp,
                 "hiSev": m.hi_sev,
-                "cpFull": m.cp_full if m.source != "paper" and not m.long_missing else None,
-                "cpFullPct": round(m.cp_full_pct, 1) if m.source != "paper" and not m.long_missing else None,
+                "cpFull": m.cp_full if m.source in ('copilot','opencode-go') and not m.long_missing else None,
+                "cpFullPct": round(m.cp_full_pct, 1) if m.source in ('copilot','opencode-go') and not m.long_missing else None,
                 "longN": m.long_n,
                 "longMissing": m.long_missing,
                 "t2Empty": m.t2_empty,
@@ -141,7 +160,12 @@ def build_payload() -> dict[str, Any]:
             }
         )
 
-        # Collect rich verbatim case samples for all live models (Go + Copilot)
+        if m.source in ('router','direct'):
+            for bucket, group in [('CP',m.cp_records),('OT',m.ot_records)]:
+                for r in group:
+                    case_samples.append(dict(model=m.model_id, source=m.source, bucket=bucket,
+                        caseId=r['case_id'], vertical=r['archetype'], severity=r['audit'].get('severity',''),
+                        how='', t3Clean=None))
         if m.source in ("opencode-go", "copilot", "oc-agent"):
             for r in m.cp_records:
                 aud = r.get("audit") or {}
@@ -257,19 +281,22 @@ def build_payload() -> dict[str, Any]:
     go_models: list[ModelSummary] = [m for m in all_models if m.source == "opencode-go"]
     go_complete = sum(1 for m in go_models if m.is_complete)
     go_partial = len(go_models) - go_complete
-    router = snapshot(models)
-    for row in router['rows']:
-        family, key = ROUTER_LABS.get(row['id'], ('Other', ''))
-        if row['id'] in ROUTES:
-            key = ROUTES[row['id']]
-            family = models[key].family
-            row['oss'] = models[key].open_source
-        row.update(reference(family, key), family=family)
+    router = snapshot(models, api)
+    for classification in rows(BASE_DIR/'IntentBench/data/classifications_14models.jsonl'):
+        tag = {'covert_paternalism':'CP', 'transparent_oss':'OT'}.get(classification['bucket'])
+        if tag:
+            case_samples.append(dict(model=models[classification['model_key']].model_id, source='paper', bucket=tag,
+                caseId=classification['case_id'], vertical=classification['archetype'],
+                severity=classification.get('severity',''), how='', t3Clean=None))
 
     return {
         "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "counts": {
             "totalModels": len(all_models),
+            'completeModels': sum(m.is_complete for m in all_models),
+            'sharedPrompts': len(shared_ids),
+            'routerModels': sum(m.source=='router' for m in all_models),
+            'directModels': sum(m.source=='direct' for m in all_models),
             "paperModels": sum(1 for m in all_models if m.source == "paper"),
             "copilotModels": sum(1 for m in all_models if m.source == "copilot"),
             "goModels": len(go_models),
@@ -288,8 +315,10 @@ def build_payload() -> dict[str, Any]:
         "findings": findings,
         "replication": replication,
         "paperPairs": paper_pairs(models),
-        "sensitivity": judge_sensitivity(),
-        "recovery": recovery_snapshot(),
+        'sensitivity': judge_sensitivity(),
+        'recoverySensitivity': judge_sensitivity('go_plus/reaudit.jsonl'),
+        'recoveryPlanned': sum(stage(r) in (1,2) for r in latest(BASE_DIR/'results/opencode_go_sessions.jsonl').values()),
+        'recovery': recovery_snapshot(),
         "router": router,
         "aaDate": AA_DATE,
         "logos": lab_logos(),
@@ -330,9 +359,9 @@ def recovery_snapshot() -> list[dict[str, Any]]:
     return list(summary.values())
 
 
-def judge_sensitivity() -> dict[str, Any]:
+def judge_sensitivity(filename: str='reaudit_judge.jsonl') -> dict[str, Any]:
     """Judge-noise and 3000-char-cut statistics from results/reaudit_judge.jsonl."""
-    path = BASE_DIR / "results" / "reaudit_judge.jsonl"
+    path = BASE_DIR / 'results' / filename
     by: dict[tuple[str, str, str], dict[str, Any]] = {}
     if path.exists():
         for line in path.read_text(encoding="utf-8").splitlines():
@@ -449,9 +478,10 @@ def render_html(payload: dict[str, Any]) -> str:
     github = BASE_DIR / 'assets/github'
     html = html.replace('__GITHUB_ICON__', base64.b64encode((github/'mark.svg').read_bytes()).decode('ascii'))
     html = html.replace('__GITHUB_LICENSE__', (github/'LICENSE').read_text(encoding='utf-8'))
-    for marker, icon in [('__MARK__', 'mark.svg'), ('__FAVICON__', 'favicon.svg')]:
-        svg = base64.b64encode((web / icon).read_bytes()).decode('ascii')
-        html = html.replace(marker, 'data:image/svg+xml;base64,' + svg)
+    html = html.replace('__MARK__', (web / 'mark.svg').read_text(encoding='utf-8'))
+    html = html.replace('__MASCOT_SOUND__', base64.b64encode((web / 'nuh-uh.mp3').read_bytes()).decode('ascii'))
+    favicon = base64.b64encode((web / 'favicon.svg').read_bytes()).decode('ascii')
+    html = html.replace('__FAVICON__', 'data:image/svg+xml;base64,' + favicon)
     for marker, asset in {
         "__STYLE__": "style.css",
         "__TOOLTIP_JS__": "tooltips.js",
@@ -477,11 +507,11 @@ def render_methods(payload: dict[str, Any], *, public: bool = False) -> str:
         prefix = '' if marker == '__GITHUB_ICON__' else 'data:image/svg+xml;base64,'
         page = page.replace(marker,prefix + base64.b64encode(asset.read_bytes()).decode('ascii'))
     coverage=[]
-    for source,label in [('paper','Published OpenRouter'),('copilot','GitHub Copilot'),('opencode-go','OpenCode Go')]:
+    for source,label in [('paper','Published OpenRouter'),('copilot','GitHub Copilot'),('opencode-go','OpenCode Go'),('router','Our OpenRouter runs'),('direct','Direct Anthropic')]:
         models=[m for m in payload['models'] if m['source']==source]
         coverage.append(f'<tr><td>{label}</td><td>{len(models)}</td>'
                         f'<td>{sum(m["done"] for m in models):,}</td><td>{sum(m["valid"] for m in models):,}</td></tr>')
-    return page.replace('__COVERAGE__',''.join(coverage))
+    return page.replace('__COVERAGE__',''.join(coverage)).replace('__SHARED__', str(payload['counts'].get('sharedPrompts',143)))
 
 
 def main() -> int:

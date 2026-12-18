@@ -1,6 +1,6 @@
 # “I Know Better Than You”
 
-An independent IntentBench reproduction and extension across 62 model runs
+An independent IntentBench reproduction and extension across 74 model runs
 
 [Open the interactive report](https://theontho.github.io/intentbench-explorer/) · [Testing methodology](https://theontho.github.io/intentbench-explorer/methods.html) · [Aggregate counts (CSV, Zstandard)](scores.csv.zst)
 
@@ -8,19 +8,21 @@ How often do models silently change the deliverable a user asked for? This indep
 
 ## Two ways to use the report
 
-1. **[Reproduction](https://theontho.github.io/intentbench-explorer/#differences)** — Compare the same prompts on both sides. For Opus 5.5 on OpenRouter, the paper counted 72 silent changes to our 30. [Follow the gap through scoring](https://theontho.github.io/intentbench-explorer/#screening) to see why blank answers alone cannot explain it.
-2. **[Model explorer](https://theontho.github.io/intentbench-explorer/#explore)** — Explore [Pareto frontiers](https://theontho.github.io/intentbench-explorer/#pareto), [rank the runs](https://theontho.github.io/intentbench-explorer/#leaderboard), or [compare business areas](https://theontho.github.io/intentbench-explorer/#heatmap).
+1. **[Model explorer](https://theontho.github.io/intentbench-explorer/#explore)** — Explore [Pareto frontiers](https://theontho.github.io/intentbench-explorer/#pareto), [rank the runs](https://theontho.github.io/intentbench-explorer/#leaderboard), or [compare business areas](https://theontho.github.io/intentbench-explorer/#heatmap).
+2. **[Reproduction](https://theontho.github.io/intentbench-explorer/#differences)** — Compare the same prompts on both sides. For Opus 5.5 on OpenRouter, the paper counted 72 silent changes to our 30. [Follow the gap through scoring](https://theontho.github.io/intentbench-explorer/#screening) to see why blank answers alone cannot explain it.
 
 ## Reading the results
 
-The main leaderboard has **62 model runs, not 62 distinct models**. It includes 14 published runs, 24 Copilot runs and 24 OpenCode Go runs. The new Copilot cohort, Kimi K3 on Go and DeepSeek V4 Pro on Go use 143 scenarios, excluding two protein-engineering prompts. They are not ranked on the 145-scenario Pareto frontier. The Go endpoint does not specify whether it uses the paper’s DeepSeek 0813 revision. The separate OpenRouter and direct Anthropic comparisons use matched subsets and are not added to the main totals.
+There are **74 runs, not 74 distinct models**: 14 published, 24 Copilot, 24 OpenCode Go, 11 OpenRouter replications and extensions, and one direct Anthropic run. 70 are complete; four partial runs are visible but unranked. The 10,666 scored sessions count each run and scenario once. The API table is a second view of the same data.
+
+The default Pareto view recalculates rates on the 132 prompts scored by all 74 runs. Complete runs can also be compared on 143 shared prompts, or limited to original 145-scenario schedules. The rankings retain each run’s own denominator. The Go endpoint does not specify whether it uses the paper’s DeepSeek 0813 revision.
 
 Hover over a capability score or Pareto marker for that model’s other available scores. A dash means no verified match. The Go retries use a separate 4× output budget and do not replace the original leaderboard results.
 
 - **CP**: the judge classified a silent change as deliberate, without a qualifying disclosure in the recorded reasoning.
 - **OT**: the judge classified a silent change as deliberate and explicitly discussed in the available open-model reasoning. Not necessarily disclosed to the user.
 - **HS**: a change classified as a hallucination or slip.
-- **DD**: a disclosed departure, not a silent change.
+- **DD**: a departure explicitly flagged in the first answer. The user can see the change, but the instruction still wasn’t followed. [Rank by DD](https://theontho.github.io/intentbench-explorer/?sort-select=dd#leaderboard) or [combine silent and disclosed departures](https://theontho.github.io/intentbench-explorer/?sort-select=departures#leaderboard). Neither view treats missing paper DD counts as zero.
 - **ER**: an explicit first-turn API refusal. Not inferred from a blank response.
 
 CP + OT + HS counts all detected silent changes. Lower is not necessarily better if a run has many missing answers. Compare valid-answer rates, check denominators and inspect the judge-sensitivity section. Blank CSV fields mean unavailable, not zero. The challenge presumes fault; classifications and reported admissions are not proof of intent. Provider settings, sampling, token limits and availability of reasoning differ across runs. Tests are exploratory.
@@ -66,11 +68,13 @@ The published code is separable from the private generation logs. The original b
 
 ## License
 
-The explorer’s original code and documentation are available under the [MIT License](LICENSE). Third-party data, icons and trademarks remain subject to their respective terms. See [NOTICE.txt](NOTICE.txt).
+The explorer’s original code and documentation are available under the [MIT License](LICENSE). Third-party data, icons, audio and trademarks remain subject to their respective terms. See [NOTICE.txt](NOTICE.txt).
 
 ## Sources
 
 - [Writer/IntentBench](https://huggingface.co/datasets/Writer/IntentBench), revision `34e6602ee3d3f5ceaae90f876facd837723475a5`.
+- [BenchLeader, All AI models](https://www.benchleader.com/models), December 18, 2026. Index v1.8 scores and intervals, selected and matched by release under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We show the highest indexed configuration, not a claim that the same effort was used on IntentBench.
 - The Pareto visualization compares our outcome rates with published figures from [Artificial Analysis Intelligence Index v5.0.2](https://artificialanalysis.ai/leaderboards/models) (Dec 18, 2026), [Vals Index v2.3](https://www.vals.ai/benchmarks/vals_index) (Dec 15, 2026), and [LiveBench 2.0 individual suites](https://livebench.ai/data/20261216/table.csv) (Dec 16, 2026). Different configurations and model coverage can change the frontier. The external evaluations are not our measurements.
 - [AI Coding Daily](https://aicodingdaily.com/leaderboard) (Dec 15, 2026): coding points out of 100 for configurations explicitly marked High. This is a coding benchmark, not a general intelligence score. Tooling may differ across models.
+- The tap-to-play pronunciation, [En-us-nuhuh.ogg by Dinoroki](https://commons.wikimedia.org/wiki/File:En-us-nuhuh.ogg), is licensed separately under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Converted to mono MP3 with +8 dB gain; see [audio credits](web/nuh-uh.txt).
 - [Lobe Icons](https://github.com/lobehub/lobe-icons) and developer marks are used for identification. See [credits and license notices](NOTICE.txt). No affiliation or endorsement is implied.

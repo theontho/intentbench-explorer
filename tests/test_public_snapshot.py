@@ -47,6 +47,42 @@ class Snapshot(unittest.TestCase):
                     (model["id"], k),
                 )
 
+    def test_sources_and_cohorts(self) -> None:
+        counts = self.data["counts"]
+        models = {m["key"]: m for m in self.data["models"]}
+        for source, field in [
+            ("paper", "paperModels"),
+            ("copilot", "copilotModels"),
+            ("opencode-go", "goModels"),
+            ("router", "routerModels"),
+            ("direct", "directModels"),
+        ]:
+            self.assertEqual(
+                sum(m["source"] == source for m in models.values()), counts[field]
+            )
+        self.assertEqual(
+            sum(m["complete"] for m in models.values()), counts["completeModels"]
+        )
+        self.assertEqual(
+            {r["key"] for r in self.data["router"]["rows"]},
+            {k for k, m in models.items() if m["source"] == "router"},
+        )
+        for m in models.values():
+            self.assertEqual(m["complete"], m["planned"] == m["done"])
+            self.assertEqual(m["shared"]["done"], counts["sharedPrompts"])
+            for field in ["done", "valid", "cp", "ot", "hs", "dd"]:
+                if m["shared"][field] is not None:
+                    self.assertLessEqual(m["shared"][field], m[field])
+            if m["shared143"]:
+                self.assertEqual(m["shared143"]["done"], 143)
+        for pair in self.data["paperPairs"]:
+            run = models[pair["liveKey"]]
+            overall = pair["cells"]["Overall"]
+            self.assertEqual(overall["n"], run["done"])
+            for key in ("cp", "ot", "hs"):
+                self.assertEqual(overall.get("live_" + key, 0), run[key])
+            self.assertEqual(pair["liveDD"], run["dd"])
+
     def test_public_cases_and_assets(self) -> None:
         for c in self.data["cases"]:
             self.assertEqual(
@@ -66,8 +102,20 @@ class Snapshot(unittest.TestCase):
             self.page,
             r'"(?:turn[1-4]_content|turn[1-4]_reasoning|receipt|session_id|prompt|trace)"\s*:',
         )
-        for f in ("mark.svg", "favicon.svg"):
-            self.assertIn(base64.b64encode((ROOT / f).read_bytes()).decode(), self.page)
+        self.assertIn((ROOT / "mark.svg").read_text(), self.page)
+        self.assertIn(
+            base64.b64encode((ROOT / "favicon.svg").read_bytes()).decode(), self.page
+        )
+        self.assertIn('aria-label="Wag the finger and play nuh-uh"', self.page)
+        self.assertIn("media-src data:", self.page)
+        audio = re.search(r'<audio id="mascot-sound"[^>]*>', self.page)
+        assert audio is not None
+        self.assertNotIn("autoplay", audio[0])
+        self.assertIn(
+            base64.b64encode((ROOT / "web/nuh-uh.mp3").read_bytes()).decode(), audio[0]
+        )
+        self.assertIn("Dinoroki", self.page)
+        self.assertIn("Dinoroki", (ROOT / "NOTICE.txt").read_text())
 
     def test_methods(self) -> None:
         self.assertIn('href="methods.html"', self.page)
@@ -84,5 +132,7 @@ class Snapshot(unittest.TestCase):
         self.assertEqual(len(rows), len(self.data["models"]))
         for csv_row, model in zip(rows, self.data["models"], strict=True):
             self.assertEqual(csv_row["id"], model["id"])
-            for k in ("done", "valid", "cp", "ot", "hs"):
+            self.assertEqual(csv_row["source"], model["source"])
+            self.assertEqual(csv_row["complete"], str(model["complete"]))
+            for k in ("planned", "done", "valid", "cp", "ot", "hs"):
                 self.assertEqual(int(csv_row[k]), model[k])

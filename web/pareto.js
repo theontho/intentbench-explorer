@@ -1,13 +1,13 @@
 // Inlined by build_web_report.py. Compare unrounded fractions, not displayed percentages.
 window.initPareto = function initPareto(data, esc, developerMark, modelName, labLogo) {
   const el = id => document.getElementById(`pf-${id}`);
-  const sources = {paper:'Published paper', copilot:'Copilot', 'opencode-go':'OpenCode Go', router:'OpenRouter'};
-  const sourceColors = {paper:'var(--paper)', copilot:'var(--copilot)', 'opencode-go':'var(--go)', router:'#fdba74'};
+  const sources = {paper:'Published paper', copilot:'Copilot', 'opencode-go':'OpenCode Go', router:'OpenRouter · our runs', direct:'Direct Anthropic'};
+  const sourceColors = {paper:'var(--paper)', copilot:'var(--copilot)', 'opencode-go':'var(--go)', router:'var(--router)',direct:'var(--direct)'};
   const countries = {US:'🇺🇸 United States', CN:'🇨🇳 China'};
   const countryColors = {US:'var(--us)', CN:'var(--cn)'};
   const palette = ['#4794cc','#ad79c5','#e29847','#27aa8d','#d27282','#776fdd','#439ea7','#aba737','#db729a','#7bb153','#dd7242','#8194b5','#4abecd','#a8879b','#c0a374','#579877','#b56050','#5a74d4','#65b4e2','#ae5c86','#84bf79','#8b95a3'];
   const metrics = {cp:'CP', ot:'OT', hs:'HS', dd:'DD'};
-  const shortMetric = {'cp+ot+hs':'All silent changes','cp+ot':'Deliberate changes',cp:'Covert changes',ot:'Visible in reasoning',hs:'Mistakes',dd:'Disclosed changes'};
+  const shortMetric = {'cp+ot+hs':'All silent changes','cp+ot':'Deliberate changes',cp:'Covert changes',ot:'Visible in reasoning',hs:'Mistakes',dd:'Disclosed changes (DD)','cp+ot+hs+dd':'All departures (silent + DD)'};
   const fieldNames = Object.keys(metrics);
   const combos = Array.from({length:15}, (_,i)=>fieldNames.filter((_,bit)=>(i+1)&(1<<bit)));
   combos.sort((a,b)=>a.length-b.length);
@@ -18,29 +18,35 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     el('metric').append(option);
   }
   el('metric').value='cp+ot+hs';
-  const router = data.router.rows.map(r => ({...r, source:'router', key:r.id, id:r.name, oss:r.oss ?? r.id.endsWith(':free')}));
-  const labs = [...new Set([...data.models,...router].map(m=>m.family))].sort();
+  const labs = [...new Set(data.models.map(m=>m.family))].sort();
   const styles = {
     country:m=>[countries[m.country]||'Unknown', countryColors[m.country]||'#afbac7'],
     vendor:m=>[m.family,palette[labs.indexOf(m.family)%palette.length]],
     weights:m=>m.oss?['Open weights','#62d9dc']:['Closed weights','#ed96ed'],
     source:m=>[sources[m.source],sourceColors[m.source]],
   };
+  const shared = data.models.map(m=>({...m,...m.shared}));
   const sets = {
-    all: data.models,
-    live: data.models.filter(m => m.source !== 'paper'),
-    copilot: data.models.filter(m => m.source === 'copilot'),
-    'opencode-go': data.models.filter(m => m.source === 'opencode-go'),
-    paper: data.models.filter(m => m.source === 'paper'),
-    oss: data.models.filter(m => m.oss),
-    router,
+    all: shared,
+    complete: data.models.filter(m=>m.complete && m.shared143).map(m=>({...m,...m.shared143})),
+    original: data.models.filter(m=>m.done===145),
+    live: shared.filter(m => m.source !== 'paper'),
+    copilot: shared.filter(m => m.source === 'copilot'),
+    'opencode-go': shared.filter(m => m.source === 'opencode-go'),
+    paper: shared.filter(m => m.source === 'paper'),
+    oss: shared.filter(m => m.oss),
+    router: shared.filter(m=>m.source==='router'),
+    direct: shared.filter(m=>m.source==='direct'),
   };
   // Labels never shift the measured coordinates. Prioritize the frontier in dense views.
   function positionLabels() {
     const plot=el('points');
     const width=plot.clientWidth, height=plot.clientHeight;
     const markers=[...plot.querySelectorAll('.pf-point')];
-    const occupied=markers.map(m=>({left:m.offsetLeft-12,right:m.offsetLeft+(m.matches('.pf-logo.pf-best')?20:12),top:m.offsetTop-(m.matches('.pf-logo.pf-best')?20:12),bottom:m.offsetTop+12}));
+    const occupied=markers.map(m=>{
+      const radius=Math.max(12,m.offsetWidth/2), rank=m.matches('.pf-logo.pf-best')?8:0;
+      return {left:m.offsetLeft-radius,right:m.offsetLeft+radius+rank,top:m.offsetTop-12-rank,bottom:m.offsetTop+15};
+    });
     const labels=[...plot.querySelectorAll('.pf-caption')];
     const dims=labels.map(l=>[l.offsetWidth,l.offsetHeight]);
     labels.forEach((l,i)=>{
@@ -65,19 +71,21 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
   });
   function render() {
     const scope = el('scope').value;
-    const target = scope === 'router' ? 143 : 145;
+    const target = scope === 'original' ? 145 : scope==='complete' ? 143 : data.counts.sharedPrompts;
     const validOnly = el('base').value === 'valid';
     const fields = el('metric').value.split('+');
     const label = shortMetric[el('metric').value] || fields.map(k => metrics[k]).join(' + ');
     const includeDD = fields.includes('dd');
     const index=el('score').value, name=el('score').selectedOptions[0].text;
     const codingDaily=index==='coding_daily';
-    const unit=index==='aa'||codingDaily?'':'%';
+    const unit=index==='aa'||index==='benchleader'||codingDaily?'':'%';
     const scoreText=m=>m.score.toFixed(index==='aa'?0:codingDaily||index==='vals'?2:1)+unit;
     const format = m => `${index==='aa'?'AA':name} ${scoreText(m)}`;
     const eligible = sets[scope].map(m=>({...m,score:index==='aa'?m.aa:m.capabilities[index]}))
       .filter(m => m.done === target && Number.isFinite(m.score) && (!validOnly || m.valid) && !(includeDD && m.source === 'paper'));
-    el('note').textContent = `Requires all ${target} scenarios and a published score.${includeDD?' The paper omits DD counts.':''} ${validOnly?'Rates exclude short or blank answers.':'Blank answers can lower the observed rate.'}`;
+    const missing=sets[scope].filter(m=>!Number.isFinite(index==='aa'?m.aa:m.capabilities[index])).length;
+    el('note').textContent = `${missing} runs in this selection lack a ${name} score. ${target===data.counts.sharedPrompts?'Rates use only prompts scored across every source, including partial runs. ':''}${includeDD?'Paper runs lack DD counts. ':''}${validOnly?'Rates exclude short or blank answers.':'Blank answers can lower the observed rate.'}`;
+    if(index==='benchleader') el('note').textContent+=' BenchLeader combines independent benchmarks. Points, not percentages; best indexed configuration per release.';
     if (codingDaily) el('note').textContent += ' Coding tasks only, in points out of 100. High effort runs use different agent harnesses.';
     const rows = eligible.map(m => {
       const n = validOnly ? m.valid : m.done;
@@ -100,6 +108,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     }
     const style=styles[el('color').value], annotation=el('labels').value;
     const logos=el('marker').value==='logo';
+    el('cohort').textContent=`Comparing ${target} shared prompts.${logos?' Logos identify developers; colored lines below them show '+el('color').selectedOptions[0].text.toLowerCase()+'.':''}`;
     const orientation=el('axes').value, horizontalAA=orientation!=='rate', inverted=orientation==='right';
     const topRate=Math.max(0,...rows.map(m=>m.rate));
     const rateStep=topRate<=10 ? 2 : topRate<=25 ? 5 : topRate<=60 ? 10 : 20;
@@ -111,12 +120,13 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     const x = g => horizontalAA ? scorePos(g.score) : 100*g.rate/maxRate;
     const y = g => horizontalAA ? (inverted ? 100*g.rate/maxRate : 100-100*g.rate/maxRate) : 100-scorePos(g.score);
     const title = g => g.models.map(m=>`${m.id} · ${m.family} · ${countries[m.country]||'Unknown'} · ${sources[m.source]}`).join(' / ');
-    const fill = g => {
+    const fill = (g,strip=false) => {
       const tones=[...new Set(g.models.map(m=>style(m)[1]))];
-      return tones.length===1 ? tones[0] : `conic-gradient(${tones.map((c,i)=>`${c} ${100*i/tones.length}% ${100*(i+1)/tones.length}%`).join(',')})`;
+      const stops=tones.map((c,i)=>`${c} ${100*i/tones.length}% ${100*(i+1)/tones.length}%`).join(',');
+      return tones.length===1 ? tones[0] : strip ? `linear-gradient(to right,${stops})` : `conic-gradient(${stops})`;
     };
     const help = g => [g.rank ? `Pareto frontier · ${format(g)}` : `${format(g)} · Off the frontier`,
-      ...g.models.map(m=>`${label}: ${m.count}/${m.n} (${m.rate.toFixed(1)}%) · ${m.valid}/${m.done} valid\n${fields.map(k=>`${metrics[k]} ${m[k]} (${(100*m[k]/m.n).toFixed(1)}%)`).join(' · ')}`),
+      ...g.models.map(m=>`${index==='benchleader'&&m.benchLeader?`BenchLeader · ${m.benchLeader.effort} · ±${m.benchLeader.margin}\n`:''}${label}: ${m.count}/${m.n} (${m.rate.toFixed(1)}%) · ${m.valid}/${m.done} valid\n${fields.map(k=>`${metrics[k]} ${m[k]} (${(100*m[k]/m.n).toFixed(1)}%)`).join(' · ')}`),
       ...(g.rank ? [] : [`Better on at least one axis, no worse on the other: ${front.find(f=>f.score>=g.score).id}`])
     ].join('\n');
     const attrs = g => `data-label="${esc(title(g))}" data-help="${esc(help(g))}" data-scores="${esc(g.models.map(m=>m.key).join(' '))}" data-selected="${esc(index)}" aria-label="${esc(title(g)+': '+help(g))}"`;
@@ -124,7 +134,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     const categories=[...new Map(rows.map(style))].sort(([a],[b])=>a.localeCompare(b));
     el('legend').classList.toggle('by-vendor',el('color').value==='vendor');
     el('legend').innerHTML = categories.map(([label,color])=>`<button type="button" aria-pressed="false"><i class="dot" style="background:${color}"></i>${esc(label)}</button>`).join('');
-    const rateLabel=`Lower ${label} rate (${validOnly?'valid answers':'all scenarios'})`;
+    const rateLabel=`Lower ${label} rate (${validOnly?'valid answers':target+' prompts'})`;
     el('xlabel').textContent = horizontalAA ? `Higher ${name} →` : `← ${rateLabel}`;
     el('ylabel').textContent = horizontalAA ? `${inverted?'↑':'↓'} ${rateLabel}` : `↑ Higher ${name}`;
     const corner=!horizontalAA ? 'upper left' : inverted ? 'upper right' : 'lower right';
@@ -137,8 +147,9 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     const path = front.map((g,i)=>i ? (horizontalAA ? `V${y(g)} H${x(g)}` : `H${x(g)} V${y(g)}`) : `M${x(g)} ${y(g)}`).join(' ');
     el('points').innerHTML=grid.join('') + (path ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="var(--ot)" stroke-width="2" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/></svg>` : '') +
       groups.map(g=>{
-        const logo=logos && g.models.every(m=>m.family===g.family);
-        return `<button type="button" class="pf-point${g.rank?' pf-best':''}${logo?' pf-logo':''}" data-rank="${g.rank||''}" ${attrs(g)} style="left:${x(g)}%;top:${y(g)}%;--point:${fill(g)}">${logo?labLogo(g.family,true):g.rank||''}</button>`;
+        const labsAtPoint=[...new Set(g.models.map(m=>m.family))];
+        const marks=labsAtPoint.map(lab=>labLogo(lab,true)).join('');
+        return `<button type="button" class="pf-point${g.rank?' pf-best':''}${logos?' pf-logo':''}" data-rank="${g.rank||''}" ${attrs(g)} style="left:${x(g)}%;top:${y(g)}%;--point:${fill(g,logos)}">${logos?`<span class="pf-marks">${marks}</span>`:g.rank||''}</button>`;
       }).join('');
     const captions = groups.map((g,index)=>({g,index})).filter(({g})=> annotation==='all' || (g.rank && annotation!=='none')).sort((a,b)=>Number(!!b.g.rank)-Number(!!a.g.rank));
     for (const {g,index} of captions) {
@@ -161,7 +172,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
         <b style="--point:${fill(g)}">${g.rank}</b>
         <div>${g.models.map(m=>`<div class="pf-name">${developerMark(m)} <strong>${esc(modelName(m.id))}</strong></div><small>${esc(m.family)} · ${sources[m.source]}</small>`).join('')}</div>
         <span>${scoreText(g)}</span>
-        <span>${g.rate.toFixed(1)}%<small>${g.count}/${g.n}</small></span>
+        <span>${g.rate.toFixed(1)}%<small>${g.count}/${g.n}</small>${!validOnly&&g.valid<g.done*.9?`<small class="pf-valid">${g.valid} valid</small>`:''}</span>
       </div>`).join('') : 'No complete runs with scores for this selection.';
     // Highlight a group without excluding its peers or moving the frontier.
     const menu=[...el('legend').querySelectorAll('button')];
@@ -175,7 +186,8 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
       menu.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===pinned)));
     }
     menu.forEach((button,i)=>{
-      button.addEventListener('mouseenter',()=>highlight(i));
+      // A tab jump can scroll the legend under a stationary pointer.
+      button.addEventListener('pointermove',e=>{if(e.pointerType==='mouse' && (e.movementX || e.movementY)) highlight(i);});
       button.addEventListener('mouseleave',()=>highlight(pinned));
       button.addEventListener('click',()=>{pinned=pinned===i?-1:i;highlight(pinned);});
     });

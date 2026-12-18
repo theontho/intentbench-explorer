@@ -28,6 +28,8 @@ COLUMNS = (
     "family",
     "source",
     "country",
+    "planned",
+    "complete",
     "done",
     "valid",
     "cp",
@@ -93,7 +95,7 @@ def export(site: Path, snapshot: Path | None = None) -> None:
     html = html.replace(
         "<head>",
         """<head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">""",
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; base-uri 'none'; form-action 'none'">""",
     )
     html = html.replace(
         "<footer>",
@@ -135,10 +137,14 @@ def export(site: Path, snapshot: Path | None = None) -> None:
     if site.resolve() != base:
         (site / "LICENSE").write_bytes((base / "LICENSE").read_bytes())
     notices = [
+        (base / "web/nuh-uh.txt").read_text(encoding="utf-8").strip(),
         "GitHub mark · https://github.com/primer/octicons",
         (base / "assets/github/LICENSE").read_text(),
         "IntentBench Research · https://huggingface.co/datasets/Writer/IntentBench",
         (base / "IntentBench/LICENSE").read_text(),
+        'BenchLeader, All AI models · https://www.benchleader.com/models · 18 Dec 2026. Index and intervals, selected and mapped to releases, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/',
+        'Thinking Machines mark · adapted from https://thinkingmachines.ai/images/favicon-32x32.png',
+        'Recursive mark · https://recursive.com/ (official favicon). Brand marks belong to their respective owners.',
         "Lobe Icons · https://github.com/lobehub/lobe-icons",
         payload["iconLicense"],
     ]

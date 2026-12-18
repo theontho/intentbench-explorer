@@ -28,13 +28,15 @@ LAB_MARKS = {
     "Reflection": "reflection-color",
     "Meituan": "longcat-color",
     "MiniMax": "minimax-color",
+    "Thinking Machines": "thinkingmachines",  # Monochrome shape from the lab favicon.
+    "Recursive": "recursive.png",  # Official favicon, used as an alpha mask.
 }
 
 
 def lab_logos() -> dict[str, str]:
     return {
-        lab: "data:image/svg+xml;base64,"
-        + base64.b64encode((LAB_ASSETS / f"{slug}.svg").read_bytes()).decode("ascii")
+        lab: ('data:image/png;base64,' if slug.endswith('.png') else 'data:image/svg+xml;base64,')
+        + base64.b64encode((LAB_ASSETS / (slug if slug.endswith('.png') else f'{slug}.svg')).read_bytes()).decode('ascii')
         for lab, slug in LAB_MARKS.items()
     }
 
@@ -73,6 +75,11 @@ VALS = {
     "nemotron_35": 29.68,
 }
 AA_DATE = "2026-12-18"
+# BenchLeader, All AI models, 18 Dec 2026, https://www.benchleader.com/models
+# Index v1.8 (CC BY 4.0). Highest indexed configuration for the named release.
+BENCHLEADER: dict[str, dict[str, str | float]] = json.loads(
+    Path(__file__).with_name('benchleader_20261218.json').read_text()
+)
 # Country of the developer company, not the provider, training location or deployment.
 LAB_COUNTRY = {
     **dict.fromkeys(
@@ -111,6 +118,12 @@ LAB_COUNTRY = {
 # Source: https://artificialanalysis.ai/leaderboards/models and linked release summaries.
 # Do not substitute similarly named versions (e.g. Qwen3.8 Flash Next or Max 0902).
 AA: dict[str, tuple[str, int, str]] = {
+    'gpt6_astra': ('gpt-6-astra',57,'Max'),
+    'gpt61_sol': ('gpt-6-1-sol',55,'Max'),
+    'gpt6_sol': ('gpt-6-sol',44,'Max'),
+    'gpt6_luna': ('gpt-6-luna',28,'Max'),
+    'gpt56_luna': ('gpt-5-6-luna',24,'Max'),
+    'haiku_4_5': ('claude-4-5-haiku',7,'Reasoning'),
     "fable": ("claude-fable-5-2", 65, "Max, default fallback"),
     "gpt63_astra": ("gpt-6-3-astra", 64, "Max"),
     "gpt62_astra": ("gpt-6-2-astra", 62, "Release summary"),
@@ -197,8 +210,11 @@ CODING_DAILY_HIGH = {
 def reference(family: str, key: str) -> dict[str, object]:
     release = key.removesuffix("_live")
     match = AA.get(release)
+    bench = BENCHLEADER.get(release)
     return {
+        'benchLeader': bench,
         "capabilities": {
+            'benchleader': bench['score'] if bench else None,
             "vals": VALS.get(release),
             "coding_daily": CODING_DAILY_HIGH.get(release),
             **LIVEBENCH.get(release, {}),

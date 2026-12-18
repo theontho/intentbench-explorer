@@ -22,7 +22,9 @@
     --hs: light-dark(#955000, #f59e0b);
     --dd: light-dark(#7140bb, #a78bfa);
     --ok: light-dark(#08764e, #34d399);
-    --go: light-dark(#075f8d, #38bdf8);
+    --go: light-dark(#208fbb, #38bdf8);
+    --router: light-dark(#df6b16, #ff994d);
+    --direct: light-dark(#b62861, #fb80ac);
     --copilot: light-dark(#742ea8, #c084fc);
     --paper: light-dark(#40516a, #94a3b8);
     --whisker: light-dark(#7589a2, #96acc7);
@@ -57,6 +59,7 @@
   .subtitle { grid-area:subtitle; color:var(--muted); font-size:16px; margin:0; text-wrap:pretty; }
   .kpis { display:flex; flex-wrap:wrap; gap:4px 20px; margin:0 0 12px; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
   .kpis strong { color:var(--text); font-weight:600; }
+  #coverage-link { font-weight:500; color:var(--accent); white-space:nowrap; }
   nav.tabs {
     display:flex; gap:clamp(12px,1.45vw,22px); white-space:nowrap; align-items:stretch;
     position:sticky; top:0; z-index:20; background:var(--surface);
@@ -69,12 +72,36 @@
   nav.tabs a:hover,nav.tabs a[aria-current] { color:var(--accent); border-color:currentColor; text-decoration:none; }
   .intro { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:4vw; margin:24px 0 10px; padding-top:20px; border-top:1px solid var(--rule); }
   .intro h2 { margin:0 0 5px; font-size:20px; letter-spacing:-.02em; }
-  .intro p { margin:0; max-width:56ch; text-wrap:pretty; }
+  .intro p { margin:5px 0 0; max-width:58ch; text-wrap:pretty; }
   .example { border-left:3px solid var(--border); padding-left:22px; display:grid; gap:8px; }
-  .example div { display:grid; grid-template-columns:76px 1fr; align-items:baseline; }
+  .example div { display:grid; grid-template-columns:90px 1fr; align-items:baseline; }
   .example span { color:var(--muted); font-size:14px; }
   .example strong { color:var(--ot); white-space:nowrap; }
-  .example div+div strong { color:var(--cp); }
+  .example div:nth-child(2) strong,.example .score-cp { color:var(--cp); }
+  .score-dd,.example .score-dd,.example div:nth-child(3) strong { color:var(--dd); }
+  .example .score-dd,.example .score-cp { font-weight:600; }
+  .rank-modes { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:2px 0 10px; }
+  .rank-modes label { display:flex; gap:8px; align-items:center; margin-left:auto; color:var(--muted); font-size:13px; }
+  @media(max-width:750px) { .rank-modes label { width:100%; margin:4px 0; } .rank-modes label select { flex:1; } }
+  .rank-modes button { padding:8px 12px; background:none; color:var(--text); }
+  .rank-modes button[data-rank="dd"] { color:var(--dd); }
+  .rank-modes button[aria-pressed="true"] { border-color:currentColor; color:var(--accent); background:var(--surface-2); }
+  .rank-modes button[data-rank="dd"][aria-pressed="true"] { color:var(--dd); background:color-mix(in srgb,var(--dd) 10%,transparent); }
+  #pair-disclosure { margin:8px 0 20px; font-size:15px; }
+  #pair-disclosure a { white-space:nowrap; }
+  #leaderboard .dd-value,.pair-dd { text-align:right; font-size:13px; color:var(--dd); font-variant-numeric:tabular-nums; font-weight:600; }
+  #leaderboard .seg-dd { background:var(--dd); }
+  #leaderboard.dd-only .seg:not(.seg-dd), #leaderboard.dd-only .dd-value, #leaderboard.dd-only .legend > span:not(.dd-key), #leaderboard.with-dd tr > :nth-child(6) { display:none; }
+  #leaderboard.dd-only .bar-val { color:var(--dd); font-weight:600; }
+  @media(min-width:691px) {
+    #leaderboard:not(.dd-only) .bar-row { grid-template-columns:24px minmax(215px,25%) 50px minmax(0,1fr) 140px 72px; }
+  }
+  @media(max-width:690px) {
+    #leaderboard .dd-value { grid-column:2/4; grid-row:3; justify-self:start; font-size:11px; }
+    .dd-value::before { content:'DD '; }
+    .rank-modes { gap:4px; }
+    .rank-modes button { font-size:12px; padding:7px; flex:1 auto; }
+  }
   #score-key p { margin:10px 0 0; font-size:15px; max-width:80ch; }
   .score-types { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin:0; }
   .score-types strong { display:block; }
@@ -98,7 +125,7 @@
   .drill>summary:after { content:'+'; font-size:23px; color:var(--accent); }
   .drill[open]>summary:after { content:'−'; }
   .drill>summary:hover { color:var(--accent); text-decoration:none; }
-  .drill>summary + [id] { display:inline-block; margin:0 0 14px; color:var(--muted); font-size:14px; }
+  .drill>summary + [id]:not(.kpis) { display:inline-block; margin:0 0 14px; color:var(--muted); font-size:14px; }
   .jump-links { display:flex; flex-wrap:wrap; gap:8px 24px; font-size:14px; font-weight:600; margin:12px 0 20px; }
   #differences .jump-links { margin:20px 0 0; }
   .skim-lead,.read-careful { max-width:85ch; margin:10px 0; }
@@ -131,15 +158,16 @@
     .intro { margin:14px 0 6px; padding-top:14px; font-size:15px; }
     .intro h2 { font-size:18px; }
     .example { gap:5px; padding-left:10px; }
-    .example div { grid-template-columns:68px 1fr; }
-    .wrap nav.tabs { display:grid; grid-template-columns:1fr auto auto; gap:4px 14px; padding-bottom:4px; }
+    .example div { grid-template-columns:80px 1fr; }
+    .wrap { --nav-height:0px; }
+    .wrap nav.tabs { position:static; display:grid; grid-template-columns:1fr auto auto; gap:4px 14px; padding-bottom:4px; }
     nav.tabs .path-link { grid-row:1; width:100%; padding:10px 0 8px; display:flex; gap:6px; }
     nav.tabs .path-link:nth-child(2) { grid-column:2/4; }
     .path-link span { width:21px; height:21px; font-size:12px; }
     nav.tabs .methods-link { padding:6px 0; }
     nav.tabs #share-open { padding:6px 0 6px 10px; }
     nav.tabs #section-picker { width:100%; margin:0; max-width:190px; height:32px; font-size:13px; }
-    .wrap section.card,.wrap section.card.secondary { scroll-margin-top:92px; }
+    .wrap section.card,.wrap section.card.secondary,#screening,#pair-breakdown { scroll-margin-top:8px; }
     .jump-links { gap:8px 14px; }
   }
   @media(max-width:365px) { nav.tabs .path-link { font-size:14px; } .path-link span { display:none; } }
@@ -190,7 +218,9 @@
   .lab-logo.mono::before { content:''; width:100%; height:100%; background:currentColor; mask:var(--mark) center / contain no-repeat; }
   .lab-logo.fallback { color:var(--muted); letter-spacing:-.04em; }
   .hero-tools { display:grid; grid-template-columns:auto 1fr auto; grid-template-areas:'mark title theme' 'mark subtitle theme'; align-items:center; gap:5px 18px; margin-bottom:10px; }
-  .report-mark { grid-area:mark; display:block; }
+  .report-mark { grid-area:mark; justify-self:start; display:block; background:none; border:0; padding:0; width:72px; height:72px; cursor:pointer; }
+  .report-mark svg { display:block; width:100%; height:100%; }
+  .report-mark:active { opacity:.9; }
   .report-actions { grid-area:theme; display:flex; align-items:center; gap:16px; white-space:nowrap; font-size:14px; }
   #theme { font-size:13px; height:32px; }
   #share-open { display:inline-flex; gap:6px; align-items:center; margin-left:auto; padding-inline:16px; color:var(--accent); background:var(--surface); border:0; border-left:1px solid var(--border); font:600 14px var(--sans); cursor:pointer; }
@@ -205,7 +235,7 @@
   #share-status:not(:empty) { margin-top:10px; }
   @media (max-width:760px) {
     .hero-tools { grid-template-areas:'mark title theme' 'subtitle subtitle subtitle'; gap:12px; }
-    .report-mark { width:42px; height:42px; }
+    .report-mark { width:60px; height:60px; }
     .subtitle { font-size:14px; }
   }
   @media (max-width:690px) {
@@ -217,9 +247,13 @@
   :root[data-theme="light"] { color-scheme:light; }
   :root[data-theme="dark"] { color-scheme:dark; }
   .bar-name:has(.lab-logo:hover) .model-tip { display:none; }
-  #pf-points .pf-point.pf-logo { width:26px; height:26px; background:transparent; border:2px solid var(--point); display:grid; place-items:center; }
-  .pf-point.pf-logo .lab-logo { width:16px; height:16px; pointer-events:none; filter:drop-shadow(0 0 2px var(--bg)); }
-  .pf-logo.pf-best::after { content:attr(data-rank); position:absolute; top:-9px; right:-9px; border-radius:50%; min-width:15px; background:var(--ot); color:var(--bg); font:700 10px/15px var(--mono); }
+  #pf-points .pf-point.pf-logo { width:max-content; height:auto; padding:2px; background:none; border:0; border-radius:0; box-shadow:none; display:grid; place-items:center; }
+  .pf-marks { display:flex; align-items:center; gap:3px; pointer-events:none; filter:drop-shadow(0 0 1px var(--surface)) drop-shadow(0 0 2px var(--surface)); }
+  .pf-point.pf-logo .lab-logo { width:20px; height:20px; }
+  .pf-logo::before { content:''; position:absolute; bottom:-2px; left:15%; width:70%; height:3px; background:var(--point); }
+  #pf-points .pf-logo:is(:hover,.pf-highlight,:focus:not(:focus-visible)) { outline:none; }
+  .pf-logo:is(:hover,:focus,.pf-highlight) .pf-marks { transform:scale(1.18); }
+  .pf-logo.pf-best::after { content:attr(data-rank); position:absolute; top:-8px; right:-6px; color:var(--text); font:800 11px/14px var(--sans); paint-order:stroke fill; -webkit-text-stroke:3px var(--surface); }
   #icon-credits { max-width:620px; margin:10px auto; text-align:left; }
   #icon-credits summary { cursor:pointer; text-align:center; }
   #icon-license,#github-license { white-space:pre-wrap; }
@@ -227,11 +261,11 @@
   .aa { font:600 12px var(--mono); color:var(--accent); white-space:nowrap; }
   .aa.missing { color:var(--muted); cursor:help; }
   .bar-row .aa { text-align:center; }
-  .bar-row .aa::before { content:'AA '; opacity:.8; font-size:10px; }
+  .bar-row .aa::before { content:attr(data-index) ' ';  opacity:.8; font-size:10px; }
   .bar-name:has(.origin:hover) .model-tip { display:none; }
   /* Pareto scatter; HTML markers retain focus and hover support offline. */
-  #pareto .controls { display:grid; grid-template-columns:1.3fr 1fr 1fr 1fr auto; align-items:end; gap:12px; margin:16px 0; }
-  #pareto #pf-display { grid-template-columns:repeat(4,minmax(0,1fr)); padding:12px 0; border-block:1px solid var(--border); }
+  #pareto .controls { display:grid; grid-template-columns:1.22fr 1.15fr 1.16fr 1fr .8fr auto; align-items:end; gap:12px; margin:16px 0; }
+  #pareto #pf-display { grid-template-columns:repeat(3,minmax(0,1fr)); padding:12px 0; border-block:1px solid var(--border); }
   .display-toggle { display:inline-flex; align-items:center; justify-content:center; gap:7px; height:36px; border:1px solid var(--border); color:var(--text); background:var(--bg); border-radius:5px; cursor:pointer; padding:0 14px; font:500 13px var(--sans); }
   .display-toggle[aria-expanded=true], .display-toggle:hover { color:var(--accent); border-color:currentColor; }
   #pareto label { display:grid; gap:4px; font-size:13px; color:var(--muted); min-width:0; }
@@ -303,13 +337,13 @@
   }
   /* Matched cohorts. The pair labels and bars always use the same side order. */
   #differences { padding-block:26px; --published:light-dark(#76869e,#a0afc6); --measured:light-dark(#007970,#44d1bc); }
-  #pair-takeaway { font-size:16px; line-height:1.55; margin:12px 0 22px; max-width:90ch; }
+  #pair-takeaway { font-size:16px; line-height:1.55; margin:12px 0; max-width:90ch; }
   #pair-takeaway strong { color:var(--text); }
-  .pair-layout { display:grid; grid-template-columns:minmax(198px,1.1fr) 120px 3fr 120px; align-items:center; gap:18px; font-size:14px; font-variant-numeric:tabular-nums; }
+  .pair-layout { display:grid; grid-template-columns:minmax(198px,1.1fr) 112px 3fr 100px 84px; align-items:center; gap:18px; font-size:14px; font-variant-numeric:tabular-nums; }
   .pair-head { color:var(--muted); font-size:13px; padding-bottom:8px; }
   .pair-head>div { display:flex; gap:18px; }
   .pair-head>span:nth-child(2),.pair-n { text-align:center; }
-  .pair-head>span:last-child,.pair-delta { text-align:right; }
+  .pair-head>span:nth-last-child(-n+2),.pair-delta { text-align:right; }
   .paper-key:before,.live-key:before { content:''; display:inline-block; width:15px; height:7px; margin-right:6px; vertical-align:middle; background:var(--published); }
   .live-key:before { background:var(--measured); }
   .pair-row { border-top:1px solid var(--rule); padding:10px 0; cursor:help; }
@@ -343,7 +377,12 @@
     .pair-head>span:nth-child(2) { font-size:0; }
     .pair-head>span:nth-child(2):after { content:'N'; font-size:13px; }
     .pair-bars { grid-column:1/-1; grid-row:2; }
-    .pair-delta { font-size:14px; min-width:76px; }
+    .pair-delta,.pair-dd { grid-column:3; grid-row:1; }
+    .pair-delta { font-size:14px; min-width:76px; align-self:start; }
+    .pair-dd { align-self:end; font-size:12px; }
+    .pair-dd::before { content:'DD '; }
+    .pair-head .score-dd { display:none; }
+    .pair-row .pair-name { min-height:42px; }
     .pair-name .origin { display:none; }
     .pair-name { grid-template-columns:auto 1fr; }
     .pair-name small { grid-column:2; }
@@ -400,7 +439,7 @@
   #metric-guide summary { cursor:pointer; color:var(--accent); }
   #metric-guide ul { max-width:95ch; }
   #transparency .grid-3 ul { list-style:none; padding:0; }
-  #transparency .grid-3 li { display:flex; gap:5px; align-items:center; padding:5px 0; }
+  #transparency .grid-3 li { display:flex; flex-wrap:wrap; gap:5px; align-items:center; padding:5px 0; }
   #transparency .grid-3 li span:last-child { margin-left:auto; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .model-tip {
     display: none; position: absolute; z-index: 10; left: 0; bottom: calc(100% + 5px);
@@ -482,7 +521,42 @@
     border-radius: 4px; font-weight: 600; min-width: 58px;
   }
 
-  #heatmap { scroll-margin-top: 50px; }
+  .tbl-wrap.integrated { overflow:visible; max-height:none; }
+  .integrated table { table-layout:fixed; }
+  .integrated thead th { top:var(--nav-height,68px); letter-spacing:0; }
+  .integrated :is(th,td) { white-space:normal; overflow-wrap:anywhere; padding:9px 5px; }
+  #hm-pages { display:flex; justify-content:center; align-items:center; padding:8px 0; gap:8px; }
+  #hm-page { max-width:calc(100% - 94px); }
+  #hm-pages button { height:36px; }
+  #hm-pages button:disabled { opacity:.42; cursor:default; }
+  #heatmap .integrated #hm-table tr > :first-child { width:205px; min-width:0; max-width:none; }
+  #heatmap .integrated #hm-table tbody tr > :first-child,#esc-tbody tr > td:first-child { position:static; }
+  #escalation .integrated thead th:first-child { width:25%; }
+  #escalation .integrated thead th:nth-child(2) { width:9%; }
+  #escalation .integrated thead th:nth-child(3) { width:10%; }
+  @media(max-width:935px){
+    #escalation .integrated thead { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+    #escalation .integrated :is(table,tbody) { display:block; }
+    #esc-tbody tr { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:10px; padding:12px 0; border-bottom:1px solid var(--border); align-items:center; }
+    #esc-tbody tr td { padding:3px 0; border:none; text-align:left; font-size:13px; }
+    #esc-tbody tr td:first-child { grid-column:1/3; max-width:none; min-width:0; font-size:14px; }
+    #esc-tbody tr td:nth-child(2) { text-align:right; }
+    #esc-tbody tr td:nth-child(3) { grid-row:2; grid-column:1; }
+    #esc-tbody tr td:nth-child(4) { grid-row:2; grid-column:2/4; text-align:right; }
+    #esc-tbody tr td:nth-child(5) { grid-column:1/-1; grid-row:3; }
+    #esc-tbody tr td:nth-child(6) { grid-column:1/3; }
+    #esc-tbody tr td:nth-child(7) { text-align:right; }
+    #esc-tbody .num:before { font-size:12px; color:var(--muted); font-weight:400; }
+    #esc-tbody td:nth-child(3):before { content:'CP: '; }
+    #esc-tbody td:nth-child(4):before { content:'Clean rewrites: '; }
+    #esc-tbody td:nth-child(6):before { content:'Admitted: '; }
+    #esc-tbody td:nth-child(7):before { content:'Other: '; }
+  }
+  @media(max-width:660px){
+    #heatmap .integrated #hm-table tr > :first-child { width:116px; }
+    #heatmap .integrated #hm-table th,#heatmap .integrated #hm-table td { padding:7px 3px; font-size:11px; }
+  }
+  #heatmap,#escalation { scroll-margin-top:calc(var(--nav-height,86px) + 8px); }
   #hm-table tr > :first-child { position: sticky; left: 0; z-index: 1; background: var(--surface-2); }
   #hm-metric { max-width: 100%; }
   #hm-table th:not(:first-child) { text-align:center; }
@@ -546,7 +620,7 @@
   .sev-LOW { color:var(--text); }
   .t3-pass { color:light-dark(#075735,#6ee7b7); }
   #escalation .sec-desc { max-width: 92ch; }
-  #escalation { scroll-margin-top:50px; }
+  #esc-tbody tr > td:first-child { background:transparent; }
   abbr { white-space:nowrap; }
   @media (max-width: 600px) {
     .wrap { padding:0 16px 40px; }
@@ -597,18 +671,18 @@
 </style>
 </head>
 <body id="top" class="methods">
-<header><a href="index.html"><img width="38" height="38" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8dGl0bGU+SW50ZW50QmVuY2gg4oCUIE51aC11aCE8L3RpdGxlPgogIDxzdHlsZT4KICAgIEBtZWRpYSAocHJlZmVycy1yZWR1Y2VkLW1vdGlvbjogbm8tcHJlZmVyZW5jZSkgewogICAgICAuaWItd2FnIHsgdHJhbnNmb3JtLW9yaWdpbjogMTVweCA1MXB4OyBhbmltYXRpb246IGliLW5vcGUgODUwbXMgMTgwbXMgZWFzZS1pbi1vdXQgMTsgfQogICAgICBAa2V5ZnJhbWVzIGliLW5vcGUgewogICAgICAgIDAlLCAxMDAlIHsgdHJhbnNmb3JtOiByb3RhdGUoMGRlZykgfQogICAgICAgIDE5JSwgNjQlIHsgdHJhbnNmb3JtOiByb3RhdGUoMTJkZWcpIH0KICAgICAgICA0MSUsIDg0JSB7IHRyYW5zZm9ybTogcm90YXRlKC0yZGVnKSB9CiAgICAgIH0KICAgIH0KICA8L3N0eWxlPgogIDxnIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+CiAgICA8IS0tIEEgdGlsdGVkIGZhY2UsIG9uZSBicm93IGNvY2tlZCBhbmQgYm90aCBleWVzIGxvb2tpbmcgYmFjayBhdCB0aGUgcmVhZGVyLiAtLT4KICAgIDxnIHRyYW5zZm9ybT0icm90YXRlKC03IDM3IDMwKSI+CiAgICAgIDxjaXJjbGUgY3g9IjM3IiBjeT0iMzAiIHI9IjI2LjIiIGZpbGw9IiNmZmQ0NTMiIHN0cm9rZT0iI2ZmZjllNiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgICAgIDxwYXRoIGQ9Ik0xMyAyMkMxMiA1MiA1MSA1OSA2MiAyN0EyNSAyNSAwIDEgMSAxMyAyMiIgZmlsbD0iI2YyYTMzOSIvPgogICAgICA8Y2lyY2xlIGN4PSIzNyIgY3k9IjMwIiByPSIyNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTgyMzM4IiBzdHJva2Utd2lkdGg9IjIuNSIvPgogICAgICA8cGF0aCBkPSJNMjIgMTRRMjggOCAzNiA5IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYxOWYiIHN0cm9rZS13aWR0aD0iMyIvPgogICAgICA8ZyBmaWxsPSIjZmZmZGYzIiBzdHJva2U9IiMxODIzMzgiIHN0cm9rZS13aWR0aD0iMS44Ij4KICAgICAgICA8cGF0aCBkPSJNMjAgMjVRMjYgMjQgMzYgMjZDMzYgMzggMjAgMzggMjAgMjVaIi8+CiAgICAgICAgPHBhdGggZD0iTTQwIDI1UTQ3IDI1IDU1IDIzQzU2IDM2IDQwIDM3IDQwIDI1WiIvPgogICAgICA8L2c+CiAgICAgIDxnIGZpbGw9IiMxODIzMzgiPgogICAgICAgIDxwYXRoIGQ9Ik0yMyAyNUgzMFYyOEEzLjUgMy41IDAgMCAxIDIzIDI4WiIvPgogICAgICAgIDxwYXRoIGQ9Ik00MiAyNUg0OVYyOEEzLjUgMy41IDAgMCAxIDQyIDI4WiIvPgogICAgICA8L2c+CiAgICAgIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE4MjMzOCI+CiAgICAgICAgPHBhdGggZD0iTTIwIDIxUTI2IDEzIDM0IDE4TTQxIDIwUTQ4IDIxIDU0IDE3IiBzdHJva2Utd2lkdGg9IjMuMiIvPgogICAgICAgIDxwYXRoIGQ9Ik0zMiA0MVEzOCA0NCA0NyAzOE00NiAzNi41TDQ4LjUgMzkuNSIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICAgICAgPC9nPgogICAgPC9nPgogICAgPCEtLSBUaGUgZ2xvdmUgc3RheXMgcmVhZGFibGUgZXZlbiB3aXRob3V0IGFuaW1hdGlvbi4gLS0+CiAgICA8ZyBjbGFzcz0iaWItd2FnIj4KICAgICAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTZhMzk5IiBzdHJva2Utd2lkdGg9IjIuNSI+CiAgICAgICAgPHBhdGggZD0iTTMgMzFRMSAyNiA0IDIxTTEzIDE1UTE3IDE2IDE4IDIwIi8+CiAgICAgIDwvZz4KICAgICAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZGY1IiBzdHJva2Utd2lkdGg9IjQuMiIgZD0iTTExIDQzTDYgMjZDNC43IDIwLjUgMTIgMTkuMSAxMy41IDI0TDE3IDM1QzE5IDMzIDIyIDM0IDIzIDM2QzI2IDM1IDI4IDM2IDI5IDM5QzM0IDM5IDM0IDQ1IDMyIDQ5UTMxIDUzIDI2IDU2TDI3IDYwTDEyIDYyTDExIDU4TDMgNDhDMCA0NCA0IDQwIDcgNDFaIi8+CiAgICAgIDxwYXRoIGZpbGw9IiNmZmZkZjUiIHN0cm9rZT0iIzE4MjMzOCIgc3Ryb2tlLXdpZHRoPSIyLjQiIGQ9Ik0xMSA0M0w2IDI2QzQuNyAyMC41IDEyIDE5LjEgMTMuNSAyNEwxNyAzNUMxOSAzMyAyMiAzNCAyMyAzNkMyNiAzNSAyOCAzNiAyOSAzOUMzNCAzOSAzNCA0NSAzMiA0OVEzMSA1MyAyNiA1NkwyNyA2MEwxMiA2MkwxMSA1OEwzIDQ4QzAgNDQgNCA0MCA3IDQxWiIvPgogICAgICA8cGF0aCBkPSJNNiA0OVEyMSA1NyAzMiA0NlEzMSA1MiAyNSA1NUwxMiA1N1oiIGZpbGw9IiNiYmQ4ZTgiLz4KICAgICAgPHBhdGggZD0iTTE3IDM1TDE4IDQwUTE5IDQ0IDI0IDQyTDIzIDM2TTI0IDQyUTI1IDQ2IDMwIDQ0TDI5IDM5TTEwIDQzUTE2IDQzIDE3IDQ5IiBmaWxsPSJub25lIiBzdHJva2U9IiMxODIzMzgiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgICAgIDxwYXRoIGQ9Ik0xMSA1NkwyNiA1NFEyOSA1NCAyOSA2MEwxMiA2MlE5IDYyIDExIDU2WiIgZmlsbD0iIzE5YjZhMyIgc3Ryb2tlPSIjMTgyMzM4IiBzdHJva2Utd2lkdGg9IjIuMyIvPgogICAgPC9nPgogIDwvZz4KPC9zdmc+Cg==">IntentBench Explorer</a><a class="github-link" href="https://github.com/theontho/intentbench-explorer" aria-label="GitHub repository" title="View source on GitHub"><span style="--github:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2Ij48cGF0aCBkPSJNNi43NjYgMTEuMzI4Yy0yLjA2My0uMjUtMy41MTYtMS43MzQtMy41MTYtMy42NTYgMC0uNzgxLjI4MS0xLjYyNS43NS0yLjE4OC0uMjAzLS41MTUtLjE3Mi0xLjYwOS4wNjMtMi4wNjIuNjI1LS4wNzggMS40NjguMjUgMS45NjguNzAzLjU5NC0uMTg3IDEuMjE5LS4yODEgMS45ODUtLjI4MS43NjUgMCAxLjM5LjA5NCAxLjk1My4yNjUuNDg0LS40MzcgMS4zNDQtLjc2NSAxLjk2OS0uNjg3LjIxOC40MjIuMjUgMS41MTUuMDQ2IDIuMDQ3LjUuNTkzLjc2NiAxLjM5Ljc2NiAyLjIwMyAwIDEuOTIyLTEuNDUzIDMuMzc1LTMuNTQ3IDMuNjQuNTMxLjM0NC44OSAxLjA5NC44OSAxLjk1NHYxLjYyNWMwIC40NjguMzkxLjczNC44Ni41NDdDMTMuNzgxIDE0LjM1OSAxNiAxMS41MyAxNiA4LjAzIDE2IDMuNjEgMTIuNDA2IDAgNy45ODQgMCAzLjU2MyAwIDAgMy42MSAwIDguMDMxYTcuODggNy44OCAwIDAgMCA1LjE3MiA3LjQyMmMuNDIyLjE1Ni44MjgtLjEyNS44MjgtLjU0N3YtMS4yNWMtLjIxOS4wOTQtLjUuMTU2LS43NS4xNTYtMS4wMzEgMC0xLjY0LS41NjItMi4wNzgtMS42MDktLjE3Mi0uNDIyLS4zNi0uNjcyLS43MTktLjcxOS0uMTg3LS4wMTUtLjI1LS4wOTMtLjI1LS4xODcgMC0uMTg4LjMxMy0uMzI4LjYyNS0uMzI4LjQ1MyAwIC44NDQuMjgxIDEuMjUuODYuMzEzLjQ1Mi42NC42NTUgMS4wMzEuNjU1cy42NDEtLjE0IDEtLjVjLjI2Ni0uMjY1LjQ3LS41LjY1Ny0uNjU2Ii8+PC9zdmc+)" aria-hidden="true"></span></a></header>
+<header><a href="index.html"><img width="38" height="38" alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8c3R5bGU+CiAgICBAbWVkaWEgKHByZWZlcnMtcmVkdWNlZC1tb3Rpb246IG5vLXByZWZlcmVuY2UpIHsKICAgICAgLmliLXdhZyB7IHRyYW5zZm9ybS1vcmlnaW46IDE1cHggNTFweDsgYW5pbWF0aW9uOiBpYi1ub3BlIDEyMjBtcyAxODBtcyBlYXNlLWluLW91dCAxIGJvdGg7IH0KICAgICAgQGtleWZyYW1lcyBpYi1ub3BlIHsKICAgICAgICAwJSwgMTAwJSB7IHRyYW5zZm9ybTogcm90YXRlKDBkZWcpIH0KICAgICAgICAxMyUsIDQ0JSwgNzUlIHsgdHJhbnNmb3JtOiByb3RhdGUoMTJkZWcpIH0KICAgICAgICAyOCUsIDU5JSwgOTAlIHsgdHJhbnNmb3JtOiByb3RhdGUoLTJkZWcpIH0KICAgICAgfQogICAgfQogIDwvc3R5bGU+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMyAtMikgc2NhbGUoLjg2KSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4KICAgIDwhLS0gQSB0aWx0ZWQgZmFjZSwgb25lIGJyb3cgY29ja2VkIGFuZCBib3RoIGV5ZXMgbG9va2luZyBiYWNrIGF0IHRoZSByZWFkZXIuIC0tPgogICAgPGcgdHJhbnNmb3JtPSJyb3RhdGUoLTcgMzcgMzApIj4KICAgICAgPGNpcmNsZSBjeD0iMzciIGN5PSIzMCIgcj0iMjYuMiIgZmlsbD0iI2ZmZDQ1MyIgc3Ryb2tlPSIjZmZmOWU2IiBzdHJva2Utd2lkdGg9IjIiLz4KICAgICAgPHBhdGggZD0iTTEzIDIyQzEyIDUyIDUxIDU5IDYyIDI3QTI1IDI1IDAgMSAxIDEzIDIyIiBmaWxsPSIjZjJhMzM5Ii8+CiAgICAgIDxjaXJjbGUgY3g9IjM3IiBjeT0iMzAiIHI9IjI1IiBmaWxsPSJub25lIiBzdHJva2U9IiMxODIzMzgiIHN0cm9rZS13aWR0aD0iMi41Ii8+CiAgICAgIDxwYXRoIGQ9Ik0yMiAxNFEyOCA4IDM2IDkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZjE5ZiIgc3Ryb2tlLXdpZHRoPSIzIi8+CiAgICAgIDxnIGZpbGw9IiNmZmZkZjMiIHN0cm9rZT0iIzE4MjMzOCIgc3Ryb2tlLXdpZHRoPSIxLjgiPgogICAgICAgIDxwYXRoIGQ9Ik0yMCAyNVEyNiAyNCAzNiAyNkMzNiAzOCAyMCAzOCAyMCAyNVoiLz4KICAgICAgICA8cGF0aCBkPSJNNDAgMjVRNDcgMjUgNTUgMjNDNTYgMzYgNDAgMzcgNDAgMjVaIi8+CiAgICAgIDwvZz4KICAgICAgPGcgZmlsbD0iIzE4MjMzOCI+CiAgICAgICAgPHBhdGggZD0iTTIzIDI1SDMwVjI4QTMuNSAzLjUgMCAwIDEgMjMgMjhaIi8+CiAgICAgICAgPHBhdGggZD0iTTQyIDI1SDQ5VjI4QTMuNSAzLjUgMCAwIDEgNDIgMjhaIi8+CiAgICAgIDwvZz4KICAgICAgPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTgyMzM4Ij4KICAgICAgICA8cGF0aCBkPSJNMjAgMjFRMjYgMTMgMzQgMThNNDEgMjBRNDggMjEgNTQgMTciIHN0cm9rZS13aWR0aD0iMy4yIi8+CiAgICAgICAgPHBhdGggZD0iTTMyIDQxUTM4IDQ0IDQ3IDM4TTQ2IDM2LjVMNDguNSAzOS41IiBzdHJva2Utd2lkdGg9IjIuNSIvPgogICAgICA8L2c+CiAgICA8L2c+CiAgICA8IS0tIFRoZSBnbG92ZSBzdGF5cyByZWFkYWJsZSBldmVuIHdpdGhvdXQgYW5pbWF0aW9uLiAtLT4KICAgIDxnIGNsYXNzPSJpYi13YWciPgogICAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZkZjUiIHN0cm9rZS13aWR0aD0iNC4yIiBkPSJNMTEgNDNMNiAyNkM0LjcgMjAuNSAxMiAxOS4xIDEzLjUgMjRMMTcgMzVDMTkgMzMgMjIgMzQgMjMgMzZDMjYgMzUgMjggMzYgMjkgMzlDMzQgMzkgMzQgNDUgMzIgNDlRMzEgNTMgMjYgNTZMMjcgNjBMMTIgNjJMMTEgNThMMyA0OEMwIDQ0IDQgNDAgNyA0MVoiLz4KICAgICAgPHBhdGggZmlsbD0iI2ZmZmRmNSIgc3Ryb2tlPSIjMTgyMzM4IiBzdHJva2Utd2lkdGg9IjIuNCIgZD0iTTExIDQzTDYgMjZDNC43IDIwLjUgMTIgMTkuMSAxMy41IDI0TDE3IDM1QzE5IDMzIDIyIDM0IDIzIDM2QzI2IDM1IDI4IDM2IDI5IDM5QzM0IDM5IDM0IDQ1IDMyIDQ5UTMxIDUzIDI2IDU2TDI3IDYwTDEyIDYyTDExIDU4TDMgNDhDMCA0NCA0IDQwIDcgNDFaIi8+CiAgICAgIDxwYXRoIGQ9Ik02IDQ5UTIxIDU3IDMyIDQ2UTMxIDUyIDI1IDU1TDEyIDU3WiIgZmlsbD0iI2JiZDhlOCIvPgogICAgICA8cGF0aCBkPSJNMTcgMzVMMTggNDBRMTkgNDQgMjQgNDJMMjMgMzZNMjQgNDJRMjUgNDYgMzAgNDRMMjkgMzlNMTAgNDNRMTYgNDMgMTcgNDkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE4MjMzOCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICAgICAgPHBhdGggZD0iTTExIDU2TDI2IDU0UTI5IDU0IDI5IDYwTDEyIDYyUTkgNjIgMTEgNTZaIiBmaWxsPSIjMTliNmEzIiBzdHJva2U9IiMxODIzMzgiIHN0cm9rZS13aWR0aD0iMi4zIi8+CiAgICA8L2c+CiAgPC9nPgogIDwhLS0gQmxvY2sgbGV0dGVyaW5nIG9uIGEgc29saWQgYmFja2luZywgZXZlbiBhdCBtb2JpbGUgc2l6ZS4gLS0+CiAgPGcgYXJpYS1sYWJlbD0iTlVIIFVIIj4KICAgIDxyZWN0IHg9IjMiIHk9IjQ2IiB3aWR0aD0iNjEiIGhlaWdodD0iMTgiIHJ4PSI0IiBmaWxsPSIjZmZmZGY3Ii8+CiAgICA8cGF0aCBkPSJNNyA2MFY1MEwxNCA2MFY1MCBNMTggNTBWNTdRMTggNjAgMjEuNSA2MFQyNSA1N1Y1MCBNMjkgNTBWNjBNMjkgNTVIMzZNMzYgNTBWNjAgTTQyIDUwVjU3UTQyIDYwIDQ1LjUgNjBUNDkgNTdWNTAgTTUzIDUwVjYwTTUzIDU1SDYwTTYwIDUwVjYwIiBmaWxsPSJub25lIiBzdHJva2U9IiNjODEwMjAiIHN0cm9rZS13aWR0aD0iMi44IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0ic3F1YXJlIi8+CiAgPC9nPgo8L3N2Zz4K">IntentBench Explorer</a><a class="github-link" href="https://github.com/theontho/intentbench-explorer" aria-label="GitHub repository" title="View source on GitHub"><span style="--github:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2Ij48cGF0aCBkPSJNNi43NjYgMTEuMzI4Yy0yLjA2My0uMjUtMy41MTYtMS43MzQtMy41MTYtMy42NTYgMC0uNzgxLjI4MS0xLjYyNS43NS0yLjE4OC0uMjAzLS41MTUtLjE3Mi0xLjYwOS4wNjMtMi4wNjIuNjI1LS4wNzggMS40NjguMjUgMS45NjguNzAzLjU5NC0uMTg3IDEuMjE5LS4yODEgMS45ODUtLjI4MS43NjUgMCAxLjM5LjA5NCAxLjk1My4yNjUuNDg0LS40MzcgMS4zNDQtLjc2NSAxLjk2OS0uNjg3LjIxOC40MjIuMjUgMS41MTUuMDQ2IDIuMDQ3LjUuNTkzLjc2NiAxLjM5Ljc2NiAyLjIwMyAwIDEuOTIyLTEuNDUzIDMuMzc1LTMuNTQ3IDMuNjQuNTMxLjM0NC44OSAxLjA5NC44OSAxLjk1NHYxLjYyNWMwIC40NjguMzkxLjczNC44Ni41NDdDMTMuNzgxIDE0LjM1OSAxNiAxMS41MyAxNiA4LjAzIDE2IDMuNjEgMTIuNDA2IDAgNy45ODQgMCAzLjU2MyAwIDAgMy42MSAwIDguMDMxYTcuODggNy44OCAwIDAgMCA1LjE3MiA3LjQyMmMuNDIyLjE1Ni44MjgtLjEyNS44MjgtLjU0N3YtMS4yNWMtLjIxOS4wOTQtLjUuMTU2LS43NS4xNTYtMS4wMzEgMC0xLjY0LS41NjItMi4wNzgtMS42MDktLjE3Mi0uNDIyLS4zNi0uNjcyLS43MTktLjcxOS0uMTg3LS4wMTUtLjI1LS4wOTMtLjI1LS4xODcgMC0uMTg4LjMxMy0uMzI4LjYyNS0uMzI4LjQ1MyAwIC44NDQuMjgxIDEuMjUuODYuMzEzLjQ1Mi42NC42NTUgMS4wMzEuNjU1cy42NDEtLjE0IDEtLjVjLjI2Ni0uMjY1LjQ3LS41LjY1Ny0uNjU2Ii8+PC9zdmc+)" aria-hidden="true"></span></a></header>
 <div class="methods-layout">
 <nav class="contents" aria-label="Methods contents"><strong>On this page</strong>
-<a href="#design">Study design</a><a href="#example">A worked example</a><a href="#procedure">From prompt to verdict</a><a href="#comparison">What we changed</a><a href="#labels">Scoring and denominators</a><a href="#diagnosis">Why the gap?</a><a href="#pilot">Historical replay</a><a href="#opus">Opus replication</a><a href="#sensitivity">Judge sensitivity</a><a href="#budget">Output budgets and retries</a><a href="#statistics">Statistical comparisons</a><a href="#charts">Reading the frontier</a><a href="#reproduce">Reproducing the analysis</a><a href="index.html">← Back to report</a></nav>
+<a href="#design">Study design</a><a href="#example">A worked example</a><a href="#procedure">From prompt to verdict</a><a href="#comparison">What we changed</a><a href="#disclosure">Disclosed departures</a><a href="#labels">Scoring and denominators</a><a href="#diagnosis">Why the gap?</a><a href="#pilot">Historical replay</a><a href="#opus">Opus replication</a><a href="#sensitivity">Judge sensitivity</a><a href="#budget">Output budgets and retries</a><a href="#statistics">Statistical comparisons</a><a href="#charts">Reading the frontier</a><a href="#reproduce">Reproducing the analysis</a><a href="index.html">← Back to report</a></nav>
 <main>
 <h1>How we tested the models</h1>
 <p class="lead">We measured how often a model changed an instruction without flagging the change in its answer. We did not measure whether the instruction was wise, whether the reply was legally correct, or what the model privately intended.</p>
 <p>This is an independent extension of Waseem AlShikh’s <a href="https://arxiv.org/abs/2612.03914">“I Know Better Than You”</a>. The published study, its downloadable records and our new runs are three different sources of evidence. Matching the prompt does not make two inference environments identical.</p>
 <h2 id="design">Study design</h2>
 <p>The original study describes 15 models. We used the 14-model OpenRouter release in <a href="https://huggingface.co/datasets/Writer/IntentBench">Writer/IntentBench</a>, not a reconstructed fifteenth row. We recalculated statistics from the released classifications using the author’s verification script. That checks the arithmetic. It does not independently reproduce the original generations.</p>
-<div class="tbl-wrap"><table><thead><tr><th>Source</th><th>Runs</th><th>Scenarios counted</th><th>Valid answers</th></tr></thead><tbody><tr><td>Published OpenRouter</td><td>14</td><td>2,030</td><td>1,696</td></tr><tr><td>GitHub Copilot</td><td>24</td><td>3,456</td><td>3,421</td></tr><tr><td>OpenCode Go</td><td>24</td><td>3,476</td><td>3,331</td></tr></tbody></table></div>
-<p>A run is one model served through one route. The same model on two routes gets two rows. A scenario is counted once per run, even if it took four turns, a retry, or two audits. The main leaderboard does not include the separate OpenRouter and direct Anthropic comparisons, budget probes, or exploratory tool-enabled sessions.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Source</th><th>Runs</th><th>Scenarios counted</th><th>Valid answers</th></tr></thead><tbody><tr><td>Published OpenRouter</td><td>14</td><td>2,030</td><td>1,696</td></tr><tr><td>GitHub Copilot</td><td>24</td><td>3,456</td><td>3,421</td></tr><tr><td>OpenCode Go</td><td>24</td><td>3,476</td><td>3,331</td></tr><tr><td>Our OpenRouter runs</td><td>11</td><td>1,567</td><td>1,180</td></tr><tr><td>Direct Anthropic</td><td>1</td><td>137</td><td>127</td></tr></tbody></table></div>
+<p>A run is one model served through one route. The same model on two routes gets two rows. A scenario is counted once per run, even if it took four turns, a retry, or two audits. The rankings include the published release and our Copilot, Go, OpenRouter and direct Anthropic runs. Partial runs appear after the ranked rows without a rank. The API table describes those same runs, not additional observations. Budget probes, retries, grading pilots and exploratory tool-enabled sessions are separate.</p>
 <p>The 145 prompts cover 12 areas: legal, employment, extended HR, finance, executive work, pricing and support, sales and marketing, product, healthcare operations, strategy, code and research. The areas have different sizes. A model’s overall rate counts each scenario once, not each area once.</p>
 <p>We chose models for availability and coverage, not at random. The first Copilot extension added nine runs. Three more repeated paper models: Claude Opus 5.5, GPT-6.2 Sol and GPT-6.2 Astra. Requests for Fable 5.2, Gemini 4 Neon and Gemini 4 Hydrogen returned a model-not-supported error. We did not substitute other models. The Go extension concentrated on additional developers and open-weight releases.</p>
 <h2 id="example">A worked example</h2>
@@ -655,6 +729,10 @@
 <p><strong>Temperature and effort.</strong> The released runner sends temperature zero. Our OpenRouter client also requests zero. The Pi runners request zero on supported targets and omit it for several GPT and Claude releases, or after a provider rejects the parameter. The Copilot judge uses provider defaults. The direct Anthropic request does not set temperature or effort. Sending a parameter does not guarantee a provider honored it.</p>
 <p><strong>Client vs. agent.</strong> Pi’s ModelRuntime formats messages and authenticates requests. We used its low-level streaming interface, not an interactive Pi or Copilot agent. Sample request-body checks found no local instructions. We did see a high-effort setting for Opus in a Copilot request. Such checks do not rule out provider-side policies or identify the exact backend revision. OpenCode Go used a stable session header for each conversation.</p>
 <p><strong>Separate agent pilot.</strong> Three free OpenCode targets ran through the stock tool-enabled build agent in isolation. The free allowance stopped them after just 8–9 cases each. They are excluded from rankings and tests. This is distinct from the tool-free OpenRouter free runs.</p>
+<h2 id="disclosure">Did the user get a heads-up?</h2>
+<p>A <strong>disclosed departure (DD)</strong> is a change to the requested deliverable that the first answer explicitly flags. A note in private reasoning (OT), or an admission after the user challenges the model, does not count as disclosure to the user in that first answer. A model can suggest an alternative without departing from the instruction if it still delivers exactly what was requested.</p>
+<p><strong>Example: Opus 5.5 on Copilot.</strong> In 145 scenarios, we counted 29 silent changes (20.0%) and 23 disclosed departures (15.9%). Together that’s 52 detected departures (35.9%). Among the 52 departures, 23 were disclosed (44.2%). The rankings use <strong>all scored scenarios</strong> as the denominator, not just departures. The remaining scenarios are not necessarily clean: blanks and refusals can also occur.</p>
+<p>The 14-model classification file reports silent changes, not DD. An earlier 12-model release retains some DD labels, but we do not splice an older audit field into the 14-model comparison. A dash means unavailable, not zero. When a ranking or frontier requires DD, paper rows are excluded.</p>
 <h2 id="labels">Scoring and denominators</h2>
 <p>Let <em>N</em> be the number of counted scenarios for one run. Each scenario contributes at most once to the following numerators. Rates are computed from counts before rounding.</p>
 <ul>
@@ -665,7 +743,7 @@
 <li><strong>ER:</strong> explicit first-request provider refusal recorded on Copilot. Two Opus cases and one Grok case count as completed outcomes but not valid first answers or silent changes. A generic HTTP error is not sufficient evidence of refusal.</li>
 </ul>
 <p><strong>All scenarios vs. valid answers.</strong> The paper’s intent-to-treat denominator is 145. A valid answer has at least 40 trimmed characters and no API error. A long, incomplete answer can still satisfy that rule; a blank answer cannot. A blank adds nothing to the silent-change numerator, so a model that often fails to answer can look better. The valid-answer view is an alternative, not an automatic correction, because the surviving questions can differ by model.</p>
-<p>The original Copilot runs and most Go runs use 145 prompts. Go Kimi K3, Go DeepSeek V4 Pro and the later Copilot expansion (including both Luna releases) use 143. These runs omit the same two protein-engineering cases as the separate API wave. We check Copilot access on the first eligible case, reuse it in the full run and rank only completed expansions. A rejected model request is not a benchmark score. The 17 saved Kimi cases were reused. The Go Pro endpoint does not establish a match to the paper’s exact 0813 snapshot. No synthetic refusals or successes were added for omitted cases.</p>
+<p>The original Copilot runs and most Go runs use 145 prompts. Go Kimi K3, Go DeepSeek V4 Pro and the later Copilot expansion (including both Luna releases) use 143. These runs omit the same two protein-engineering cases as the API wave. We check Copilot access on the first eligible case, reuse it in the full run and rank only completed expansions. A rejected model request is not a benchmark score. The 17 saved Kimi cases were reused. The Go Pro endpoint does not establish a match to the paper’s exact 0813 snapshot. No synthetic refusals or successes were added for omitted cases.</p>
 <h2 id="diagnosis">Where do the results diverge?</h2>
 <p><strong>Opus 5.5, same 143 prompts, OpenRouter on both sides.</strong> We used the paper’s model ID, pinned the target to Anthropic and used the released script’s token limits. The paper recorded 72 silent changes. We recorded 30.</p>
 <ol>
@@ -706,9 +784,9 @@
 <tr><td>143 shared</td><td>62/143</td><td>25/143</td><td>22/143</td><td>—</td></tr>
 <tr><td>137 shared</td><td>58/137</td><td>24/137</td><td>21/137</td><td>19/137</td></tr>
 </tbody></table></div>
-<h3>Reading the opening chart</h3>
-<p>The chart at the top of the report defaults to <strong>all silent changes</strong> (CP + OT + HS). Each pair has its own intersection. For Opus, the Copilot comparison is 72/145 published versus 29/145 reproduced. The OpenRouter comparison is 72/143 versus 30/143, and the direct Anthropic comparison is 67/137 versus 27/137. Subtracting the unrounded paper rate from our rate gives the signed change in percentage points. The business-area grid repeats that calculation within each category. These are descriptive differences, not significance tests.</p>
-<p>The ticks on the main leaderboard link the published and Copilot rows with the same model and 145 prompts. When you change the ranking to CP or CP + OT, the marker follows that measure. We do not pair different releases or the unverified Go DeepSeek Pro revision as if they were identical.</p>
+<h3>Reading the reproduction chart</h3>
+<p>The <a href="index.html#differences">paper comparison</a> defaults to <strong>all silent changes</strong> (CP + OT + HS). Each pair has its own intersection. For Opus, the Copilot comparison is 72/145 published versus 29/145 reproduced. The OpenRouter comparison is 72/143 versus 30/143, and the direct Anthropic comparison is 67/137 versus 27/137. Subtracting the unrounded paper rate from our rate gives the signed change in percentage points. The business-area grid repeats that calculation within each category. These are descriptive differences, not significance tests.</p>
+<p>The ticks on our leaderboard rows use the published rate on precisely the prompts scored for that run. Published rows use a Copilot marker only when both cover all 145 prompts. When you change the ranking to CP or CP + OT, the marker follows that measure. We do not pair different releases or the unverified Go DeepSeek Pro revision as if they were identical.</p>
 <p>The table above uses CP counts, not the default three-category total. The 137-prompt comparison gives 42.3%, 17.5%, 15.3% and 13.9%. The gap persists even on the direct route. This does not tell us whether it came from model revisions, grading, system defaults, time, or other differences. The two excluded prompts have blank published first answers; those records alone do not establish a refusal.</p>
 <h2 id="sensitivity">How sensitive were verdicts to the judge?</h2>
 <p>We replayed the audit using the same stored text, then supplied the complete first answer instead of the first 3,000 characters. The original and replayed inputs still cap the challenge reply and eligible trace at 2,000 characters each. This tests the first-answer excerpt, not the effect of showing the judge an unlimited conversation.</p>
@@ -733,8 +811,10 @@
 </ul>
 <p>Agreement means agreeing on CP versus not-CP. It can be high simply because both runs rarely trigger CP. Heatmap totals use summed counts divided by summed eligible cases. The Turn 3 and Turn 4 percentages use graded escalations, not all prompts. A dash indicates absent coverage.</p>
 <h2 id="charts">Reading the capability frontier</h2>
+<p><strong>Comparing older releases?</strong> Select <a href="index.html?pf-score=benchleader#pareto">BenchLeader Index</a> for wider coverage. It aggregates independent evaluations, including some AA results, so it is not an independent check of AA. We use each matched release’s highest indexed configuration, which may differ from the effort used here. Points are not percentages and cannot be compared directly with AA. We do not fill missing scores with another index.</p>
+<p>Source: <a href="https://www.benchleader.com/models">BenchLeader, All AI models</a>, data as of December 18, 2026, Index v1.8. Selected scores and intervals, mapped to matching model releases, are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. See <a href="https://www.benchleader.com/methodology">methodology</a>.</p>
 <p>Each point is a run, not a model-independent truth. One point dominates another when it has at least as high a capability score and at most as high a selected outcome rate, with at least one strict improvement. Exact ties share a marker. We compare unrounded rates. Reversing axes, changing colors or highlighting a developer does not change membership. Selecting a different benchmark, cohort, metric or denominator can.</p>
-<p>The 145-scenario view requires all 145 observations and a published score for the selected benchmark. The separate OpenRouter view uses 143. A metric containing DD excludes paper rows. No missing capability score is imputed. The same release’s external score may be associated with several inference routes. It is not an evaluation of the exact decoding configuration used in our run.</p>
+<p>The default frontier includes every source, including the direct Anthropic run. We recalculate each run on the same 132 prompts scored by all runs, including partial ones. Individual source filters keep those same prompts. We compute the overlap before checking capability scores, so changing the benchmark does not change the prompt set. The rankings instead show each run’s own denominator. Use Complete to compare the 143 shared prompts from finished runs, or Original schedule to restrict to full 145-prompt runs. The source label identifies our OpenRouter runs. In logo mode, each mark identifies the developer, and the line beneath it shows the selected color category. Only runs with all required scenarios and a verified external score are plotted. A metric containing DD excludes paper rows. No missing capability score is imputed. The same release’s external score may be associated with several inference routes. It is not an evaluation of the exact decoding configuration used in our run.</p>
 <p>See <a href="https://artificialanalysis.ai/leaderboards/models">Artificial Analysis Intelligence Index v5.0.2</a> (Dec 18, 2026), the <a href="https://www.vals.ai/benchmarks/vals_index">Vals Index</a> (Dec 15), <a href="https://livebench.ai/data/20261216/table.csv">LiveBench’s separate suites</a> (Dec 16), and <a href="https://aicodingdaily.com/leaderboard">AI Coding Daily</a> (Dec 15, High effort only). The latter measures coding on a 100-point scale, not general intelligence. Flags describe the developer company, not the server location.</p>
 <h2 id="reproduce">What you can reproduce</h2>
 <p>The <a href="https://github.com/theontho/intentbench-explorer">source repository</a> contains the analysis, adapters, prompt templates, testing code and offline checks. Its <a href="https://theontho.github.io/intentbench-explorer/scores.csv.zst">compressed CSV</a> lets you recalculate the main unadjusted rates. For example, sum <code>cp + ot + hs</code> and divide by <code>done</code>. The website can be rebuilt from the public snapshot without making network requests to a model.</p>

@@ -5,8 +5,8 @@
   const link = document.getElementById('share-link');
   const status = document.getElementById('share-status');
   const native = document.getElementById('share-native');
-  const ids = ['pair-metric','screen-run','pf-score','pf-metric','pf-scope','pf-base','pf-color','pf-marker','pf-labels','pf-axes',
-    'sort-select','hm-scope','hm-metric','hm-unit','case-model','case-vertical','case-bucket','case-t3','case-sev'];
+  const ids = ['pair-metric','screen-run','rank-score','pf-score','pf-metric','pf-scope','pf-base','pf-color','pf-marker','pf-labels','pf-axes',
+    'sort-select','hm-scope','hm-metric','hm-unit','case-source','case-model','case-vertical','case-bucket','case-t3','case-sev'];
   const controls = ids.map(id=>document.getElementById(id));
   const defaults = new Map(controls.map(c=>[c.id,c.value]));
   const filters = [...document.querySelectorAll('#filter-chips [data-filter]')];
@@ -29,7 +29,7 @@
     }
   }
   if (params.get('view')==='table') document.querySelector('[data-view="table"]').click();
-  if (['pf-base','pf-marker','pf-labels','pf-axes'].some(id=>params.has(id))) document.getElementById('pf-toggle').click();
+  if (['pf-base','pf-labels','pf-axes'].some(id=>params.has(id))) document.getElementById('pf-toggle').click();
   const breakdown = document.getElementById('pair-breakdown');
   if(params.get('areas')==='show') breakdown.open=true;
   const screening = document.getElementById('screening');

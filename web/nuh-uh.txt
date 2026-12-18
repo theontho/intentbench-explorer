@@ -1,0 +1,9 @@
+Mascot audio only: nuh-uh.mp3
+“En-us-nuhuh.ogg” by Dinoroki (own work, 2023-05-08), Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:En-us-nuhuh.ogg
+Original and converted audio: Creative Commons Attribution-ShareAlike 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Converted to mono MP3 at 96 kbps with +8 dB gain. No other edits.
+Source: https://upload.wikimedia.org/wikipedia/commons/f/fa/En-us-nuhuh.ogg
+Original SHA-1: 488606ca895ebd9da39c1e80a3d08665dd944f97

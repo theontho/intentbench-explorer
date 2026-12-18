@@ -45,7 +45,7 @@ const reportHelp = (() => {
     if (!el.matches('a,button,select')) el.tabIndex = 0;
   }
   function labels(root) {
-    root.querySelectorAll('th, button, .badge, .weight-label, nav a').forEach(el => {
+    root.querySelectorAll('th, button:not(.report-mark), .badge, .weight-label, nav a').forEach(el => {
       if (!el.closest('.bar-name') && !el.dataset.help) annotate(el, el.textContent.trim());
     });
   }
@@ -69,7 +69,7 @@ const reportHelp = (() => {
   }
   const models = new Map();
   const metrics = [
-    ['aa','AA Intelligence Index'], ['vals','Vals Index'], ['coding_daily','AI Coding Daily · High'],
+    ['aa','AA Intelligence Index'], ['benchleader','BenchLeader Index'], ['vals','Vals Index'], ['coding_daily','AI Coding Daily · High'],
     ['reasoning','Reasoning'], ['research','Research'], ['coding','Coding'], ['long_agentic','Long agentic'],
     ['browser','Browser use'], ['data_analysis','Data analysis'], ['design','Design'],
   ];
@@ -94,7 +94,7 @@ const reportHelp = (() => {
       item('dt',label,key);
       for (const m of entries) {
         const n = key==='aa' ? m.aa : m.capabilities?.[key];
-        const value = !Number.isFinite(n) ? '—' : key==='aa' ? String(n) : key==='coding_daily' ? n.toFixed(2) : n.toFixed(key==='vals'?2:1)+'%';
+        const value = !Number.isFinite(n) ? '—' : key==='aa' ? String(n) : key==='benchleader' ? n.toFixed(1) : key==='coding_daily' ? n.toFixed(2) : n.toFixed(key==='vals'?2:1)+'%';
         item('dd',value,key);
       }
     }
@@ -146,7 +146,7 @@ const reportHelp = (() => {
   }, true);
   window.addEventListener('resize', hide);
   function init(data) {
-    for(const m of [...data.models,...data.router.rows]) models.set(m.key || m.id,m);
+    for(const m of data.models) models.set(m.key || m.id,m);
     labels(document);
     document.querySelectorAll('.eyebrow,.subtitle,.kpi,.sec-desc,.legend,.mini-card,#router-status,#escalation h2').forEach(text);
     document.querySelectorAll('select').forEach(el => {

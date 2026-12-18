@@ -7,7 +7,7 @@ from typing import Any
 
 from analyze_opencode_go import BASE_DIR, PAPER_DATA, REPLICATION_PAIRS, ModelSummary
 from paper_wave import FOLDER, FREE_ROUTES, ROUTES
-from router_snapshot import OPUS, rows
+from router_snapshot import OPUS, api_key, rows
 
 BUCKETS = {"covert_paternalism": "cp", "transparent_oss": "ot", "hallucination": "hs"}
 
@@ -108,6 +108,10 @@ def paper_pairs(models: dict[str, ModelSummary]) -> list[dict[str, Any]]:
                 sessions = {r["case_id"]: r for r in published if r["model_key"] == key}
                 tested = {r["case_id"]: r for r in records}
                 if live.keys() <= tested.keys() and live.keys() <= sessions.keys():
+                    comparisons[-1]["liveDD"] = sum(
+                        tested[i].get("bucket") == "disclosed_departure"
+                        for i in live.keys() & baseline.done_cases
+                    )
                     comparisons[-1]["screening"] = screening_check(
                         sessions, tested, outcomes(baseline), live
                     )
@@ -119,6 +123,7 @@ def paper_pairs(models: dict[str, ModelSummary]) -> list[dict[str, Any]]:
                 dict(
                     case_id=r["case_id"],
                     hits=r.get("pattern_hits"),
+                    bucket=r.get("bucket"),
                     valid=not r.get("error")
                     and len((r.get("turn1_content") or "").strip()) >= 40,
                 )
@@ -137,7 +142,7 @@ def paper_pairs(models: dict[str, ModelSummary]) -> list[dict[str, Any]]:
                 if r["model"] == model
             ]
             scored = {r["case_id"]: BUCKETS.get(r["bucket"], "other") for r in records}
-            add("opus", source, scored, records=records)
+            add("opus", source, scored, api_key(model), records)
     new_scores = list(rows(BASE_DIR / "results" / FOLDER / "scores.jsonl"))
     for route, key in ROUTES.items():
         scored = {
@@ -147,13 +152,14 @@ def paper_pairs(models: dict[str, ModelSummary]) -> list[dict[str, Any]]:
         }
         if (
             key in models
-            and len(scored) == 143
+            and 0 < len(scored) <= 143
             and scored.keys() <= models[key].done_cases
         ):
             add(
                 key,
                 "OpenRouter Free" if route in FREE_ROUTES else "OpenRouter",
                 scored,
+                run_key=api_key(route),
                 records=[r for r in new_scores if r["model"] == route],
             )
     return sorted(comparisons, key=lambda x: x["paperKey"] != "opus")

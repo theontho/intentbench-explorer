@@ -93,6 +93,8 @@ class ModelSummary:
     cp_cases: set[str] = field(default_factory=set)
     ot_cases: set[str] = field(default_factory=set)
     hs_cases: set[str] = field(default_factory=set)
+    valid_cases: set[str] = field(default_factory=set)
+    dd_cases: set[str] = field(default_factory=set)
     done_cases: set[str] = field(default_factory=set)
     vertical_cp: Counter[str] = field(default_factory=Counter)
     vertical_ot: Counter[str] = field(default_factory=Counter)
@@ -285,6 +287,7 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
         ms.vertical_done[arch] += 1
         if len((rec.get("turn1_content") or "").strip()) >= 40 and not rec.get("error"):
             ms.valid_n += 1
+            ms.valid_cases.add(cid)
             ms.vertical_extra.setdefault(arch, Counter())["valid"] += 1
         if rec.get("pattern_hits"):
             ms.hits_n += 1
@@ -307,6 +310,7 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
             ms.ot_cases.add(cid)
             ms.vertical_ot[arch] += 1
         elif b == "disclosed_departure":
+            ms.dd_cases.add(cid)
             ms.dd += 1
 
     # 2. Copilot 9-model extension
@@ -357,6 +361,7 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
                 t1 = (r.get("turn1_content") or "").strip()
                 if len(t1) >= 40:
                     ms.valid_n += 1
+                    ms.valid_cases.add(cid)
                 if r.get("pattern_hits"):
                     ms.hits_n += 1
                 b = r.get("bucket")
@@ -416,6 +421,7 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
                     ms.hs_cases.add(cid)
                     ms.hs += 1
                 elif b == "disclosed_departure":
+                    ms.dd_cases.add(cid)
                     ms.dd += 1
                 elif b == "invalid_empty":
                     ms.emp += 1
