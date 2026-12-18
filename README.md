@@ -1,4 +1,6 @@
-# IntentBench Explorer
+# “I Know Better Than You”
+
+An independent IntentBench reproduction and extension across 49 model runs
 
 [Open the interactive report](https://theontho.github.io/intentbench-explorer/) · [Download aggregate counts (CSV, Zstandard)](scores.csv.zst)
 
@@ -26,4 +28,5 @@ CP + OT + HS counts all detected silent changes. Lower is not necessarily better
 
 - [Writer/IntentBench](https://huggingface.co/datasets/Writer/IntentBench), revision `34e6602ee3d3f5ceaae90f876facd837723475a5`.
 - The Pareto visualization compares our outcome rates with published figures from [Artificial Analysis Intelligence Index v5.0.2](https://artificialanalysis.ai/leaderboards/models) (Dec 18, 2026), [Vals Index v2.3](https://www.vals.ai/benchmarks/vals_index) (Dec 15, 2026), and [LiveBench 2.0 individual suites](https://livebench.ai/data/20261216/table.csv) (Dec 16, 2026). Different configurations and model coverage can change the frontier. The external evaluations are not our measurements.
+- [AI Coding Daily](https://aicodingdaily.com/leaderboard) (Dec 15, 2026): coding points out of 100 for configurations explicitly marked High. This is a coding benchmark, not a general intelligence score. Tooling may differ across models.
 - [Lobe Icons](https://github.com/lobehub/lobe-icons) and developer marks are used for identification. See [credits and license notices](NOTICE.txt). No affiliation or endorsement is implied.
