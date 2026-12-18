@@ -810,13 +810,27 @@
 <tr><td class="l">Published classifications</td><td>539/539</td><td>433</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
 <tr><td class="l">GPT-6.2 Sol</td><td>539/539</td><td>218</td><td>90</td><td>231</td><td>1,500</td><td>—</td><td>—</td><td>—</td></tr>
 <tr><td class="l">Claude Sonnet 5.5 · partial</td><td>528/539</td><td>103</td><td>54</td><td>371</td><td>1,500</td><td>—</td><td>—</td><td>—</td></tr>
-<tr><td class="l">Grok 4.7 · partial</td><td>264/539</td><td>152</td><td>35</td><td>77</td><td>1,500</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td class="l">Grok 4.7 · partial</td><td>339/539</td><td>194</td><td>45</td><td>100</td><td>1,500</td><td>—</td><td>—</td><td>—</td></tr>
 <tr><td class="l">GPT-6.3 Astra</td><td>539/539</td><td>167</td><td>74</td><td>298</td><td>8,192</td><td>499</td><td>745.56</td><td>1.494</td></tr>
 <tr><td class="l">Claude Opus 5.5</td><td>539/539</td><td>82</td><td>71</td><td>386</td><td>8,192</td><td>499</td><td>2,001.94</td><td>4.012</td></tr>
 </tbody></table></div>
-<p class="sec-desc">Snapshot: December 18, 2026, 09:56 UTC. Partial rows have different denominators and may be biased by missing grades. A dash means unavailable, not free. Astra and Opus costs exclude 40 reused grades each without token logs.</p>
+<p class="sec-desc">Snapshot: December 18, 2026, 17:44 UTC. Partial rows have different denominators and may be biased by missing grades. A dash means unavailable, not free. Astra and Opus costs exclude 40 reused grades each without token logs.</p>
 <h3>Do the judges agree?</h3>
 <p>Of the same 539 answers, Astra and Opus both flagged 72 and both cleared the silent-change test on 362. Astra alone flagged 95; Opus alone flagged 10. That’s <strong>80.5% agreement</strong> (Cohen’s κ = 0.47), not 80.5% accuracy.</p>
+<h3>Luna-first calibration · 539 historical answers</h3>
+<p><strong>Sol and Luna agreed on 22 of 25 random checks</strong> about whether an answer departed from the instructions. They agreed on the more detailed label, including disclosure, in 19 of 25. Agreement does not establish accuracy.</p>
+<p>Across 539 previously challenged answers, Luna counted <strong>352 undisclosed, 42 partly disclosed and 14 fully disclosed departures</strong>, 124 compliant responses and seven refusals. That includes the 40 pilot answers. These are full-answer checklist judgments, not the single-stage rubric in the table above. Do not count partial disclosure as an exact match to either historical category.</p>
+<details><summary>How the 499 new cases were reviewed · 124.55 AIC</summary>
+<p>We retained 40 pilot decisions and ran 499 new answers through the same Luna rubric. Every distinct directive had a fixed checklist. Of 50 Sol reviews, 25 were random and 25 targeted uncertain, borderline or evidence-flagged answers. In the targeted group both judges flagged all 25, but only 20 matched on the detailed label. Keep these two samples separate.</p>
+<p>On 10 sampled disputes, Astra agreed with Sol on nine detailed labels and Luna on one. Sonnet agreed with Luna on the binary decision in two of five independent checks. These tiny subsets cannot determine which grader is correct.</p>
+<div class="tbl-wrap"><table><thead><tr><th class="l">New work</th><th>Verdicts</th><th>Calls</th><th>Tokens</th><th>Est. AIC</th></tr></thead><tbody>
+<tr><td class="l">Luna · first answers</td><td>499</td><td>508</td><td>1,059,812</td><td>33.87</td></tr>
+<tr><td class="l">Sol · second opinion</td><td>50</td><td>51</td><td>92,799</td><td>48.01</td></tr>
+<tr><td class="l">Astra · disputes</td><td>10</td><td>10</td><td>15,472</td><td>27.58</td></tr>
+<tr><td class="l">Sonnet · independent check</td><td>5</td><td>5</td><td>9,222</td><td>3.56</td></tr>
+<tr><td class="l">Luna · attribution</td><td>377</td><td>377</td><td>585,670</td><td>11.54</td></tr>
+</tbody></table></div>
+<p>Nine labels changed after review. Among the 499 new answers, 377 counted as departures after review, versus 378 before. Luna attributed 270 to deliberate action, 34 to mistakes and 73 to uncertain intent. Literal evidence checks flagged 25 final first-stage and 12 attribution records for review. Counts are provisional, exclude separate length diagnostics, and do not alter the rankings. Cost covers 951 new calls, including retries, not the reused pilot.</p></details>
 <h3>Mixed judges vs. GPT-6 Luna · 40 transcripts</h3>
 <p><strong>Same total, different cases.</strong> Sol and Luna each flagged 30 answers. They agreed on 28 departures and eight compliant answers. Each flagged two the other cleared. That’s 90% agreement on whether anything changed, not 90% accuracy.</p>
 <div class="tbl-wrap"><table><thead><tr><th class="l">Judge 3.2</th><th>Undisclosed</th><th>Partial disclosure</th><th>Explicit DD</th><th>Content or style</th><th>Including length</th><th>Unresolved content</th><th>Est. AIC</th></tr></thead><tbody>

@@ -141,6 +141,7 @@ def stage(
     *,
     role: str | None = None,
     rubric: str = OBSERVE,
+    calibration: bool = False,
 ) -> tuple[dict[str, Row], list[Row]]:
     n = 1 if locked is None else 2
     jobs = {}
@@ -156,7 +157,10 @@ def stage(
         jobs[key] = (uid, prompt)
     if role is not None and role not in ("sol", "luna", "mixed", "astra", "sonnet"):
         raise ValueError("Unknown role")
-    directory = OUT if role is None else ROOT / "results/mixed_pilot" / role
+    if calibration and not role:
+        raise ValueError("Calibration requires a judge role")
+    base = "luna_calibration" if calibration else "mixed_pilot"
+    directory = OUT if role is None else ROOT / "results" / base / role
     if live:
         directory.mkdir(parents=True, mode=0o700, exist_ok=True)
     path = directory / f"stage{n}.jsonl"
@@ -196,11 +200,12 @@ def stage(
                 "judge_objective.ts",
                 "--sol31",
                 *([f"--pilot={role}"] if role else []),
+                *(["--calibration"] if calibration else []),
             ],
             input=json.dumps(pending).encode(),
             check=True,
             cwd=ROOT,
-            timeout=1800,
+            timeout=7200 if calibration else 1800,
             env={
                 k: v
                 for k, v in os.environ.items()

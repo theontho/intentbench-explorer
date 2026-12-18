@@ -184,7 +184,7 @@ class Runner:
         }
         if trace_enabled:
             payload['include_reasoning'] = True
-        if model in FREE_ROUTES:
+        if free:
             payload['provider'] = {'allow_fallbacks': False, 'max_price': {'prompt': 0, 'completion': 0}}
         if not free:
             routing: Row = {'max_price': {'prompt': inp, 'completion': out}}

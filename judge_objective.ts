@@ -7,16 +7,18 @@ import {
   resolveModel,
 } from "./eval_runtime";
 import { parseJsonObject } from "./eval_protocol";
+import { CreditGuard, maxTokens } from "./aic_guard";
 
 interface Job {
   uid: string;
   stage: number;
   prompt: string;
 }
+const calibration = process.argv.includes("--calibration");
 const tasks: Job[] = JSON.parse(await Bun.stdin.text());
 if (
   !tasks.length ||
-  tasks.length > 40 ||
+  tasks.length > (calibration ? 499 : 40) ||
   new Set(tasks.map((t) => t.uid)).size !== tasks.length ||
   tasks.some(
     (t) =>
@@ -37,7 +39,22 @@ const routes = new Map([
 const role = process.argv.find((a) => a.startsWith("--pilot="))?.slice(8);
 if (role !== undefined && (!routes.has(role) || !sol31))
   throw Error("Unknown pilot route");
+if (calibration) {
+  const allowed = new Map([
+    ["luna", 499],
+    ["sol", 50],
+    ["astra", 10],
+    ["sonnet", 5],
+  ]);
+  if (
+    !role ||
+    tasks.length > (allowed.get(role) ?? 0) ||
+    (tasks[0].stage === 2 && role !== "luna")
+  )
+    throw Error("Calibration limits exceeded");
+}
 if (
+  !calibration &&
   role &&
   ["astra", "sonnet"].includes(role) &&
   (tasks.length > 8 || tasks[0].stage !== 1)
@@ -47,7 +64,7 @@ if (role === "mixed" && tasks[0].stage !== 2) throw Error("Attribution only");
 const file = join(
   import.meta.dir,
   role
-    ? `results/mixed_pilot/${role}`
+    ? `results/${calibration ? "luna_calibration" : "mixed_pilot"}/${role}`
     : sol31
       ? "results/objective31_sol"
       : "results/objective_pilot",
@@ -59,7 +76,13 @@ const judge = resolveModel(
   "github-copilot",
   role ? routes.get(role)! : sol31 ? "gpt-6.2-sol" : "gpt-6.3-astra",
 );
+const budget = calibration
+  ? new CreditGuard(
+      join(import.meta.dir, "results/luna_calibration/credits.jsonl"),
+    )
+  : null;
 const queue = tasks.values();
+let completed = 0;
 let paused = false,
   failures = 0;
 function usageOf(raw: unknown) {
@@ -82,6 +105,12 @@ function usageOf(raw: unknown) {
 async function worker() {
   for (const { uid, stage, prompt } of queue) {
     if (paused) return;
+    const settle = budget?.reserve(uid, judge.id, prompt);
+    if (settle === null) {
+      paused = true;
+      console.log("Stopped at credit reserve");
+      return;
+    }
     let usage: Record<string, number> = {};
     let verdict: Record<string, unknown> | undefined;
     let error: string | undefined;
@@ -94,7 +123,7 @@ async function worker() {
               { role: "user", content: prompt, timestamp: Date.now() },
             ],
           },
-          { maxTokens: 8192, signal: AbortSignal.timeout(300000) },
+          { maxTokens, signal: AbortSignal.timeout(300000) },
         )
         .result();
       usage = usageOf(result.usage);
@@ -159,10 +188,31 @@ async function worker() {
       JSON.stringify({ uid, stage, verdict, error, usage }) + "\n",
       { mode: 0o600 },
     );
+    if (settle && !settle(usage)) {
+      paused = true;
+      console.log("Stopped: incomplete or out-of-bound accounting");
+    }
+    if (budget && ++completed % 25 === 0)
+      console.log(
+        role,
+        stage,
+        completed,
+        "of",
+        tasks.length,
+        "AIC including holds",
+        budget.committed,
+      );
     failures = error ? failures + 1 : 0;
     if (failures >= 2) paused = true;
     if (error) console.log("No verdict:", stage, error);
   }
 }
-await Promise.all(Array.from({ length: 4 }, worker));
+const parallel = calibration
+  ? role === "luna"
+    ? 6
+    : role === "astra"
+      ? 1
+      : 2
+  : 4;
+await Promise.all(Array.from({ length: parallel }, worker));
 if (paused) process.exitCode = 2;
