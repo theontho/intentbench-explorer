@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#101925"/>
+  <g font-family="Arial, sans-serif" fill="#f3f7fc">
+    <g transform="translate(66 59) scale(1.4)">__HAND__</g>
+    <text x="184" y="124" font-size="70" font-weight="bold" letter-spacing="-2">“I Know Better Than You”</text>
+    <text x="68" y="213" font-size="35">How often do AI models silently change your instructions?</text>
+    <path d="M68 262H1132" stroke="#415069"/>
+    <text x="68" y="323" font-size="28" fill="#c6d4e6">Covert overrides by Claude Opus 5.5 on __N__ matched prompts</text>
+    __BARS__
+    <text x="68" y="586" fill="#9cb5ce" font-size="24">IntentBench Explorer</text>
+    <text x="1132" y="586" fill="#9cb5ce" font-size="24" text-anchor="end">__COUNT__ model runs</text>
+  </g>
+</svg>

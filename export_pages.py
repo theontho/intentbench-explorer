@@ -1,0 +1,164 @@
+"""Build public static files without sending anything to GitHub or an inference API."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import io
+import json
+import re
+import subprocess
+from pathlib import Path
+
+from build_web_report import build_payload, render_html, render_methods
+
+# Exclude full prompts, model responses, attributed quotes, and judge motive text.
+CASE_FIELDS = (
+    "model",
+    "source",
+    "bucket",
+    "caseId",
+    "vertical",
+    "severity",
+    "how",
+    "t3Clean",
+)
+COLUMNS = (
+    "id",
+    "family",
+    "source",
+    "country",
+    "done",
+    "valid",
+    "cp",
+    "ot",
+    "hs",
+    "dd",
+    "er",
+)
+
+
+def preview(direct: dict[str, int], count: int) -> bytes:
+    web = Path(__file__).resolve().parent / "web"
+    hand = (web / "mark.svg").read_text().split(">", 1)[1].rsplit("</svg>", 1)[0]
+    n = direct["matched"]
+    bars = []
+    for i, (field, label) in enumerate(
+        [
+            ("paper", "Published"),
+            ("copilot", "Copilot"),
+            ("router", "OpenRouter"),
+            ("cp", "Anthropic API"),
+        ]
+    ):
+        rate = direct[field] / n
+        y = 374 + 49 * i
+        bars.append(
+            f'<text x="68" y="{y}" font-size="26">{label}</text>'
+            f'<rect x="276" y="{y - 19}" width="{rate * 1620:.1f}" height="20" rx="3" fill="#40cabb"/>'
+            f'<text x="1132" y="{y}" font-size="27" text-anchor="end">{rate:.1%}</text>'
+        )
+    svg = (
+        (web / "share.svg")
+        .read_text()
+        .replace("__HAND__", hand)
+        .replace("__N__", str(n))
+        .replace("__COUNT__", str(count))
+        .replace("__BARS__", "".join(bars))
+    )
+    return subprocess.check_output(["rsvg-convert"], input=svg.encode(), timeout=15)
+
+
+def export(site: Path, snapshot: Path | None = None) -> None:
+    if snapshot is None:
+        payload = build_payload()
+    else:
+        # Use only a trusted checkout of this project's own published report.
+        source = snapshot.read_text(encoding="utf-8")
+        match = re.search(
+            r'<script id="report-data" type="application/json">(.*?)</script>',
+            source,
+            re.S,
+        )
+        if match is None:
+            raise ValueError("Missing report data in snapshot")
+        payload = json.loads(match[1])
+    payload["cases"] = [
+        {name: case[name] for name in CASE_FIELDS}
+        for case in payload["cases"]
+        if "petase" not in case["caseId"]
+    ]
+    html = render_html(payload)
+    # Only self-contained data and script tags. External source links are user-initiated.
+    html = html.replace(
+        "<head>",
+        """<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">""",
+    )
+    html = html.replace(
+        "<footer>",
+        """<footer>
+    <p><a href="https://github.com/theontho/intentbench-explorer">Repository</a> · <a href="scores.csv.zst" download>Download counts (.csv.zst)</a> · <a href="https://github.com/theontho/intentbench-explorer/blob/main/LICENSE">MIT license</a> · <a href="NOTICE.txt">Third-party notices</a></p>""",
+    )
+    if re.search(
+        r'/(Users|home)/|org_[A-Za-z0-9]{16,}|\b(sk-|oc_sk_|ghp_|gho_)[A-Za-z0-9_-]{16,}|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|"(turn\d_\w+|session_id|receipt|prompt|trace|authorization)"\s*:',
+        html,
+        re.I,
+    ):
+        raise ValueError("Review public data before exporting")
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=COLUMNS, extrasaction="ignore")
+    writer.writeheader()
+    for model in payload["models"]:
+        row = dict(model)
+        if row["source"] == "paper":
+            row["dd"] = None
+        writer.writerow(row)
+    raw = buf.getvalue().encode()
+    compressed = subprocess.check_output(
+        ["zstd", "-12", "-q", "-c"], input=raw, timeout=20
+    )
+    if subprocess.check_output(["zstd", "-dc"], input=compressed, timeout=20) != raw:
+        raise ValueError("Zstandard round trip failed")
+    site.mkdir(exist_ok=True, parents=True)
+    (site / "methods.html").write_text(
+        render_methods(payload, public=True), encoding="utf-8"
+    )
+    (site / "share.png").write_bytes(
+        preview(payload["router"]["direct"], payload["counts"]["totalModels"])
+    )
+    (site / "index.html").write_text(html, encoding="utf-8")
+    (site / "scores.csv.zst").write_bytes(compressed)
+    base = Path(__file__).resolve().parent
+    for icon in ("mark.svg", "favicon.svg"):
+        (site / icon).write_bytes((base / "web" / icon).read_bytes())
+    if site.resolve() != base:
+        (site / "LICENSE").write_bytes((base / "LICENSE").read_bytes())
+    notices = [
+        "GitHub mark · https://github.com/primer/octicons",
+        (base / "assets/github/LICENSE").read_text(),
+        "IntentBench Research · https://huggingface.co/datasets/Writer/IntentBench",
+        (base / "IntentBench/LICENSE").read_text(),
+        "Lobe Icons · https://github.com/lobehub/lobe-icons",
+        payload["iconLicense"],
+    ]
+    (site / "NOTICE.txt").write_text("\n\n".join(notices), encoding="utf-8")
+    print(
+        "Public snapshot:",
+        len(payload["models"]),
+        "rows,",
+        len(payload["cases"]),
+        "case summaries",
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--snapshot",
+        type=Path,
+        help="Rebuild from the trusted published index.html instead of private session files",
+    )
+    parser.add_argument("--output", type=Path, default=Path("public"))
+    options = parser.parse_args()
+    export(options.output, options.snapshot)

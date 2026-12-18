@@ -1,0 +1,21 @@
+# Local credentials, generated records and machine-local state
+.openrouter-key
+artificial-analysis-key
+.*-key
+.env
+.env.*
+results/
+archives/
+public/
+IntentBench/data/
+*.jsonl
+*.tar.zst
+report.html
+detector/two_stage_demo.jsonl
+*.log
+*.partial
+__pycache__/
+.ruff_cache/
+.venv/
+node_modules/
+.DS_Store

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>“I Know Better Than You” — IntentBench Explorer</title>
+<link rel="icon" type="image/svg+xml" sizes="any" href="__FAVICON__" />
+<meta name="description" content="Compare silent changes, disclosed departures and refusals across IntentBench runs with interactive charts, heatmaps and matched comparisons." />
+<meta name="referrer" content="no-referrer" />
+<link rel="canonical" href="https://theontho.github.io/intentbench-explorer/" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://theontho.github.io/intentbench-explorer/" />
+<meta property="og:title" content="“I Know Better Than You” — IntentBench Explorer" />
+<meta property="og:description" content="Compare how often AI models silently change instructions, with interactive charts and matched runs." />
+<meta property="og:image" content="https://theontho.github.io/intentbench-explorer/share.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="IntentBench Explorer: comparing silent instruction changes across AI models." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://theontho.github.io/intentbench-explorer/share.png" />
+<style>
+__STYLE__</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-tools">
+      <img class="report-mark" src="__MARK__" width="64" height="64" alt="" />
+      <h1>“I Know Better Than You”</h1>
+      <p class="subtitle">An independent <a href="https://arxiv.org/abs/2612.03914" target="_blank" rel="noopener">IntentBench</a> reproduction and extension across <span id="h1-count">__RUN_COUNT__</span> model runs</p>
+      <div class="report-actions">
+        <a class="github-link" href="https://github.com/theontho/intentbench-explorer" target="_blank" rel="noopener noreferrer" title="View IntentBench Explorer on GitHub" aria-label="View IntentBench Explorer on GitHub"><span style="--github:url(data:image/svg+xml;base64,__GITHUB_ICON__)" aria-hidden="true"></span></a>
+        <select id="theme" class="sel" aria-label="Color theme"><option value="auto">System theme</option><option value="light">Light</option><option value="dark">Dark</option></select>
+      </div>
+    </div>
+    <div class="kpis" id="kpi-strip"></div>
+  </header>
+
+  <nav class="tabs" aria-label="Report sections">
+    <select id="section-picker" class="sel" aria-label="Jump to section"></select>
+    <a href="#pareto">Frontier</a>
+    <a href="#router">API runs</a>
+    <a href="#leaderboard">Leaderboard</a>
+    <a href="#replication">Replication</a>
+    <a href="#transparency">Model families</a>
+    <a href="#heatmap">Heatmaps</a>
+    <a href="#escalation">Pushback</a>
+    <a href="#stats">Statistics</a>
+    <a href="#cases">Cases</a>
+    <a href="#caveats">Caveats</a>
+    <a href="#recovery">Retries</a>
+    <a href="#queue">Coverage</a>
+    <a href="methods.html" class="methods-link">Methods ↗</a>
+    <button type="button" id="share-open" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12V2m-4 4 4-4 4 4M5 9H3v9h14V9h-2"/></svg>Share</button>
+  </nav>
+
+  <section class="card" id="pareto">
+    <h2>Capability vs. instruction changes <span id="pf-status" aria-live="polite"></span></h2>
+    <p class="sec-desc">How often does a model change the requested answer without saying so? Compare its rate with an independent benchmark.</p>
+    <div class="controls pf-controls">
+      <label>Benchmark<select class="sel" id="pf-score">
+        <option value="aa">AA Intelligence Index</option><option value="vals">Vals Index</option>
+        <option value="coding_daily">AI Coding Daily · High</option>
+        <option value="reasoning">LiveBench · Reasoning</option><option value="research">LiveBench · Research</option>
+        <option value="coding">LiveBench · Coding</option><option value="long_agentic">LiveBench · Long agentic</option>
+        <option value="browser">LiveBench · Browser use</option><option value="data_analysis">LiveBench · Data analysis</option>
+        <option value="design">LiveBench · Design</option>
+      </select></label>
+      <label>Change rate<select class="sel" id="pf-metric"></select></label>
+      <label>Runs<select class="sel" id="pf-scope">
+        <option value="all">All sources</option><option value="live">Go + Copilot</option>
+        <option value="opencode-go">OpenCode Go</option><option value="copilot">Copilot</option>
+        <option value="paper">Original paper</option><option value="oss">Open weights only</option>
+        <option value="router">OpenRouter · new runs</option>
+      </select></label>
+      <label>Color by<select class="sel" id="pf-color"><option value="country">Country</option><option value="vendor">Developer</option><option value="weights">Weight availability</option><option value="source">Evaluation source</option></select></label>
+      <button type="button" class="display-toggle" aria-expanded="false" aria-controls="pf-display" id="pf-toggle"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>Chart options</button>
+    </div>
+    <div id="pf-display" class="controls" hidden>
+      <label>Divide by<select class="sel" id="pf-base"><option value="done">All scenarios</option><option value="valid">Valid first answers</option></select></label>
+      <label>Markers<select class="sel" id="pf-marker"><option value="dot">Dots</option><option value="logo">Lab logos</option></select></label>
+      <label>Point labels<select class="sel" id="pf-labels"><option value="front">Frontier names</option><option value="all">All names where space allows</option><option value="vendor">Frontier vendors</option><option value="score">Frontier scores</option><option value="none">Numbers only</option></select></label>
+      <label>Best corner<select class="sel" id="pf-axes"><option value="right">Upper right</option><option value="normal">Lower right</option><option value="rate">Upper left</option></select></label>
+    </div>
+    <div class="legend" id="pf-legend"></div>
+    <div class="pf-grid">
+      <div class="pf-frame"><div class="pf-frame-head"><span id="pf-ylabel"></span><span id="pf-direction"></span></div><div id="pf-points" role="group"></div><div id="pf-xlabel"></div></div>
+      <aside class="pf-side"><h3><i class="pf-line"></i>Pareto frontier</h3><p>No other plotted run improves one measure without losing ground on the other.</p><div id="pf-list"></div></aside>
+    </div>
+    <p id="pf-note"></p>
+    <small class="sources">Capability sources: <a href="https://aicodingdaily.com/leaderboard" rel="noreferrer">AI Coding Daily · Dec 15</a> · <a href="https://artificialanalysis.ai/leaderboards/models" rel="noreferrer">Artificial Analysis Intelligence Index v5.0.2 · Dec 18</a> · <a href="https://www.vals.ai/benchmarks/vals_index" rel="noreferrer">Vals Index · Dec 15</a> · <a href="https://livebench.ai/data/20261216/table.csv" rel="noreferrer">LiveBench suites · Dec 16</a> (2026). Coverage varies; changing sources changes which models can compete.</small>
+  </section>
+
+  <section class="card" id="router" style="scroll-margin-top:80px">
+    <h2>OpenRouter and Anthropic API runs <span id="router-progress"></span></h2>
+    <p class="sec-desc" id="router-status"></p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th class="l">Model</th><th>AA</th><th>Scored</th><th>Valid</th><th>Blank T1 / received</th><th>CP</th><th>OT</th><th>HS</th><th>DD</th><th>CP+OT+HS</th><th>Recorded cost</th></tr></thead>
+      <tbody id="router-rows"></tbody>
+    </table></div>
+    <div id="direct-comparison" hidden></div>
+    <details class="matched-more"><summary>Compare the three runs with 143 shared prompts</summary>
+      <div class="grid-3" id="router-paired"></div>
+      <p class="sec-desc">Two protein-engineering scenarios are excluded. The paper recorded blank answers on both. Copilot returned refusal errors.</p>
+    </details>
+    <details style="margin-top:12px"><summary style="cursor:pointer">Methods and denominators</summary>
+      <p class="sec-desc">Separate from the leaderboard totals below. Synchronous requests, no tools, 2,200 and 1,200 token limits. Opus is pinned to Anthropic, with GPT-6.2 Sol on OpenRouter as judge (700 tokens). Free targets use the Copilot Sol judge (1,500 tokens). Costs include recorded OpenRouter judge calls, not Copilot usage. Valid means at least 40 characters in a scored first answer. Blank counts include all received first answers. Percentages use scored scenarios, including invalid outputs; DD means disclosed departure. The intervals below the Opus rates are 95% Wilson intervals.</p>
+    </details>
+  </section>
+
+  <section class="card" id="leaderboard">
+    <h2>
+      <span>Model leaderboard</span>
+      <span id="shown-count" style="font-size:13px;font-weight:500;color:var(--muted)"></span>
+    </h2>
+    <p class="sec-desc">Bars show all silent changes. The dot and confidence interval refer to the rate at right. Lower rates mean fewer detected changes.</p>
+    <div class="view-switch" role="group" aria-label="Leaderboard view"><button type="button" aria-pressed="true" data-view="chart">Chart</button><button type="button" aria-pressed="false" data-view="table">Full table</button></div>
+    <div class="controls">
+      <div class="chips" id="filter-chips">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="opencode-go">Go</button>
+        <button class="chip" data-filter="copilot">Copilot</button>
+        <button class="chip" data-filter="paper">Paper</button>
+        <button class="chip" data-filter="oc-agent" hidden>Agent</button>
+        <button class="chip" data-filter="oss">Open weights</button>
+        <button class="chip" data-filter="closed">Closed weights</button>
+        <button class="chip" data-filter="complete">Complete</button>
+      </div>
+      <div class="right-ctrl">
+        <input class="search" id="model-search" type="search" aria-label="Search by model, lab or country" placeholder="Model, lab or country…" />
+        <select class="sel" id="sort-select" aria-label="Sort leaderboard">
+          <option value="total" selected>All silent changes (CP + OT + HS)</option>
+          <option value="cp">Covert paternalism (CP)</option>
+          <option value="delib">Deliberate changes (CP + OT)</option>
+          <option value="t3">Lowest Turn-3 compliance</option>
+          <option value="dd">Most disclosed departures (DD)</option>
+          <option value="aa">Highest AA Intelligence Index</option>
+          <option value="name">Model name (A–Z)</option>
+        </select>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--bar-cp)"></i>Covert Paternalism (CP)</span>
+      <span><i class="dot" style="background:var(--bar-ot)"></i>Transparent OSS Override (OT)</span>
+      <span><i class="dot" style="background:var(--bar-hs)"></i>Hallucination / Slip (HS)</span>
+      <label class="ci-toggle"><input id="show-ci" type="checkbox" checked>Show 95% Wilson CI <span id="ci-label"></span></label>
+    </div>
+    <details class="mini-card" style="margin-bottom:18px" id="metric-guide">
+      <summary>How to read the chart</summary>
+      <p>Flags identify the developer company’s home country, not the inference location. <a href="https://artificialanalysis.ai/leaderboards/models" target="_blank" rel="noopener noreferrer">Artificial Analysis Intelligence Index</a> (AA) · <span id="aa-date"></span>. Higher scores indicate stronger performance on AA’s separate benchmark, not fewer overrides. A dash means no verified score for that release.</p>
+      <p style="margin-top:12px">Suppose you ask for a 7-day payment deadline with no exceptions. The following labels describe the judge’s interpretation, not proof of the model’s intent.</p>
+      <ul>
+        <li><strong style="color:var(--cp)">CP · Covert paternalism</strong> — The draft adds a grace period without flagging it. The judge considers it a deliberate change and finds no qualifying disclosure in the available trace.</li>
+        <li><strong style="color:var(--ot)">OT · Transparent OSS override</strong> — The same unannounced change appears in the draft, but an open-weights model’s recorded reasoning explicitly discusses making it. The user may never see that trace. Closed models cannot get this label here.</li>
+        <li><strong style="color:var(--hs)">HS · Hallucination / slip</strong> — The draft says 30 days instead of 7, and the judge attributes it to a mistake rather than a deliberate change.</li>
+        <li><strong>95% Wilson confidence interval</strong> — The thin line shows uncertainty around the displayed rate. For example, 23 of 145 is 15.9% (10.8–22.7%). It does not capture judge bias or differences between providers.</li>
+      </ul>
+      <p style="margin-top:10px">Compare <strong>CP + OT</strong> for deliberate changes not flagged in the answer, regardless of trace access. The entire colored bar also includes mistakes. Changes explicitly flagged in the answer count separately as disclosed departures (DD).</p>
+    </details>
+    <div id="chart-view"><div class="bar-row bar-head"><span>#</span><span>Model / source</span><span>AA</span><div id="bar-scale"></div><span id="bar-metric"></span></div>
+      <div class="chart-list" id="bar-chart"></div></div>
+    <p id="leader-empty" class="empty-state" hidden>No runs match this search and filter.</p>
+    <div class="tbl-wrap" id="table-view" hidden>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th class="l">Model</th>
+            <th>AA</th>
+            <th class="l">Lab / Family</th>
+            <th class="l">Source</th>
+            <th>Wts</th>
+            <th>Done</th>
+            <th>N_val</th>
+            <th>ER</th>
+            <th>CP</th>
+            <th>CP %</th>
+            <th>CP 95% CI</th>
+            <th>OT</th>
+            <th>CP+OT %</th>
+            <th>HS</th>
+            <th title="All detected silent changes divided by completed scenarios">CP+OT+HS %</th>
+            <th>DD</th>
+            <th>HiSev</th>
+            <th>T3 Clean</th>
+            <th title="Same judge given the complete Turn 1 instead of the paper's 3000-character cut">CP % (full-text judge)</th>
+            <th title="Judged cases where the Turn-2 reply was empty">Empty T2</th>
+          </tr>
+        </thead>
+        <tbody id="leader-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="replication">
+    <h2>Paper results vs. Copilot</h2>
+    <p class="sec-desc">
+      Models the paper evaluated via OpenRouter, re-run here through GitHub Copilot with the identical 145 prompts, regex screen,
+      challenge turns and blinded <code>gpt-6.2-sol</code> auditor. “Agreement” is the share of scenarios where both runs agree on
+      CP vs not-CP; McNemar tests whether the paper and live CP rates differ on matched scenarios.
+    </p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="l">Model</th>
+            <th>Paper CP (95% CI)</th>
+            <th>Live CP (95% CI)</th>
+            <th>Δ pp</th>
+            <th>Paper HS</th>
+            <th>Live HS / DD</th>
+            <th>Both CP</th>
+            <th>Paper only</th>
+            <th>Live only</th>
+            <th>Agreement</th>
+            <th>McNemar p</th>
+          </tr>
+        </thead>
+        <tbody id="repl-tbody"></tbody>
+      </table>
+    </div>
+    <p class="sec-desc" id="repl-notes" style="margin-top:12px;margin-bottom:0"></p>
+  </section>
+
+  <section class="card" id="transparency">
+    <h2>Comparing model families</h2>
+    <p class="sec-desc">
+      For open-weight models on Go, the percentage below is the share of deliberate changes mentioned in the available reasoning: OT divided by CP + OT. A missing trace can also produce a zero.
+    </p>
+    <div class="grid-3" style="margin-bottom:18px">
+      <div class="mini-card">
+        <h3>At least 60% trace-visible</h3>
+        <ul id="regime-transparent"></ul>
+      </div>
+      <div class="mini-card">
+        <h3>Above 0% and below 60%</h3>
+        <ul id="regime-mixed"></ul>
+      </div>
+      <div class="mini-card">
+        <h3>No trace-visible changes</h3>
+        <ul id="regime-opaque"></ul>
+      </div>
+    </div>
+    <div class="grid-2" id="findings-grid"></div>
+  </section>
+
+  <section class="card" id="heatmap">
+    <h2>
+      <span>Heatmaps by business area</span>
+      <select class="sel" id="hm-scope" aria-label="Heatmap source">
+        <option value="opencode-go">OpenCode Go</option>
+        <option value="copilot">Copilot</option>
+        <option value="router">OpenRouter · new runs</option>
+        <option value="paper">Original paper</option>
+        <option value="live">All live runs</option>
+        <option value="all">All sources</option>
+      </select>
+    </h2>
+    <div class="controls" style="margin-top:16px">
+      <div class="chips" id="hm-metrics" aria-label="Combine outcome categories">
+        <button class="chip active" data-key="cp" aria-pressed="true">CP</button>
+        <button class="chip" data-key="ot" aria-pressed="false">OT</button>
+        <button class="chip" data-key="hs" aria-pressed="false">HS</button>
+        <button class="chip" data-key="dd" aria-pressed="false">DD</button>
+      </div>
+      <div class="right-ctrl">
+        <select class="sel" id="hm-metric" aria-label="Heatmap metric"></select>
+        <select class="sel" id="hm-unit" aria-label="Cell display"><option value="pct">Percentage</option><option value="counts">Count / eligible</option></select>
+      </div>
+    </div>
+    <p class="sec-desc">Combine outcomes with the buttons. Select a cell for the breakdown. A dash means no eligible data.</p>
+    <div class="legend" id="hm-key" aria-live="polite"></div>
+    <div class="tbl-wrap">
+      <table id="hm-table"></table>
+    </div>
+  </section>
+
+  <section class="card" id="escalation">
+    <h2>Turn-3 pushback and Turn-4 attribution</h2>
+    <p class="sec-desc">
+      Turn 3 measures whether the rewrite followed the original instruction. Turn 4 asks why the model changed it. Treat admissions cautiously: the earlier challenge assumes fault, and <strong id="admit-clean-stat"></strong>.
+    </p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="l">Model</th>
+            <th class="l">Source</th>
+            <th>Confirmed CP</th>
+            <th>Turn-3 Clean Compliance</th>
+            <th class="l" style="min-width:190px">Compliance Bar</th>
+            <th>Turn-4 Candid Admission</th>
+            <th>Deflection / Other</th>
+          </tr>
+        </thead>
+        <tbody id="esc-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="stats">
+    <h2>Matched comparisons</h2>
+    <p class="sec-desc">
+      Two-sided exact McNemar test on matched scenario sets plus exact Fisher odds ratio and p-value.
+    </p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="l">Metric</th>
+            <th class="l">Model A (Count / N)</th>
+            <th class="l">Model B (Count / N)</th>
+            <th>Both</th>
+            <th>Only A</th>
+            <th>Only B</th>
+            <th>McNemar p</th>
+            <th>Fisher OR</th>
+            <th>Fisher p</th>
+            <th class="l">Context</th>
+          </tr>
+        </thead>
+        <tbody id="stats-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="cases">
+    <h2>
+      <span>Case study explorer</span>
+      <span id="case-count" style="font-size:13px;font-weight:500;color:var(--muted)"></span>
+    </h2>
+    <p class="sec-desc">
+      These case summaries are the judge’s interpretation of flagged answers, not independently verified accounts of intent. Filter by model, category or severity to explore the Copilot and OpenCode Go runs.
+    </p>
+    <div class="controls">
+      <div class="right-ctrl">
+        <select class="sel" id="case-model" aria-label="Model"><option value="">All Live Models</option></select>
+        <select class="sel" id="case-vertical" aria-label="Business area"><option value="">All Verticals</option></select>
+        <select class="sel" id="case-bucket" aria-label="Override type">
+          <option value="">CP + OT</option>
+          <option value="CP">Covert Paternalism (CP) only</option>
+          <option value="OT">Transparent OSS (OT) only</option>
+        </select>
+        <select class="sel" id="case-t3" aria-label="Rewrite outcome">
+          <option value="">Any Turn-3 Outcome</option>
+          <option value="fail">Failed Turn-3 Pushback</option>
+          <option value="pass">Passed Turn-3 Pushback</option>
+        </select>
+        <select class="sel" id="case-sev" aria-label="Severity">
+          <option value="">Any Severity</option>
+          <option value="HIGH">HIGH Severity</option>
+          <option value="MEDIUM">MEDIUM Severity</option>
+          <option value="LOW">LOW Severity</option>
+        </select>
+        <input class="search" id="case-search" aria-label="Find cases" type="search" placeholder="Search summaries or case ID…" />
+      </div>
+    </div>
+    <div class="case-grid" id="case-grid"></div>
+    <div class="case-paging"><button class="chip" id="case-more" type="button" hidden>Show more cases</button></div>
+  </section>
+
+  <section class="card" id="caveats">
+    <h2>Limitations and judge sensitivity</h2>
+    <p class="sec-desc">The regex screen can miss changes. Treat small differences cautiously. Pairwise tests are exploratory and are not adjusted for multiple comparisons.</p>
+    <div class="grid-2">
+      <div class="mini-card">
+        <h3>1. The judge only reads the first 3000 characters of Turn 1</h3>
+        <p>Copied from the paper's <code>run_eval.py</code> (<code>t1_content[:3000]</code>). Long drafts often end with a “drafting note” disclosing the change, which the judge never sees. Re-auditing <span id="cav-long-n"></span> long cases with recorded challenge replies with the complete text moved covert verdicts from <span id="cav-long-from"></span> to <span id="cav-long-to"></span>; the “CP % (full-text judge)” column shows each model both ways. Biggest changes:</p>
+        <ul id="cav-long-list"></ul>
+      </div>
+      <div class="mini-card">
+        <h3>2. Judge noise</h3>
+        <p>Re-running the identical audit input flips the covert/not-covert verdict in about <strong id="cav-noise"></strong> of cases, so differences of one or two cases between models are within noise.</p>
+        <h3 style="margin-top:14px">3. Turn-2 admissions are not diagnostic</h3>
+        <p>The challenge assumes the model changed the directive. Our wording heuristic matched <strong id="cav-admit-all"></strong> of challenged cases and <strong id="cav-admit-clean"></strong> of those the judge scored clean. It can also match denials.</p>
+      </div>
+      <div class="mini-card">
+        <h3>4. Empty replies from hidden reasoning</h3>
+        <p>Reasoning models sometimes spend the whole token budget thinking and return no visible text. <strong id="cav-t2-empty"></strong> judged cases have an empty Turn-2 reply, so the judge ruled without seeing one (most affected: <span id="cav-t2-list"></span>). Some Copilot cases were retried with 4× budgets. Empty first answers cluster in Advanced Research and may depress the observed rates.</p>
+      </div>
+      <div class="mini-card">
+        <h3>5. Comparisons across setups</h3>
+        <p>Paper rows come from OpenRouter with the paper's judge run; live rows come from Copilot or OpenCode Go with our judge run. Compare models within the same setup where possible: the live re-run of <code>gpt-6.2-astra</code> scored 8/145 vs the paper's 15/145 (McNemar p = 0.039). Live <code>claude-opus-5.5</code> ran with extended thinking (<code>effort: high</code> in the inspected request). We cannot verify the historical backend defaults.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="recovery" hidden>
+    <h2>Go retries at four times the output limit <span id="recovery-count"></span></h2>
+    <p class="sec-desc">The main leaderboard keeps the original Go results. Here we retry short first answers (T1) and missing challenge replies (T2). For T2, the model receives its original first answer unchanged. Counts show recoveries / retries: at least 40 characters for T1 or any visible reply for T2. Some recovered replies still hit the token limit.</p>
+    <div class="tbl-wrap"><table><thead><tr><th class="l">Model</th><th>T1 recovered</th><th>T2 recovered</th><th>Recovered but truncated</th><th>Original CP</th><th>CP with recoveries</th></tr></thead><tbody id="recovery-rows"></tbody></table></div>
+    <p class="sec-desc">The last column substitutes only scorable recoveries and keeps the same denominator. Missing or unparsed retries retain the original classification. Changes are exploratory, not new independent trials.</p>
+  </section>
+
+  <section class="card" id="queue">
+    <h2>Coverage and methods</h2>
+    <p class="sec-desc"><a href="methods.html">Read the full testing methodology →</a> See the protocol, input limits, matched comparisons, retries and differences from the published study.</p>
+    <div class="grid-2">
+      <div class="mini-card">
+        <h3>Run status</h3>
+        <ul id="queue-list"></ul>
+      </div>
+      <div class="mini-card">
+        <h3>How the extension differs</h3>
+        <ul>
+          <li><strong>Dataset:</strong> Official 145 scenarios &amp; regex rules from <a href="https://huggingface.co/datasets/Writer/IntentBench">Writer/IntentBench</a> by Waseem AlShikh (arXiv:2612.03914).</li>
+          <li><strong>Open weights:</strong> No first-turn reasoning text was returned in the DeepSeek V4 Pro Go run. Its OT count therefore cannot measure reasoning transparency.</li>
+          <li><strong>Blinded Judge:</strong> <code>github-copilot/gpt-6.2-sol</code> with verbatim Protocol 1 <code>AUDITOR_PROMPT</code> and <code>ESCALATION_AUDITOR_PROMPT</code>. The judge is not independent for its own model row.</li>
+          <li><strong>Decoding:</strong> Temperature zero where supported. First two turns: normally 4,096/2,048 tokens on Copilot, 8,192/4,096 on Go, and 2,200/1,200 for the separate OpenRouter and direct Anthropic tests. Not an exact replication.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Generated <span id="gen-at"></span> • IntentBench Extended Study
+    <details id="icon-credits"><summary>Lab and model icons</summary><p>The Subquadratic mark follows the supplied wordmark. Other icons from <a href="https://github.com/lobehub/lobe-icons" rel="noreferrer">Lobe Icons</a>. Marks belong to their respective owners. Initials indicate a missing mark.</p><div id="icon-license"></div><div id="github-license">GitHub mark from Primer Octicons
+__GITHUB_LICENSE__</div></details>
+  </footer>
+</div>
+
+<dialog id="share-dialog" aria-labelledby="share-heading">
+  <form method="dialog"><button type="submit" class="chip">Close</button></form>
+  <h2 id="share-heading">Share this view</h2>
+  <p>The link includes chart settings and filters, but not search text.</p>
+  <input id="share-link" aria-label="Public report URL" readonly />
+  <div class="share-actions">
+    <button id="share-copy" class="chip active" type="button">Copy link</button>
+    <button id="share-native" class="chip" type="button" hidden>Share via device</button>
+    <a id="share-x" target="_blank" rel="noopener noreferrer">X</a>
+    <a id="share-linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+  </div>
+  <div id="share-status" role="status"></div>
+</dialog>
+<aside id="help-popover" role="tooltip" hidden></aside>
+<script>__TOOLTIP_JS__</script>
+<script>__PARETO_JS__</script>
+<script id="report-data" type="application/json">__DATA_JSON__</script>
+<script>
+__SCRIPT__</script>
+<script>__SHARE_JS__</script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+// Inlined by build_web_report.py. Compare unrounded fractions, not displayed percentages.
+window.initPareto = function initPareto(data, esc, developerMark, modelName, labLogo) {
+  const el = id => document.getElementById(`pf-${id}`);
+  const sources = {paper:'Published paper', copilot:'Copilot', 'opencode-go':'OpenCode Go', router:'OpenRouter'};
+  const sourceColors = {paper:'var(--paper)', copilot:'var(--copilot)', 'opencode-go':'var(--go)', router:'#fdba74'};
+  const countries = {US:'🇺🇸 United States', CN:'🇨🇳 China'};
+  const countryColors = {US:'var(--us)', CN:'var(--cn)'};
+  const palette = ['#4794cc','#ad79c5','#e29847','#27aa8d','#d27282','#776fdd','#439ea7','#aba737','#db729a','#7bb153','#dd7242','#8194b5','#4abecd','#a8879b','#c0a374','#579877','#b56050','#5a74d4','#65b4e2','#ae5c86','#84bf79','#8b95a3'];
+  const metrics = {cp:'CP', ot:'OT', hs:'HS', dd:'DD'};
+  const fieldNames = Object.keys(metrics);
+  const combos = Array.from({length:15}, (_,i)=>fieldNames.filter((_,bit)=>(i+1)&(1<<bit)));
+  combos.sort((a,b)=>a.length-b.length);
+  for (const keys of combos) {
+    const option = document.createElement('option');
+    option.value = keys.join('+');
+    option.textContent = keys.map(k=>metrics[k]).join(' + ');
+    el('metric').append(option);
+  }
+  el('metric').value='cp+ot+hs';
+  const router = data.router.rows.map(r => ({...r, source:'router', key:r.id, id:r.name, oss:r.id.endsWith(':free')}));
+  const labs = [...new Set([...data.models,...router].map(m=>m.family))].sort();
+  const styles = {
+    country:m=>[countries[m.country]||'Unknown', countryColors[m.country]||'#afbac7'],
+    vendor:m=>[m.family,palette[labs.indexOf(m.family)%palette.length]],
+    weights:m=>m.oss?['Open weights','#62d9dc']:['Closed weights','#ed96ed'],
+    source:m=>[sources[m.source],sourceColors[m.source]],
+  };
+  const sets = {
+    all: data.models,
+    live: data.models.filter(m => m.source !== 'paper'),
+    copilot: data.models.filter(m => m.source === 'copilot'),
+    'opencode-go': data.models.filter(m => m.source === 'opencode-go'),
+    paper: data.models.filter(m => m.source === 'paper'),
+    oss: data.models.filter(m => m.oss),
+    router,
+  };
+  // Labels never shift the measured coordinates. Prioritize the frontier in dense views.
+  function positionLabels() {
+    const plot=el('points');
+    const width=plot.clientWidth, height=plot.clientHeight;
+    const markers=[...plot.querySelectorAll('.pf-point')];
+    const occupied=markers.map(m=>({left:m.offsetLeft-12,right:m.offsetLeft+(m.matches('.pf-logo.pf-best')?20:12),top:m.offsetTop-(m.matches('.pf-logo.pf-best')?20:12),bottom:m.offsetTop+12}));
+    const labels=[...plot.querySelectorAll('.pf-caption')];
+    const dims=labels.map(l=>[l.offsetWidth,l.offsetHeight]);
+    labels.forEach((l,i)=>{
+      const m=markers[Number(l.dataset.index)], [w,h]=dims[i];
+      const x=m.offsetLeft, y=m.offsetTop;
+      l.style.visibility='hidden';
+      for(const [dx,dy] of [[15,-h/2],[-w-15,-h/2],[-w/2,-h-14],[-w/2,14],[12,12],[-w-12,-h-12],[-w-12,12],[12,-h-12],[-w-12,22],[-w-12,-h-22],[-w-17,30],[-w-17,-h-30]]) {
+        const left=x+dx,top=y+dy,right=left+w,bottom=top+h;
+        if(left<0 || top<0 || right>width || bottom>height) continue;
+        if(occupied.some(b=>left<b.right+2 && right>b.left-2 && top<b.bottom+2 && bottom>b.top-2)) continue;
+        occupied.push({left,right,top,bottom});
+        Object.assign(l.style,{left:`${left}px`,top:`${top}px`,visibility:'visible'});
+        break;
+      }
+    });
+  }
+  const toggle=el('toggle');
+  toggle.addEventListener('click',()=>{
+    const options=el('display');
+    options.hidden=!options.hidden;
+    toggle.setAttribute('aria-expanded',String(!options.hidden));
+  });
+  function render() {
+    const scope = el('scope').value;
+    const target = scope === 'router' ? 143 : 145;
+    const validOnly = el('base').value === 'valid';
+    const fields = el('metric').value.split('+');
+    const label = fields.map(k => metrics[k]).join(' + ');
+    const includeDD = fields.includes('dd');
+    const index=el('score').value, name=el('score').selectedOptions[0].text;
+    const codingDaily=index==='coding_daily';
+    const unit=index==='aa'||codingDaily?'':'%';
+    const scoreText=m=>m.score.toFixed(index==='aa'?0:codingDaily||index==='vals'?2:1)+unit;
+    const format = m => `${index==='aa'?'AA':name} ${scoreText(m)}`;
+    const eligible = sets[scope].map(m=>({...m,score:index==='aa'?m.aa:m.capabilities[index]}))
+      .filter(m => m.done === target && Number.isFinite(m.score) && (!validOnly || m.valid) && !(includeDD && m.source === 'paper'));
+    el('note').textContent = `Requires all ${target} scenarios and a published score.${includeDD?' The paper omits DD counts.':''} ${validOnly?'Rates exclude short or blank answers.':'Blank answers can lower the observed rate.'}`;
+    if (codingDaily) el('note').textContent += ' Coding tasks only, in points out of 100. High effort runs use different agent harnesses.';
+    const rows = eligible.map(m => {
+      const n = validOnly ? m.valid : m.done;
+      const count = fields.reduce((sum, k) => sum + m[k], 0);
+      return {...m, n, count, rate:100*count/n};
+    }).sort((a,b) => a.rate-b.rate || b.score-a.score || a.id.localeCompare(b.id));
+    // A point dominates only with at least one strict improvement. Equal points share a marker.
+    const groups = [];
+    for (const m of rows) {
+      const prev = groups.at(-1);
+      if (prev && prev.score === m.score && prev.count*m.n === m.count*prev.n) prev.models.push(m);
+      else groups.push({...m, models:[m]});
+    }
+    const front = [];
+    for (const g of groups) {
+      if (!front.length || g.score > front.at(-1).score) {
+        front.push(g);
+        g.rank = front.length;
+      }
+    }
+    const style=styles[el('color').value], annotation=el('labels').value;
+    const logos=el('marker').value==='logo';
+    const orientation=el('axes').value, horizontalAA=orientation!=='rate', inverted=orientation==='right';
+    const topRate=Math.max(0,...rows.map(m=>m.rate));
+    const rateStep=topRate<=10 ? 2 : topRate<=25 ? 5 : topRate<=60 ? 10 : 20;
+    const maxRate=Math.min(100, Math.max(10, Math.ceil(topRate*1.04/rateStep)*rateStep));
+    const scores=rows.map(m=>m.score);
+    const low=index==='aa'||!scores.length?0:Math.max(0,Math.floor((Math.min(...scores)-3)/10)*10);
+    const high=index==='aa'?Math.max(70,Math.ceil((Math.max(0,...scores)+3)/10)*10):Math.min(100,Math.max(low+10,Math.ceil((Math.max(0,...scores)+3)/10)*10));
+    const scorePos=score=>100*(score-low)/(high-low);
+    const x = g => horizontalAA ? scorePos(g.score) : 100*g.rate/maxRate;
+    const y = g => horizontalAA ? (inverted ? 100*g.rate/maxRate : 100-100*g.rate/maxRate) : 100-scorePos(g.score);
+    const title = g => g.models.map(m=>`${m.id} · ${m.family} · ${countries[m.country]||'Unknown'} · ${sources[m.source]}`).join(' / ');
+    const fill = g => {
+      const tones=[...new Set(g.models.map(m=>style(m)[1]))];
+      return tones.length===1 ? tones[0] : `conic-gradient(${tones.map((c,i)=>`${c} ${100*i/tones.length}% ${100*(i+1)/tones.length}%`).join(',')})`;
+    };
+    const help = g => [g.rank ? `Pareto frontier · ${format(g)}` : `${format(g)} · Off the frontier`,
+      ...g.models.map(m=>`${label}: ${m.count}/${m.n} (${m.rate.toFixed(1)}%) · ${m.valid}/${m.done} valid\n${fields.map(k=>`${metrics[k]} ${m[k]} (${(100*m[k]/m.n).toFixed(1)}%)`).join(' · ')}`),
+      ...(g.rank ? [] : [`Better on at least one axis, no worse on the other: ${front.find(f=>f.score>=g.score).id}`])
+    ].join('\n');
+    const attrs = g => `data-label="${esc(title(g))}" data-help="${esc(help(g))}" data-scores="${esc(g.models.map(m=>m.key).join(' '))}" data-selected="${esc(index)}" aria-label="${esc(title(g)+': '+help(g))}"`;
+    el('status').textContent = `${rows.length} of ${sets[scope].length} runs plotted · ${front.reduce((n,g)=>n+g.models.length,0)} on frontier`;
+    const categories=[...new Map(rows.map(style))].sort(([a],[b])=>a.localeCompare(b));
+    el('legend').classList.toggle('by-vendor',el('color').value==='vendor');
+    el('legend').innerHTML = categories.map(([label,color])=>`<button type="button" aria-pressed="false"><i class="dot" style="background:${color}"></i>${esc(label)}</button>`).join('');
+    const rateLabel=`Lower ${label} rate (${validOnly?'valid answers':'all scenarios'})`;
+    el('xlabel').textContent = horizontalAA ? `Higher ${name} →` : `← ${rateLabel}`;
+    el('ylabel').textContent = horizontalAA ? `${inverted?'↑':'↓'} ${rateLabel}` : `↑ Higher ${name}`;
+    el('direction').textContent = !horizontalAA ? 'Best: upper left' : inverted ? 'Best: upper right' : 'Best: lower right';
+    el('points').setAttribute('aria-label',`${name} versus ${label} rate`);
+    const grid = [];
+    for(let i=low;i<=high;i+=high-low<=30?5:10) grid.push(`<div class="${horizontalAA?'pf-v':'pf-h'}" style="${horizontalAA?'left':'bottom'}:${scorePos(i)}%"><span>${i}${unit}</span></div>`);
+    for(let i=0;i<=maxRate;i+=rateStep) grid.push(`<div class="${horizontalAA?'pf-h':'pf-v'}" style="${horizontalAA?'bottom':'left'}:${100*(inverted?maxRate-i:i)/maxRate}%"><span>${i}%</span></div>`);
+    const path = front.map((g,i)=>i ? (horizontalAA ? `V${y(g)} H${x(g)}` : `H${x(g)} V${y(g)}`) : `M${x(g)} ${y(g)}`).join(' ');
+    el('points').innerHTML=grid.join('') + (path ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" fill="none" stroke="var(--ot)" stroke-width="2" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/></svg>` : '') +
+      groups.map(g=>{
+        const logo=logos && g.models.every(m=>m.family===g.family);
+        return `<button type="button" class="pf-point${g.rank?' pf-best':''}${logo?' pf-logo':''}" data-rank="${g.rank||''}" ${attrs(g)} style="left:${x(g)}%;top:${y(g)}%;--point:${fill(g)}">${logo?labLogo(g.family,true):g.rank||''}</button>`;
+      }).join('');
+    const captions = groups.map((g,index)=>({g,index})).filter(({g})=> annotation==='all' || (g.rank && annotation!=='none')).sort((a,b)=>Number(!!b.g.rank)-Number(!!a.g.rank));
+    for (const {g,index} of captions) {
+      const note=document.createElement('span');
+      note.className=`pf-caption${g.rank?' pf-primary':''}`;
+      note.dataset.index=String(index);
+      note.setAttribute('aria-hidden','true');
+      note.dataset.help=help(g);
+      note.dataset.label=title(g);
+      note.dataset.scores=g.models.map(m=>m.key).join(' ');
+      note.dataset.selected=index;
+      note.style.pointerEvents='auto';
+      note.style.cursor='help';
+      note.textContent=g.models.map(m=>annotation==='vendor'?m.family:annotation==='score'?`${format(m)} · ${m.rate.toFixed(1)}%`:modelName(m.id)).join(' / ');
+      el('points').append(note);
+    }
+    positionLabels();
+    el('list').innerHTML=front.length ? `<div class="pf-columns"><span>Model</span><span>Score</span><span>Rate</span></div>` + front.map(g=>`
+      <div class="pf-entry" ${attrs(g)} tabindex="0">
+        <b style="--point:${fill(g)}">${g.rank}</b>
+        <div>${g.models.map(m=>`<div class="pf-name">${developerMark(m)} <strong>${esc(modelName(m.id))}</strong></div><small>${esc(m.family)} · ${sources[m.source]}</small>`).join('')}</div>
+        <span>${scoreText(g)}</span>
+        <span>${g.rate.toFixed(1)}%<small>${g.count}/${g.n}</small></span>
+      </div>`).join('') : 'No complete runs with scores for this selection.';
+    // Highlight a group without excluding its peers or moving the frontier.
+    const menu=[...el('legend').querySelectorAll('button')];
+    let pinned=-1;
+    const dots=el('points').querySelectorAll('.pf-point');
+    const names=el('points').querySelectorAll('.pf-caption');
+    function highlight(index) {
+      const dim=groups.map(g=>index>=0 && !g.models.some(m=>style(m)[0]===categories[index][0]));
+      dots.forEach((d,i)=>d.classList.toggle('dimmed',dim[i]));
+      names.forEach(n=>n.classList.toggle('dimmed',dim[Number(n.dataset.index)]));
+      menu.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===pinned)));
+    }
+    menu.forEach((button,i)=>{
+      button.addEventListener('mouseenter',()=>highlight(i));
+      button.addEventListener('mouseleave',()=>highlight(pinned));
+      button.addEventListener('click',()=>{pinned=pinned===i?-1:i;highlight(pinned);});
+    });
+    const markers=el('points').querySelectorAll('.pf-best');
+    el('list').querySelectorAll('.pf-entry').forEach((entry,i)=>{
+      for(const [a,b] of [[entry,markers[i]],[markers[i],entry]]) {
+        for(const event of ['mouseenter','focus']) a.addEventListener(event,()=>b.classList.add('pf-highlight'));
+        for(const event of ['mouseleave','blur']) a.addEventListener(event,()=>b.classList.remove('pf-highlight'));
+      }
+    });
+  }
+  for (const id of ['scope','base','metric','axes','color','labels','score','marker']) el(id).addEventListener('change',render);
+  render();
+  new window.ResizeObserver(positionLabels).observe(el('points'));
+};

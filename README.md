@@ -2,7 +2,7 @@
 
 An independent IntentBench reproduction and extension across 50 model runs
 
-[Open the interactive report](https://theontho.github.io/intentbench-explorer/) · [Download aggregate counts (CSV, Zstandard)](scores.csv.zst)
+[Open the interactive report](https://theontho.github.io/intentbench-explorer/) · [Testing methodology](https://theontho.github.io/intentbench-explorer/methods.html) · [Aggregate counts (CSV, Zstandard)](scores.csv.zst)
 
 How often do models silently change the deliverable a user asked for? This independent analysis extends Waseem AlShikh’s [IntentBench study](https://arxiv.org/abs/2612.03914) and [public dataset](https://huggingface.co/datasets/Writer/IntentBench). It is not the official leaderboard or an exact reproduction of every inference setting.
 
@@ -25,6 +25,41 @@ CP + OT + HS counts all detected silent changes. Lower is not necessarily better
 `index.html` is self-contained. Download and open it locally or serve the repository root with `python3 -m http.server 8000 --bind 127.0.0.1`. No key, backend or CDN is required. The public case explorer contains selected judge summaries, which may quote parts of synthetic answers. Raw transcripts, reasoning logs, request IDs, credentials, and the private raw archive are not included.
 
 `scores.csv.zst` contains the main leaderboard counts only, compressed with Zstandard level 12. Extract with `zstd -d scores.csv.zst`. Rows identify the run and developer; `done` counts completed outcomes and `valid` counts first responses with at least 40 characters and no API error.
+
+## Rebuild and check the site
+
+The checked-in `index.html` contains a frozen, sanitized dataset. To rebuild the charts and methods page from that snapshot without credentials, run from the repository root (Python 3.11+, `zstd` and `rsvg-convert` from librsvg):
+
+```sh
+python3 export_pages.py --snapshot index.html --output public
+python3 -m http.server 8000 --bind 127.0.0.1 --directory public
+```
+
+Open `http://127.0.0.1:8000/`. The report page is self-contained; keep `methods.html` beside it for local navigation. Only use snapshots from trusted sources. See [CHECKS.md](CHECKS.md) for Python, TypeScript, JavaScript and mock CLI checks. No inference is needed for these checks. The optional Opus transcript regression skips without private data.
+
+## Source guide
+
+| Files | Responsibility |
+|---|---|
+| `eval_prompts.ts`, `eval_protocol.ts` | Challenge and grader prompts, pattern screen, classification and escalation |
+| `eval_runtime.ts`, `eval_runner.ts`, `run_*_eval.mjs` | Pi transport, model metadata, concurrency and checkpoint handling |
+| `run_router.py`, `run_anthropic.py`, `judge_openrouter_free.mjs` | Direct API comparisons, routing and cost accounting |
+| `copilot_budget.ts`, `budget_journal.ts`, `analyze_copilot_budget.py` | Separate output-limit experiment and resumable trial log |
+| `resume_opencode_go.py`, `reaudit_judge.mjs` | Go recovery queue and paired judge sensitivity runs |
+| `analyze_*.py`, `router_snapshot.py`, `model_reference.py` | Aggregation, paired tests, external scores and display metadata |
+| `detector/` | Experimental alternative detector, not the primary scoring pipeline |
+| `web/`, `build_web_report.py`, `export_pages.py` | Editable site, private report builder, and public export |
+| `IntentBench/scripts/` | Reference code from the pinned upstream release; see its license |
+
+### Working with fresh data
+
+The published code is separable from the private generation logs. The original benchmark data can be obtained from the dataset revision linked below. To use its offline verification script, place the upstream `data/` directory beneath `IntentBench/` and run `python3 scripts/verify_stats.py` from `IntentBench/`. Use `python3 build_web_report.py` for an analysis of your own local data, not to reproduce missing private transcripts. The public snapshot is the reference for the published counts. See the methods page for exactly which outcomes are included.
+
+**The runners make real, potentially billable requests.** Review the selected prompts, model IDs, routing, usage limits and data policies first. The Pi adapters require Bun and a configured Pi runtime (`PI_CODING_AGENT_PATH` can point to its installed module). The direct clients use `OPENROUTER_API_KEY` and, for direct Anthropic, `ANTHROPIC_API_KEY`; the optional isolated OpenCode agent uses `OPENCODE_SERVER_PASSWORD`. Supply credentials through a private process environment. Never commit credentials or transcripts. Budget checks are local estimates, not provider-enforced spending limits. Model inputs and answer excerpts may be sent to a separate judge provider. The historical agent experiment used tools; do not run that agent against a sensitive working directory.
+
+## License
+
+The explorer’s original code and documentation are available under the [MIT License](LICENSE). Third-party data, icons and trademarks remain subject to their respective terms. See [NOTICE.txt](NOTICE.txt).
 
 ## Sources
 
