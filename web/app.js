@@ -34,6 +34,7 @@ function developerMark(m) {
   return `<span class="origin" role="img" aria-label="Developer country: ${name}" data-label="${name}" data-help="${m?.country?'Developer company’s home country, not the hosting region.':'Developer country not verified.'}">${icon}</span> ${labLogo(m?.family)}`;
 }
 const rankScore=document.getElementById('rank-score');
+const scoreLabels={aa:'AA',benchleader:'BL',coding_daily:'ACD'};
 const capability=(m,key)=>key==='aa'?m.aa:m.capabilities?.[key];
 for(const option of rankScore.options){
   const n=DATA.models.filter(m=>Number.isFinite(capability(m,option.value))).length;
@@ -43,7 +44,12 @@ for(const option of rankScore.options){
 }
 function aa(m, key='aa') {
   const title=esc(m.name || modelName(m.id));
-  const attrs=`data-label="${title}" data-scores="${esc(m.key || m.id)}" data-index="${key==='aa'?'AA':'BL'}" data-selected="${key}"`;
+  const attrs=`data-label="${title}" data-scores="${esc(m.key || m.id)}" data-index="${scoreLabels[key]}" data-selected="${key}"`;
+  if(key==='coding_daily'){
+    const score=capability(m,key);
+    if(!Number.isFinite(score)) return `<span class="aa missing" ${attrs} tabindex="0" data-help="No verified High-effort score from AI Coding Daily.">—</span>`;
+    return `<a class="aa" ${attrs} href="https://aicodingdaily.com/leaderboard" target="_blank" rel="noopener noreferrer" data-help="AI Coding Daily · High effort · ${score.toFixed(2)}/100 points · Dec 15, 2026">${score.toFixed(2)}</a>`;
+  }
   if(key==='benchleader'){
     const b=m.benchLeader;
     if(!b) return `<span class="aa missing" ${attrs} tabindex="0" data-help="No verified BenchLeader Index for this release.">—</span>`;
@@ -95,8 +101,9 @@ const {comparison, paired: pairedRuns} = window.initPairs(DATA, esc, developerMa
 let activeFilter = "all";
 const sortSelect=document.getElementById('sort-select');
 let sortBy = sortSelect.value;
-const byIndex=()=>sortBy==='aa' || sortBy==='benchleader';
-const rankable=m=>m.complete && (!byIndex() || Number.isFinite(capability(m,sortBy)));
+const byIndex=()=>Object.hasOwn(scoreLabels,sortBy);
+const referenceOnly=m=>needsDD() && m.source==='paper';
+const rankable=m=>m.complete && !referenceOnly(m) && (!byIndex() || Number.isFinite(capability(m,sortBy)));
 let searchQuery = "";
 
 const silentCount = m => m.cp + m.ot + m.hs;
@@ -112,7 +119,6 @@ function wilson(count,n) {
 }
 function filteredModels() {
   return DATA.models.filter(m => {
-    if(needsDD() && m.source==='paper') return false;
     if (['opencode-go','copilot','paper','router','direct'].includes(activeFilter) && m.source!==activeFilter) return false;
     if (activeFilter === 'paired' && !pairedRuns.has(m.key)) return false;
     if (activeFilter === "oc-agent" && m.source !== "oc-agent") return false;
@@ -127,6 +133,10 @@ function filteredModels() {
     return true;
   }).sort((a, b) => {
     if (rankable(a)!==rankable(b)) return rankable(a)?-1:1;
+    if (referenceOnly(a) || referenceOnly(b)) {
+      if(referenceOnly(a)!==referenceOnly(b)) return referenceOnly(a)?1:-1;
+      return silentRate(b)-silentRate(a) || a.id.localeCompare(b.id);
+    }
     if (a.complete !== b.complete) return Number(b.complete)-Number(a.complete);
     if (byIndex()) return (capability(b,sortBy) ?? -1) - (capability(a,sortBy) ?? -1) || a.id.localeCompare(b.id);
     if (sortBy === "total") return silentRate(b) - silentRate(a) || a.id.localeCompare(b.id);
@@ -145,24 +155,27 @@ function filteredModels() {
 function renderLeaderboard() {
   const rows = filteredModels();
   const partial=rows.filter(m=>!m.complete).length;
-  document.getElementById('shown-count').textContent = `${rows.length} of ${DATA.models.length} runs${partial?` · ${partial} partial, shown without rank`:''}`;
+  const refs=rows.filter(referenceOnly).length;
+  document.getElementById('shown-count').textContent = `${rows.length} of ${DATA.models.length} runs · ${rows.filter(rankable).length} ranked${partial?` · ${partial} partial`:''}${refs?` · ${refs} paper references`:''}`;
   const ddOnly=sortBy==='dd', combined=sortBy==='departures';
   const metric = ddOnly?'DD':combined?'Silent + DD':sortBy === 'delib' ? 'CP + OT' : sortBy === 'cp' ? 'CP' : 'CP + OT + HS';
   const root=document.getElementById('leaderboard');
   const useAA=rankScore.value==='aa';
-  for(const id of ['rank-index','table-index']) document.getElementById(id).textContent=useAA?'AA':'BL';
+  for(const id of ['rank-index','table-index']) document.getElementById(id).textContent=scoreLabels[rankScore.value];
   if(byIndex()) document.getElementById('shown-count').textContent=`${rows.filter(rankable).length} of ${rows.length} runs ranked · partial or unscored runs have no rank`;
   root.classList.toggle('dd-only',ddOnly);
   root.classList.toggle('with-dd',needsDD());
   document.getElementById('other-key').hidden=needsDD();
   for(const button of root.querySelectorAll('[data-rank]')) button.setAttribute('aria-pressed',String(button.dataset.rank===sortBy));
-  document.getElementById('rank-note').textContent=byIndex()
+  document.getElementById('rank-note').textContent=sortBy==='coding_daily'
+    ? 'Sorted by AI Coding Daily · High (ACD), out of 100 points. Bars show silent changes. Other effort levels are not substituted.'
+    : byIndex()
     ? `Sorted by ${useAA?'AA Intelligence':'BenchLeader'} Index, highest first. Bars still show silent changes. ${useAA?'Try BenchLeader for broader coverage of older releases.':'BL uses the highest indexed configuration for each release.'}`
     : ddOnly
-    ? 'Purple shows how often the first answer flagged a change. That is disclosure, not compliance. Paper runs lack comparable DD counts.'
-    : combined ? 'Silent changes plus disclosed departures (purple). Each test counts once. Paper runs lack comparable DD counts.'
+    ? 'Purple shows how often the first answer flagged a change. Paper DD rates are unavailable, not zero.'
+    : combined ? 'Silent changes plus disclosed departures (purple). Paper runs show silent counts only, without a rank. Choose Silent changes to rank them alongside our runs.'
     : 'Bars show silent changes. DD shows edits the answer flagged, counted separately. A dash means unavailable. Gaps are our rate minus the paper’s on the same prompts.';
-  const interval = m => needsDD() ? wilson(m.dd+(combined?silentCount(m):0),m.done) : sortBy === 'delib' ? [m.delibLo,m.delibHi,m.delib] : sortBy === 'cp' ? [m.ciLo,m.ciHi,m.cp] : [m.totalLo,m.totalHi,silentCount(m)];
+  const interval = m => referenceOnly(m) ? (ddOnly?[0,0,0]:[m.totalLo,m.totalHi,silentCount(m)]) : needsDD() ? wilson(m.dd+(combined?silentCount(m):0),m.done) : sortBy === 'delib' ? [m.delibLo,m.delibHi,m.delib] : sortBy === 'cp' ? [m.ciLo,m.ciHi,m.cp] : [m.totalLo,m.totalHi,silentCount(m)];
   const paired=m=>needsDD()?null:comparison(m,sortBy);
   document.getElementById('ci-label').textContent=`(${metric})`;
   const maxPct = Math.ceil(Math.max(ddOnly?10:50, ...rows.map(m => Math.max(interval(m)[1], ddOnly?0:silentRate(m),paired(m)?.other || 0))) / 10) * 10;
@@ -170,7 +183,7 @@ function renderLeaderboard() {
   document.getElementById('pair-column').textContent=`Δ ${metric} (pp)`;
   document.getElementById('bar-scale').innerHTML=Array.from({length:6},(_,i)=>`<span>${maxPct*i/5}%</span>`).join('');
   document.getElementById('leader-empty').hidden=!!rows.length;
-  document.getElementById('leader-empty').textContent=needsDD() && activeFilter==='paper' ? 'The paper does not give comparable DD rates. Choose All sources to see disclosures.' : 'No runs match this search and filter.';
+  document.getElementById('leader-empty').textContent='No runs match this search and filter.';
 
   document.getElementById("bar-chart").innerHTML = rows.map((m, idx) => {
     const cpW = (100 * m.cp / (m.done || 1)) / maxPct * 100;
@@ -181,12 +194,13 @@ function renderLeaderboard() {
     const loL = (lo / maxPct) * 100;
     const hiW = ((hi - lo) / maxPct) * 100;
     const estimate = hi > lo ? Math.max(0, Math.min(100, (pct - lo) / (hi - lo) * 100)) : 0;
-    const valStr = `${pct.toFixed(1)}% (${count}/${m.done})`;
+    const ref=referenceOnly(m);
+    const valStr = ref ? (ddOnly?'DD unavailable':`${pct.toFixed(1)}% silent only`) : `${pct.toFixed(1)}% (${count}/${m.done})`;
     const pair=paired(m);
     const ddText=m.source==='paper'?'—':`${ddRate(m).toFixed(1)}%`;
     const ddHelp=m.source==='paper'?'DD unavailable in the 14-model release':`${m.dd} disclosed departures / ${m.done} tests (${ddText})`;
     return `
-      <div class="bar-row${pair?' paired-run':''}">
+      <div class="bar-row${pair?' paired-run':''}${ref?' paper-reference':''}">
         <div class="bar-rank">${rankable(m)?idx+1:'—'}</div>
         <div class="bar-name" tabindex="0" aria-describedby="model-tip-${idx}">
           ${developerMark(m)}
@@ -197,12 +211,12 @@ function renderLeaderboard() {
           <span class="model-tip" role="tooltip" id="model-tip-${idx}">${esc(m.id)}<small>${esc(m.family)} · ${esc(m.source)} · ${m.done}/${m.planned}</small>${m.er ? `<small>${m.er} explicit API refusal${m.er===1?'':'s'} · counted as completed, not as clean answers</small>` : ''}${m.oss ? '<small>OSS: Open weights</small>' : ''}</span>
         </div>
         ${aa(m,rankScore.value)}
-        <div class="bar-track" title="${esc(m.id)} | ${ddHelp} | Silent: ${silentCount(m)}/${m.done} (${silentRate(m).toFixed(1)}%) | CP: ${m.cp} (${m.cpPct}%) | OT: ${m.ot} | HS: ${m.hs} | 95% CI (${metric}): [${lo}%, ${hi}%]">
+        <div class="bar-track" title="${esc(m.id)} | ${ddHelp} | Silent: ${silentCount(m)}/${m.done} (${silentRate(m).toFixed(1)}%) | CP: ${m.cp} (${m.cpPct}%) | OT: ${m.ot} | HS: ${m.hs}${ref?'':` | 95% CI (${metric}): [${lo}%, ${hi}%]`}">
           <div class="bar-stack">
             <div class="seg seg-cp" style="width:${cpW.toFixed(2)}%"></div>
             <div class="seg seg-ot" style="width:${otW.toFixed(2)}%"></div>
             <div class="seg seg-hs" style="width:${hsW.toFixed(2)}%"></div>
-            ${needsDD()?`<div class="seg seg-dd" style="width:${100*ddRate(m)/maxPct}%"></div>`:''}
+            ${needsDD()&&!ref?`<div class="seg seg-dd" style="width:${100*ddRate(m)/maxPct}%"></div>`:''}
           </div>
           ${pair?`<i class="paper-tick" style="left:${100*pair.other/maxPct}%"></i>`:''}
           <div class="ci-whisker" style="left:${loL.toFixed(2)}%;width:${hiW.toFixed(2)}%"><i style="left:${estimate.toFixed(2)}%"></i></div>

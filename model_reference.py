@@ -194,6 +194,7 @@ CODING_DAILY_HIGH = {
     "subq_savant_1_4": 71.11,
     "deepseek_flash": 69.33,
     "minimax_m4": 67.06,
+    "gpt6_luna": 66.88,
     "gpt61_terra": 66.14,
     "glm_5_3": 66.01,
     "mimo_v26_flash": 65.89,

@@ -81,10 +81,15 @@
   #pair-disclosure a { white-space:nowrap; }
   #leaderboard .dd-value,.pair-dd { text-align:right; font-size:13px; color:var(--dd); font-variant-numeric:tabular-nums; font-weight:600; }
   #leaderboard .seg-dd { background:var(--dd); }
+  .paper-reference .ci-whisker, .dd-only .paper-reference .bar-stack { display:none; }
+  .paper-reference .bar-val { color:var(--muted); font-weight:600; }
+  .paper-reference .bar-stack { opacity:.75; }
+  .paper-reference .bar-track { height:12px; }
+  #leaderboard .paper-reference:first-child, #leaderboard .bar-row:not(.paper-reference) + .paper-reference { border-top:2px solid var(--border); }
   #leaderboard.dd-only .seg:not(.seg-dd), #leaderboard.dd-only .dd-value, #leaderboard.dd-only .legend > span:not(.dd-key), #leaderboard.with-dd tr > :nth-child(6) { display:none; }
   #leaderboard.dd-only .bar-val { color:var(--dd); font-weight:600; }
   @media(min-width:691px) {
-    #leaderboard:not(.dd-only) .bar-row { grid-template-columns:24px minmax(215px,25%) 50px minmax(0,1fr) 140px 72px; }
+    #leaderboard:not(.dd-only) .bar-row { grid-template-columns:24px minmax(215px,25%) 66px minmax(0,1fr) 140px 72px; }
   }
   @media(max-width:690px) {
     #leaderboard .dd-value { grid-column:2/4; grid-row:3; justify-self:start; font-size:11px; }
@@ -405,7 +410,7 @@
   #leaderboard:has(#show-ci:not(:checked)) .ci-whisker { display:none; }
   #leaderboard:has(#show-ci:not(:checked)) .bar-track { height:12px; }
   .bar-row {
-    display: grid; grid-template-columns: 28px 295px 53px 1fr 140px; align-items: center; gap: 10px;
+    display: grid; grid-template-columns: 28px 295px 66px 1fr 140px; align-items: center; gap: 10px;
     font-size: 13px;
   }
   @media (max-width: 780px) {
