@@ -11,6 +11,8 @@
   const defaults = new Map(controls.map(c=>[c.id,c.value]));
   const filters = [...document.querySelectorAll('#filter-chips [data-filter]')];
   const params = new URLSearchParams(window.location.search);
+  // Older links used 'aa' to sort whichever index was displayed.
+  if(params.get('sort-select')==='aa' && params.get('rank-score')==='benchleader') params.set('sort-select','benchleader');
   const sections = [...document.querySelectorAll('section.card')];
   const active = filters.find(b=>b.dataset.filter===params.get('filter') && !b.hidden);
   if(active) active.click();

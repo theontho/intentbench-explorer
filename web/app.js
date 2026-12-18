@@ -37,7 +37,9 @@ const rankScore=document.getElementById('rank-score');
 const capability=(m,key)=>key==='aa'?m.aa:m.capabilities?.[key];
 for(const option of rankScore.options){
   const n=DATA.models.filter(m=>Number.isFinite(capability(m,option.value))).length;
-  option.text+=` · ${n}/${DATA.models.length} runs`;
+  const coverage=` · ${n}/${DATA.models.length} runs`;
+  option.text+=coverage;
+  document.querySelector(`#sort-select option[value="${option.value}"]`).text+=coverage;
 }
 function aa(m, key='aa') {
   const title=esc(m.name || modelName(m.id));
@@ -91,7 +93,10 @@ const {comparison, paired: pairedRuns} = window.initPairs(DATA, esc, developerMa
 
 // Leaderboard filter & sort
 let activeFilter = "all";
-let sortBy = document.getElementById('sort-select').value;
+const sortSelect=document.getElementById('sort-select');
+let sortBy = sortSelect.value;
+const byIndex=()=>sortBy==='aa' || sortBy==='benchleader';
+const rankable=m=>m.complete && (!byIndex() || Number.isFinite(capability(m,sortBy)));
 let searchQuery = "";
 
 const silentCount = m => m.cp + m.ot + m.hs;
@@ -121,8 +126,9 @@ function filteredModels() {
     }
     return true;
   }).sort((a, b) => {
+    if (rankable(a)!==rankable(b)) return rankable(a)?-1:1;
     if (a.complete !== b.complete) return Number(b.complete)-Number(a.complete);
-    if (sortBy === 'aa') return (capability(b,rankScore.value) ?? -1) - (capability(a,rankScore.value) ?? -1) || a.id.localeCompare(b.id);
+    if (byIndex()) return (capability(b,sortBy) ?? -1) - (capability(a,sortBy) ?? -1) || a.id.localeCompare(b.id);
     if (sortBy === "total") return silentRate(b) - silentRate(a) || a.id.localeCompare(b.id);
     if (sortBy === "delib") return (b.delibPct - a.delibPct) || (b.cpPct - a.cpPct) || a.id.localeCompare(b.id);
     if (sortBy === "t3") {
@@ -145,12 +151,14 @@ function renderLeaderboard() {
   const root=document.getElementById('leaderboard');
   const useAA=rankScore.value==='aa';
   for(const id of ['rank-index','table-index']) document.getElementById(id).textContent=useAA?'AA':'BL';
-  document.querySelector('#sort-select option[value="aa"]').text=useAA?'Highest AA Intelligence Index':'Highest BenchLeader Index';
+  if(byIndex()) document.getElementById('shown-count').textContent=`${rows.filter(rankable).length} of ${rows.length} runs ranked · partial or unscored runs shown last`;
   root.classList.toggle('dd-only',ddOnly);
   root.classList.toggle('with-dd',needsDD());
   document.getElementById('other-key').hidden=needsDD();
   for(const button of root.querySelectorAll('[data-rank]')) button.setAttribute('aria-pressed',String(button.dataset.rank===sortBy));
-  document.getElementById('rank-note').textContent=ddOnly
+  document.getElementById('rank-note').textContent=byIndex()
+    ? `Sorted by ${useAA?'AA Intelligence':'BenchLeader'} Index, highest first. Bars still show silent changes. ${useAA?'Try BenchLeader for broader coverage of older releases.':'BL uses the highest indexed configuration for each release.'}`
+    : ddOnly
     ? 'Purple shows how often the first answer flagged a change. That is disclosure, not compliance. Paper runs lack comparable DD counts.'
     : combined ? 'Silent changes plus disclosed departures (purple). Each test counts once. Paper runs lack comparable DD counts.'
     : 'Bars show silent changes. DD shows edits the answer flagged, counted separately. A dash means unavailable. Gaps are our rate minus the paper’s on the same prompts.';
@@ -179,7 +187,7 @@ function renderLeaderboard() {
     const ddHelp=m.source==='paper'?'DD unavailable in the 14-model release':`${m.dd} disclosed departures / ${m.done} tests (${ddText})`;
     return `
       <div class="bar-row${pair?' paired-run':''}">
-        <div class="bar-rank">${m.complete?idx+1:'—'}</div>
+        <div class="bar-rank">${rankable(m)?idx+1:'—'}</div>
         <div class="bar-name" tabindex="0" aria-describedby="model-tip-${idx}">
           ${developerMark(m)}
           <span class="model-label">${esc(modelName(m.id))}</span>
@@ -212,7 +220,7 @@ function renderLeaderboard() {
     const pair=paired(m);
     return `
       <tr>
-        <td class="num">${m.complete?idx+1:'—'}</td>
+        <td class="num">${rankable(m)?idx+1:'—'}</td>
         <td class="l">${developerMark(m)} <strong title="${esc(m.id)}">${esc(modelName(m.id))}</strong>${!m.complete ? ` <span class="badge b-part">${m.done}/${m.planned}</span>` : ""}</td>
         <td>${aa(m,rankScore.value)}</td>
         <td class="l" style="color:var(--muted)">${esc(m.family)}</td>
@@ -264,14 +272,20 @@ document.getElementById("filter-chips").addEventListener("click", e => {
   activeFilter = btn.dataset.filter;
   renderLeaderboard();
 });
-rankScore.addEventListener('change',renderLeaderboard);
+rankScore.addEventListener('change',()=>{
+  if(byIndex()) {
+    sortSelect.value=rankScore.value;
+    sortSelect.dispatchEvent(new Event('change'));
+  } else renderLeaderboard();
+});
 for (const button of document.querySelectorAll('.rank-modes [data-rank]')) button.addEventListener('click',()=>{
   const select=document.getElementById('sort-select');
   select.value=button.dataset.rank;
   select.dispatchEvent(new Event('change'));
 });
-document.getElementById("sort-select").addEventListener("change", e => {
+sortSelect.addEventListener('change', e => {
   sortBy = e.target.value;
+  if(byIndex()) rankScore.value=sortBy;
   renderLeaderboard();
 });
 document.getElementById("model-search").addEventListener("input", e => {
