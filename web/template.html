@@ -136,6 +136,7 @@ __EXPERIMENT_STYLE__</style>
   <section class="card" id="router" style="scroll-margin-top:80px">
     <h2>OpenRouter and Anthropic API runs <span id="router-progress"></span></h2>
     <p class="sec-desc" id="router-status"></p>
+    <details id="router-fills" class="matched-more" hidden><summary>Six paid completions and two longer retries</summary><p class="sec-desc" id="fill-note"></p><ul id="fill-list"></ul></details>
     <div class="tbl-wrap"><table>
       <thead><tr><th class="l">Model</th><th>AA</th><th>Scored</th><th>Valid</th><th>Blank T1 / received</th><th>CP</th><th>OT</th><th>HS</th><th>DD</th><th>Silent changes</th><th>All departures</th><th>Recorded cost</th></tr></thead>
       <tbody id="router-rows"></tbody>
@@ -261,9 +262,11 @@ __EXPERIMENT_STYLE__</style>
 
   <section class="card experiment" id="grok">
     <h2>Grok 4.7: Build vs. Copilot</h2>
-    <p class="finding" id="grok-lead"></p>
+    <p class="finding" id="grok-lead" aria-live="polite"></p>
+    <div class="controls" id="grok-controls"><label>Build step limit<select class="sel" id="grok-policy"><option value="combined">3 steps + 12-step retries</option><option value="original">Original · 3 steps only</option></select></label></div>
     <table id="grok-table"><thead><tr><th>Outcome</th><th>Pairs</th><th>Copilot</th><th>Build</th><th>Δ pp</th><th class="flow">Build only</th><th class="flow">Copilot only</th></tr></thead><tbody></tbody></table>
     <p id="grok-note" class="sec-desc"></p>
+    <p id="grok-recovery" class="sec-desc"></p>
     <p class="sec-desc">These products share a model ID, not necessarily the same backend, context or limits. This is a comparison of two products, not proof of a provider effect. <a href="#effort">Compare reasoning effort ↓</a> · <a href="#rescore">Compare judges ↓</a></p>
   </section>
   <section class="card experiment" id="effort">

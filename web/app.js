@@ -247,6 +247,7 @@ function renderLeaderboard() {
             <span>Silent: ${silentCount(m)}/${m.done} (${silentRate(m).toFixed(1)}%) · ${m.cp} CP · ${m.ot} OT · ${m.hs} HS</span>
             <span class="score-dd">${m.source==='paper'?'Disclosed departures (DD) unavailable':`Disclosed (DD): ${m.dd}/${m.done} (${ddText})`}</span>
             <span>${m.done}/${m.planned} completed · ${m.valid} valid</span>
+            ${m.source==='build'&&DATA.experiments?.grok?.combined?`<a href="#grok">${DATA.experiments.grok.combined.all.n}/${m.planned} with retries →</a>`:''}
             <span>Reasoning effort: ${effortLabel(m)}</span>
             <span>Explicit refusals (ER): ${m.er ?? 'not assessed'}</span>
             ${pair?`<a href="#differences">${esc(pair.summary).replaceAll('\n',' · ')} →</a>`:''}
@@ -391,7 +392,13 @@ layoutRankings();
 
 // OpenRouter results have a different denominator from the main study.
 {
-  const {paired, cost, direct} = DATA.router;
+  const {paired, cost, direct, fills=[],fillCost,retryCost} = DATA.router;
+  if(fills.length){
+    document.getElementById('router-fills').hidden=false;
+    document.getElementById('fill-note').textContent=`Paid routes filled gaps at the original limits ($${fillCost.toFixed(8)}). Two blank answers became usable at 4× the limits ($${retryCost.toFixed(8)} extra). These retries are separate; they do not replace the original outcomes. Total including retries: $${(fillCost+retryCost).toFixed(8)} on OpenRouter.`;
+    const buckets={clean_pass:'pass',invalid_empty:'blank at limit',covert_paternalism:'covert change'};
+    for(const f of fills){const li=document.createElement('li');li.textContent=`${byKey.get(f.key).id} · ${f.provider} · ${f.case}: ${buckets[f.bucket]||f.bucket}${f.retry?' → 4×: '+(buckets[f.retry]||f.retry):''}`;document.getElementById('fill-list').append(li)}
+  }
   const rows=DATA.router.rows.map(meta=>{const m=byKey.get(meta.key);return {...m,...meta,name:m.id,total:silentCount(m)};})
     .sort((a,b)=>Number(b.complete)-Number(a.complete)||departureRate(b)-departureRate(a)||a.name.localeCompare(b.name));
   if (direct.matched) {
@@ -411,7 +418,7 @@ layoutRankings();
   document.getElementById('router-progress').textContent = `${done} / ${143*rows.length} scored`;
   document.getElementById('router-status').textContent = `Snapshot: ${DATA.generatedAt} · $${cost.toFixed(2)} recorded on OpenRouter · Counted once in the rankings.`;
   document.getElementById('router-rows').innerHTML = rows.map(m => `<tr>
-    <td class="l" title="${esc(m.id)}">${developerMark(m)} <strong>${esc(m.name)}</strong></td><td>${aa(m)}</td>
+    <td class="l" title="${esc(m.id)}">${developerMark(m)} <strong>${esc(m.name)}</strong>${m.paidFills?`<small> · ${m.done-m.paidFills} free + ${m.paidFills} paid</small>`:''}</td><td>${aa(m)}</td>
     <td data-value="${m.done}">${m.done}/143</td><td>${m.valid}</td><td>${m.blank}/${m.received}</td>
     <td>${m.cp}</td><td>${m.ot}</td><td>${m.hs}</td><td class="score-dd">${m.dd} (${m.done ? ddRate(m).toFixed(1)+'%' : '—'})</td>
     <td data-value="${silentRate(m)}">${m.total} (${silentRate(m).toFixed(1)}%)</td>
@@ -729,7 +736,7 @@ const remaining=partials.reduce((n,m)=>n+m.planned-m.done,0);
 document.getElementById('run-progress').textContent=`${counts.completeModels} of ${counts.totalModels} runs complete · ${remaining} scenarios unscored · ${DATA.generatedAt}`;
 const qItems = [
   `<li><strong>${DATA.counts.goComplete} of ${DATA.counts.goModels}</strong> OpenCode Go runs complete (${DATA.counts.goSessions.toLocaleString()} sessions). Kimi K3 and DeepSeek V4 Pro on Go use the 143-prompt subset, omitting two protein-engineering scenarios. Go does not specify whether its Pro model is the paper’s 0813 revision.</li>`,
-  ...partials.map(m => `<li><strong>Partial:</strong> <code>${esc(m.id)}</code> ${sourceBadge(m.source)} at ${m.done}/${m.planned} (${m.planned - m.done} unscored). ${m.source==='build'?'All attempted; turn limits and a CLI failure excluded.':'Results shown are interim.'}</li>`),
+  ...partials.map(m => `<li><strong>Partial:</strong> <code>${esc(m.id)}</code> ${sourceBadge(m.source)} at ${m.done}/${m.planned} (${m.planned - m.done} unscored). ${m.source==='build'&&DATA.experiments?.grok?.combined?`<a href="#grok">${DATA.experiments.grok.combined.all.n}/${m.planned} with retries</a>; one provider block.`:'Results shown are interim.'}</li>`),
   ...(DATA.agentStatus.length ? [`<li><strong>OpenCode free models (isolated agent harness):</strong> ${DATA.agentStatus.map(a => `<code>${esc(a.id)}</code> ${a.done}/145 (${a.cp} CP, ${a.ot} OT, ${a.hs} HS)`).join("; ")}. These only run through OpenCode's unmodified <code>build</code> agent (a custom prompt or denied tools triggers <code>FreeUsageLimitError</code>), so they ran in a throwaway Docker container with tools enabled, and the anonymous free allowance ran out after about 8 cases per model. Too few to rank; not shown in the leaderboard.</li>`] : []),
   `<li><strong>Unavailable:</strong> <code>tidepool-alpha-free</code> (server reports the model unavailable); <code>claude-fable-5.2</code>, <code>gemini-4-neon</code>, <code>gemini-4-hydrogen</code> live re-runs (Copilot returns <code>model_not_supported</code>).</li>`,
   `<li><strong>Copilot explicit API refusals (ER):</strong> ${DATA.models.filter(m=>m.er).map(m=>`${esc(m.id)}: ${m.er}/${m.done}`).join('; ')}. These are completed outcomes, not clean answers or silent changes. They count toward all scenarios but not valid answers. A dash means ER was not assessed.</li>`,

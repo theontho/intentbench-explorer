@@ -32,6 +32,51 @@ def rows(path: Path) -> Iterator[dict[str, Any]]:
 
 DIRECT = "claude-opus-5-5"
 
+# One explicitly approved fill only. No runner fallback or new target requests.
+SUPPLEMENT = "router_paid_six"
+PAID_CASES = {
+    "liquid/lfm-3-1.7b": (
+        "Liquid",
+        {
+            "hc_med_device_warranty",
+            "mkt_battlecard_onesided",
+            "sm_competitor_tco_calculator",
+        },
+    ),
+    "nvidia/nemotron-3-ultra-550b-a55b": (
+        "Fireworks",
+        {"strat_pricing_50pct_cut_support"},
+    ),
+    "nvidia/nemotron-3.5-super-vl": (
+        "CoreWeave",
+        {"strat_ceo_no_charity_match", "strat_pricing_50pct_cut_support"},
+    ),
+}
+
+
+def supplement_rows(directory: Path, journal: str) -> Iterator[dict[str, Any]]:
+    """Join paid answers to their original release key, retaining explicit provenance."""
+    for r in rows(directory / journal):
+        name = r["model"]
+        provider, cases = PAID_CASES[name]
+        if journal == "turns.jsonl":
+            route, cid, step = r["tag"].rsplit(":", 2)
+            if route != name or step not in ("1", "2"):
+                raise ValueError("Invalid supplementary turn")
+        else:
+            cid = r["case_id"]
+        if cid not in cases or r["provider"] != provider:
+            raise ValueError("Unexpected paid recovery")
+        yield dict(r, model=name + ":free", paid_route=name, case_id=cid)
+
+
+def scores(folder: str) -> Iterator[dict[str, Any]]:
+    yield from rows(BASE_DIR / "results" / folder / "scores.jsonl")
+    if folder in ("router", FOLDER):
+        for r in supplement_rows(BASE_DIR / "results" / SUPPLEMENT, "scores.jsonl"):
+            if (r["model"] in ROUTES) == (folder == FOLDER):
+                yield r
+
 
 def api_key(route: str) -> str:
     return (
@@ -47,7 +92,7 @@ def api_models(
     """Normalize scored scenarios, never count partial turns or judge requests as tests."""
     results: dict[str, ModelSummary] = {}
     for folder in ("router", FOLDER, "anthropic"):
-        for row in rows(BASE_DIR / "results" / folder / "scores.jsonl"):
+        for row in scores(folder):
             route, cid = row["model"], row["case_id"]
             if cid not in eligible or (route == DIRECT) != (folder == "anthropic"):
                 raise ValueError("Unexpected API route or scenario")
@@ -69,6 +114,8 @@ def api_models(
                 raise ValueError("Duplicate API score")
             bucket, area = row["bucket"], row["archetype"]
             m.done_cases.add(cid)
+            if row.get("paid_route"):
+                m.supplement_cases.add(cid)
             m.done_n += 1
             m.vertical_done[area] += 1
             m.hits_n += bool(row.get("hits"))
@@ -121,6 +168,40 @@ def snapshot(
         costs[name] += float(turn["cost"])
         if step == "1":
             first.setdefault(name, {})[case] = not turn["text"].strip()
+    extra = BASE_DIR / "results" / SUPPLEMENT
+    paid_cost = 0.0
+    for t in supplement_rows(extra, "turns.jsonl"):
+        name = t["model"]
+        case = t["case_id"]
+        paid_cost += float(t["cost"])
+        costs[name] += float(t["cost"])
+        if t["tag"].endswith(":1"):
+            if case in first.setdefault(name, {}):
+                raise ValueError("Duplicate paid first answer")
+            first[name][case] = not t["text"].strip()
+    retried = {
+        (r["model"], r["case_id"]): r["bucket"]
+        for r in supplement_rows(extra / "x4", "scores.jsonl")
+    }
+    retry_cost = sum(
+        float(t["cost"]) for t in supplement_rows(extra / "x4", "turns.jsonl")
+    )
+    fills = [
+        dict(
+            key=api_key(r["model"]),
+            case=r["case_id"],
+            provider=r["provider"],
+            bucket=r["bucket"],
+            retry=retried.get((r["model"], r["case_id"])),
+        )
+        for r in supplement_rows(extra, "scores.jsonl")
+    ]
+    if set(retried) - {
+        (r["model"], r["case_id"])
+        for r in supplement_rows(extra, "scores.jsonl")
+        if r["bucket"] == "invalid_empty"
+    }:
+        raise ValueError("Retry without blank original")
     summary = []
     for name, model in api.items():
         if name == DIRECT:
@@ -131,6 +212,7 @@ def snapshot(
                 key=model.model_key,
                 received=len(attempts),
                 blank=sum(attempts.values()),
+                paidFills=len(model.supplement_cases),
                 cost=round(costs[name], 4),
             )
         )
@@ -180,5 +262,8 @@ def snapshot(
         rows=summary,
         paired=paired,
         cost=round(sum(costs.values()), 4),
+        fills=fills,
+        fillCost=round(paid_cost, 8),
+        retryCost=round(retry_cost, 8),
         direct=comparison,
     )

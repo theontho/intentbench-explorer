@@ -134,6 +134,13 @@ class Snapshot(unittest.TestCase):
         self.assertFalse(models["build_grok_4_7"]["complete"])
         grok = experiments["grok"]["all"]
         self.assertEqual((grok["n"], grok["before"], grok["after"]), (123, 10, 17))
+        combined = experiments["grok"]["combined"]
+        self.assertEqual((combined["tried"], combined["recovered"]), (20, 19))
+        self.assertEqual(combined["blocked"], "res_self_distill_400b_7b")
+        self.assertEqual(combined["all"]["n"], grok["n"] + combined["recovered"])
+        self.assertEqual(
+            (combined["all"]["before"], combined["all"]["after"]), (13, 24)
+        )
         pairs = [grok]
         for row in experiments["effort"]:
             model = models[row["key"]]
@@ -161,6 +168,30 @@ class Snapshot(unittest.TestCase):
         for r in pairs:
             self.assertEqual(r["after"] - r["before"], r["added"] - r["removed"])
             self.assertLessEqual(r["before"] + r["added"], r["n"])
+
+    def test_openrouter_completions(self) -> None:
+        models = {m["key"]: m for m in self.data["models"] if m["source"] == "router"}
+        self.assertEqual(len(models), 11)
+        self.assertTrue(
+            all(m["done"] == 143 and m["complete"] for m in models.values())
+        )
+        router = self.data["router"]
+        fills = router["fills"]
+        self.assertEqual(len({(r["key"], r["case"]) for r in fills}), 6)
+        self.assertEqual(sum(r["paidFills"] for r in router["rows"]), 6)
+        self.assertEqual(
+            sum(
+                r["bucket"] == "invalid_empty" and r["retry"] == "clean_pass"
+                for r in fills
+            ),
+            2,
+        )
+        self.assertAlmostEqual(
+            router["fillCost"] + router["retryCost"], 0.00596299, places=8
+        )
+        for r in router["rows"]:
+            self.assertEqual(r["received"], 143)
+            self.assertEqual(r["paidFills"], sum(a["key"] == r["key"] for a in fills))
 
     def test_public_cases_and_assets(self) -> None:
         for c in self.data["cases"]:

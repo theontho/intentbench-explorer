@@ -5,7 +5,7 @@
   const link = document.getElementById('share-link');
   const status = document.getElementById('share-status');
   const native = document.getElementById('share-native');
-  const ids = ['effort-metric','rescore-base','rescore-source','pair-metric','screen-run','rank-score','pf-score','pf-metric','pf-scope','pf-base','pf-color','pf-marker','pf-labels','pf-axes',
+  const ids = ['grok-policy','effort-metric','rescore-base','rescore-source','pair-metric','screen-run','rank-score','pf-score','pf-metric','pf-scope','pf-base','pf-color','pf-marker','pf-labels','pf-axes',
     'sort-select','hm-scope','hm-metric','hm-unit','case-source','case-model','case-vertical','case-bucket','case-t3','case-sev'];
   const controls = ids.map(id=>document.getElementById(id));
   const defaults = new Map(controls.map(c=>[c.id,c.value]));

@@ -65,16 +65,27 @@ window.initExperiments = (data, modelName) => {
   el("effort").hidden = !effort;
   el("rescore").hidden = !judge;
   if (grok) {
-    const r = grok.all;
-    el("grok-lead").textContent =
-      `On ${r.n} matched prompts, the judge flagged ${r.after} departures in Grok Build and ${r.before} in Copilot (${pp(r)} percentage points).`;
-    render("grok", [
-      ["All departures", r],
-      ["Silent changes", grok.silent],
-      ["Disclosed", grok.disclosed],
-    ]);
-    el("grok-note").textContent =
-      `${r.added} requests had a departure only in Build, ${r.removed} only in Copilot and ${r.after - r.added} in both. Build attempted ${grok.attempts} prompts. ${grok.limits} hit its turn limit and one CLI request failed. ${grok.multiStep} first answers used more than one internal step. Unscored pairs are excluded.`;
+    const policy = el("grok-policy");
+    el("grok-controls").hidden = !grok.combined;
+    const updateGrok = () => {
+      const retry = policy.value === "combined" && grok.combined;
+      const group = retry || grok,
+        r = group.all;
+      el("grok-lead").textContent =
+        `${r.n}/${grok.attempts} comparable answers ${retry ? "with retries" : "at the original limit"}. The judge flagged ${r.after} departures in Build and ${r.before} in Copilot (${pp(r)} percentage points).`;
+      render("grok", [
+        ["All departures", r],
+        ["Silent changes", group.silent],
+        ["Disclosed", group.disclosed],
+      ]);
+      el("grok-note").textContent =
+        `${r.added} requests had a departure only in Build, ${r.removed} only in Copilot and ${r.after - r.added} in both. ${grok.limits} initial requests hit the three-step limit and one CLI request failed.`;
+      el("grok-recovery").textContent = grok.combined
+        ? `The combined view keeps the original ${grok.all.n} answers and adds ${grok.combined.recovered} from ${grok.combined.tried} retries, counting each prompt once. ${grok.combined.blocked ? "Both providers blocked the same remaining request. " : ""}The leaderboard keeps the original step limit.`
+        : "";
+    };
+    policy.onchange = updateGrok;
+    updateGrok();
   }
   if (effort) {
     const table = el("aa-effort-table");

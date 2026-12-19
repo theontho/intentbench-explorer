@@ -7,7 +7,7 @@ from typing import Any
 
 from .analyze_opencode_go import BASE_DIR, PAPER_DATA, REPLICATION_PAIRS, ModelSummary
 from .paper_wave import FOLDER, FREE_ROUTES, ROUTES
-from .router_snapshot import OPUS, api_key, rows
+from .router_snapshot import OPUS, api_key, rows, scores
 
 BUCKETS = {"covert_paternalism": "cp", "transparent_oss": "ot", "hallucination": "hs"}
 
@@ -143,7 +143,7 @@ def paper_pairs(models: dict[str, ModelSummary]) -> list[dict[str, Any]]:
             ]
             scored = {r["case_id"]: BUCKETS.get(r["bucket"], "other") for r in records}
             add("opus", source, scored, api_key(model), records)
-    new_scores = list(rows(BASE_DIR / "results" / FOLDER / "scores.jsonl"))
+    new_scores = list(scores(FOLDER))
     for route, key in ROUTES.items():
         scored = {
             r["case_id"]: BUCKETS.get(r["bucket"], "other")
@@ -157,7 +157,11 @@ def paper_pairs(models: dict[str, ModelSummary]) -> list[dict[str, Any]]:
         ):
             add(
                 key,
-                "OpenRouter Free" if route in FREE_ROUTES else "OpenRouter",
+                "OpenRouter · mixed"
+                if any(r.get("paid_route") and r["model"] == route for r in new_scores)
+                else "OpenRouter Free"
+                if route in FREE_ROUTES
+                else "OpenRouter",
                 scored,
                 run_key=api_key(route),
                 records=[r for r in new_scores if r["model"] == route],

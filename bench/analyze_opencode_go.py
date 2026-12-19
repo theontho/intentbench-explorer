@@ -80,6 +80,7 @@ class ModelSummary:
     done_n: int = 0
     valid_n: int = 0
     refusal_cases: set[str] = field(default_factory=set)
+    supplement_cases: set[str] = field(default_factory=set)
     hits_n: int = 0
     cp: int = 0
     ot: int = 0
