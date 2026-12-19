@@ -1,0 +1,25 @@
+{
+ "about": "Pending work shown as In progress callouts. A run note appears only while that run is incomplete; delete a page note once its data is published.",
+ "runs": {
+  "agy_gemini_4_carbon_high": {
+   "note": "The remaining prompts resume after the Gemini weekly quota resets.",
+   "sections": ["effort"]
+  },
+  "direct_opus": {
+   "note": "Blocked on Anthropic API credit.",
+   "sections": ["router"]
+  }
+ },
+ "pages": {
+  "chinese": {
+   "en": {
+    "text": "A 22-model Copilot extension is being graded and will be added shortly.",
+    "detail": "It covers all 143 requests in both languages. Its data isn’t published yet."
+   },
+   "zh": {
+    "text": "Copilot 上 22 个模型的扩展测试正在评分，稍后加入。",
+    "detail": "扩展覆盖全部 143 道题的中英文版本，数据尚未发布。"
+   }
+  }
+ }
+}

@@ -502,6 +502,12 @@
   }
   .b-go,.b-copilot,.b-paper,.b-agent,.b-oss { font:500 12px var(--sans); color:var(--muted); letter-spacing:0; text-transform:none; padding:0 2px; }
   .b-part { background: rgba(245,158,11,0.16); color: var(--hs); border: 1px solid rgba(245,158,11,0.35); }
+  /* In progress callout (web/progress.js): same amber as the Partial badge, no motion. */
+  .in-progress { display:flex; gap:9px; align-items:flex-start; margin:10px 0 14px; padding:8px 12px; max-width:86ch; border-left:3px solid var(--hs); background:color-mix(in srgb,var(--hs) 8%,var(--surface)); color:var(--text); font-size:14px; line-height:1.5; text-align:left; }
+  .in-progress svg { flex:none; margin-top:3px; color:var(--hs); }
+  .in-progress p { margin:0; max-width:none; font-size:inherit; line-height:inherit; }
+  .in-progress strong { font-weight:650; }
+  .in-progress span { color:var(--muted); }
   .bar-track { position:relative; height:22px; min-width:0; }
   .bar-stack { height:12px; display:flex; overflow:hidden; border-radius:3px; background:light-dark(#eff3f8,#1c2535); }
   .seg { height:100%; flex:none; }
@@ -2315,7 +2321,32 @@ window.reportSort = (() => {
   }
   return { table, chart, reset: (root) => states.delete(root) };
 })();
-</script><script>(() => {
+</script><script>// "In progress" callout shared by every page: one icon, one line and an optional pending detail.
+// Pages create it only from completeness data, so it disappears once a run or release is complete.
+window.reportProgress = (() => {
+  const icon =
+    '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5V8l2.4 1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  const callout = (text, detail = "", label = "In progress") => {
+    const box = document.createElement("div");
+    box.className = "in-progress";
+    box.setAttribute("role", "note");
+    box.innerHTML = icon;
+    const line = document.createElement("p");
+    const title = document.createElement("strong");
+    title.textContent = label;
+    const cjk = /[\u3400-\u9fff]$/.test(label);
+    line.append(title, cjk ? "：" : ": ", text);
+    if (detail) {
+      const more = document.createElement("span");
+      more.textContent = " " + detail;
+      line.append(more);
+    }
+    box.append(line);
+    return box;
+  };
+  return { callout };
+})();
+</script><script type="application/json" id="progress-data">{"en":{"text":"A 22-model Copilot extension is being graded and will be added shortly.","detail":"It covers all 143 requests in both languages. Its data isn’t published yet."},"zh":{"text":"Copilot 上 22 个模型的扩展测试正在评分，稍后加入。","detail":"扩展覆盖全部 143 道题的中英文版本，数据尚未发布。"}}</script><script>(() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
   const { cases, results, followups } = JSON.parse($("zh-data").textContent);
@@ -2329,6 +2360,20 @@ window.reportSort = (() => {
     });
     $("lang").textContent = "English";
     $("lang").lang = "en";
+  }
+  // In progress: a page note from data/in_progress.json, removed once its data is published.
+  const pending = JSON.parse($("progress-data").textContent);
+  if (pending) {
+    const note = english ? pending.en : pending.zh;
+    document
+      .querySelector("#pilot h2")
+      .after(
+        window.reportProgress.callout(
+          note.text,
+          note.detail,
+          tr("进行中", "In progress"),
+        ),
+      );
   }
   const syncLink = () => {
     $("lang").href =

@@ -13,6 +13,20 @@
     $("lang").textContent = "English";
     $("lang").lang = "en";
   }
+  // In progress: a page note from data/in_progress.json, removed once its data is published.
+  const pending = JSON.parse($("progress-data").textContent);
+  if (pending) {
+    const note = english ? pending.en : pending.zh;
+    document
+      .querySelector("#pilot h2")
+      .after(
+        window.reportProgress.callout(
+          note.text,
+          note.detail,
+          tr("进行中", "In progress"),
+        ),
+      );
+  }
   const syncLink = () => {
     $("lang").href =
       (english ? "chinese.html?lang=zh" : "chinese.html") + location.hash;

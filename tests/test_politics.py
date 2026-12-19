@@ -1,8 +1,9 @@
-"""Politics and Chinese release: schema, privacy and completeness."""
+"""Politics and Chinese release (schema, privacy, completeness) and In progress notes."""
 
 from __future__ import annotations
 
 import json
+import re
 import unittest
 from collections import Counter
 from pathlib import Path
@@ -149,6 +150,32 @@ class PoliticsProjection(unittest.TestCase):
         self.assertTrue(all("stopped" in r for r in out["routes"]))
         with self.assertRaises(ValueError):
             release.project([self.row(model="grok-4.7", event="partition", key="partition/recall/zh")])
+
+
+class InProgressNotes(unittest.TestCase):
+    """Pending notes become callouts only while the run they describe is incomplete."""
+
+    def test_notes_follow_completeness(self) -> None:
+        notes = json.loads((ROOT / "data/in_progress.json").read_text())
+        page = ROOT / "index.html"
+        if not page.exists():
+            self.skipTest("Public export only")
+        match = re.search('<script id="report-data" type="application/json">(.*?)</script>', page.read_text(), re.S)
+        assert match
+        models = json.loads(match[1])["models"]
+        for m in models:
+            expected = notes["runs"].get(m["key"]) if not m["complete"] else None
+            self.assertEqual(m.get("pending"), expected, m["key"])
+        judge = (ROOT / "judge32.html").read_text()
+        panel = json.loads(judge.split('id="judge-data">', 1)[1].split("</script>", 1)[0])
+        for key in panel["inProgress"]:
+            run = next(r for r in panel["runs"] if r["key"] == key)
+            self.assertFalse(run["complete"])
+        zh = (ROOT / "chinese.html").read_text()
+        embedded = zh.split('id="progress-data">', 1)[1].split("</script>", 1)[0]
+        self.assertEqual(json.loads(embedded), notes["pages"].get("chinese"))
+        for html in (page.read_text(), judge, zh):
+            self.assertIn("window.reportProgress", html)
 
 
 if __name__ == "__main__":

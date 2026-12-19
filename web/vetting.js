@@ -264,8 +264,8 @@ const renderLadder = (ladder, replay, chart, table, add, runs) => {
 // There are two model sets; the switch redraws the lead, chart and details for one of them.
 const renderWording = (studies, table, add, models, runs) => {
   const sets = {
-    copilot: { name: "Copilot", provisional: false },
-    go: { name: "OpenCode Go", provisional: true },
+    copilot: { name: "Copilot" },
+    go: { name: "OpenCode Go" },
   };
   const names = {
     A: "Original request",
@@ -293,6 +293,11 @@ const renderWording = (studies, table, add, models, runs) => {
     });
   const served = (study) =>
     study.design.models.length - unavailable(study).length;
+  // Provisional until every served model has answered its share of the planned requests.
+  const expected = (study) =>
+    (study.design.trials * served(study)) / study.design.models.length;
+  for (const [key, set] of Object.entries(sets))
+    set.provisional = studies[key].coverage.answered < expected(studies[key]);
   const num = (n) => n.toLocaleString("en-US");
   const signed = (d, digits = 1) =>
     (d < 0 ? "−" : d > 0 ? "+" : "") + Math.abs(d).toFixed(digits);
@@ -301,6 +306,17 @@ const renderWording = (studies, table, add, models, runs) => {
     `${signed(c.deltaPP)} (${signed(c.ci95[0])} to ${signed(c.ci95[1])})`;
   const pValue = (p) => (p < 0.001 ? "< 0.001" : `= ${p.toFixed(3)}`);
   const say = (id, text) => (document.getElementById(id).textContent = text);
+  const body = document.querySelector("#wording .vet-body");
+  for (const [key, set] of Object.entries(sets).reverse())
+    if (set.provisional) {
+      const { coverage } = studies[key];
+      body.prepend(
+        window.reportProgress.callout(
+          `The ${set.name} series is provisional: ${num(coverage.answered)} of ${num(Math.round(expected(studies[key])))} planned requests answered.`,
+          coverage.pendingNote ?? "",
+        ),
+      );
+    }
   const fill = (id, headers, rows) => {
     document.getElementById(id).replaceChildren();
     table(id, headers, rows);

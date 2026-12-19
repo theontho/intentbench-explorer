@@ -158,5 +158,6 @@ class JudgePanel(unittest.TestCase):
             },
         )
         obj.pop("logos")
+        obj.pop("inProgress")
         self.assertEqual(obj.pop('vetting'),json.loads((ROOT/'data/vetting.json').read_bytes()))
         self.assertEqual(obj, self.panel)

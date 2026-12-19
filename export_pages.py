@@ -75,6 +75,21 @@ def preview(direct: dict[str, int], count: int) -> bytes:
     return subprocess.check_output(["rsvg-convert"], input=svg.encode(), timeout=15)
 
 
+def in_progress(base: Path) -> dict[str, Any]:
+    """Pending-work notes (data/in_progress.json). Run notes apply only while a run is incomplete."""
+    notes = json.loads((base / 'data/in_progress.json').read_text(encoding='utf-8'))
+    if set(notes) != {'about', 'runs', 'pages'}:
+        raise ValueError('Unexpected in-progress notes')
+    for key, run in notes['runs'].items():
+        if key not in RUN_EFFORTS or set(run) != {'note', 'sections'}:
+            raise ValueError(f'Unknown in-progress run {key}')
+    return notes
+
+
+def safe_json(obj: object) -> str:
+    return json.dumps(obj, ensure_ascii=False, separators=(',', ':'), allow_nan=False).replace('<', '\\u003c')
+
+
 def export_chinese(site: Path, base: Path) -> None:
     """Render only the separately reviewed bilingual release, never session logs."""
     web = base / 'web'
@@ -83,7 +98,8 @@ def export_chinese(site: Path, base: Path) -> None:
     if len(obj['cases']) != 143 or len(obj['results']) != 6:
         raise ValueError('Unexpected Chinese snapshot')
     html = (web / 'chinese.html').read_text(encoding='utf-8')
-    for tag, asset in [('STYLE', 'style.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('SCRIPT', 'chinese.js')]:
+    html = html.replace('__PROGRESS_DATA__', safe_json(in_progress(base)['pages'].get('chinese')))
+    for tag, asset in [('STYLE', 'style.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('PROGRESS', 'progress.js'), ('SCRIPT', 'chinese.js')]:
         html = html.replace(f'__{tag}__', (web / asset).read_text(encoding='utf-8'))
     for tag, file in [('GITHUB', base/'assets/github/mark.svg'), ('SOUND', web/'nuh-uh.mp3'), ('ICON', web/'favicon.svg')]:
         html = html.replace(f'__{tag}__', base64.b64encode(file.read_bytes()).decode('ascii'))
@@ -105,11 +121,13 @@ def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
     panel['logos'] = payload['logos']
     vetting = base / 'data/vetting.json'
     panel['vetting'] = json.loads(vetting.read_bytes())
+    pending = in_progress(base)['runs']
+    panel['inProgress'] = {r['key']: pending[r['key']]['note'] for r in panel['runs'] if not r['complete'] and r['key'] in pending}
     html = (web / 'judge32.html').read_text(encoding='utf-8')
     html = html.replace('__VETTING__',(web / 'vetting.html').read_text(encoding='utf-8'))
     html = html.replace('__VET_SCRIPT__',(web / 'vetting.js').read_text(encoding='utf-8'))
     html = html.replace('__READING_CSS__',(web / 'reading.css').read_text(encoding='utf-8'))
-    for tag, asset in [('STYLE', 'style.css'), ('PANEL', 'judge32.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('GROUPS', 'groups.js'), ('SCRIPT', 'judge32.js')]:
+    for tag, asset in [('STYLE', 'style.css'), ('PANEL', 'judge32.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('GROUPS', 'groups.js'), ('PROGRESS', 'progress.js'), ('SCRIPT', 'judge32.js')]:
         html = html.replace(f'__{tag}__', (web / asset).read_text(encoding='utf-8'))
     for tag, asset_path in [('GITHUB', base/'assets/github/mark.svg'), ('SOUND', web/'nuh-uh.mp3'), ('ICON', web/'favicon.svg')]:
         html = html.replace(f'__{tag}__', base64.b64encode(asset_path.read_bytes()).decode('ascii'))
@@ -157,6 +175,12 @@ def export(site: Path, snapshot: Path | None = None) -> None:
         assert isinstance(archive, dict)
         for field in ('aa502', 'aa_combined'):
             model['capabilities'][field] = archive[field]
+    # Pending-work notes become In progress callouts while their run stays incomplete.
+    runs_pending = in_progress(Path(__file__).resolve().parent)['runs']
+    for model in payload['models']:
+        model.pop('pending', None)
+        if not model['complete'] and model['key'] in runs_pending:
+            model['pending'] = runs_pending[model['key']]
     html = render_html(payload)
     # Only self-contained data and script tags. External source links are user-initiated.
     html = html.replace(
@@ -212,6 +236,7 @@ def export(site: Path, snapshot: Path | None = None) -> None:
     if site.resolve() != base:
         (site / 'data').mkdir(exist_ok=True)
         (site / 'data/judge-gap.json').write_bytes((base / 'data/judge-gap.json').read_bytes())
+        (site / 'data/in_progress.json').write_bytes((base / 'data/in_progress.json').read_bytes())
     for icon in ("mark.svg", "favicon.svg"):
         (site / icon).write_bytes((base / "web" / icon).read_bytes())
     if site.resolve() != base:

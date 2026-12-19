@@ -502,6 +502,7 @@ def render_html(payload: dict[str, Any]) -> str:
         "__TOOLTIP_JS__": "tooltips.js",
         "__PARETO_JS__": "pareto.js",
         "__PAIRS_JS__": "pairs.js",
+        "__PROGRESS_JS__": "progress.js",
         "__EXPERIMENTS__": "experiments.js",
         "__SCRIPT__": "app.js",
         "__URL_STATE_JS__": "url-state.js",

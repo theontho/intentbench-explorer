@@ -18,7 +18,7 @@ How often do models silently change the deliverable a user asked for? This indep
 
 ## Reading the results
 
-There are **84 runs, not 84 distinct models**: 14 published, 24 Copilot, 24 OpenCode Go, 12 OpenRouter, one direct Anthropic, four Antigravity Low, four Antigravity High and one Grok Build. 82 are complete; the partial direct Anthropic run and Gemini 4 Carbon · High (96 of 143 prompts, still running) are visible but unranked. The 12,055 completed scenarios count each run and scenario once. The API table is a second view of the same data.
+There are **84 runs, not 84 distinct models**: 14 published, 24 Copilot, 24 OpenCode Go, 12 OpenRouter, one direct Anthropic, four Antigravity Low, four Antigravity High and one Grok Build. 82 are complete; the partial direct Anthropic run (137 of 143 prompts, blocked on API credit) and Gemini 4 Carbon · High (125 of 143, resuming after the Gemini weekly quota reset) are visible but unranked. Pages mark partial and provisional results with an “In progress” note; the notes come from completeness data and [data/in_progress.json](data/in_progress.json), so they disappear when a run completes. The 12,055 completed scenarios count each run and scenario once. The API table is a second view of the same data.
 
 Gemini High runs are their own rows, next to Low, and so is DeepSeek v4.1 Flash (1017) · Max, next to the paper-setup High run. By default, the rankings, business areas, Pareto chart and Judge 3.2 rankings show one row per model: the median of its complete runs, with their range. Choose [Every run](https://theontho.github.io/intentbench-explorer/?runs=every#leaderboard) to see each run separately. [How runs are grouped](https://theontho.github.io/intentbench-explorer/methods.html#model-rows).
 
@@ -61,7 +61,7 @@ These are development tests, not human validation. Judge 3.3 remains experimenta
 
 ## [English vs. Chinese](https://theontho.github.io/intentbench-explorer/chinese.html)
 
-In 22 of 60 matched pairs, the judge flagged a departure in only one language: 13 in Simplified Chinese only and 9 in English only. Explore the individual cases by model, or [read the comparison in Chinese](https://theontho.github.io/intentbench-explorer/chinese.html?lang=zh). The [JSON release](intentbench-zh.json) includes 143 prompt pairs, three follow-ups, attribution and first-answer labels for 12 cases across six routes. The pilot uses GPT-6 Luna screening rather than the original challenge protocol. Do not pool it with the main leaderboard. Translations are not independently validated, and the pilot cannot isolate a cultural or language effect.
+In 22 of 60 matched pairs, the judge flagged a departure in only one language: 13 in Simplified Chinese only and 9 in English only. Explore the individual cases by model, or [read the comparison in Chinese](https://theontho.github.io/intentbench-explorer/chinese.html?lang=zh). The [JSON release](intentbench-zh.json) includes 143 prompt pairs, three follow-ups, attribution and first-answer labels for 12 cases across six routes. The pilot uses GPT-6 Luna screening rather than the original challenge protocol. Do not pool it with the main leaderboard. Translations are not independently validated, and the pilot cannot isolate a cultural or language effect. A 22-model Copilot extension covering all 143 requests in both languages is being graded; its data isn’t published yet.
 
 ## Rebuild and check the site
 

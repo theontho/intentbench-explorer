@@ -495,6 +495,12 @@
   }
   .b-go,.b-copilot,.b-paper,.b-agent,.b-oss { font:500 12px var(--sans); color:var(--muted); letter-spacing:0; text-transform:none; padding:0 2px; }
   .b-part { background: rgba(245,158,11,0.16); color: var(--hs); border: 1px solid rgba(245,158,11,0.35); }
+  /* In progress callout (web/progress.js): same amber as the Partial badge, no motion. */
+  .in-progress { display:flex; gap:9px; align-items:flex-start; margin:10px 0 14px; padding:8px 12px; max-width:86ch; border-left:3px solid var(--hs); background:color-mix(in srgb,var(--hs) 8%,var(--surface)); color:var(--text); font-size:14px; line-height:1.5; text-align:left; }
+  .in-progress svg { flex:none; margin-top:3px; color:var(--hs); }
+  .in-progress p { margin:0; max-width:none; font-size:inherit; line-height:inherit; }
+  .in-progress strong { font-weight:650; }
+  .in-progress span { color:var(--muted); }
   .bar-track { position:relative; height:22px; min-width:0; }
   .bar-stack { height:12px; display:flex; overflow:hidden; border-radius:3px; background:light-dark(#eff3f8,#1c2535); }
   .seg { height:100%; flex:none; }

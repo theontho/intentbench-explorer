@@ -1,15 +1,24 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const { rows, runs, cases, logos, instructions, vetting } = JSON.parse(
-    $("judge-data").textContent,
-  );
+  const { rows, runs, cases, logos, instructions, vetting, inProgress } =
+    JSON.parse($("judge-data").textContent);
   const sources = {
     copilot: "Copilot",
     "opencode-go": "OpenCode Go",
     router: "OpenRouter",
     direct: "Direct Anthropic",
   };
+  // In progress: partial runs with a pending note (data/in_progress.json), shown above the rankings.
+  for (const m of runs.filter((r) => inProgress?.[r.key]).reverse())
+    document
+      .querySelector("#rankings h2")
+      .after(
+        window.reportProgress.callout(
+          `${m.name} · ${sources[m.source]} is partial (${m.done} prompts so far) and stays unranked until complete.`,
+          inProgress[m.key],
+        ),
+      );
   const fmt = (n) => n.toLocaleString("en-US");
   const pct = (a, b) => (b ? ((100 * a) / b).toFixed(1) + "%" : "—");
   const count = (rs, p) => rs.reduce((s, r) => s + Number(Boolean(p(r))), 0);

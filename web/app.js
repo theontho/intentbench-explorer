@@ -303,7 +303,7 @@ function renderLeaderboard() {
             <span class="bar-rank">${rank}</span>
             ${labLogo(m.family,true)}
             <span class="run-name"><strong>${name}</strong> ${sourceBadge(m.source)}
-              ${!m.complete?'<span class="score-hs">Partial</span>':''}
+              ${!m.complete?`<span class="score-hs"${m.pending?` title="In progress: ${m.done} of ${m.planned} prompts. ${esc(m.pending.note)}"`:''}>Partial</span>`:''}
               ${ref?`<span>${unavailable?'DD unavailable':'Silent only'}</span>`:''}
               ${byIndex()?`<span>${scoreLabels[sortBy]} ${Number.isFinite(score)?score.toFixed(isAA(sortBy)?0:sortBy==='benchleader'?1:2):'—'}${aaArchiveMark(m,sortBy)}</span>`:''}
             </span>
@@ -749,7 +749,7 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
         const cells=DATA.verticalOrder.map(v=>groupCell(x,v,r=>score(r,[r.verticals[v]||{}]))).join('');
         return `<tr><td class="l">${developerMark(x)} <strong>${esc(x.name)}</strong> <span class="hm-runs">${x.runs.length} runs</span></td>${groupCell(x,'Overall',r=>score(r,Object.values(r.verticals)))}${cells}</tr>`;
       }
-      const partial=m.complete?'':` <span class="badge b-part">${m.done}/${m.planned ?? 143}</span>`;
+      const partial=m.complete?'':` <span class="badge b-part"${m.pending?` title="In progress. ${esc(m.pending.note)}"`:''}>${m.done}/${m.planned ?? 143}</span>`;
       const cells=DATA.verticalOrder.map(v=>cell(m,v,score(m,[m.verticals[v]||{}]))).join('');
       const source = ['all','live'].includes(el('scope').value) ? sourceBadge(m.source) : '';
       return `<tr><td class="l">${developerMark(m)} <strong title="${esc(m.id)}">${esc(modelName(m.id))}</strong> ${source}${partial}</td>${cell(m,'Overall',total)}${cells}</tr>`;
@@ -942,6 +942,21 @@ const qItems = [
 ];
 document.getElementById("queue-list").innerHTML = qItems.join("");
 window.initExperiments(DATA, modelName);
+// In progress callouts: incomplete runs that have a pending note (data/in_progress.json).
+// The leaderboard lists them all; each note also names the sections it affects.
+const inProgress=DATA.models.filter(m=>!m.complete&&m.pending);
+const progressLine=m=>`${modelName(m.id)} · ${sourceNames[m.source]} has ${m.done} of ${m.planned} prompts and stays unranked until complete.`;
+if(inProgress.length) {
+  const board=document.querySelector('#leaderboard h2');
+  board.after(window.reportProgress.callout(
+    inProgress.length===1 ? progressLine(inProgress[0]) : `${inProgress.length} runs are partial and unranked: ${inProgress.map(m=>`${modelName(m.id)} · ${sourceNames[m.source]} (${m.done}/${m.planned})`).join(', ')}.`,
+    inProgress.map(m=>inProgress.length===1?m.pending.note:`${modelName(m.id)}: ${m.pending.note.replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())}`).join(' ')));
+  for(const m of inProgress) for(const id of m.pending.sections) {
+    const heading=document.querySelector(`#${id} h2`);
+    const anchor=heading.nextElementSibling?.matches('small[id]') ? heading.nextElementSibling : heading;
+    anchor.after(window.reportProgress.callout(progressLine(m), m.pending.note));
+  }
+}
 // Two reading paths. Preserve existing section IDs so shared links still open the right evidence.
 const paths = [
   {name:'Model explorer', sections:[
