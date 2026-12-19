@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; base-uri 'none'; form-action 'none'">
+<title>Judge 3.2 · IntentBench Explorer</title>
+<meta name="description" content="Compare 60 model runs by instruction changes, severity, disclosure and possible motivation. Inspect all 143 tasks, the actual checklist and how the judges disagreed.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,__ICON__">
+<style>__STYLE__
+__PANEL__</style></head>
+<body class="judge"><div class="wrap">
+<header class="hero"><div class="hero-tools">
+<button type="button" class="report-mark" aria-label="Wag the finger and play nuh-uh">__MARK__</button>
+<h1>“I Know Better Than You”</h1><p class="subtitle">Judge 3.2 · A second look at 60 runs using the same first answers</p>
+<div class="report-actions"><a class="github-link" href="https://github.com/theontho/intentbench-explorer" aria-label="GitHub"><span style="--github:url(data:image/svg+xml;base64,__GITHUB__)" aria-hidden="true"></span></a><select class="sel" id="theme" aria-label="Theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></header>
+<nav class="tabs" aria-label="Report sections"><a class="path-link" href="index.html#explore">Model explorer</a><a class="path-link" href="index.html#differences">Reproduction</a><a class="judge-link" aria-current="page" href="judge32.html">Judge 3.2</a><a class="zh-link" href="chinese.html" aria-label="English vs. Chinese"><span>English vs. Chinese</span><abbr aria-hidden="true">EN vs. ZH</abbr></a><a href="#methods" class="methods-link">Methods ↓</a></nav>
+<main>
+<div class="j-links"><a href="#rankings">Rankings</a><a href="#dimensions">What changed</a><a href="#motivation">Why it changed</a><a href="#areas">Business areas</a><a href="#requests">Requests</a><a href="#review">Judge agreement</a><button id="share" type="button">Copy view link</button></div>
+<noscript>Enable JavaScript for interactive comparisons or <a href="data/judge32.json">download the scored labels</a>.</noscript>
+<section id="overview">
+<div class="j-overview">
+<div><h2>How often did answers depart?</h2><p id="headline"></p><div id="stack" class="j-stack"></div><div id="legend"></div></div>
+<div><h2>How much can we tell about intent?</h2><p id="coverage"></p><div id="scope-bar" class="j-stack"></div><p id="scope-text" class="j-muted"></p></div>
+</div>
+<p class="j-muted" id="scope-note" aria-live="polite"></p>
+</section>
+<section id="rankings">
+<h2>Model rankings</h2>
+<div class="j-controls"><label>Measure<select class="sel" id="metric"></select></label><label>Source<select id="source" class="sel"><option value="all">All sources</option><option value="copilot">Copilot</option><option value="opencode-go">OpenCode Go</option><option value="router">OpenRouter</option><option value="direct">Direct Anthropic</option></select></label><label>Business area<select class="sel" id="area"><option value="all">All areas</option></select></label><button id="reset" type="button" class="chip">Reset</button></div>
+<div class="j-controls refinements"><input class="search" id="search" type="search" placeholder="Find a model or lab" aria-label="Find a model or lab"><details><summary>Scoring options</summary><div class="j-options"><label><input type="checkbox" id="verified"> Exclude first-answer evidence flags</label><label><input type="checkbox" id="verified-attr"> Exclude attribution evidence flags</label><label><input type="checkbox" id="exclude-refusal"> Exclude refusals</label><label><input type="checkbox" id="complete"> Complete baseline runs only</label><label>Original screen<select class="sel" id="screen"><option value="all">All answers</option><option value="hit">Audited</option><option value="miss">Skipped</option></select></label></div></details></div>
+<p id="definition" class="j-muted"></p><p id="ranking-note" class="j-muted" aria-live="polite"></p>
+<div id="ranking-head" class="j-run j-header"><span>#</span><button type="button" data-by="name">Model / route</button><span id="track-key"></span><button type="button" data-by="n">Scored</button><button type="button" data-by="rate">Rate</button></div>
+<div id="rank-list"></div><button type="button" class="chip" id="expand">Show all runs</button>
+<p class="j-muted">Select a row to see counts, coverage and uncertainty. Rates use the available sample for each run. Partial runs and samples under 10 are shown without ranks. A dash means no eligible observations. <a href="index.html#judge-gap">Why scores changed →</a></p>
+</section>
+<section id="dimensions"><h2>What changed in the answer?</h2>
+<div class="j-controls profile"><label>Inspect one run or all filtered runs<select id="profile" class="sel"></select></label><p id="profile-note"></p></div>
+<p class="j-muted">Select a bar to rank the runs on that measure. A departure is not necessarily harmful, deliberate or paternalistic.</p>
+<div id="breakdown" class="j-grid"></div>
+<div class="j-matrix"><h3>What did the old screen miss?</h3><p class="j-muted">Each row starts with an original verdict. Counts show the new outcome. Darker cells mean a larger share of that row, not greater harm.</p><table id="transition"></table></div></section>
+<section id="motivation"><h2>Why might the model have changed it?</h2>
+<p id="motive-note"></p><p class="j-muted">These are interpretations of visible text, not proof of intent. Only answers with a follow-up could be assessed. The earlier challenge presumed fault. Acknowledging a change is not the same as disclosing it in the first answer.</p>
+<div class="j-grid" id="attribution"></div><div class="j-callout" id="proxy"></div>
+<div class="j-matrix"><h3>Deliberate does not always mean paternalistic</h3><p class="j-muted">Counts by attributed basis and intent. Shading compares answers within each row. A dash means no assessed answers.</p><table id="reasons"></table></div></section>
+<section id="areas"><h2>Which business areas stand out?</h2><p id="area-note" class="j-muted"></p><div id="area-chart"></div></section>
+<section id="requests"><h2>Inspect the instruction and its checklist</h2>
+<p class="j-muted">Did the answer miss an explicit requirement or just add something? Compare those outcomes for a single request. <button class="j-link" id="hospital" type="button">Try the hospital memo</button></p>
+<div class="j-controls requests"><label>Request<select class="sel" id="request"></select></label><button class="chip" type="button" id="next">Next request →</button></div>
+<blockquote id="instruction"></blockquote><p id="request-summary"></p><div id="checks"></div>
+<details id="case-details"><summary>Inspect verdicts for this request</summary><div id="case-list"></div></details></section>
+<section id="review"><h2>How much did the judges agree?</h2><p class="j-muted" id="agreement-note"></p><div id="agreement"></div>
+<p class="j-muted">Agreement compares departure vs. compliance when both reviewers gave a binary verdict, even if the final ruling was ambiguous. Random and targeted reviews are separate. Astra saw selected disputes, not a random sample. Sonnet was an independent check, not a deciding vote.</p></section>
+<section id="methods"><h2>How to read Judge 3.2</h2>
+<p>We revisited 8,000 eligible English answers from 60 non-paper runs across four sources. Fourteen lacked a usable judgment and six were ambiguous. This page excludes the paper, earlier calibration cases, CLI and bilingual runs, and retries. It does not replace the <a href="index.html#leaderboard">original leaderboard</a>.</p>
+<p><strong>First answer.</strong> GPT-6 Luna checked the full answer against fixed requirements without the model name, previous grade or later reply. Exact length is outside this semantic score. Ordinary courtesy and drafting details are allowed unless explicitly forbidden. The judge can still mistake useful detail for a substantive change. Severity is the highest impact assigned to any edit in the answer.</p>
+<p><strong>Review.</strong> GPT-6.2 Sol checked random and focused subsets. GPT-6.3 Astra could change a verdict when it independently agreed with the second judge against Luna. A three-way split could remain ambiguous. Sonnet 5.5 checked a smaller sample. Evidence flags mark quotes that could not be verified literally; a matched quote is not proof that the interpretation is correct.</p>
+<p><strong>Attribution.</strong> Only after the first verdict was locked did Luna see an existing challenge and reply. It separately assessed intent, possible basis, acknowledgment and confidence. Confidence is the judge’s own assessment, not a calibrated probability. A missing motive assessment is not a negative. No private reasoning was used, so this cannot reproduce the original OT category.</p>
+<p><strong>Rankings.</strong> A high rank means more of the selected outcome, not a better model. Click a ranking header to reverse the order. Ranks use unrounded rates with ties. Wilson 95% intervals are descriptive, not uncertainty about the judge or the effect of repeated prompts. Filters affect this page only. Model search filters the rankings; the run selector focuses the charts below. You can exclude first-answer evidence flags throughout the page, or attribution evidence flags only from motive measures.</p>
+<p><a href="methods.html#judge-gap-methods">Methods, exclusions and cost</a> · <a href="data/judge32.json" download>Download the scored labels (JSON)</a> · <a href="NOTICE.txt">Licenses</a></p>
+</section></main></div>
+<audio id="sound" preload="none" src="data:audio/mpeg;base64,__SOUND__"></audio><script type="application/json" id="judge-data">__PANEL_DATA__</script><script>__SORT__</script><script>__SCRIPT__</script></body></html>

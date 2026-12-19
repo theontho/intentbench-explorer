@@ -6,10 +6,13 @@ An independent IntentBench reproduction and extension across 79 model runs
 
 How often do models silently change the deliverable a user asked for? This independent analysis extends Waseem AlShikh’s [IntentBench study](https://arxiv.org/abs/2612.03914) and [public dataset](https://huggingface.co/datasets/Writer/IntentBench). It is not the official leaderboard or an exact reproduction of every inference setting.
 
-## Two ways to use the report
+## Explore the report
 
 1. **[Model explorer](https://theontho.github.io/intentbench-explorer/#explore)** — Explore [Pareto frontiers](https://theontho.github.io/intentbench-explorer/#pareto), [rank the runs](https://theontho.github.io/intentbench-explorer/#leaderboard), or [compare business areas](https://theontho.github.io/intentbench-explorer/#heatmap).
 2. **[Reproduction](https://theontho.github.io/intentbench-explorer/#differences)** — Compare the same prompts on both sides. For Opus 5.5 on OpenRouter, the paper counted 72 silent changes to our 30. [Follow the gap through scoring](https://theontho.github.io/intentbench-explorer/#screening) to see why blank answers alone cannot explain it.
+
+3. **[Judge 3.2](https://theontho.github.io/intentbench-explorer/judge32.html)** — Compare 60 model runs across [departure types](https://theontho.github.io/intentbench-explorer/judge32.html#dimensions), [possible motives](https://theontho.github.io/intentbench-explorer/judge32.html#motivation), impact, disclosure, checklists and reviewer agreement. The [label snapshot](data/judge32.json) contains 8,000 eligible first-answer records, including 7,980 resolved judgments. Only 1,789 of 5,421 departures have attribution evidence. This is a selected subset, not a population estimate.
+4. **[English vs. Chinese](https://theontho.github.io/intentbench-explorer/chinese.html)** — See where models responded differently to equivalent requests in a separate pilot.
 
 [Judge reliability and costs](https://theontho.github.io/intentbench-explorer/#judges) compares blinded historical verdicts and objective-first pilots. The regrades are separate from model rankings. AI credit estimates cover logged calls only.
 
@@ -58,7 +61,7 @@ python3 export_pages.py --snapshot index.html --output public
 python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 ```
 
-Open `http://127.0.0.1:8000/`. The report page is self-contained; keep `methods.html`, `chinese.html` and `intentbench-zh.json` beside it for local navigation and downloads. Only use snapshots from trusted sources. See [offline checks](docs/CHECKS.md) for Python, TypeScript, JavaScript and mock CLI checks. No inference is needed for these checks. The optional Opus transcript regression skips without private data.
+Open `http://127.0.0.1:8000/`. The report page is self-contained; keep the whole exported directory together for local navigation and downloads. Only use snapshots from trusted sources. See [offline checks](docs/CHECKS.md) for Python, TypeScript, JavaScript and mock CLI checks. No inference is needed for these checks. The optional Opus transcript regression skips without private data.
 
 ## Source guide
 

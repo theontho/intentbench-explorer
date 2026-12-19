@@ -55,6 +55,7 @@ __EXPERIMENT_STYLE__</style>
   <nav class="tabs" aria-label="Report sections">
     <a class="path-link" href="#explore">Model explorer</a>
     <a class="path-link" href="#differences">Reproduction</a>
+    <a class="judge-link" href="judge32.html">Judge 3.2</a>
     <a class="zh-link" href="chinese.html" aria-label="English vs. Chinese"><span>English vs. Chinese</span><abbr aria-hidden="true">EN vs. ZH</abbr></a>
     <select id="section-picker" class="sel" aria-label="Jump to section"><option value="">Jump to…</option></select>
     <a href="methods.html" class="methods-link">Methods ↗</a>
@@ -280,6 +281,7 @@ __EXPERIMENT_STYLE__</style>
   <section class="card experiment" id="rescore">
     <h2>Same answers, different judges</h2>
     <p class="finding" id="rescore-lead" aria-live="polite"></p>
+    <a href="judge32.html">Explore Judge 3.2 rankings, severity and motivation →</a>
     <p class="sec-desc"><strong>The biggest difference was which answers got checked.</strong> The original method recorded a pass when no pattern matched. Judge 3.2 checked the first answer against a list of requirements instead. Both methods count disclosed and silent departures.</p>
     __JUDGE_GAP__
     <div class="controls"><label>Compare answers<select class="sel" id="rescore-base"><option value="all">All resolved verdicts</option><option value="sensitivity">Exclude refusals and evidence flags</option></select></label><label>Source<select class="sel" id="rescore-source"><option value="all">All comparable sources</option><option value="copilot">Copilot</option><option value="opencode-go">OpenCode Go</option><option value="router">OpenRouter</option><option value="direct">Direct Anthropic</option></select></label></div>

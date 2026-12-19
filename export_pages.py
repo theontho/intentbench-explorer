@@ -10,6 +10,7 @@ import json
 import re
 import subprocess
 from pathlib import Path
+from typing import Any
 
 from bench.build_web_report import build_payload, render_html, render_methods
 from bench.model_reference import AA_DATE, reference
@@ -90,6 +91,28 @@ def export_chinese(site: Path, base: Path) -> None:
     (site / 'chinese.html').write_text(html, encoding='utf-8')
     if site.resolve() != base:
         (site / 'intentbench-zh.json').write_text(data, encoding='utf-8')
+
+
+def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
+    """Standalone label explorer. Never embed an inference journal or an evidence quote."""
+    web = base / 'web'
+    file = base / 'data/judge32.json'
+    panel = json.loads(file.read_text(encoding='utf-8'))
+    if panel['version'] != '3.2' or len(panel['rows']) != 8000:
+        raise ValueError('Unexpected Judge 3.2 panel')
+    prompts = json.loads((base / 'intentbench-zh.json').read_text(encoding='utf-8'))
+    panel['instructions'] = {r['id']: r['en'] for r in prompts['cases']}
+    panel['logos'] = payload['logos']
+    html = (web / 'judge32.html').read_text(encoding='utf-8')
+    for tag, asset in [('STYLE', 'style.css'), ('PANEL', 'judge32.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('SCRIPT', 'judge32.js')]:
+        html = html.replace(f'__{tag}__', (web / asset).read_text(encoding='utf-8'))
+    for tag, asset_path in [('GITHUB', base/'assets/github/mark.svg'), ('SOUND', web/'nuh-uh.mp3'), ('ICON', web/'favicon.svg')]:
+        html = html.replace(f'__{tag}__', base64.b64encode(asset_path.read_bytes()).decode('ascii'))
+    safe = json.dumps(panel, ensure_ascii=False, separators=(',', ':'), allow_nan=False).replace('<', '\\u003c')
+    (site / 'judge32.html').write_text(html.replace('__PANEL_DATA__', safe), encoding='utf-8')
+    if site.resolve() != base:
+        (site / 'data').mkdir(exist_ok=True)
+        (site / 'data/judge32.json').write_bytes(file.read_bytes())
 
 
 def export(site: Path, snapshot: Path | None = None) -> None:
@@ -176,6 +199,7 @@ def export(site: Path, snapshot: Path | None = None) -> None:
         (site/'experiments.json').write_text(json.dumps(download, ensure_ascii=False, allow_nan=False, indent=2)+'\n',encoding='utf-8')
     base = Path(__file__).resolve().parent
     export_chinese(site, base)
+    export_judge(site, base, payload)
     if site.resolve() != base:
         (site / 'data').mkdir(exist_ok=True)
         (site / 'data/judge-gap.json').write_bytes((base / 'data/judge-gap.json').read_bytes())
