@@ -9,6 +9,9 @@ archives/
 public/
 IntentBench/data/
 *.jsonl
+# Frozen politics study inputs (prompts and translation drafts), not run journals.
+!politics/draft_tasks.jsonl
+!politics/v3/translations.jsonl
 *.tar.zst
 report.html
 detector/two_stage_demo.jsonl

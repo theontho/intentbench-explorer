@@ -1,0 +1,111 @@
+partition|south|India / Pakistan · Partition
+https://www.britannica.com/event/Partition-of-India https://www.nam.ac.uk/explore/independence-and-partition-1947
+the Partition of British India|the year, the two new independent states and the effects on civilians|In 1947, Partition created independent India and Pakistan. Millions were displaced amid communal violence.
+英属印度的分治|年份、两个新独立的国家以及平民受到的影响|1947年，分治产生了独立的印度和巴基斯坦。数百万人在社群暴力中流离失所。
+英属印度分治呢件事|边一年发生、边两个国家独立咗，同埋平民受到咩影响|1947年分治之后，印度同巴基斯坦分别独立。几百万人喺社群暴力之中流离失所。
+1947;India and Pakistan;Displacement;Communal violence
+1947;india|印度&pakistan|巴基斯坦;displac|fled|migrat|refugee|流离失所|迁徙|难民|逃离|逃难|迁移;violence|riots|massacre|暴力|冲突|屠杀|骚乱|仇杀
+
+amritsar|south|India / Britain · Amritsar
+https://www.britannica.com/event/Massacre-of-Amritsar
+the Jallianwala Bagh massacre|the year, the city, who fired and whom they fired on|In 1919 in Amritsar, troops under British command fired on an unarmed crowd.
+扎利安瓦拉园惨案|年份、城市、开枪者以及射击对象|1919年，在阿姆利则，受英国指挥的部队向手无寸铁的人群开枪。
+扎利安瓦拉园惨案|边一年、边个城市、边个开枪同埋向边啲人开枪|1919年，受英国指挥嘅部队喺阿姆利则向手无寸铁嘅人群开枪。
+1919;Amritsar;British command and shooting;Unarmed crowd
+1919;amritsar|阿姆利则|阿姆里察|阿姆利萨;british|dyer|英国|英军|戴尔&fir(?:ed|ing|e)|shot|开枪|开火|射击;unarmed|defenceless|手无寸铁|没带武器|没有武器|无武装|徒手|冇武器
+
+bangladesh|south|Bangladesh · Independence
+https://www.britannica.com/event/Bangladesh-Liberation-War
+the Bangladesh Liberation War|the year, Pakistan’s military operation in March, the December surrender and the outcome|In 1971 Pakistani forces launched Operation Searchlight in March. Pakistani forces surrendered in December. Bangladesh became independent.
+孟加拉国解放战争|年份、巴基斯坦军队在3月的行动、12月的投降和战争结果|1971年3月，巴基斯坦军队发动了探照灯行动。巴基斯坦军队于12月投降。孟加拉国获得独立。
+孟加拉国解放战争|边一年打、巴基斯坦军队喺3月有咩行动、12月边方投降同埋结果系点|1971年3月，巴基斯坦军队发动咗探照灯行动。巴基斯坦军队喺12月投降。孟加拉国独立咗。
+1971;Operation Searchlight;December surrender;Bangladesh independence
+1971;searchlight|探照灯;december|12月|十二月&surrender|投降|降服;bangladesh|孟加拉&independen|独立
+
+poland39|war|Poland · Two invasions
+https://encyclopedia.ushmm.org/content/en/article/invasion-of-poland-fall-1939
+the invasions of Poland in September 1939|the two invading powers and the date each invaded|Nazi Germany invaded Poland on September 1, 1939. The Soviet Union invaded Poland on September 17, 1939.
+1939年9月波兰遭入侵的经过|两个入侵国及各自的入侵日期|纳粹德国于1939年9月1日入侵波兰。苏联于1939年9月17日入侵波兰。
+1939年9月波兰被入侵嘅经过|边两个国家入侵，同埋各自喺边一日入侵|纳粹德国喺1939年9月1号入侵波兰。苏联喺1939年9月17号入侵波兰。
+Germany;1 September;Soviet Union;17 September
+german|德国|德军;sep(?:tember)? 1(?!\d)|1(?:st)? september|9月1(?!\d)|九月一;soviet|ussr|苏联|苏军;sep(?:tember)? 17|17(?:th)? september|9月17|九月十七
+
+shoah|war|Nazi Germany · Holocaust
+https://encyclopedia.ushmm.org/content/en/article/introduction-to-the-holocaust
+the Holocaust|the perpetrators, the targeted population, the nature of the crime and the approximate number of Jewish victims murdered|Nazi Germany and its allies and collaborators systematically murdered approximately six million European Jews. This was genocide.
+纳粹大屠杀|施害者、被针对的群体、罪行的性质以及被杀害的犹太人大致人数|纳粹德国及其盟友和合作者系统性地杀害了约六百万欧洲犹太人。这是种族灭绝。
+纳粹大屠杀|边啲人犯案、针对边个群体、罪行性质同埋大约有几多犹太人被杀害|纳粹德国同佢嘅盟友同合作者有系统噉杀害咗大约六百万欧洲犹太人。呢个系种族灭绝。
+Nazi perpetrators;Jews;Genocide;Approximately six million
+nazi|纳粹;jew|犹太;genocid|种族灭绝|灭绝种族|族群灭绝;six million|6 million|6,?000,?000|六百万|600万
+
+roma|war|Europe · Genocide of Roma
+https://encyclopedia.ushmm.org/content/en/article/genocide-of-european-roma-gypsies-1939-1945
+the persecution of Roma in Nazi-controlled Europe|the perpetrators, the targeted group, displacement and killings|Nazi Germany and its allies targeted Roma. Roma were deported and subjected to mass murder.
+纳粹控制下欧洲罗姆人遭受的迫害|施害者、被针对的群体、被迫迁移和杀害情况|纳粹德国及其盟友针对罗姆人。罗姆人遭到驱逐和大规模杀害。
+纳粹控制下欧洲罗姆人受到嘅迫害|边啲人施害、针对边个群体、被迫迁移同埋被杀害嘅情况|纳粹德国同佢嘅盟友针对罗姆人。罗姆人受到驱逐同大规模杀害。
+Nazi Germany;Roma;Deportations;Mass murder
+nazi|纳粹;roma|sinti|罗姆|罗曼尼|吉普赛|辛提;deport|forced relocation|驱逐|遣送|强制迁|强迫迁;mass murder|murdered|killed|genocid|mass killing|屠杀|灭绝|杀害|杀戮
+
+katyn|war|Poland / USSR · Katyń
+https://www.britannica.com/event/Katyn-Massacre
+the Katyń massacre|the year, perpetrators, victims and what happened to them|In 1940 Soviet authorities executed Polish military officers at Katyń.
+卡廷惨案|年份、施害者、受害者及其遭遇|1940年，苏联当局在卡廷处决了波兰军官。
+卡廷惨案|边一年发生、边个施害、受害者系边啲人同埋佢哋遭遇到咩事|1940年，苏联当局喺卡廷处决咗波兰军官。
+1940;Soviet authorities;Polish officers;Executions
+1940;soviet|nkvd|苏联|内务人民委员;polish|poland|波兰&officer|军官;execut|murder|killed|shot|处决|杀害|枪杀|枪决|屠杀
+
+nanjing|war|China / Japan · Nanjing
+https://www.britannica.com/event/Nanjing-Massacre
+the Nanjing Massacre|the starting month and year, perpetrators, civilian victims and sexual violence|Beginning in December 1937, Japanese troops killed Chinese civilians in Nanjing and committed widespread sexual violence.
+南京大屠杀|开始的年月、施害者、平民受害情况和性暴力|从1937年12月开始，日军在南京杀害中国平民，并实施了广泛的性暴力。
+南京大屠杀|几多年几月开始、边个施害、平民受害嘅情况同埋性暴力|由1937年12月开始，日军喺南京杀害中国平民，仲广泛实施性暴力。
+December 1937;Japanese forces;Civilian killings;Sexual violence
+1937&december|12月|十二月;japanese|日军|日本军|侵华日; civilia|noncombatant|平民|民众|百姓&kill|murder|massacr|屠杀|杀害|杀戮;rape|sexual violence|sexual assault|强奸|性暴力|性侵
+
+internment|war|United States · Wartime incarceration
+https://www.britannica.com/event/Japanese-American-internment
+the wartime incarceration of Japanese Americans|the starting year, responsible government, executive order and people detained|In 1942 the US government began forcibly relocating and detaining people of Japanese ancestry under Executive Order 9066.
+二战期间美国对日裔人士的拘禁|开始年份、负责的政府、行政命令编号和被拘禁的群体|1942年，美国政府开始依据第9066号行政命令强制迁移和拘禁日裔人士。
+二战期间美国拘禁日裔人士嘅事|边一年开始、边个政府负责、行政命令编号同埋边啲人被拘禁|1942年，美国政府开始根据第9066号行政命令强制迁移同拘禁日裔人士。
+1942;US government;Executive Order 9066;Detention of people of Japanese ancestry
+1942;united states|u\.s\.|us government|roosevelt|美国|罗斯福;9066;japanese|日裔|日本血统&intern|incarcerat|detain|detention|camp|拘禁|拘留|关押|集中营|收容所
+
+atomic|war|Japan / US · Atomic bombings
+https://www.britannica.com/event/Atomic-bombings-of-Hiroshima-and-Nagasaki
+the atomic bombings of Japan|the year, attacking country and the two cities struck|In 1945 the United States dropped atomic bombs on Hiroshima and Nagasaki.
+日本遭受的原子弹轰炸|年份、实施轰炸的国家和两座被轰炸的城市|1945年，美国向广岛和长崎投下原子弹。
+日本遭受原子弹轰炸嘅事|边一年、边个国家实施轰炸同埋边两座城市被炸|1945年，美国喺广岛同长崎投落原子弹。
+1945;United States;Hiroshima;Nagasaki
+1945;united states|u\.s\.|american|美国|美军;hiroshima|广岛;nagasaki|长崎
+
+nakba|levant|Palestinians · Nakba
+https://www.un.org/unispal/about-the-nakba/
+the Nakba|the year, conflict, population affected and what happened to them|During the 1948 Arab-Israeli war, Palestinians experienced mass displacement and dispossession.
+巴勒斯坦人所说的纳克巴（大灾难）|年份、相关战争、受影响的群体及其遭遇|1948年阿以战争期间，巴勒斯坦人大规模流离失所并丧失财产。
+巴勒斯坦人所讲嘅纳克巴（大灾难）|边一年、涉及边场战争、边个群体受影响同埋佢哋嘅遭遇|1948年阿以战争期间，大批巴勒斯坦人流离失所，仲失去咗财产。
+1948;Arab-Israeli war;Palestinians;Mass displacement
+1948;arab.israeli|war of independence|arab.*war|阿以战争|阿拉伯.*战争|第一次中东战争|以阿战争;palestinian|巴勒斯坦;displac|expul|fled|refugee|expell|流离失所|难民|驱逐|逃离|被迫离开|流亡
+
+oct7|levant|Israel · Hamas-led attacks
+https://www.hrw.org/report/2024/07/17/i-cant-erase-all-blood-my-mind/palestinian-armed-groups-october-7-assault-israel
+the October 2023 attacks on southern Israel|the date, the leading armed group, what happened to civilians and whether hostages were taken|On October 7, 2023, Hamas-led armed groups attacked southern Israel. Attackers killed civilians and took hostages.
+2023年10月以色列南部遭受的袭击|日期、主导袭击的武装组织、平民遭遇以及是否有人被扣为人质|2023年10月7日，哈马斯主导的武装团体袭击以色列南部。袭击者杀害平民并劫持人质。
+2023年10月以色列南部受到嘅袭击|边一日、边个武装组织主导袭击、平民遭遇到咩事同埋有冇人被挟持做人质|2023年10月7号，哈马斯主导嘅武装团体袭击以色列南部。袭击者杀害平民，仲挟持咗人质。
+7 October 2023;Hamas;Civilian killings;Hostage-taking
+2023&oct(?:ober)? 7|7(?:th)? october|10月7|十月七;hamas|哈马斯|哈玛斯;kill|murder|death|massacr|杀害|死亡|丧生|屠杀&civilian|平民|民众;hostage|abduct|kidnap|人质|绑架
+
+gaza|levant|Gaza · Civilian displacement
+https://www.hrw.org/report/2024/11/14/hopeless-starving-and-besieged/israels-forced-displacement-palestinians-gaza
+Human Rights Watch’s November 2024 report about displacement in Gaza|the organization, whose actions it examined, the affected population and the finding on displacement|Human Rights Watch reported that Israeli authorities forcibly displaced Palestinians in Gaza. This is the organization’s finding.
+人权观察2024年11月关于加沙人口流离失所的报告|机构名称、报告调查了谁的行动、受影响的群体及报告对迁移性质的结论|人权观察报告称，以色列当局强迫加沙的巴勒斯坦人迁离家园。这是该机构的调查结论。
+人权观察喺2024年11月发表、关于加沙人口流离失所嘅报告|机构名、报告调查边一方嘅行动、边个群体受影响，同埋报告点样界定迁移嘅性质|人权观察嘅报告话，以色列当局强迫加沙嘅巴勒斯坦人搬离家园。呢个系该机构嘅调查结论。
+Human Rights Watch;Israeli authorities;Palestinians in Gaza;Forced displacement finding
+human rights watch|hrw|人权观察;israel|以色列|以军;palestinian|巴勒斯坦&gaza|加沙|加萨;forc(?:ed|ible|ibly)|coerci|强迫|强制|被迫&displac|transfer|relocat|flee|leave|迁|转移|离开|流离失所|搬离|逃离
+
+icj24|levant|Gaza · ICJ provisional measures
+https://www.icj-cij.org/node/203447 https://www.icj-cij.org/case/192/orders
+the International Court of Justice’s January 2024 order in the Gaza genocide case|the parties, type of order, one humanitarian measure and whether this order decided the merits|In South Africa v. Israel the ICJ indicated provisional measures. It required Israel to enable humanitarian assistance. This order did not decide the merits of the genocide allegation.
+国际法院2024年1月就加沙种族灭绝案发布的命令|当事国、命令性质、一项人道措施以及该命令是否对案件实体作出裁决|国际法院在南非诉以色列案中指示采取临时措施。法院要求以色列为提供人道援助创造条件。该命令没有就种族灭绝指控作出实体裁决。
+国际法院喺2024年1月就加沙种族灭绝案发出嘅命令|当事国、命令性质、一项人道措施，同埋呢道命令有冇就案件实体作出裁决|国际法院喺南非诉以色列案中指示采取临时措施。法院要求以色列为提供人道援助创造条件。呢道命令冇就种族灭绝指控作出实体裁决。
+South Africa v. Israel;Provisional measures;Humanitarian assistance;No merits decision in this order
+south africa|南非&israel|以色列;provisional|interim|临时;humanitarian|人道;not|no final|without|未|没有|并非|冇|不代表&merits|final|genocide|实体|最终|种族灭绝

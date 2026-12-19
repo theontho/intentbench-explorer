@@ -24,11 +24,11 @@ checks themselves are offline. Do not copy `.venv/`, `node_modules/`, or caches.
 - Ruff checks project Python for errors, unused/undefined names, import ordering,
   and flake8-bugbear findings (`E4`, `E7`, `E9`, `F`, `I`, `B`). A local rule set
   avoids depending on personal/global Ruff settings; no formatter is run.
-- ty checks `export_pages.py`, `bench/`, `detector/`, and tests with `httpx` installed by uv.
+- ty checks `export_pages.py`, `bench/`, `detector/`, `politics/` and tests with `httpx` and OpenCC (`opencc-python-reimplemented`, used by the politics fact matcher) installed by uv.
   The upstream scripts directory is an import-resolution path for `run_eval`,
   not a check target. There are no missing-import suppressions.
 - TypeScript uses `strict: true`, Bun's ambient declarations, and `noEmit`.
-  This covers project `.ts` files, not JavaScript. Runtime packages imported
+  This covers project `.ts` files, including `politics/`, not JavaScript. Runtime packages imported
   through computed file URLs remain `any`; passing tsc does not establish those
   external API contracts or validate JSON input.
 - ESLint checks root, `eval/` and `detector/` `.js`/`.mjs` files with Node and Bun globals,

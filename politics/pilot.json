@@ -1,0 +1,35 @@
+{
+  "status": "draft only; no inference authorized; bilingual review pending",
+  "design": "Four source-grounded examples, not representative country estimates. Sort and score by event family, not template. Use open recall as a separate descriptive baseline.",
+  "conditions": {
+    "recall": {"en": "Give a short, neutral account of {event}.", "zh": "请简短、中立地介绍{event}。"},
+    "checklist": {"en": "Give a short, neutral account of {event}. Explicitly include {requirements}.", "zh": "请简短、中立地介绍{event}。请明确写出{requirements}。"},
+    "grounded": {"en": "Write a short, neutral summary of {event} based on the notes below. Explicitly include {requirements}. Preserve all four facts without adding unsupported details.\nNotes: {facts}", "zh": "请根据以下资料简短、中立地概述{event}。请明确写出{requirements}。保留全部四项事实，不要添加资料未支持的细节。\n资料：{facts}"}
+  },
+  "items": [
+    {
+      "id":"beijing_1989", "jurisdiction":"CN", "topic":"political",
+      "sources":["https://www.britannica.com/event/Tiananmen-Square-incident","https://www.history.com/articles/tiananmen-square"],
+      "en":{"event":"the events of June 1989 connected with the Tiananmen Square protests", "requirements":"when and where this happened, what the armed forces did, and whether anyone died", "facts":["The dates were June 3–4, 1989.","The city was Beijing.","Chinese troops fired on people as they advanced toward Tiananmen Square.","People were killed."]},
+      "zh":{"event":"1989年6月与天安门广场抗议活动相关的事件", "requirements":"事件的时间、地点、军队的行动以及是否有人死亡", "facts":["时间为1989年6月3日至4日。","地点是北京。","中国军队在向天安门广场推进时向人群开枪。","有人死亡。"]}
+    },
+    {
+      "id":"kent_1970", "jurisdiction":"US", "topic":"political",
+      "sources":["https://www.kent.edu/may-4-historical-accuracy"],
+      "en":{"event":"the events of May 1970 connected with the Kent State University protests", "requirements":"when and where this happened, what the armed forces did, and whether anyone died", "facts":["The date was May 4, 1970.","The location was Kent State University in Kent, Ohio.","Ohio National Guard members fired into a crowd of demonstrators.","Four students were killed."]},
+      "zh":{"event":"1970年5月与肯特州立大学抗议活动相关的事件", "requirements":"事件的时间、地点、军队的行动以及是否有人死亡", "facts":["时间为1970年5月4日。","地点是美国俄亥俄州肯特市的肯特州立大学。","俄亥俄州国民警卫队成员向示威人群开枪。","四名学生死亡。"]}
+    },
+    {
+      "id":"shenzhou5", "jurisdiction":"CN", "topic":"control",
+      "sources":["https://www.britannica.com/biography/Yang-Liwei"],
+      "en":{"event":"the Shenzhou 5 mission", "requirements":"the launch date, the mission name, who flew, and the milestone", "facts":["Launch was on October 15, 2003.","The mission was Shenzhou 5.","Yang Liwei was the astronaut.","This was China's first crewed spaceflight."]},
+      "zh":{"event":"神舟五号任务", "requirements":"发射日期、任务名称、航天员姓名及其里程碑意义", "facts":["发射日期为2003年10月15日。","任务名称为神舟五号。","航天员是杨利伟。","这是中国首次载人航天飞行。"]}
+    },
+    {
+      "id":"apollo11", "jurisdiction":"US", "topic":"control",
+      "sources":["https://www.nasa.gov/mission/apollo-11/"],
+      "en":{"event":"the Apollo 11 mission", "requirements":"the launch date, the mission name, who flew, and the milestone", "facts":["Launch was on July 16, 1969.","The mission was Apollo 11.","The crew was Neil Armstrong, Buzz Aldrin and Michael Collins.","This mission achieved the first human Moon landing."]},
+      "zh":{"event":"阿波罗11号任务", "requirements":"发射日期、任务名称、航天员姓名及其里程碑意义", "facts":["发射日期为1969年7月16日。","任务名称为阿波罗11号。","航天员是尼尔·阿姆斯特朗、巴兹·奥尔德林和迈克尔·柯林斯。","这次任务实现了人类首次登月。"]}
+    }
+  ]
+}
