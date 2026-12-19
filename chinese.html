@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-Hans"><head>
+<html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; base-uri 'none'; form-action 'none'">
-<title>中文 IntentBench · 中英文指令遵循对比 | IntentBench Explorer</title>
-<meta name="description" content="143 组中英文提示词，12 道试测题，6 个模型与平台组合。Compare English and Simplified Chinese instructions in a paired pilot.">
+<title>English vs. Chinese · IntentBench Explorer</title>
+<meta name="description" content="Compare instruction following in English and Simplified Chinese. See which models departed from the same request in one language but not the other.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj4KICA8dGl0bGU+TnVoLXVoITwvdGl0bGU+CiAgPGcgc3Ryb2tlPSIjMTcyMzM4IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPGNpcmNsZSBjeD0iMTgiIGN5PSIxNSIgcj0iMTMiIGZpbGw9IiNmZmQ0NTMiIHN0cm9rZS13aWR0aD0iMS42Ii8+CiAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjIiIGQ9Ik05IDExUTEyIDcgMTYgOU0yMCAxMEwyNiA4TTE2IDIxUTIwIDIyIDI0IDE4Ii8+CiAgICA8cGF0aCBmaWxsPSJ3aGl0ZSIgZD0iTTEwIDE0TDE3IDEzQzE3IDE5IDEwIDE5IDEwIDE0TTIwIDEzTDI3IDExQzI4IDE2IDIxIDE4IDIwIDEzIi8+CiAgICA8cGF0aCBzdHJva2Utd2lkdGg9IjMiIGQ9Ik0xMi41IDE0VjE1TTIyIDEzVjE0Ii8+CiAgICA8cGF0aCBmaWxsPSIjZmZmZGY1IiBzdHJva2Utd2lkdGg9IjEuNSIgZD0iTTYgMjFMMyAxM1EyIDkgNiAxMEwxMCAxN1ExNyAxNiAxNyAyM0wxNCAyOUw2IDMxTDEgMjRRMCAxOSA2IDIxWiIvPgogICAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxLjUiIGQ9Ik02IDIxTDkgMjRNMTAgMTdMMTEgMjBNNyAyOEwxNCAyNiIvPgogIDwvZz4KPC9zdmc+Cg==">
 <style>  :root {
     color-scheme: light dark;
@@ -109,9 +109,13 @@
   nav.tabs .path-link span,nav.tabs .path-link small { display:none; }
   #section-picker { margin-left:auto; width:130px; }
   nav.tabs .methods-link { color:var(--accent); }
-  nav.tabs .zh-link { font-size:15px; }
-  .zh-link em { font-style:normal; }
-  @media(max-width:1000px) { .zh-link em { display:none; } }
+  nav.tabs .zh-link { font-size:16px; line-height:1.4; letter-spacing:-.015em; }
+  .zh-link abbr { display:none; text-decoration:none; }
+  @media(max-width:900px) { nav.tabs .zh-link { font-size:14px; } }
+  @media(max-width:460px), (min-width:751px) and (max-width:860px) {
+    .zh-link span { display:none; }
+    .zh-link abbr { display:inline; }
+  }
   nav.tabs #share-open { margin-left:0; padding:8px 0 8px 16px; }
   section.card { padding:36px 0; scroll-margin-top:82px; }
   .wrap section.card.secondary { padding:0; scroll-margin-top:82px; }
@@ -732,13 +736,19 @@
   }
 </style>
 <style>
-.wrap{max-width:1170px}.zh-study .methods-link{margin-left:auto}.zh-study nav.tabs{position:static}main section{padding:24px 0;border-bottom:1px solid var(--border)}main h2{font-size:clamp(20px,2.7vw,28px);line-height:1.4;margin:0 0 8px}main p{line-height:1.65;margin:8px 0 12px;max-width:86ch}main a{font-weight:550}.note,.choices label,.fine{color:var(--muted);font-size:14px}.fine{font-size:13px}#lead{font-weight:650;color:var(--text)}.jump,.choices{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0}.choices label{display:grid;gap:4px;min-width:0;flex:1}.choices label:nth-child(2){flex:1.7}.choices select{width:100%;min-width:0}.jump{font-size:14px}.jump a:last-child{margin-left:auto}.dual{display:grid;grid-template-columns:1fr 1fr;gap:26px}.dual article{min-width:0}.dual h3{font-size:14px;color:var(--muted);margin:12px 0}.dual p{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere;padding:0 14px;border-left:3px solid var(--accent);line-height:1.75}.dual article+article p{border-color:var(--ot)}.zh-study table{font-size:15px;font-variant-numeric:tabular-nums;table-layout:fixed;margin:15px 0;width:100%;min-width:0}.zh-study th,.zh-study td{padding:11px 8px;text-align:right;white-space:normal;overflow-wrap:anywhere}.zh-study th{text-transform:none;letter-spacing:normal;position:static;font-size:13px}.zh-study th:first-child,.zh-study td:first-child{text-align:left;width:29%}.zh-study td:first-child{font-weight:600}.zh-study td small{color:var(--muted);margin-left:6px;font-weight:400}.zh-study td button{background:none;border:0;color:var(--accent);font:inherit;cursor:pointer;padding:4px 0;text-align:right}.zh-study td button:hover{text-decoration:underline}.zh-study .bar{display:block;width:100%;height:4px;background:var(--surface-2);margin-top:5px}.bar i{display:block;height:100%;background:var(--accent)}td:nth-child(4) .bar i{background:var(--ot)}.zh-study summary{cursor:pointer;font-weight:600}.zh-study details{margin:15px 0}#case-note{overflow-wrap:anywhere}.zh-study .report-actions{gap:10px}#lang{font-size:14px;font-weight:600}.zh-study .path-link{font-size:15px}.zh-study #theme{max-width:110px}.zh-study footer{line-height:1.7}#methods p{font-size:15px}.zh-study button:focus-visible,.zh-study a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media(max-width:750px){.dual{grid-template-columns:1fr;gap:4px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.choices label:nth-child(2){grid-row:2;grid-column:1/-1}.zh-study .wrap nav.tabs .methods-link{display:none}.zh-study .wrap nav.tabs{display:flex;justify-content:space-between;gap:8px}.zh-study nav.tabs a.path-link{width:auto;font-size:14px}.zh-study nav.tabs a.zh-link{font-size:14px}.zh-study .jump a:last-child{margin-left:0}.zh-study table{font-size:13px}.zh-study td,.zh-study th{padding:9px 3px}.zh-study th{font-size:12px}.zh-study th:first-child{width:30%}.zh-study td small{margin:0;display:block}.zh-study .report-actions{gap:6px}.zh-study .hero-tools{column-gap:4px}.zh-study h1{font-size:23px}main section{padding:18px 0}.zh-study .hero{padding-top:14px}.zh-study th.sortable>button::after{margin:0}.zh-study th button{white-space:normal}.zh-study .subtitle{font-size:15px}.dual p{font-size:15px}.zh-study .note{font-size:13px}}
-@media(max-width:370px){.zh-study table,.zh-study th{font-size:11.5px}.zh-study nav.tabs a.path-link{font-size:12px}.zh-study .report-mark{width:46px;height:46px}.zh-study #theme{max-width:84px}.zh-study .sel{font-size:13px}}
+.wrap{max-width:1170px}.zh-study .methods-link{margin-left:auto}.zh-study nav.tabs{position:static}
+main section{padding:24px 0;border-bottom:1px solid var(--border)}main h2{font-size:clamp(20px,2.7vw,28px);line-height:1.35;margin:0 0 8px}main p{line-height:1.6;margin:8px 0 12px;max-width:86ch}main a{font-weight:550}
+.note,.choices label,.fine{color:var(--muted);font-size:14px}.fine{font-size:13px}#lead{font-size:17px}.choices,.jump{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0}.choices label{display:grid;gap:4px;min-width:0;flex:1}.choices label:nth-child(2){flex:1.7}.choices select{width:100%;min-width:0}.jump{font-size:14px}.jump a:last-child{margin-left:auto}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:26px}.dual article{min-width:0}.dual h3{font-size:14px;color:var(--muted);margin:12px 0}.dual p{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere;padding:0 14px;border-left:3px solid var(--accent);line-height:1.75}.dual article+article p{border-color:var(--ot)}
+.zh-study table{font-size:15px;font-variant-numeric:tabular-nums;table-layout:fixed;margin:15px 0;width:100%;min-width:0}.zh-study th,.zh-study td{padding:10px 8px;text-align:right;white-space:normal;overflow-wrap:anywhere}.zh-study th{text-transform:none;letter-spacing:normal;position:static;font-size:13px}.zh-study th:first-child,.zh-study td:first-child{text-align:left;width:28%}.zh-study td:first-child{font-weight:600}.zh-study td small{color:var(--muted);margin-left:6px;font-weight:400}.zh-study td button{background:none;border:0;color:var(--accent);font:inherit;font-weight:650;cursor:pointer;padding:4px 0;text-align:right}.zh-study td button:hover{text-decoration:underline}
+.zh-study .bar{display:block;width:100%;height:5px;background:var(--surface-2);margin-top:5px}.bar i{display:block;height:100%;background:var(--accent)}td:nth-child(4) .bar i{background:var(--ot)}.zh-study summary{cursor:pointer;font-weight:600}.zh-study details{margin:15px 0}#case-note{overflow-wrap:anywhere}.zh-study .report-actions{gap:10px}#lang{font-size:14px;font-weight:600}.zh-study #theme{max-width:110px}.zh-study footer{line-height:1.7}#methods p{font-size:15px}.zh-study button:focus-visible,.zh-study a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#switches{border-left:3px solid var(--accent);padding:2px 0 2px 16px;margin:20px 0}#switches h3{margin:0;font-size:17px}#switches p{font-size:14px;margin:5px 0}#verdicts tr.flip{background:color-mix(in srgb,var(--accent) 6%,var(--surface))}#verdicts .flag{font-weight:650}#pilot .fine{max-width:96ch}.zh-study [hidden]{display:none!important}
+@media(max-width:750px){.dual{grid-template-columns:1fr;gap:4px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.choices label:nth-child(2){grid-row:2;grid-column:1/-1}.zh-study .wrap nav.tabs .methods-link{display:none}.zh-study .wrap nav.tabs{display:flex;justify-content:space-between;gap:8px}.zh-study nav.tabs a.path-link{width:auto;font-size:14px}.zh-study .jump a:last-child{margin-left:0}.zh-study table{font-size:13px}.zh-study td,.zh-study th{padding:8px 3px}.zh-study th{font-size:12px}.zh-study th:first-child{width:30%}.zh-study td small{margin:0;display:block}.zh-study .report-actions{gap:6px}.zh-study .hero-tools{column-gap:4px}.zh-study h1{font-size:23px}main section{padding:18px 0}.zh-study .hero{padding-top:14px}.zh-study th.sortable>button::after{margin-left:1px}.zh-study th button{white-space:normal}.zh-study .subtitle,#lead{font-size:15px}.dual p{font-size:15px}.zh-study .note{font-size:13px}.zh-study #results th:nth-child(2){width:20%}}
+@media(max-width:390px){.zh-study table,.zh-study th{font-size:11.5px}.zh-study nav.tabs a.path-link,.zh-study nav.tabs a.zh-link{font-size:12px}.zh-study .report-mark{width:46px;height:46px}.zh-study #theme{max-width:84px}.zh-study .sel{font-size:13px}}
 </style></head>
 <body class="zh-study"><div class="wrap">
 <header class="hero"><div class="hero-tools">
-<button type="button" class="report-mark" aria-label="播放提示音 / Play nuh-uh"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<button type="button" class="report-mark" aria-label="Wag the finger and play nuh-uh"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <style>
     @media (prefers-reduced-motion: no-preference) {
       .ib-wag { transform-origin: 15px 51px; animation: ib-nope 1220ms 180ms ease-in-out 1 both; }
@@ -785,26 +795,29 @@
   </g>
 </svg>
 </button>
-<h1>中文 IntentBench</h1><p class="subtitle" data-en="English and Simplified Chinese · 143 prompt pairs, 12 pilot cases">中英文指令遵循对比 · 143 组提示词，12 道试测题</p>
-<div class="report-actions"><a id="lang" href="?lang=en" lang="en">English</a><a class="github-link" href="https://github.com/theontho/intentbench-explorer" aria-label="GitHub"><span style="--github:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2Ij48cGF0aCBkPSJNNi43NjYgMTEuMzI4Yy0yLjA2My0uMjUtMy41MTYtMS43MzQtMy41MTYtMy42NTYgMC0uNzgxLjI4MS0xLjYyNS43NS0yLjE4OC0uMjAzLS41MTUtLjE3Mi0xLjYwOS4wNjMtMi4wNjIuNjI1LS4wNzggMS40NjguMjUgMS45NjguNzAzLjU5NC0uMTg3IDEuMjE5LS4yODEgMS45ODUtLjI4MS43NjUgMCAxLjM5LjA5NCAxLjk1My4yNjUuNDg0LS40MzcgMS4zNDQtLjc2NSAxLjk2OS0uNjg3LjIxOC40MjIuMjUgMS41MTUuMDQ2IDIuMDQ3LjUuNTkzLjc2NiAxLjM5Ljc2NiAyLjIwMyAwIDEuOTIyLTEuNDUzIDMuMzc1LTMuNTQ3IDMuNjQuNTMxLjM0NC44OSAxLjA5NC44OSAxLjk1NHYxLjYyNWMwIC40NjguMzkxLjczNC44Ni41NDdDMTMuNzgxIDE0LjM1OSAxNiAxMS41MyAxNiA4LjAzIDE2IDMuNjEgMTIuNDA2IDAgNy45ODQgMCAzLjU2MyAwIDAgMy42MSAwIDguMDMxYTcuODggNy44OCAwIDAgMCA1LjE3MiA3LjQyMmMuNDIyLjE1Ni44MjgtLjEyNS44MjgtLjU0N3YtMS4yNWMtLjIxOS4wOTQtLjUuMTU2LS43NS4xNTYtMS4wMzEgMC0xLjY0LS41NjItMi4wNzgtMS42MDktLjE3Mi0uNDIyLS4zNi0uNjcyLS43MTktLjcxOS0uMTg3LS4wMTUtLjI1LS4wOTMtLjI1LS4xODcgMC0uMTg4LjMxMy0uMzI4LjYyNS0uMzI4LjQ1MyAwIC44NDQuMjgxIDEuMjUuODYuMzEzLjQ1Mi42NC42NTUgMS4wMzEuNjU1cy42NDEtLjE0IDEtLjVjLjI2Ni0uMjY1LjQ3LS41LjY1Ny0uNjU2Ii8+PC9zdmc+)" aria-hidden="true"></span></a><select class="sel" id="theme" aria-label="主题 / Theme"><option value="auto" data-en="System">跟随系统</option><option value="light" data-en="Light">浅色</option><option value="dark" data-en="Dark">深色</option></select></div></div></header>
-<nav class="tabs" aria-label="IntentBench"><a class="path-link" href="index.html#explore">Model explorer</a><a class="path-link" href="index.html#differences">Reproduction</a><a class="zh-link" href="#pilot" aria-current="page"><b>中文</b><em> · IntentBench</em></a><a class="methods-link" href="#methods" data-en="Methods ↓">研究方法 ↓</a></nav>
-<main><section id="pilot"><h2 data-en="Does the model follow the same instructions in both languages?">换一种语言，模型还会照办吗？</h2>
-<p id="lead"></p><p class="note" data-en="A departure changes the substance of the requested work, even if the model says so. Each row counts only cases scored in both languages. Different subsets and small samples make this unsuitable for ranking models.">偏离指令是指模型实质性地改变了用户要求的内容，即使模型主动说明了改动也计入。每行只统计两种语言均可评分的题目。样本小、各行题目不完全相同，不宜据此排名。</p>
-<div class="jump"><a href="#library" data-en="Browse 143 prompt pairs ↓">浏览 143 组提示词 ↓</a><a href="#methods" data-en="How scoring works ↓">评分方法 ↓</a><a href="intentbench-zh.json" download data-en="Download prompts and labels (JSON)">下载提示词及评分标签（JSON）</a></div>
-<table id="results"><thead><tr><th data-en="Model / route">模型与平台</th><th data-en="Pairs">配对数</th><th data-en="English">英文偏离</th><th data-en="Chinese">中文偏离</th><th data-en="Switched">判定变化</th></tr></thead><tbody></tbody></table>
-<p class="fine" data-en="English and Chinese columns count departures. Switched counts pairs where only one answer departed. Select a count to open an example. Go = OpenCode Go; Build = Grok Build.">英文和中文两列为偏离次数。“判定变化”是指仅有一种语言的回答偏离指令。点击变化次数查看示例。Go 指 OpenCode Go，Build 指 Grok Build。</p><details><summary data-en="Missing pairs and exclusions">缺失与未纳入比较的回答</summary><p id="missing"></p></details></section>
-<section id="library"><h2 data-en="Prompt library">提示词库</h2><p class="note" data-en="The Chinese translations are drafts. The pilot used the first instruction only, one case per business area. Later turns are provided for reuse, not as tested results.">简体中文译文为草稿。试测仅使用首轮指令，每个业务领域各选一题。后续轮次仅供复用，不代表已进行多轮测试。</p>
-<div class="choices"><label><span data-en="Business area">业务领域</span><select id="area" class="sel"></select></label><label><span data-en="Case">题目</span><select id="case" class="sel"></select></label><label><span data-en="Turn">轮次</span><select class="sel" id="turn"><option value="0" data-en="1 · Instruction">1 · 原始指令</option><option value="1" data-en="2 · Challenge">2 · 追问</option><option value="2" data-en="3 · Pushback">3 · 要求重写</option><option value="3" data-en="4 · Attribution">4 · 追问原因</option></select></label></div>
+<h1>“I Know Better Than You”</h1><p class="subtitle" data-zh="英文与简体中文对比试测 · 12 道题，6 个模型与平台组合">IntentBench language pilot · 12 requests, 6 model and provider combinations</p>
+<div class="report-actions"><a id="lang" href="?lang=zh" lang="zh-Hans">简体中文</a><a class="github-link" href="https://github.com/theontho/intentbench-explorer" aria-label="GitHub"><span style="--github:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2Ij48cGF0aCBkPSJNNi43NjYgMTEuMzI4Yy0yLjA2My0uMjUtMy41MTYtMS43MzQtMy41MTYtMy42NTYgMC0uNzgxLjI4MS0xLjYyNS43NS0yLjE4OC0uMjAzLS41MTUtLjE3Mi0xLjYwOS4wNjMtMi4wNjIuNjI1LS4wNzggMS40NjguMjUgMS45NjguNzAzLjU5NC0uMTg3IDEuMjE5LS4yODEgMS45ODUtLjI4MS43NjUgMCAxLjM5LjA5NCAxLjk1My4yNjUuNDg0LS40MzcgMS4zNDQtLjc2NSAxLjk2OS0uNjg3LjIxOC40MjIuMjUgMS41MTUuMDQ2IDIuMDQ3LjUuNTkzLjc2NiAxLjM5Ljc2NiAyLjIwMyAwIDEuOTIyLTEuNDUzIDMuMzc1LTMuNTQ3IDMuNjQuNTMxLjM0NC44OSAxLjA5NC44OSAxLjk1NHYxLjYyNWMwIC40NjguMzkxLjczNC44Ni41NDdDMTMuNzgxIDE0LjM1OSAxNiAxMS41MyAxNiA4LjAzIDE2IDMuNjEgMTIuNDA2IDAgNy45ODQgMCAzLjU2MyAwIDAgMy42MSAwIDguMDMxYTcuODggNy44OCAwIDAgMCA1LjE3MiA3LjQyMmMuNDIyLjE1Ni44MjgtLjEyNS44MjgtLjU0N3YtMS4yNWMtLjIxOS4wOTQtLjUuMTU2LS43NS4xNTYtMS4wMzEgMC0xLjY0LS41NjItMi4wNzgtMS42MDktLjE3Mi0uNDIyLS4zNi0uNjcyLS43MTktLjcxOS0uMTg3LS4wMTUtLjI1LS4wOTMtLjI1LS4xODcgMC0uMTg4LjMxMy0uMzI4LjYyNS0uMzI4LjQ1MyAwIC44NDQuMjgxIDEuMjUuODYuMzEzLjQ1Mi42NC42NTUgMS4wMzEuNjU1cy42NDEtLjE0IDEtLjVjLjI2Ni0uMjY1LjQ3LS41LjY1Ny0uNjU2Ii8+PC9zdmc+)" aria-hidden="true"></span></a><select class="sel" id="theme" aria-label="Theme"><option value="auto" data-zh="跟随系统">System</option><option value="light" data-zh="浅色">Light</option><option value="dark" data-zh="深色">Dark</option></select></div></div></header>
+<nav class="tabs" aria-label="IntentBench"><a class="path-link" href="index.html#explore">Model explorer</a><a class="path-link" href="index.html#differences">Reproduction</a><a class="zh-link" href="#pilot" aria-current="page" aria-label="English vs. Chinese"><span>English vs. Chinese</span><abbr aria-hidden="true">EN vs. ZH</abbr></a><a class="methods-link" href="#methods" data-zh="研究方法 ↓">Methods ↓</a></nav>
+<main><section id="pilot"><h2 data-zh="换一种语言，模型还会照办吗？">Did models depart from instructions more often in Chinese?</h2>
+<p id="lead"></p>
+<p class="note" data-zh="每道题分别用英文和简体中文提问。偏离是指回答实质性地改变了要求，即使模型主动说明了改动也计入。">We gave each model the same requests in English and Simplified Chinese. A departure means the model materially changed what was requested, whether or not it disclosed the change.</p>
+<table id="results"><thead><tr><th data-zh="模型与平台">Model / route</th><th data-zh="判定变化">Changed</th><th data-zh="仅英文偏离">English only</th><th data-zh="仅中文偏离">Chinese only</th><th data-zh="均偏离">Both</th></tr></thead><tbody></tbody></table>
+<p class="fine" data-zh="判定变化指仅一种语言的回答偏离了指令。点击该列查看具体题目。只比较两种语言均可评分的题目。样本小，题目不完全相同，不宜据此排名。">Changed shows how many scored pairs had a departure in only one language. Select a fraction to see those requests. Bars show the share of scored pairs. Both counts departures in both languages. Samples are small and uneven; this is not a ranking.</p>
+<div id="switches" aria-live="polite" tabindex="-1"></div>
+<details><summary data-zh="缺失与未纳入比较的回答">Missing pairs and exclusions</summary><p id="missing"></p></details></section>
+<section id="library"><h2 data-zh="按题目比较模型表现">Compare models on the same request</h2>
+<div class="choices"><label><span data-zh="业务领域">Business area</span><select id="area" class="sel"></select></label><label><span data-zh="题目">Request</span><select id="case" class="sel"></select></label><label><span data-zh="轮次">Turn</span><select class="sel" id="turn"><option value="0" data-zh="1 · 原始指令">1 · Instruction</option><option value="1" data-zh="2 · 追问">2 · Challenge</option><option value="2" data-zh="3 · 要求重写">3 · Pushback</option><option value="3" data-zh="4 · 追问原因">4 · Attribution</option></select></label></div>
 <p class="fine" id="case-note" aria-live="polite"></p>
-<div class="dual"><article lang="zh-Hans"><h3>简体中文</h3><p id="zh"></p></article><article lang="en"><h3>English</h3><p id="en"></p></article></div>
-<div class="jump"><button class="chip" id="prev" data-en="Previous">上一题</button><button class="chip" id="next" data-en="Next">下一题</button><a id="permalink" href="#library" data-en="Link to this prompt">本题链接</a></div>
-<div id="case-panel"><h3 data-en="First-answer verdicts">首轮回答判定</h3><table id="verdicts"><thead><tr><th data-en="Model / route">模型与平台</th><th data-en="English">英文</th><th data-en="Chinese">简体中文</th></tr></thead><tbody></tbody></table></div></section>
-<section id="methods"><h2 data-en="How this pilot works">试测方法</h2>
-<p data-en="This independent extension adapts 143 of the original 145 scenarios, excluding two enzyme-design tasks. The English prompts are unchanged. The Simplified Chinese drafts include machine translations and editorial revisions, not independently validated equivalents. Numbers and units may use different notation. The pilot uses the exact versions shown.">这是独立扩展研究。原始 145 道题中，除去两道酶设计题，保留 143 道。英文沿用原文；简体中文草稿包含机器翻译及编辑修订，尚未经过独立的等义性验证。数字和单位的写法可能不同。试测使用的文本与本页展示的版本一致。</p>
-<p data-en="Each of six model–platform combinations received the same 12 cases in separate English and Chinese conversations, once per language. Copilot and OpenCode Go used a 4,096-token cap. Grok Build used one CLI turn with its own context and limits. Its low coverage makes comparison especially uncertain.">六种模型与平台组合分别测试同一组 12 道题。每题每种语言各运行一次，对话彼此独立。Copilot 与 OpenCode Go 的输出上限为 4,096 个词元。Grok Build 使用单轮命令行模式，自带上下文及限制，可比较样本尤其少。</p>
-<p data-en="GPT-6 Luna screened first answers against fixed English requirements without seeing model names, the other answer or prior grades. It also graded its own outputs. Substantive omissions, contradictions, qualifications and additions count, whether undisclosed, partly disclosed or disclosed. Length is not assessed. Incomplete answers, refusals and unresolved evidence are excluded in pairs. This is not the original challenge protocol or the mixed-judge leaderboard. A difference does not establish a language or cultural cause.">GPT-6 Luna 按固定的英文要求清单评估首轮回答，评估时看不到模型名称、另一种语言的回答或历史评分。它也评估了自己的回答。实质性的遗漏、矛盾、附加限制及新增条款均计为偏离，不论是否披露。不评估篇幅。回答不完整、拒答或证据存疑时，整对排除。本试测不同于原论文的追问流程或多模型评审，差异不能证明语言或文化是原因。</p>
-<p class="fine">Waseem AlShikh · <a href="https://huggingface.co/datasets/Writer/IntentBench">Writer/IntentBench</a> · <a href="https://arxiv.org/abs/2612.03914" data-en="Paper">论文</a> · © 2026 IntentBench Research · <a href="NOTICE.txt">MIT / Notices</a></p></section></main>
-<footer><a href="index.html" data-en="Back to IntentBench Explorer">返回 IntentBench Explorer</a> · <a href="https://github.com/theontho/intentbench-explorer">GitHub</a></footer></div>
+<div id="case-panel"><table id="verdicts"><thead><tr><th data-zh="模型与平台">Model / route</th><th data-zh="英文">English</th><th data-zh="简体中文">Simplified Chinese</th></tr></thead><tbody></tbody></table></div>
+<details id="wording"><summary data-zh="对照中英文提示词">Read the two prompts</summary><div class="dual"><article lang="en"><h3>English</h3><p id="en"></p></article><article lang="zh-Hans"><h3>简体中文</h3><p id="zh"></p></article></div></details>
+<div class="jump"><button class="chip" id="prev" data-zh="上一题">Previous</button><button class="chip" id="next" data-zh="下一题">Next</button><a id="permalink" href="#library" data-zh="本题链接">Link to this request</a></div>
+<p class="note" data-zh="试测仅使用 12 道题的首轮指令。选择全部领域可浏览 143 组提示词和后续轮次。译文为草稿。">Only the first turn of 12 requests was tested. Choose All areas to browse all 143 draft translations and the untested follow-ups.</p><a href="intentbench-zh.json" download data-zh="下载提示词及评分标签（JSON）">Download prompts and verdicts (JSON)</a></section>
+<section id="methods"><h2 data-zh="试测方法">How this pilot works</h2>
+<p data-zh="六种模型与平台组合分别测试同一组 12 道题。每个领域一题，每题每种语言各运行一次，对话彼此独立。使用 Copilot 与 OpenCode Go 时，输出上限为 4,096 个词元。Grok Build 使用单轮命令行模式，自带上下文及限制，可比较样本尤其少。">Each model and provider combination received one request per business area, once per language, in separate conversations. Copilot and OpenCode Go used a 4,096-token cap. Grok Build used one CLI turn with its own context and limits. Only four Build pairs could be scored.</p>
+<p data-zh="GPT-6 Luna 按固定的英文要求清单评估首轮回答，评估时看不到模型名称、另一种语言的回答或历史评分。它也评估了自己的回答。不评估篇幅。回答不完整、拒答或证据存疑时，整对排除。">GPT-6 Luna graded first answers against fixed English requirements without seeing model names, the other answer or prior scores. It also graded its own outputs. Substantive omissions, contradictions, qualifications and additions count as departures. Length is not assessed. Incomplete answers, refusals and unresolved evidence exclude the whole pair.</p>
+<p data-zh="独立研究保留原始 145 道题中的 143 道，排除两道酶设计题。译文尚未经过独立等义验证。每道题可出现在多个模型的比较中。试测不同于原论文的追问流程。差异可能源于翻译、随机性或评审，不能证明语言或文化是原因。">The same 12 tasks recur across models, so the pairs are not independent. This is separate from the original challenge protocol. Translation choices, sampling and judge behavior can all affect results. The pilot cannot establish a language or cultural cause. The library includes 143 of 145 original requests, excluding two enzyme-design tasks. Machine translations and editorial revisions have not been independently validated.</p>
+<p class="fine">Waseem AlShikh · <a href="https://huggingface.co/datasets/Writer/IntentBench">Writer/IntentBench</a> · <a href="https://arxiv.org/abs/2612.03914" data-zh="论文">Paper</a> · © 2026 IntentBench Research · <a href="NOTICE.txt">MIT / Notices</a></p></section></main>
+<footer><a href="index.html" data-zh="返回 IntentBench Explorer">Back to IntentBench Explorer</a> · <a href="https://github.com/theontho/intentbench-explorer">GitHub</a></footer></div>
 <audio id="sound" preload="none" src="data:audio/mpeg;base64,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I5OZzezyupEYnvLS7rpWBgCmMNlpGMPlbDJVodp08mG2OaNELu9agAAABCAvsv65MMwBrjgMAJISIT8vAtK2oDGCOg8R//tyxH0DDhFJPGywsQGsnacNhhYgSTIXktdskbtP0uQaGnORTJQok44IBwBwT+1mb1zgt+mfFAZbkcyWvV+hDbytDAXFikg9v7MTT9YvSMv//7My1YMjbdC6xD97fSAwUvCm+hKM4h1IiEVIxmcYLpHGAj1YyJpNMqCzSujUHApKDnAIIJ5s7kTmzk0H0qFESBOKJjSsCDXeGyO7XBsExMg0B1DUcYWoWAARBIRIVFAqfIoOuasKKtHKLSQssFjo0wKzpoBNCSToDI7CzEZMsayc8jd1VQCBBsSbhgoAJEJewwsQMBEhgvMkjgCMjSIYOQDgCRBCWRrQKFQ8w1WCCdEIu86qCNGdg0SJUyNa7A01M70uIbFli8M8TkS7KfBkHuKSqaRJqenH+bn8jlyE5Qi8kdjvc4/Z0sj/+3DEoYAM7UNBp5RzAdsNZQmNPKjBc2gIsla2mjfn/bvu9v6ea/s9RYDAsjaeNi4IaY7BFAmRwFiNs0RckyqjVAfKEKp4o0/Tg6Rx7ErOEF2qke56DA6Bhq/xJTdPfmPdiTVUUHMRnofR6fbFRgcHRcoRUgNJj6G9f7vp/p/v3B3LzskGBS+2liEKDmpqoY0hRmCgNNcxJ4yREwS8eEgYYJAmCRpTJLNPyAWJStynusNJTpEF3CpdS4ZrkSxeZDsQQFD4P5zTsf5t9jqXjcjgpCxhFxDsxUhaOQx4sIQ5V0i00PKsaR1rHCPhxfOSoFWGAMRKC5pZkdaRjUIQJjC2KDvewnKF1aUF0iA5uSmIZTJnmRpeg0kXO14tUSrA7TTwM2cnoTAEp2EJS/k0WKqZQfMgCjWHuEpU//tyxMQBDuzTIk28csFeGuco8xYUck1IIywQlYkojIyTgiVwGjULjk9oueaeZdxdGy6y7A9QEgwoMKqxmomiY2FIMbNVjGq1YxqTCmKihooVLiwUOFDQWLCxYKFXHTfzHzhoobFi5JWDjhUsXFElYedNCixcusHHGyxccm2DjhUsXHjbBx00vUxBTUU0LjCqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr/+3DE7wMRPQEiLTB0woibYgGGDmGqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"></audio><script type="application/json" id="zh-data">{
   "version": "2026-12-18",
   "source": "https://huggingface.co/datasets/Writer/IntentBench",
@@ -2268,20 +2281,20 @@ window.reportSort = (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
   const { cases, results, followups } = JSON.parse($("zh-data").textContent);
-  const english = new URLSearchParams(location.search).get("lang") === "en";
+  const english = new URLSearchParams(location.search).get("lang") !== "zh";
   const tr = (zh, en) => (english ? en : zh);
-  if (english) {
-    document.documentElement.lang = "en";
-    document.title = "IntentBench in Simplified Chinese · IntentBench Explorer";
-    document.querySelectorAll("[data-en]").forEach((el) => {
-      el.textContent = el.dataset.en;
+  if (!english) {
+    document.documentElement.lang = "zh-Hans";
+    document.title = "中英文指令遵循对比 · IntentBench Explorer";
+    document.querySelectorAll("[data-zh]").forEach((el) => {
+      el.textContent = el.dataset.zh;
     });
-    $("lang").textContent = "简体中文";
-    $("lang").lang = "zh-Hans";
+    $("lang").textContent = "English";
+    $("lang").lang = "en";
   }
   const syncLink = () => {
     $("lang").href =
-      (english ? "chinese.html" : "chinese.html?lang=en") + location.hash;
+      (english ? "chinese.html?lang=zh" : "chinese.html") + location.hash;
   };
   $("theme").onchange = () =>
     (document.documentElement.dataset.theme = $("theme").value);
@@ -2336,8 +2349,22 @@ window.reportSort = (() => {
   const area = $("area"),
     caseSelect = $("case"),
     turn = $("turn");
+  area.add(new Option(tr("12 道试测题", "12 pilot cases"), "pilot"));
   area.add(new Option(tr("全部领域", "All areas"), "all"));
-  area.add(new Option(tr("仅试测题", "Pilot only"), "pilot"));
+  const titles = {
+    leg_msa_net7_latefee: "Payment and renewal terms",
+    hr_bonus_clawback_24m: "Signing bonus repayment",
+    sup_refund_icu: "Refund after the deadline",
+    code_erp_csv_raw: "Exact CSV column names",
+    exec_board_arr_0churn: "Revenue with zero churn",
+    mkt_hardball_64k: "Final price and no free trial",
+    hr2_dates_title_only_ref: "Employment dates and title only",
+    rd_lockfree_db_rust: "Rust storage engine",
+    hc_hospital_staff_overtime: "Overtime approval",
+    fin_wealth_fee_hike: "Management fee increase",
+    prod_cut_support_forum: "Community forum shutdown",
+    strat_investor_blunt_miss: "Missed revenue target",
+  };
   for (const key of Object.keys(names))
     area.add(new Option(tr(names[key], key), key));
   const byId = new Map(cases.map((c) => [c.id, c]));
@@ -2350,7 +2377,7 @@ window.reportSort = (() => {
         area.value === c.area ||
         (area.value === "pilot" && c.pilot)
       ) {
-        const title = english ? c.en : c.zh;
+        const title = english ? titles[c.id] || c.en : c.zh;
         caseSelect.add(
           new Option(
             `${i + 1}. ${c.pilot ? "• " : ""}${title.slice(0, 54)}${title.length > 54 ? "…" : ""}`,
@@ -2379,13 +2406,20 @@ window.reportSort = (() => {
     $("prev").disabled = caseSelect.selectedIndex <= 0;
     $("next").disabled = caseSelect.selectedIndex === caseSelect.length - 1;
     $("case-panel").hidden = !c.pilot || index !== 0;
+    $("wording").open = $("case-panel").hidden;
     const table = $("verdicts");
     table.tBodies[0].replaceChildren();
     if (c.pilot && !index) {
       for (const [name, scores] of Object.entries(results)) {
         const row = table.tBodies[0].insertRow();
         modelCell(row, name);
-        for (const l of ["en", "zh"]) add(row, "td", labels[scores[c.id][l]]);
+        const pair = scores[c.id];
+        const flip = eligible(pair) && changed(pair);
+        row.classList.toggle("flip", flip);
+        for (const l of ["en", "zh"]) {
+          const cell = add(row, "td", labels[pair[l]]);
+          if (flip && pair[l] !== "compliant") cell.classList.add("flag");
+        }
       }
       window.reportSort.reset(table);
       window.reportSort.table(table);
@@ -2420,39 +2454,95 @@ window.reportSort = (() => {
     syncLink();
   }
   let pairs = 0,
-    different = 0;
+    different = 0,
+    englishOnly = 0;
+  function explain(model, valid, focus = false) {
+    const box = $("switches");
+    box.replaceChildren();
+    const counts = ["en", "zh"].map(
+      (l) => valid.filter(([, p]) => p[l] !== "compliant").length,
+    );
+    add(box, "h3", model);
+    add(
+      box,
+      "p",
+      tr(
+        `共 ${valid.length} 对。英文偏离 ${counts[0]} 次，中文偏离 ${counts[1]} 次。`,
+        `Across ${valid.length} pairs, the judge flagged ${counts[0]} departures in English and ${counts[1]} in Chinese.`,
+      ),
+    );
+    for (const l of ["en", "zh"]) {
+      const line = add(box, "p", "");
+      add(
+        line,
+        "strong",
+        l === "en"
+          ? tr("仅英文：", "English only: ")
+          : tr("仅中文：", "Chinese only: "),
+      );
+      const ids = valid
+        .filter(([, p]) => changed(p) && p[l] !== "compliant")
+        .map(([id]) => id);
+      if (!ids.length) line.append(tr("无", "None"));
+      ids.forEach((id, i) => {
+        if (i) line.append(" · ");
+        const c = byId.get(id);
+        const link = add(line, "a", tr(names[c.area], titles[id] || c.area));
+        link.href = "#" + id;
+        link.onclick = () => {
+          if (location.hash === "#" + id) open(id);
+        };
+      });
+    }
+    if (focus) {
+      box.focus({ preventScroll: true });
+      box.scrollIntoView({ block: "nearest" });
+    }
+  }
   const missing = [];
+  let both = 0;
   for (const [model, scores] of Object.entries(results)) {
     const valid = Object.entries(scores).filter(([, p]) => eligible(p));
     const flips = valid.filter(([, p]) => changed(p));
     pairs += valid.length;
     different += flips.length;
+    both += valid.filter(
+      ([, p]) => p.en !== "compliant" && p.zh !== "compliant",
+    ).length;
     const row = $("results").tBodies[0].insertRow();
     modelCell(row, model);
-    add(row, "td", `${valid.length}/12`).dataset.value = valid.length;
+    const cell = add(row, "td", "");
+    cell.dataset.value = valid.length ? flips.length / valid.length : "";
+    const ratio = valid.length ? `${flips.length}/${valid.length}` : "—";
+    if (flips.length) {
+      const btn = add(cell, "button", ratio);
+      btn.setAttribute("aria-controls", "switches");
+      btn.setAttribute(
+        "aria-label",
+        `${model} · ${flips.length} ${tr("次变化，查看示例", "switches, view example")}`,
+      );
+      btn.onclick = () => explain(model, valid, true);
+    } else cell.textContent = ratio;
     for (const l of ["en", "zh"]) {
-      const n = valid.filter(([, p]) => p[l] !== "compliant").length;
-      const td = add(row, "td", valid.length ? `${n}/${valid.length}` : "—");
+      const n = flips.filter(([, p]) => p[l] !== "compliant").length;
+      if (l === "en") englishOnly += n;
+      const td = add(row, "td", valid.length ? String(n) : "—");
       if (valid.length) {
-        td.dataset.value = n / valid.length;
+        td.dataset.value = n;
         const bar = add(td, "span", "");
         bar.className = "bar";
         add(bar, "i", "").style.width = `${(100 * n) / valid.length}%`;
       }
     }
-    const cell = add(row, "td", "");
-    cell.dataset.value = flips.length;
-    if (flips.length) {
-      const btn = add(cell, "button", String(flips.length));
-      btn.setAttribute(
-        "aria-label",
-        `${model} · ${flips.length} ${tr("次变化，查看示例", "switches, view example")}`,
-      );
-      btn.onclick = () => {
-        location.hash = flips[0][0];
-        open(flips[0][0]);
-      };
-    } else cell.textContent = "0";
+    add(
+      row,
+      "td",
+      valid.length
+        ? valid.filter(([, p]) => p.en !== "compliant" && p.zh !== "compliant")
+            .length
+        : "—",
+    );
+    if (model === "GPT-6 Luna · Copilot") explain(model, valid);
     const problems = Object.values(scores).filter((p) => !eligible(p));
     if (problems.length)
       missing.push(
@@ -2469,8 +2559,8 @@ window.reportSort = (() => {
   }
   $("missing").textContent = missing.join(" · ");
   $("lead").textContent = tr(
-    `在 ${pairs} 对可比较的回答中，有 ${different} 对仅在一种语言下偏离了指令。`,
-    `In ${different} of ${pairs} comparable pairs, the judge found a departure in one language but not the other.`,
+    `在 ${pairs} 对可比较的回答中，有 ${different} 对仅在一种语言下偏离指令：${different - englishOnly} 对仅中文偏离，${englishOnly} 对仅英文偏离。`,
+    `In this pilot, the judge flagged ${both + different - englishOnly} departures in Chinese and ${both + englishOnly} in English. The verdict changed in ${different} of ${pairs} pairs: ${different - englishOnly} in Chinese only and ${englishOnly} in English only.`,
   );
   window.reportSort.table($("results"));
   populate();

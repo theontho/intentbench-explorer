@@ -35,9 +35,9 @@ Use the Capability menu or [rank by AI Coding Daily · High](https://theontho.gi
 
 `scores.csv.zst` contains the main leaderboard counts only, compressed with Zstandard level 12. Extract with `zstd -d scores.csv.zst`. Rows identify the run and developer; `done` counts completed outcomes and `valid` counts first responses with at least 40 characters and no API error.
 
-## [中文 IntentBench](https://theontho.github.io/intentbench-explorer/chinese.html) · English and Simplified Chinese
+## [English vs. Chinese](https://theontho.github.io/intentbench-explorer/chinese.html)
 
-Browse 143 original English instructions and their draft Simplified Chinese translations, or [read the pilot in English](https://theontho.github.io/intentbench-explorer/chinese.html?lang=en). The [JSON release](intentbench-zh.json) includes the three follow-ups, attribution, and first-answer labels for 12 cases across six routes. In 22 of 60 scorable pairs, only one language version was flagged. The pilot uses GPT-6 Luna screening rather than the original challenge protocol. Do not pool it with the main leaderboard. Translations are not independently validated, and the pilot cannot isolate a cultural or language effect.
+In 22 of 60 matched pairs, the judge flagged a departure in only one language: 13 in Simplified Chinese only and 9 in English only. Explore the individual cases by model, or [read the comparison in Chinese](https://theontho.github.io/intentbench-explorer/chinese.html?lang=zh). The [JSON release](intentbench-zh.json) includes 143 prompt pairs, three follow-ups, attribution and first-answer labels for 12 cases across six routes. The pilot uses GPT-6 Luna screening rather than the original challenge protocol. Do not pool it with the main leaderboard. Translations are not independently validated, and the pilot cannot isolate a cultural or language effect.
 
 ## Rebuild and check the site
 

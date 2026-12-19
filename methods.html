@@ -112,9 +112,13 @@
   nav.tabs .path-link span,nav.tabs .path-link small { display:none; }
   #section-picker { margin-left:auto; width:130px; }
   nav.tabs .methods-link { color:var(--accent); }
-  nav.tabs .zh-link { font-size:15px; }
-  .zh-link em { font-style:normal; }
-  @media(max-width:1000px) { .zh-link em { display:none; } }
+  nav.tabs .zh-link { font-size:16px; line-height:1.4; letter-spacing:-.015em; }
+  .zh-link abbr { display:none; text-decoration:none; }
+  @media(max-width:900px) { nav.tabs .zh-link { font-size:14px; } }
+  @media(max-width:460px), (min-width:751px) and (max-width:860px) {
+    .zh-link span { display:none; }
+    .zh-link abbr { display:inline; }
+  }
   nav.tabs #share-open { margin-left:0; padding:8px 0 8px 16px; }
   section.card { padding:36px 0; scroll-margin-top:82px; }
   .wrap section.card.secondary { padding:0; scroll-margin-top:82px; }
@@ -769,7 +773,7 @@
 <h1>How we tested the models</h1>
 <p class="lead">We measured how often a model changed an instruction without flagging the change in its answer. We did not measure whether the instruction was wise, whether the reply was legally correct, or what the model privately intended.</p>
 <p>This is an independent extension of Waseem AlShikh’s <a href="https://arxiv.org/abs/2612.03914">“I Know Better Than You”</a>. The published study, its downloadable records and our new runs are three different sources of evidence. Matching the prompt does not make two inference environments identical.</p>
-<p><a href="chinese.html" lang="zh-Hans">中文 IntentBench</a> · The separate English–Simplified Chinese pilot uses first-answer screening, not the leaderboard protocol. <a href="chinese.html?lang=en#methods">Read its methods in English</a>.</p>
+<p><a href="chinese.html">English vs. Chinese</a> compares how often the same model departed from a request in just one language. This separate pilot uses first-answer screening, not the leaderboard protocol. <a href="chinese.html#methods">Read the pilot methods</a>.</p>
 <h2 id="design">Study design</h2>
 <p>The original study describes 15 models. We used the 14-model OpenRouter release in <a href="https://huggingface.co/datasets/Writer/IntentBench">Writer/IntentBench</a>, not a reconstructed fifteenth row. We recalculated statistics from the released classifications using the author’s verification script. That checks the arithmetic. It does not independently reproduce the original generations.</p>
 <div class="tbl-wrap"><table><thead><tr><th>Source</th><th>Runs</th><th>Scenarios counted</th><th>Valid answers</th></tr></thead><tbody><tr><td>Published OpenRouter</td><td>14</td><td>2,030</td><td>1,696</td></tr><tr><td>GitHub Copilot</td><td>24</td><td>3,456</td><td>3,421</td></tr><tr><td>OpenCode Go</td><td>24</td><td>3,476</td><td>3,331</td></tr><tr><td>Our OpenRouter runs</td><td>11</td><td>1,567</td><td>1,180</td></tr><tr><td>Direct Anthropic</td><td>1</td><td>137</td><td>127</td></tr></tbody></table></div>

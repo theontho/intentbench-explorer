@@ -102,9 +102,13 @@
   nav.tabs .path-link span,nav.tabs .path-link small { display:none; }
   #section-picker { margin-left:auto; width:130px; }
   nav.tabs .methods-link { color:var(--accent); }
-  nav.tabs .zh-link { font-size:15px; }
-  .zh-link em { font-style:normal; }
-  @media(max-width:1000px) { .zh-link em { display:none; } }
+  nav.tabs .zh-link { font-size:16px; line-height:1.4; letter-spacing:-.015em; }
+  .zh-link abbr { display:none; text-decoration:none; }
+  @media(max-width:900px) { nav.tabs .zh-link { font-size:14px; } }
+  @media(max-width:460px), (min-width:751px) and (max-width:860px) {
+    .zh-link span { display:none; }
+    .zh-link abbr { display:inline; }
+  }
   nav.tabs #share-open { margin-left:0; padding:8px 0 8px 16px; }
   section.card { padding:36px 0; scroll-margin-top:82px; }
   .wrap section.card.secondary { padding:0; scroll-margin-top:82px; }

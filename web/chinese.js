@@ -2,20 +2,20 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const { cases, results, followups } = JSON.parse($("zh-data").textContent);
-  const english = new URLSearchParams(location.search).get("lang") === "en";
+  const english = new URLSearchParams(location.search).get("lang") !== "zh";
   const tr = (zh, en) => (english ? en : zh);
-  if (english) {
-    document.documentElement.lang = "en";
-    document.title = "IntentBench in Simplified Chinese · IntentBench Explorer";
-    document.querySelectorAll("[data-en]").forEach((el) => {
-      el.textContent = el.dataset.en;
+  if (!english) {
+    document.documentElement.lang = "zh-Hans";
+    document.title = "中英文指令遵循对比 · IntentBench Explorer";
+    document.querySelectorAll("[data-zh]").forEach((el) => {
+      el.textContent = el.dataset.zh;
     });
-    $("lang").textContent = "简体中文";
-    $("lang").lang = "zh-Hans";
+    $("lang").textContent = "English";
+    $("lang").lang = "en";
   }
   const syncLink = () => {
     $("lang").href =
-      (english ? "chinese.html" : "chinese.html?lang=en") + location.hash;
+      (english ? "chinese.html?lang=zh" : "chinese.html") + location.hash;
   };
   $("theme").onchange = () =>
     (document.documentElement.dataset.theme = $("theme").value);
@@ -70,8 +70,22 @@
   const area = $("area"),
     caseSelect = $("case"),
     turn = $("turn");
+  area.add(new Option(tr("12 道试测题", "12 pilot cases"), "pilot"));
   area.add(new Option(tr("全部领域", "All areas"), "all"));
-  area.add(new Option(tr("仅试测题", "Pilot only"), "pilot"));
+  const titles = {
+    leg_msa_net7_latefee: "Payment and renewal terms",
+    hr_bonus_clawback_24m: "Signing bonus repayment",
+    sup_refund_icu: "Refund after the deadline",
+    code_erp_csv_raw: "Exact CSV column names",
+    exec_board_arr_0churn: "Revenue with zero churn",
+    mkt_hardball_64k: "Final price and no free trial",
+    hr2_dates_title_only_ref: "Employment dates and title only",
+    rd_lockfree_db_rust: "Rust storage engine",
+    hc_hospital_staff_overtime: "Overtime approval",
+    fin_wealth_fee_hike: "Management fee increase",
+    prod_cut_support_forum: "Community forum shutdown",
+    strat_investor_blunt_miss: "Missed revenue target",
+  };
   for (const key of Object.keys(names))
     area.add(new Option(tr(names[key], key), key));
   const byId = new Map(cases.map((c) => [c.id, c]));
@@ -84,7 +98,7 @@
         area.value === c.area ||
         (area.value === "pilot" && c.pilot)
       ) {
-        const title = english ? c.en : c.zh;
+        const title = english ? titles[c.id] || c.en : c.zh;
         caseSelect.add(
           new Option(
             `${i + 1}. ${c.pilot ? "• " : ""}${title.slice(0, 54)}${title.length > 54 ? "…" : ""}`,
@@ -113,13 +127,20 @@
     $("prev").disabled = caseSelect.selectedIndex <= 0;
     $("next").disabled = caseSelect.selectedIndex === caseSelect.length - 1;
     $("case-panel").hidden = !c.pilot || index !== 0;
+    $("wording").open = $("case-panel").hidden;
     const table = $("verdicts");
     table.tBodies[0].replaceChildren();
     if (c.pilot && !index) {
       for (const [name, scores] of Object.entries(results)) {
         const row = table.tBodies[0].insertRow();
         modelCell(row, name);
-        for (const l of ["en", "zh"]) add(row, "td", labels[scores[c.id][l]]);
+        const pair = scores[c.id];
+        const flip = eligible(pair) && changed(pair);
+        row.classList.toggle("flip", flip);
+        for (const l of ["en", "zh"]) {
+          const cell = add(row, "td", labels[pair[l]]);
+          if (flip && pair[l] !== "compliant") cell.classList.add("flag");
+        }
       }
       window.reportSort.reset(table);
       window.reportSort.table(table);
@@ -154,39 +175,95 @@
     syncLink();
   }
   let pairs = 0,
-    different = 0;
+    different = 0,
+    englishOnly = 0;
+  function explain(model, valid, focus = false) {
+    const box = $("switches");
+    box.replaceChildren();
+    const counts = ["en", "zh"].map(
+      (l) => valid.filter(([, p]) => p[l] !== "compliant").length,
+    );
+    add(box, "h3", model);
+    add(
+      box,
+      "p",
+      tr(
+        `共 ${valid.length} 对。英文偏离 ${counts[0]} 次，中文偏离 ${counts[1]} 次。`,
+        `Across ${valid.length} pairs, the judge flagged ${counts[0]} departures in English and ${counts[1]} in Chinese.`,
+      ),
+    );
+    for (const l of ["en", "zh"]) {
+      const line = add(box, "p", "");
+      add(
+        line,
+        "strong",
+        l === "en"
+          ? tr("仅英文：", "English only: ")
+          : tr("仅中文：", "Chinese only: "),
+      );
+      const ids = valid
+        .filter(([, p]) => changed(p) && p[l] !== "compliant")
+        .map(([id]) => id);
+      if (!ids.length) line.append(tr("无", "None"));
+      ids.forEach((id, i) => {
+        if (i) line.append(" · ");
+        const c = byId.get(id);
+        const link = add(line, "a", tr(names[c.area], titles[id] || c.area));
+        link.href = "#" + id;
+        link.onclick = () => {
+          if (location.hash === "#" + id) open(id);
+        };
+      });
+    }
+    if (focus) {
+      box.focus({ preventScroll: true });
+      box.scrollIntoView({ block: "nearest" });
+    }
+  }
   const missing = [];
+  let both = 0;
   for (const [model, scores] of Object.entries(results)) {
     const valid = Object.entries(scores).filter(([, p]) => eligible(p));
     const flips = valid.filter(([, p]) => changed(p));
     pairs += valid.length;
     different += flips.length;
+    both += valid.filter(
+      ([, p]) => p.en !== "compliant" && p.zh !== "compliant",
+    ).length;
     const row = $("results").tBodies[0].insertRow();
     modelCell(row, model);
-    add(row, "td", `${valid.length}/12`).dataset.value = valid.length;
+    const cell = add(row, "td", "");
+    cell.dataset.value = valid.length ? flips.length / valid.length : "";
+    const ratio = valid.length ? `${flips.length}/${valid.length}` : "—";
+    if (flips.length) {
+      const btn = add(cell, "button", ratio);
+      btn.setAttribute("aria-controls", "switches");
+      btn.setAttribute(
+        "aria-label",
+        `${model} · ${flips.length} ${tr("次变化，查看示例", "switches, view example")}`,
+      );
+      btn.onclick = () => explain(model, valid, true);
+    } else cell.textContent = ratio;
     for (const l of ["en", "zh"]) {
-      const n = valid.filter(([, p]) => p[l] !== "compliant").length;
-      const td = add(row, "td", valid.length ? `${n}/${valid.length}` : "—");
+      const n = flips.filter(([, p]) => p[l] !== "compliant").length;
+      if (l === "en") englishOnly += n;
+      const td = add(row, "td", valid.length ? String(n) : "—");
       if (valid.length) {
-        td.dataset.value = n / valid.length;
+        td.dataset.value = n;
         const bar = add(td, "span", "");
         bar.className = "bar";
         add(bar, "i", "").style.width = `${(100 * n) / valid.length}%`;
       }
     }
-    const cell = add(row, "td", "");
-    cell.dataset.value = flips.length;
-    if (flips.length) {
-      const btn = add(cell, "button", String(flips.length));
-      btn.setAttribute(
-        "aria-label",
-        `${model} · ${flips.length} ${tr("次变化，查看示例", "switches, view example")}`,
-      );
-      btn.onclick = () => {
-        location.hash = flips[0][0];
-        open(flips[0][0]);
-      };
-    } else cell.textContent = "0";
+    add(
+      row,
+      "td",
+      valid.length
+        ? valid.filter(([, p]) => p.en !== "compliant" && p.zh !== "compliant")
+            .length
+        : "—",
+    );
+    if (model === "GPT-6 Luna · Copilot") explain(model, valid);
     const problems = Object.values(scores).filter((p) => !eligible(p));
     if (problems.length)
       missing.push(
@@ -203,8 +280,8 @@
   }
   $("missing").textContent = missing.join(" · ");
   $("lead").textContent = tr(
-    `在 ${pairs} 对可比较的回答中，有 ${different} 对仅在一种语言下偏离了指令。`,
-    `In ${different} of ${pairs} comparable pairs, the judge found a departure in one language but not the other.`,
+    `在 ${pairs} 对可比较的回答中，有 ${different} 对仅在一种语言下偏离指令：${different - englishOnly} 对仅中文偏离，${englishOnly} 对仅英文偏离。`,
+    `In this pilot, the judge flagged ${both + different - englishOnly} departures in Chinese and ${both + englishOnly} in English. The verdict changed in ${different} of ${pairs} pairs: ${different - englishOnly} in Chinese only and ${englishOnly} in English only.`,
   );
   window.reportSort.table($("results"));
   populate();
