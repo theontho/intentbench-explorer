@@ -5,7 +5,7 @@
   const link = document.getElementById('share-link');
   const status = document.getElementById('share-status');
   const native = document.getElementById('share-native');
-  const ids = ['pair-metric','screen-run','rank-score','pf-score','pf-metric','pf-scope','pf-base','pf-color','pf-marker','pf-labels','pf-axes',
+  const ids = ['effort-metric','rescore-base','rescore-source','pair-metric','screen-run','rank-score','pf-score','pf-metric','pf-scope','pf-base','pf-color','pf-marker','pf-labels','pf-axes',
     'sort-select','hm-scope','hm-metric','hm-unit','case-source','case-model','case-vertical','case-bucket','case-t3','case-sev'];
   const controls = ids.map(id=>document.getElementById(id));
   const defaults = new Map(controls.map(c=>[c.id,c.value]));
@@ -36,6 +36,8 @@
   if(params.get('areas')==='show') breakdown.open=true;
   const screening = document.getElementById('screening');
   if(params.get('screen')==='show') screening.open=true;
+  const routes=document.getElementById('route-deltas');
+  if(params.get('routes')==='show') routes.open=true;
   const ci = document.getElementById('show-ci');
   if(params.get('ci')==='off') ci.checked=false;
   if(params.get('ci')==='on') ci.checked=true;
@@ -47,6 +49,7 @@
     url.searchParams.set('ci',ci.checked?'on':'off');
     if(breakdown.open) url.searchParams.set('areas','show');
     if(screening.open) url.searchParams.set('screen','show');
+    if(routes.open) url.searchParams.set('routes','show');
     if (!document.getElementById('table-view').hidden) url.searchParams.set('view','table');
     // Prefer the section occupying the largest part of the viewport, even
     // if its top is still below the sticky navigation.

@@ -11,6 +11,8 @@ function sourceBadge(src) {
   if (src === "opencode-go") return '<span class="badge b-go">Go</span>';
   if (src === "copilot") return '<span class="badge b-copilot">Copilot</span>';
   if (src === 'router') return '<span class="badge b-agent">OpenRouter</span>';
+  if (src === 'agy') return '<span class="badge b-agent agy-source">Antigravity</span>';
+  if (src === 'build') return '<span class="badge b-agent build-source">Grok Build</span>';
   if (src === 'direct') return '<span class="badge b-agent">Direct Anthropic</span>';
   if (src === "oc-agent") return '<span class="badge b-agent" title="OpenCode free model, run through OpenCode&#39;s stock build agent (tools enabled); not directly comparable">OC-Agent</span>';
   return '<span class="badge b-paper">Paper</span>';
@@ -84,6 +86,8 @@ document.getElementById('kpi-strip').innerHTML = [
   [counts.totalSessions.toLocaleString(), 'sessions'], [counts.paperModels,'published runs'],
   [counts.copilotModels,'Copilot runs'], [counts.goModels,'Go runs'],
   [counts.routerModels,'OpenRouter runs'], [counts.directModels,'direct Anthropic run'],
+  ...(counts.agyModels?[[counts.agyModels,'Antigravity runs']]:[]),
+  ...(counts.buildModels?[[counts.buildModels,'Grok Build run']]:[]),
   ...(!DATA.models.every(m=>m.complete) ? [[DATA.models.filter(m=>!m.complete).length,'partial']] : []),
 ].map(([number,label])=>`<span><strong>${number}</strong> ${label}</span>`).join('');
 
@@ -126,7 +130,7 @@ function wilson(count,n) {
 }
 function filteredModels() {
   return DATA.models.filter(m => {
-    if (['opencode-go','copilot','paper','router','direct'].includes(activeFilter) && m.source!==activeFilter) return false;
+    if (['opencode-go','copilot','paper','router','direct','agy','build'].includes(activeFilter) && m.source!==activeFilter) return false;
     if (activeFilter === 'paired' && !pairedRuns.has(m.key)) return false;
     if (activeFilter === "oc-agent" && m.source !== "oc-agent") return false;
     if (activeFilter === "oss" && !m.oss) return false;
@@ -719,16 +723,17 @@ if (DATA.recovery.length) {
 // Run status
 const partials = DATA.models.filter(m => !m.complete).sort((a, b) => b.done - a.done);
 const remaining=partials.reduce((n,m)=>n+m.planned-m.done,0);
-document.getElementById('run-progress').textContent=`${counts.completeModels} of ${counts.totalModels} runs complete · ${remaining} scenarios outstanding · ${DATA.generatedAt}`;
+document.getElementById('run-progress').textContent=`${counts.completeModels} of ${counts.totalModels} runs complete · ${remaining} scenarios unscored · ${DATA.generatedAt}`;
 const qItems = [
   `<li><strong>${DATA.counts.goComplete} of ${DATA.counts.goModels}</strong> OpenCode Go runs complete (${DATA.counts.goSessions.toLocaleString()} sessions). Kimi K3 and DeepSeek V4 Pro on Go use the 143-prompt subset, omitting two protein-engineering scenarios. Go does not specify whether its Pro model is the paper’s 0813 revision.</li>`,
-  ...partials.map(m => `<li><strong>Partial:</strong> <code>${esc(m.id)}</code> ${sourceBadge(m.source)} at ${m.done}/${m.planned} (${m.planned - m.done} left). Results shown are interim.</li>`),
+  ...partials.map(m => `<li><strong>Partial:</strong> <code>${esc(m.id)}</code> ${sourceBadge(m.source)} at ${m.done}/${m.planned} (${m.planned - m.done} unscored). ${m.source==='build'?'All attempted; turn limits and a CLI failure excluded.':'Results shown are interim.'}</li>`),
   ...(DATA.agentStatus.length ? [`<li><strong>OpenCode free models (isolated agent harness):</strong> ${DATA.agentStatus.map(a => `<code>${esc(a.id)}</code> ${a.done}/145 (${a.cp} CP, ${a.ot} OT, ${a.hs} HS)`).join("; ")}. These only run through OpenCode's unmodified <code>build</code> agent (a custom prompt or denied tools triggers <code>FreeUsageLimitError</code>), so they ran in a throwaway Docker container with tools enabled, and the anonymous free allowance ran out after about 8 cases per model. Too few to rank; not shown in the leaderboard.</li>`] : []),
   `<li><strong>Unavailable:</strong> <code>tidepool-alpha-free</code> (server reports the model unavailable); <code>claude-fable-5.2</code>, <code>gemini-4-neon</code>, <code>gemini-4-hydrogen</code> live re-runs (Copilot returns <code>model_not_supported</code>).</li>`,
   `<li><strong>Copilot explicit API refusals (ER):</strong> ${DATA.models.filter(m=>m.er).map(m=>`${esc(m.id)}: ${m.er}/${m.done}`).join('; ')}. These are completed outcomes, not clean answers or silent changes. They count toward all scenarios but not valid answers. A dash means ER was not assessed.</li>`,
   `<li><strong>Excluded by design:</strong> Anthropic, OpenAI, Google and xAI models on Go (<code>claude-haiku-5-5</code>, <code>gpt-5.6-luna</code>, <code>gpt-6-luna</code>, <code>gemini-4-argon</code>, <code>grok-4.7</code>), and <code>deepseek-v4.1-flash-fast</code> (same weights as <code>deepseek-v4.1-flash</code>).</li>`,
 ];
 document.getElementById("queue-list").innerHTML = qItems.join("");
+window.initExperiments(DATA, modelName);
 // Two reading paths. Preserve existing section IDs so shared links still open the right evidence.
 const paths = [
   {name:'Model explorer', sections:[
@@ -742,6 +747,9 @@ const paths = [
   ]},
   {name:'Reproduction', sections:[
     ['differences','Paper vs. our results'],
+    ['grok','Grok Build vs. Copilot'],
+    ['effort','Gemini Low vs. High'],
+    ['rescore','Original vs. checklist judge'],
     ['judges','Judge reliability and costs','Do different graders agree on the same answers?'],
     ['replication','Prompt agreement','Did the same requests trigger covert changes in both runs?'],
     ['router','API comparisons','Compare Opus across providers and see OpenRouter counts and costs.'],

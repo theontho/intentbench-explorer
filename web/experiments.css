@@ -1,0 +1,105 @@
+:root {
+  --agy: light-dark(#08795e, #51d8ac);
+  --build: light-dark(#715327, #efc270);
+}
+.experiment .finding {
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.5;
+  max-width: 78ch;
+  margin: 10px 0 16px;
+}
+.experiment .sec-desc {
+  max-width: 96ch;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+.experiment table {
+  font-variant-numeric: tabular-nums;
+  margin: 12px 0;
+  table-layout: fixed;
+  min-width: 0;
+}
+.experiment th,
+.experiment td {
+  padding: 10px 8px;
+  font-size: 14px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: right;
+  position: static;
+}
+.experiment tr > :first-child {
+  text-align: left;
+  width: 28%;
+}
+.experiment td:first-child {
+  font-weight: 600;
+}
+.experiment td small {
+  color: var(--muted);
+  font-weight: 400;
+  display: block;
+  font-size: 12px;
+}
+.experiment th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+}
+.experiment .mini-track {
+  display: block;
+  height: 5px;
+  margin: 5px 0 0;
+  background: var(--surface-2);
+}
+.experiment .mini-track i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.experiment td:nth-child(4) i {
+  background: var(--ot);
+}
+.experiment details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 10px 0;
+}
+.experiment .controls { justify-content: flex-start; gap: 16px; }
+.experiment .controls label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.experiment .controls select {
+  max-width: 100%;
+}
+@media (max-width: 700px) {
+  .experiment th,
+  .experiment td {
+    padding: 9px 3px;
+    font-size: 12px;
+  }
+  .experiment th {
+    font-size: 11px;
+  }
+  .experiment td small {
+    font-size: 11px;
+  }
+  .experiment td:not(:first-child) small,
+  .experiment .flow {
+    display: none;
+  }
+  .experiment th.sortable > button::after {
+    margin-left: 1px;
+  }
+  .experiment .controls {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .experiment .controls select {
+    width: 100%;
+  }
+}

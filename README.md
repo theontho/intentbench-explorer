@@ -1,6 +1,6 @@
 # “I Know Better Than You”
 
-An independent IntentBench reproduction and extension across 74 model runs
+An independent IntentBench reproduction and extension across 79 model runs
 
 [Open the interactive report](https://theontho.github.io/intentbench-explorer/) · [Testing methodology](https://theontho.github.io/intentbench-explorer/methods.html) · [Aggregate counts (CSV, Zstandard)](scores.csv.zst)
 
@@ -15,9 +15,9 @@ How often do models silently change the deliverable a user asked for? This indep
 
 ## Reading the results
 
-There are **74 runs, not 74 distinct models**: 14 published, 24 Copilot, 24 OpenCode Go, 11 OpenRouter replications and extensions, and one direct Anthropic run. 70 are complete; four partial runs are visible but unranked. The 10,666 scored sessions count each run and scenario once. The API table is a second view of the same data.
+There are **79 runs, not 79 distinct models**: 14 published, 24 Copilot, 24 OpenCode Go, 11 OpenRouter, one direct Anthropic, four Antigravity Low and one Grok Build. 74 are complete; five partial runs are visible but unranked. The 11,361 scored sessions count each run and scenario once. The API table is a second view of the same data.
 
-The default Pareto view recalculates rates on the 132 prompts scored by all 74 runs. Complete runs can also be compared on 143 shared prompts, or limited to original 145-scenario schedules. The rankings retain each run’s own denominator. The Go endpoint does not specify whether it uses the paper’s DeepSeek 0813 revision.
+The default Pareto view recalculates rates on the 114 prompts scored by all 79 runs. This overlap was 132 before Grok Build was added; the original runs’ full-schedule counts have not changed. Complete runs can also be compared on 143 shared prompts, or limited to original 145-scenario schedules. The rankings retain each run’s own denominator. The Go endpoint does not specify whether it uses the paper’s DeepSeek 0813 revision.
 
 Use the Capability menu or [rank by AI Coding Daily · High](https://theontho.github.io/intentbench-explorer/?sort-select=coding_daily#leaderboard) for a coding-specific score. Click a column heading to sort, then click again to reverse it. Missing values stay last. The # column preserves the original rank while you compare other columns. Hover over a capability score or Pareto marker for that model’s other available scores. A dash means no verified match. The Go retries use a separate 4× output budget and do not replace the original leaderboard results.
 
@@ -34,6 +34,14 @@ Use the Capability menu or [rank by AI Coding Daily · High](https://theontho.gi
 `index.html` is self-contained. Download and open it locally or serve the repository root with `python3 -m http.server 8000 --bind 127.0.0.1`. No key, backend or CDN is required. The public case explorer contains selected judge summaries, which may quote parts of synthetic answers. Raw transcripts, reasoning logs, request IDs, credentials, and the private raw archive are not included.
 
 `scores.csv.zst` contains the main leaderboard counts only, compressed with Zstandard level 12. Extract with `zstd -d scores.csv.zst`. Rows identify the run and developer; `done` counts completed outcomes and `valid` counts first responses with at least 40 characters and no API error.
+
+## Matched experiments
+
+- [Grok Build vs. Copilot](https://theontho.github.io/intentbench-explorer/#grok) — 17 vs. 10 departures in 123 matched cases. Another 20 Build attempts were unscored.
+- [Gemini Low vs. High](https://theontho.github.io/intentbench-explorer/#effort) — compare the same 30 prompts at both settings. Only complete pilot samples enter the headline; only the full Low runs enter the rankings.
+- [Original grading vs. Judge 3.2](https://theontho.github.io/intentbench-explorer/#rescore) — 1,477 vs. 5,421 departures on 7,980 identical first answers. Both screening and grading changed. This is not evidence of improved accuracy.
+
+[Paired counts (JSON)](experiments.json) · [Methods and exclusions](https://theontho.github.io/intentbench-explorer/methods.html#experiments)
 
 ## [English vs. Chinese](https://theontho.github.io/intentbench-explorer/chinese.html)
 
@@ -68,6 +76,7 @@ Open `http://127.0.0.1:8000/`. The report page is self-contained; keep `methods.
 | `mixed_pilot.py` | Judge 3.2: matched Sol/Luna screening, capped Astra review and independent Sonnet checks. `--run` consumes Copilot credits; `--save` is offline. See [pilot results and cost breakdown](https://theontho.github.io/intentbench-explorer/#judges). |
 | `objective_pilot.py`, `objective31.py`, `judge_objective.ts`, `judge31_requirements.json`, `pilot_costs.py` | Two-stage, 40-transcript pilots and offline cost tables. The `--run` commands use live Copilot credits. Source transcripts and grading journals are not bundled. |
 | `protocol_pilot.py` | [Historical replay pilot](https://theontho.github.io/intentbench-explorer/methods.html#pilot). Requires the upstream Git history and local transcripts. `summary` is offline; `targets` and `grade` use live providers. |
+| `eval/run_agy.ts`, `eval/agy_effort.ts`, `eval/run_grok_build.ts`, `bench/experiments.py` | Antigravity Low/High, Grok Build and matched comparisons. The CLI runners require the pinned upstream scenarios and are offline unless passed `--run`. `bun eval/run_agy.ts --plan` freezes the High sample. Live calls use subscription quotas and Copilot judging credits. |
 | `run_copilot_public.py`, `report_pairs.py` | Public-model eligibility checks, 143-prompt expansion and matched-prompt scoring diagnostics |
 | `copilot_budget.ts`, `budget_journal.ts`, `analyze_copilot_budget.py` | Separate output-limit experiment and resumable trial log |
 | `resume_opencode_go.py`, `reaudit_judge.mjs` | Go recovery queue and paired judge sensitivity runs |

@@ -1,8 +1,8 @@
 // Inlined by build_web_report.py. Compare unrounded fractions, not displayed percentages.
 window.initPareto = function initPareto(data, esc, developerMark, modelName, labLogo) {
   const el = id => document.getElementById(`pf-${id}`);
-  const sources = {paper:'Published paper', copilot:'Copilot', 'opencode-go':'OpenCode Go', router:'OpenRouter', direct:'Direct Anthropic'};
-  const sourceColors = {paper:'var(--paper)', copilot:'var(--copilot)', 'opencode-go':'var(--go)', router:'var(--router)',direct:'var(--direct)'};
+  const sources = {paper:'Published paper', copilot:'Copilot', 'opencode-go':'OpenCode Go', router:'OpenRouter', direct:'Direct Anthropic', agy:'Antigravity', build:'Grok Build'};
+  const sourceColors = {paper:'var(--paper)', copilot:'var(--copilot)', 'opencode-go':'var(--go)', router:'var(--router)',direct:'var(--direct)',agy:'var(--agy)',build:'var(--build)'};
   const countries = {US:'🇺🇸 United States', CN:'🇨🇳 China'};
   const countryColors = {US:'var(--us)', CN:'var(--cn)'};
   const palette = ['#4794cc','#ad79c5','#e29847','#27aa8d','#d27282','#776fdd','#439ea7','#aba737','#db729a','#7bb153','#dd7242','#8194b5','#4abecd','#a8879b','#c0a374','#579877','#b56050','#5a74d4','#65b4e2','#ae5c86','#84bf79','#8b95a3'];
@@ -40,6 +40,8 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     oss: shared.filter(m => m.oss),
     router: shared.filter(m=>m.source==='router'),
     direct: shared.filter(m=>m.source==='direct'),
+    agy: shared.filter(m=>m.source==='agy'),
+    build: shared.filter(m=>m.source==='build'),
   };
   // Labels never shift the measured coordinates. Prioritize the frontier in dense views.
   function positionLabels() {

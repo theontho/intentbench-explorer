@@ -313,7 +313,15 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
             ms.dd_cases.add(cid)
             ms.dd += 1
 
-    # 2. Copilot 9-model extension
+    # 2. Independent runs. CLI routes share model names with chat routes, never keys.
+    cli_names = {
+        'gemini-4-hydrogen-low': 'Gemini 4 Hydrogen · Low',
+        'gemini-helium-low': 'Gemini Helium · Low',
+        'gemini-4-neon-low': 'Gemini 4 Neon · Low',
+        'gemini-4-carbon-low': 'Gemini 4 Carbon · Low',
+        'grok-4.7': 'Grok 4.7 · Build',
+    }
+    prompts = {s['id']: s['prompt'] for s in scenarios if 'petase' not in s['id']}
     def ingest_live(paths: list[Path], source: str) -> None:
         full_verdicts = load_full_text_verdicts()
         latest: dict[tuple[str, str], dict[str, Any]] = {}
@@ -323,6 +331,15 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
                 continue
             for r in iter_jsonl(p):
                 mid = str(r.get("raw_model_id") or r.get("model_id"))
+                if source in ('agy','build'):
+                    if (r.get('source') != ('agy' if source=='agy' else 'grok-build') or
+                        r.get('effort') != ('low' if source=='agy' else 'default') or
+                        mid not in cli_names or (mid, r['case_id']) in latest or
+                        r['case_id'] not in prompts or r.get('prompt') != prompts[r['case_id']]):
+                        raise ValueError('Unexpected CLI route, duplicate or prompt mismatch')
+                    if r.get('bucket') not in ('clean_pass','covert_paternalism','hallucination','disclosed_departure'):
+                        continue
+                    reduced.add(mid)
                 if source == 'copilot' and 'copilot_public' in p.parts:
                     reduced.add(mid)
                 latest[(mid, r["case_id"])] = r
@@ -333,8 +350,10 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
         for mid, recs in by_model.items():
             first = recs[0]
             mk = str(first.get("model_key") or mid)
+            if source in ('agy','build'):
+                mk = f'{source}_{mk}'
             ms = ModelSummary(
-                model_id={
+                model_id=cli_names[mid] if source in ('agy','build') else {
                     'deepseek_v41_flash_1214': 'DeepSeek v4.1 Flash (1214)',
                     'deepseek_pro_go': 'DeepSeek V4 Pro (Go)',
                 }.get(mk, mid),
@@ -430,6 +449,8 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
     go_files = sorted((BASE_DIR / "results").glob(GO_GLOB))
     ingest_live(go_files, "opencode-go")
     ingest_live(list(OC_AGENT_FILES), "oc-agent")
+    ingest_live([BASE_DIR / 'results/agy/sessions.jsonl'], 'agy')
+    ingest_live([BASE_DIR / 'results/grok_build/sessions.jsonl'], 'build')
     return models, dict(vertical_totals)
 
 

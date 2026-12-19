@@ -56,6 +56,8 @@ class Snapshot(unittest.TestCase):
             ("opencode-go", "goModels"),
             ("router", "routerModels"),
             ("direct", "directModels"),
+            ("agy", "agyModels"),
+            ("build", "buildModels"),
         ]:
             self.assertEqual(
                 sum(m["source"] == source for m in models.values()), counts[field]
@@ -82,6 +84,44 @@ class Snapshot(unittest.TestCase):
             for key in ("cp", "ot", "hs"):
                 self.assertEqual(overall.get("live_" + key, 0), run[key])
             self.assertEqual(pair["liveDD"], run["dd"])
+
+    def test_matched_experiments(self) -> None:
+        experiments = self.data["experiments"]
+        download = json.loads((ROOT / "experiments.json").read_text())
+        for k, v in experiments.items():
+            self.assertEqual(download[k], v)
+        models = {m["key"]: m for m in self.data["models"]}
+        self.assertEqual(models["build_grok_4_7"]["done"], 123)
+        self.assertFalse(models["build_grok_4_7"]["complete"])
+        grok = experiments["grok"]["all"]
+        self.assertEqual((grok["n"], grok["before"], grok["after"]), (123, 10, 17))
+        pairs = [grok]
+        for row in experiments["effort"]:
+            model = models[row["key"]]
+            self.assertEqual((model["effort"], model["done"]), ("low", 143))
+            self.assertLessEqual(row["all"]["n"], 30)
+            for k in ("before", "after"):
+                self.assertEqual(row["all"][k], row["silent"][k] + row["disclosed"][k])
+            pairs.extend([row[k] for k in ("all", "silent", "disclosed")])
+        routes = experiments["judge"]["routes"]
+        self.assertEqual(len({r["key"] for r in routes}), 60)
+        self.assertEqual(
+            [sum(r[k] for r in routes) for k in ("n", "before", "after")],
+            [7980, 1477, 5421],
+        )
+        for row in routes:
+            self.assertIn(
+                models[row["key"]]["source"],
+                {"copilot", "opencode-go", "router", "direct"},
+            )
+            self.assertEqual(
+                row["after"], row["undisclosed"] + row["partial"] + row["disclosed"]
+            )
+            self.assertLessEqual(row["sensitivity"]["n"], row["n"])
+            pairs.extend([row, row["sensitivity"]])
+        for r in pairs:
+            self.assertEqual(r["after"] - r["before"], r["added"] - r["removed"])
+            self.assertLessEqual(r["before"] + r["added"], r["n"])
 
     def test_public_cases_and_assets(self) -> None:
         for c in self.data["cases"]:
@@ -134,7 +174,10 @@ class Snapshot(unittest.TestCase):
             self.assertEqual(csv_row["id"], model["id"])
             self.assertEqual(csv_row["source"], model["source"])
             self.assertEqual(csv_row["effort"], model["effort"])
-            self.assertIn(model["effort"], {"default", "unknown", "low", "medium", "high", "xhigh"})
+            self.assertIn(
+                model["effort"],
+                {"default", "unknown", "low", "medium", "high", "xhigh"},
+            )
             if model["source"] == "paper":
                 self.assertEqual(model["effort"], "unknown")
             self.assertEqual(csv_row["complete"], str(model["complete"]))

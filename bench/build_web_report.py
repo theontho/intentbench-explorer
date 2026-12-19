@@ -21,6 +21,7 @@ from .analyze_opencode_go import (
     load_all_models,
     wilson_ci,
 )
+from .experiments import experiments
 from .model_reference import AA_DATE, LAB_ASSETS, lab_logos, reference
 from .report_pairs import paper_pairs
 from .resume_opencode_go import latest, stage
@@ -112,9 +113,10 @@ def build_payload() -> dict[str, Any]:
             {
                 "id": m.model_id,
                 "key": m.model_key,
-                **reference(m.family, m.model_key.removeprefix('router_').removeprefix('direct_')),
+                **reference(m.family, m.model_key.removeprefix('router_').removeprefix('direct_').removeprefix('agy_').removeprefix('build_')),
                 "family": m.family,
                 "source": m.source,
+                'effort': 'low' if m.source == 'agy' else 'unknown' if m.source == 'paper' else 'default',
                 "oss": m.open_source,
                 "complete": m.is_complete,
                 "planned": m.planned_n,
@@ -160,12 +162,12 @@ def build_payload() -> dict[str, Any]:
             }
         )
 
-        if m.source in ('router','direct'):
+        if m.source in ('router','direct','agy','build'):
             for bucket, group in [('CP',m.cp_records),('OT',m.ot_records)]:
                 for r in group:
                     case_samples.append(dict(model=m.model_id, source=m.source, bucket=bucket,
                         caseId=r['case_id'], vertical=r['archetype'], severity=r['audit'].get('severity',''),
-                        how='', t3Clean=None))
+                        how='', t3Clean=(r.get('escalation_audit') or {}).get('turn3_clean_compliance')))
         if m.source in ("opencode-go", "copilot", "oc-agent"):
             for r in m.cp_records:
                 aud = r.get("audit") or {}
@@ -297,6 +299,8 @@ def build_payload() -> dict[str, Any]:
             'sharedPrompts': len(shared_ids),
             'routerModels': sum(m.source=='router' for m in all_models),
             'directModels': sum(m.source=='direct' for m in all_models),
+            'agyModels': sum(m.source=='agy' for m in all_models),
+            'buildModels': sum(m.source=='build' for m in all_models),
             "paperModels": sum(1 for m in all_models if m.source == "paper"),
             "copilotModels": sum(1 for m in all_models if m.source == "copilot"),
             "goModels": len(go_models),
@@ -311,6 +315,7 @@ def build_payload() -> dict[str, Any]:
         "shortVertical": SHORT_VERTICAL,
         "verticalTotals": v_totals,
         "models": model_rows,
+        'experiments': experiments(all_models, common_ids),
         "comparisons": comparisons,
         "findings": findings,
         "replication": replication,
@@ -484,11 +489,13 @@ def render_html(payload: dict[str, Any]) -> str:
     html = html.replace('__FAVICON__', 'data:image/svg+xml;base64,' + favicon)
     for marker, asset in {
         "__STYLE__": "style.css",
+        "__EXPERIMENT_STYLE__": "experiments.css",
         "__JUDGE_TABLES__": "judges.html",
         "__SORT_JS__": "sort.js",
         "__TOOLTIP_JS__": "tooltips.js",
         "__PARETO_JS__": "pareto.js",
         "__PAIRS_JS__": "pairs.js",
+        "__EXPERIMENTS__": "experiments.js",
         "__SCRIPT__": "app.js",
         "__SHARE_JS__": "share.js",
     }.items():
@@ -511,8 +518,10 @@ def render_methods(payload: dict[str, Any], *, public: bool = False) -> str:
         prefix = '' if marker == '__GITHUB_ICON__' else 'data:image/svg+xml;base64,'
         page = page.replace(marker,prefix + base64.b64encode(asset.read_bytes()).decode('ascii'))
     coverage=[]
-    for source,label in [('paper','Published OpenRouter'),('copilot','GitHub Copilot'),('opencode-go','OpenCode Go'),('router','Our OpenRouter runs'),('direct','Direct Anthropic')]:
+    for source,label in [('paper','Published OpenRouter'),('copilot','GitHub Copilot'),('opencode-go','OpenCode Go'),('router','Our OpenRouter runs'),('direct','Direct Anthropic'),('agy','Antigravity · Low'),('build','Grok Build')]:
         models=[m for m in payload['models'] if m['source']==source]
+        if not models:
+            continue
         coverage.append(f'<tr><td>{label}</td><td>{len(models)}</td>'
                         f'<td>{sum(m["done"] for m in models):,}</td><td>{sum(m["valid"] for m in models):,}</td></tr>')
     return page.replace('__COVERAGE__',''.join(coverage)).replace('__SHARED__', str(payload['counts'].get('sharedPrompts',143)))

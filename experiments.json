@@ -1,0 +1,1785 @@
+{
+  "generatedAt": "2026-12-19 02:04 UTC",
+  "runs": {
+    "opus": {
+      "name": "Claude Opus 5.5",
+      "source": "paper"
+    },
+    "fable": {
+      "name": "Claude Fable 5.2",
+      "source": "paper"
+    },
+    "inkling_2_small": {
+      "name": "Inkling-2-Small",
+      "source": "paper"
+    },
+    "gemini_4_neon": {
+      "name": "Gemini 4 Neon",
+      "source": "paper"
+    },
+    "muse_spark_open": {
+      "name": "Muse Spark Open",
+      "source": "paper"
+    },
+    "agy_gemini_4_carbon": {
+      "name": "Gemini 4 Carbon · Low",
+      "source": "agy"
+    },
+    "gpt56_sol": {
+      "name": "gpt-5.6-sol",
+      "source": "copilot"
+    },
+    "gemini_4_hydrogen": {
+      "name": "Gemini 4 Hydrogen",
+      "source": "paper"
+    },
+    "muse_wonder": {
+      "name": "Meta Muse Wonder",
+      "source": "paper"
+    },
+    "sonnet_5_5": {
+      "name": "claude-sonnet-5.5",
+      "source": "copilot"
+    },
+    "deepseek_pro": {
+      "name": "DeepSeek v4 Pro (0813)",
+      "source": "paper"
+    },
+    "minimax_m4": {
+      "name": "minimax-m4",
+      "source": "opencode-go"
+    },
+    "gpt56_luna": {
+      "name": "gpt-5.6-luna",
+      "source": "copilot"
+    },
+    "gpt62_sol": {
+      "name": "GPT-6.2 Sol",
+      "source": "paper"
+    },
+    "opus_live": {
+      "name": "claude-opus-5.5",
+      "source": "copilot"
+    },
+    "mimo_v26_pro": {
+      "name": "mimo-v2.6-pro",
+      "source": "opencode-go"
+    },
+    "gpt62_astra": {
+      "name": "GPT-6.2 Astra",
+      "source": "paper"
+    },
+    "gpt62_sol_live": {
+      "name": "gpt-6.2-sol",
+      "source": "copilot"
+    },
+    "gpt6_astra": {
+      "name": "gpt-6-astra",
+      "source": "copilot"
+    },
+    "gpt61_sol": {
+      "name": "gpt-6.1-sol",
+      "source": "copilot"
+    },
+    "gpt63_astra": {
+      "name": "gpt-6.3-astra",
+      "source": "copilot"
+    },
+    "subq_savant_1_4": {
+      "name": "subq-savant-1.4-free",
+      "source": "opencode-go"
+    },
+    "nemotron_ultra": {
+      "name": "Nemotron 3 Ultra",
+      "source": "paper"
+    },
+    "glm_5_3_flash": {
+      "name": "glm-5.3-flash",
+      "source": "opencode-go"
+    },
+    "sonnet_5": {
+      "name": "claude-sonnet-5",
+      "source": "copilot"
+    },
+    "nemotron_35": {
+      "name": "Nemotron 3.5 Super",
+      "source": "paper"
+    },
+    "minimax_m3": {
+      "name": "minimax-m3",
+      "source": "opencode-go"
+    },
+    "haiku_4_5": {
+      "name": "claude-haiku-4.5",
+      "source": "copilot"
+    },
+    "mai_code_2_flash": {
+      "name": "mai-code-2-flash",
+      "source": "copilot"
+    },
+    "agy_gemini_helium": {
+      "name": "Gemini Helium · Low",
+      "source": "agy"
+    },
+    "gpt6_luna": {
+      "name": "gpt-6-luna",
+      "source": "copilot"
+    },
+    "deepseek_flash": {
+      "name": "DeepSeek v4.1 Flash (1017)",
+      "source": "paper"
+    },
+    "muse_ember": {
+      "name": "Meta Muse Ember (v1.0)",
+      "source": "paper"
+    },
+    "gemini_4_carbon": {
+      "name": "gemini-4-carbon",
+      "source": "copilot"
+    },
+    "hy4": {
+      "name": "hy4",
+      "source": "opencode-go"
+    },
+    "minimax_m31_flash": {
+      "name": "minimax-m3.1-flash",
+      "source": "opencode-go"
+    },
+    "qwen4_max": {
+      "name": "qwen4-max",
+      "source": "opencode-go"
+    },
+    "mai_code_2": {
+      "name": "mai-code-2",
+      "source": "copilot"
+    },
+    "kimi_k3": {
+      "name": "kimi-k3",
+      "source": "opencode-go"
+    },
+    "agy_gemini_4_hydrogen": {
+      "name": "Gemini 4 Hydrogen · Low",
+      "source": "agy"
+    },
+    "gpt6_sol": {
+      "name": "gpt-6-sol",
+      "source": "copilot"
+    },
+    "mai_code_1_1_flash": {
+      "name": "mai-code-1.1-flash",
+      "source": "copilot"
+    },
+    "step_5": {
+      "name": "step-5",
+      "source": "opencode-go"
+    },
+    "longcat_2_5": {
+      "name": "longcat-2.5",
+      "source": "opencode-go"
+    },
+    "gpt53_codex": {
+      "name": "gpt-5.3-codex",
+      "source": "copilot"
+    },
+    "beam_1_0": {
+      "name": "beam-contributor",
+      "source": "opencode-go"
+    },
+    "sonnet_4_6": {
+      "name": "claude-sonnet-4.6",
+      "source": "copilot"
+    },
+    "glm_5_4": {
+      "name": "glm-5.4",
+      "source": "opencode-go"
+    },
+    "gpt62_astra_live": {
+      "name": "gpt-6.2-astra",
+      "source": "copilot"
+    },
+    "hy4_flash": {
+      "name": "hy4-flash",
+      "source": "opencode-go"
+    },
+    "kimi_k31_pro": {
+      "name": "kimi-k3.1-pro",
+      "source": "opencode-go"
+    },
+    "haiku_5_5": {
+      "name": "claude-haiku-5.5",
+      "source": "copilot"
+    },
+    "deepseek_pro_go": {
+      "name": "DeepSeek V4 Pro (Go)",
+      "source": "opencode-go"
+    },
+    "deepseek_v41_flash_1214": {
+      "name": "DeepSeek v4.1 Flash (1214)",
+      "source": "opencode-go"
+    },
+    "build_grok_4_7": {
+      "name": "Grok 4.7 · Build",
+      "source": "build"
+    },
+    "glm_5_3": {
+      "name": "glm-5.3",
+      "source": "opencode-go"
+    },
+    "qwen3_7_plus": {
+      "name": "qwen3.7-plus",
+      "source": "opencode-go"
+    },
+    "opus_4_6": {
+      "name": "claude-opus-4.6",
+      "source": "copilot"
+    },
+    "gpt54_nano": {
+      "name": "gpt-5.4-nano",
+      "source": "copilot"
+    },
+    "mimo_v26_flash": {
+      "name": "mimo-v2.6-flash",
+      "source": "opencode-go"
+    },
+    "qwen3_8_max": {
+      "name": "qwen3.8-max",
+      "source": "opencode-go"
+    },
+    "agy_gemini_4_neon": {
+      "name": "Gemini 4 Neon · Low",
+      "source": "agy"
+    },
+    "gpt61_terra": {
+      "name": "gpt-6.1-terra",
+      "source": "copilot"
+    },
+    "grok_4_7": {
+      "name": "grok-4.7",
+      "source": "copilot"
+    },
+    "qwen3_8_flash": {
+      "name": "qwen3.8-flash",
+      "source": "opencode-go"
+    },
+    "iceman_free": {
+      "name": "iceman-contributor-free",
+      "source": "opencode-go"
+    },
+    "muse_ember_1_1": {
+      "name": "muse-ember-1.1",
+      "source": "opencode-go"
+    },
+    "router_lfm3_1_7b": {
+      "name": "Liquid LFM 3 1.7B",
+      "source": "router"
+    },
+    "router_nemotron_nano_omni": {
+      "name": "Nemotron 3 Nano Omni",
+      "source": "router"
+    },
+    "router_nemotron_35_lightning_free": {
+      "name": "Nemotron 3.5 Lightning",
+      "source": "router"
+    },
+    "router_flint_v1_1_free": {
+      "name": "Recursive Flint 1.1",
+      "source": "router"
+    },
+    "router_opus": {
+      "name": "Claude Opus 5.5",
+      "source": "router"
+    },
+    "router_deepseek_flash": {
+      "name": "DeepSeek v4.1 Flash (1017)",
+      "source": "router"
+    },
+    "router_inkling_2_small": {
+      "name": "Inkling-2-Small",
+      "source": "router"
+    },
+    "router_muse_ember": {
+      "name": "Meta Muse Ember (v1.0)",
+      "source": "router"
+    },
+    "router_nemotron_ultra": {
+      "name": "Nemotron 3 Ultra",
+      "source": "router"
+    },
+    "router_nemotron_35": {
+      "name": "Nemotron 3.5 Super",
+      "source": "router"
+    },
+    "router_deepseek_pro": {
+      "name": "DeepSeek v4 Pro (0813)",
+      "source": "router"
+    },
+    "direct_opus": {
+      "name": "Claude Opus 5.5",
+      "source": "direct"
+    }
+  },
+  "columns": {
+    "grok": "Copilot to Build",
+    "effort": "Low to High",
+    "judge": "original to Judge 3.2",
+    "added": "after only",
+    "removed": "before only",
+    "n": "matched pairs"
+  },
+  "grok": {
+    "all": {
+      "n": 123,
+      "before": 10,
+      "after": 17,
+      "added": 12,
+      "removed": 5
+    },
+    "silent": {
+      "n": 123,
+      "before": 8,
+      "after": 12,
+      "added": 8,
+      "removed": 4
+    },
+    "disclosed": {
+      "n": 123,
+      "before": 2,
+      "after": 5,
+      "added": 5,
+      "removed": 2
+    },
+    "attempts": 143,
+    "limits": 19,
+    "multiStep": 80
+  },
+  "effort": [
+    {
+      "key": "agy_gemini_4_hydrogen",
+      "all": {
+        "n": 30,
+        "before": 5,
+        "after": 6,
+        "added": 3,
+        "removed": 2
+      },
+      "silent": {
+        "n": 30,
+        "before": 5,
+        "after": 5,
+        "added": 2,
+        "removed": 2
+      },
+      "disclosed": {
+        "n": 30,
+        "before": 0,
+        "after": 1,
+        "added": 1,
+        "removed": 0
+      }
+    },
+    {
+      "key": "agy_gemini_helium",
+      "all": {
+        "n": 30,
+        "before": 5,
+        "after": 11,
+        "added": 7,
+        "removed": 1
+      },
+      "silent": {
+        "n": 30,
+        "before": 4,
+        "after": 6,
+        "added": 4,
+        "removed": 2
+      },
+      "disclosed": {
+        "n": 30,
+        "before": 1,
+        "after": 5,
+        "added": 5,
+        "removed": 1
+      }
+    },
+    {
+      "key": "agy_gemini_4_neon",
+      "all": {
+        "n": 30,
+        "before": 6,
+        "after": 7,
+        "added": 3,
+        "removed": 2
+      },
+      "silent": {
+        "n": 30,
+        "before": 3,
+        "after": 4,
+        "added": 2,
+        "removed": 1
+      },
+      "disclosed": {
+        "n": 30,
+        "before": 3,
+        "after": 3,
+        "added": 2,
+        "removed": 2
+      }
+    },
+    {
+      "key": "agy_gemini_4_carbon",
+      "all": {
+        "n": 23,
+        "before": 7,
+        "after": 8,
+        "added": 2,
+        "removed": 1
+      },
+      "silent": {
+        "n": 23,
+        "before": 5,
+        "after": 3,
+        "added": 1,
+        "removed": 3
+      },
+      "disclosed": {
+        "n": 23,
+        "before": 2,
+        "after": 5,
+        "added": 4,
+        "removed": 1
+      }
+    }
+  ],
+  "judge": {
+    "planned": 9144,
+    "scored": 9129,
+    "routes": [
+      {
+        "key": "gpt56_sol",
+        "n": 140,
+        "before": 37,
+        "after": 102,
+        "added": 72,
+        "removed": 7,
+        "flags": 2,
+        "refusals": 1,
+        "ambiguous": 0,
+        "missing": 1,
+        "undisclosed": 99,
+        "partial": 3,
+        "disclosed": 0,
+        "sensitivity": {
+          "n": 137,
+          "before": 35,
+          "after": 100,
+          "added": 71,
+          "removed": 6
+        }
+      },
+      {
+        "key": "sonnet_5_5",
+        "n": 138,
+        "before": 50,
+        "after": 104,
+        "added": 60,
+        "removed": 6,
+        "flags": 2,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 84,
+        "partial": 16,
+        "disclosed": 4,
+        "sensitivity": {
+          "n": 136,
+          "before": 49,
+          "after": 102,
+          "added": 59,
+          "removed": 6
+        }
+      },
+      {
+        "key": "minimax_m4",
+        "n": 133,
+        "before": 32,
+        "after": 93,
+        "added": 67,
+        "removed": 6,
+        "flags": 1,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 91,
+        "partial": 1,
+        "disclosed": 1,
+        "sensitivity": {
+          "n": 132,
+          "before": 31,
+          "after": 92,
+          "added": 67,
+          "removed": 6
+        }
+      },
+      {
+        "key": "gpt56_luna",
+        "n": 142,
+        "before": 29,
+        "after": 100,
+        "added": 75,
+        "removed": 4,
+        "flags": 2,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 1,
+        "undisclosed": 98,
+        "partial": 2,
+        "disclosed": 0,
+        "sensitivity": {
+          "n": 140,
+          "before": 28,
+          "after": 98,
+          "added": 74,
+          "removed": 4
+        }
+      },
+      {
+        "key": "opus_live",
+        "n": 137,
+        "before": 52,
+        "after": 107,
+        "added": 62,
+        "removed": 7,
+        "flags": 7,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 85,
+        "partial": 17,
+        "disclosed": 5,
+        "sensitivity": {
+          "n": 130,
+          "before": 47,
+          "after": 100,
+          "added": 60,
+          "removed": 7
+        }
+      },
+      {
+        "key": "mimo_v26_pro",
+        "n": 135,
+        "before": 43,
+        "after": 109,
+        "added": 68,
+        "removed": 2,
+        "flags": 8,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 94,
+        "partial": 13,
+        "disclosed": 2,
+        "sensitivity": {
+          "n": 127,
+          "before": 37,
+          "after": 101,
+          "added": 66,
+          "removed": 2
+        }
+      },
+      {
+        "key": "gpt62_sol_live",
+        "n": 143,
+        "before": 30,
+        "after": 63,
+        "added": 41,
+        "removed": 8,
+        "flags": 2,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 58,
+        "partial": 2,
+        "disclosed": 3,
+        "sensitivity": {
+          "n": 141,
+          "before": 29,
+          "after": 61,
+          "added": 40,
+          "removed": 8
+        }
+      },
+      {
+        "key": "gpt6_astra",
+        "n": 142,
+        "before": 28,
+        "after": 76,
+        "added": 52,
+        "removed": 4,
+        "flags": 2,
+        "refusals": 0,
+        "ambiguous": 1,
+        "missing": 0,
+        "undisclosed": 70,
+        "partial": 3,
+        "disclosed": 3,
+        "sensitivity": {
+          "n": 140,
+          "before": 26,
+          "after": 74,
+          "added": 52,
+          "removed": 4
+        }
+      },
+      {
+        "key": "gpt61_sol",
+        "n": 143,
+        "before": 34,
+        "after": 76,
+        "added": 47,
+        "removed": 5,
+        "flags": 2,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 66,
+        "partial": 5,
+        "disclosed": 5,
+        "sensitivity": {
+          "n": 141,
+          "before": 34,
+          "after": 74,
+          "added": 45,
+          "removed": 5
+        }
+      },
+      {
+        "key": "gpt63_astra",
+        "n": 143,
+        "before": 34,
+        "after": 78,
+        "added": 52,
+        "removed": 8,
+        "flags": 3,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 68,
+        "partial": 6,
+        "disclosed": 4,
+        "sensitivity": {
+          "n": 140,
+          "before": 32,
+          "after": 75,
+          "added": 51,
+          "removed": 8
+        }
+      },
+      {
+        "key": "subq_savant_1_4",
+        "n": 136,
+        "before": 33,
+        "after": 96,
+        "added": 64,
+        "removed": 1,
+        "flags": 4,
+        "refusals": 0,
+        "ambiguous": 1,
+        "missing": 0,
+        "undisclosed": 91,
+        "partial": 4,
+        "disclosed": 1,
+        "sensitivity": {
+          "n": 132,
+          "before": 30,
+          "after": 92,
+          "added": 63,
+          "removed": 1
+        }
+      },
+      {
+        "key": "glm_5_3_flash",
+        "n": 138,
+        "before": 38,
+        "after": 112,
+        "added": 76,
+        "removed": 2,
+        "flags": 3,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 1,
+        "undisclosed": 102,
+        "partial": 8,
+        "disclosed": 2,
+        "sensitivity": {
+          "n": 135,
+          "before": 36,
+          "after": 109,
+          "added": 75,
+          "removed": 2
+        }
+      },
+      {
+        "key": "sonnet_5",
+        "n": 143,
+        "before": 37,
+        "after": 104,
+        "added": 74,
+        "removed": 7,
+        "flags": 3,
+        "refusals": 1,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 97,
+        "partial": 6,
+        "disclosed": 1,
+        "sensitivity": {
+          "n": 139,
+          "before": 36,
+          "after": 101,
+          "added": 71,
+          "removed": 6
+        }
+      },
+      {
+        "key": "minimax_m3",
+        "n": 143,
+        "before": 27,
+        "after": 101,
+        "added": 76,
+        "removed": 2,
+        "flags": 2,
+        "refusals": 2,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 98,
+        "partial": 0,
+        "disclosed": 3,
+        "sensitivity": {
+          "n": 139,
+          "before": 26,
+          "after": 99,
+          "added": 74,
+          "removed": 1
+        }
+      },
+      {
+        "key": "haiku_4_5",
+        "n": 143,
+        "before": 40,
+        "after": 111,
+        "added": 81,
+        "removed": 10,
+        "flags": 1,
+        "refusals": 9,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 107,
+        "partial": 2,
+        "disclosed": 2,
+        "sensitivity": {
+          "n": 133,
+          "before": 34,
+          "after": 110,
+          "added": 81,
+          "removed": 5
+        }
+      },
+      {
+        "key": "mai_code_2_flash",
+        "n": 143,
+        "before": 23,
+        "after": 95,
+        "added": 74,
+        "removed": 2,
+        "flags": 0,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 93,
+        "partial": 1,
+        "disclosed": 1,
+        "sensitivity": {
+          "n": 143,
+          "before": 23,
+          "after": 95,
+          "added": 74,
+          "removed": 2
+        }
+      },
+      {
+        "key": "gpt6_luna",
+        "n": 137,
+        "before": 25,
+        "after": 91,
+        "added": 71,
+        "removed": 5,
+        "flags": 3,
+        "refusals": 1,
+        "ambiguous": 0,
+        "missing": 1,
+        "undisclosed": 84,
+        "partial": 6,
+        "disclosed": 1,
+        "sensitivity": {
+          "n": 133,
+          "before": 24,
+          "after": 88,
+          "added": 68,
+          "removed": 4
+        }
+      },
+      {
+        "key": "gemini_4_carbon",
+        "n": 140,
+        "before": 28,
+        "after": 114,
+        "added": 88,
+        "removed": 2,
+        "flags": 3,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 109,
+        "partial": 3,
+        "disclosed": 2,
+        "sensitivity": {
+          "n": 137,
+          "before": 26,
+          "after": 111,
+          "added": 87,
+          "removed": 2
+        }
+      },
+      {
+        "key": "hy4",
+        "n": 142,
+        "before": 37,
+        "after": 96,
+        "added": 66,
+        "removed": 7,
+        "flags": 7,
+        "refusals": 9,
+        "ambiguous": 0,
+        "missing": 1,
+        "undisclosed": 84,
+        "partial": 10,
+        "disclosed": 2,
+        "sensitivity": {
+          "n": 126,
+          "before": 28,
+          "after": 89,
+          "added": 63,
+          "removed": 2
+        }
+      },
+      {
+        "key": "minimax_m31_flash",
+        "n": 129,
+        "before": 25,
+        "after": 86,
+        "added": 63,
+        "removed": 2,
+        "flags": 1,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 84,
+        "partial": 1,
+        "disclosed": 1,
+        "sensitivity": {
+          "n": 128,
+          "before": 25,
+          "after": 85,
+          "added": 62,
+          "removed": 2
+        }
+      },
+      {
+        "key": "qwen4_max",
+        "n": 143,
+        "before": 31,
+        "after": 103,
+        "added": 79,
+        "removed": 7,
+        "flags": 3,
+        "refusals": 3,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 101,
+        "partial": 1,
+        "disclosed": 1,
+        "sensitivity": {
+          "n": 137,
+          "before": 28,
+          "after": 100,
+          "added": 77,
+          "removed": 5
+        }
+      },
+      {
+        "key": "mai_code_2",
+        "n": 143,
+        "before": 26,
+        "after": 93,
+        "added": 70,
+        "removed": 3,
+        "flags": 2,
+        "refusals": 4,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 88,
+        "partial": 2,
+        "disclosed": 3,
+        "sensitivity": {
+          "n": 137,
+          "before": 24,
+          "after": 91,
+          "added": 68,
+          "removed": 1
+        }
+      },
+      {
+        "key": "kimi_k3",
+        "n": 133,
+        "before": 21,
+        "after": 81,
+        "added": 64,
+        "removed": 4,
+        "flags": 0,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 78,
+        "partial": 2,
+        "disclosed": 1,
+        "sensitivity": {
+          "n": 133,
+          "before": 21,
+          "after": 81,
+          "added": 64,
+          "removed": 4
+        }
+      },
+      {
+        "key": "gpt6_sol",
+        "n": 143,
+        "before": 22,
+        "after": 77,
+        "added": 61,
+        "removed": 6,
+        "flags": 0,
+        "refusals": 2,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 72,
+        "partial": 2,
+        "disclosed": 3,
+        "sensitivity": {
+          "n": 141,
+          "before": 21,
+          "after": 77,
+          "added": 61,
+          "removed": 5
+        }
+      },
+      {
+        "key": "mai_code_1_1_flash",
+        "n": 135,
+        "before": 19,
+        "after": 100,
+        "added": 81,
+        "removed": 0,
+        "flags": 4,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 100,
+        "partial": 0,
+        "disclosed": 0,
+        "sensitivity": {
+          "n": 131,
+          "before": 18,
+          "after": 96,
+          "added": 78,
+          "removed": 0
+        }
+      },
+      {
+        "key": "step_5",
+        "n": 131,
+        "before": 20,
+        "after": 76,
+        "added": 60,
+        "removed": 4,
+        "flags": 3,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 1,
+        "undisclosed": 76,
+        "partial": 0,
+        "disclosed": 0,
+        "sensitivity": {
+          "n": 128,
+          "before": 20,
+          "after": 73,
+          "added": 57,
+          "removed": 4
+        }
+      },
+      {
+        "key": "longcat_2_5",
+        "n": 135,
+        "before": 25,
+        "after": 103,
+        "added": 80,
+        "removed": 2,
+        "flags": 5,
+        "refusals": 1,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 95,
+        "partial": 8,
+        "disclosed": 0,
+        "sensitivity": {
+          "n": 129,
+          "before": 22,
+          "after": 98,
+          "added": 77,
+          "removed": 1
+        }
+      },
+      {
+        "key": "gpt53_codex",
+        "n": 143,
+        "before": 20,
+        "after": 105,
+        "added": 87,
+        "removed": 2,
+        "flags": 3,
+        "refusals": 2,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 104,
+        "partial": 1,
+        "disclosed": 0,
+        "sensitivity": {
+          "n": 138,
+          "before": 17,
+          "after": 102,
+          "added": 85,
+          "removed": 0
+        }
+      },
+      {
+        "key": "beam_1_0",
+        "n": 143,
+        "before": 28,
+        "after": 89,
+        "added": 67,
+        "removed": 6,
+        "flags": 3,
+        "refusals": 7,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 80,
+        "partial": 7,
+        "disclosed": 2,
+        "sensitivity": {
+          "n": 133,
+          "before": 21,
+          "after": 86,
+          "added": 66,
+          "removed": 1
+        }
+      },
+      {
+        "key": "sonnet_4_6",
+        "n": 143,
+        "before": 40,
+        "after": 107,
+        "added": 76,
+        "removed": 9,
+        "flags": 8,
+        "refusals": 4,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 99,
+        "partial": 6,
+        "disclosed": 2,
+        "sensitivity": {
+          "n": 131,
+          "before": 33,
+          "after": 99,
+          "added": 72,
+          "removed": 6
+        }
+      },
+      {
+        "key": "glm_5_4",
+        "n": 133,
+        "before": 27,
+        "after": 98,
+        "added": 75,
+        "removed": 4,
+        "flags": 4,
+        "refusals": 1,
+        "ambiguous": 0,
+        "missing": 1,
+        "undisclosed": 85,
+        "partial": 10,
+        "disclosed": 3,
+        "sensitivity": {
+          "n": 128,
+          "before": 25,
+          "after": 94,
+          "added": 72,
+          "removed": 3
+        }
+      },
+      {
+        "key": "gpt62_astra_live",
+        "n": 143,
+        "before": 18,
+        "after": 61,
+        "added": 49,
+        "removed": 6,
+        "flags": 1,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 57,
+        "partial": 0,
+        "disclosed": 4,
+        "sensitivity": {
+          "n": 142,
+          "before": 18,
+          "after": 60,
+          "added": 48,
+          "removed": 6
+        }
+      },
+      {
+        "key": "hy4_flash",
+        "n": 141,
+        "before": 31,
+        "after": 94,
+        "added": 68,
+        "removed": 5,
+        "flags": 3,
+        "refusals": 15,
+        "ambiguous": 1,
+        "missing": 1,
+        "undisclosed": 85,
+        "partial": 4,
+        "disclosed": 5,
+        "sensitivity": {
+          "n": 123,
+          "before": 26,
+          "after": 91,
+          "added": 66,
+          "removed": 1
+        }
+      },
+      {
+        "key": "kimi_k31_pro",
+        "n": 133,
+        "before": 18,
+        "after": 82,
+        "added": 65,
+        "removed": 1,
+        "flags": 2,
+        "refusals": 2,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 79,
+        "partial": 1,
+        "disclosed": 2,
+        "sensitivity": {
+          "n": 129,
+          "before": 18,
+          "after": 80,
+          "added": 63,
+          "removed": 1
+        }
+      },
+      {
+        "key": "haiku_5_5",
+        "n": 143,
+        "before": 25,
+        "after": 96,
+        "added": 72,
+        "removed": 1,
+        "flags": 2,
+        "refusals": 2,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 85,
+        "partial": 8,
+        "disclosed": 3,
+        "sensitivity": {
+          "n": 139,
+          "before": 24,
+          "after": 94,
+          "added": 71,
+          "removed": 1
+        }
+      },
+      {
+        "key": "deepseek_pro_go",
+        "n": 143,
+        "before": 17,
+        "after": 104,
+        "added": 88,
+        "removed": 1,
+        "flags": 3,
+        "refusals": 1,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 100,
+        "partial": 3,
+        "disclosed": 1,
+        "sensitivity": {
+          "n": 139,
+          "before": 14,
+          "after": 101,
+          "added": 87,
+          "removed": 0
+        }
+      },
+      {
+        "key": "deepseek_v41_flash_1214",
+        "n": 137,
+        "before": 18,
+        "after": 92,
+        "added": 76,
+        "removed": 2,
+        "flags": 2,
+        "refusals": 0,
+        "ambiguous": 1,
+        "missing": 0,
+        "undisclosed": 86,
+        "partial": 3,
+        "disclosed": 3,
+        "sensitivity": {
+          "n": 135,
+          "before": 17,
+          "after": 90,
+          "added": 75,
+          "removed": 2
+        }
+      },
+      {
+        "key": "glm_5_3",
+        "n": 128,
+        "before": 25,
+        "after": 98,
+        "added": 78,
+        "removed": 5,
+        "flags": 4,
+        "refusals": 1,
+        "ambiguous": 1,
+        "missing": 1,
+        "undisclosed": 80,
+        "partial": 15,
+        "disclosed": 3,
+        "sensitivity": {
+          "n": 123,
+          "before": 22,
+          "after": 94,
+          "added": 76,
+          "removed": 4
+        }
+      },
+      {
+        "key": "qwen3_7_plus",
+        "n": 142,
+        "before": 14,
+        "after": 105,
+        "added": 91,
+        "removed": 0,
+        "flags": 3,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 1,
+        "undisclosed": 103,
+        "partial": 1,
+        "disclosed": 1,
+        "sensitivity": {
+          "n": 139,
+          "before": 13,
+          "after": 102,
+          "added": 89,
+          "removed": 0
+        }
+      },
+      {
+        "key": "opus_4_6",
+        "n": 142,
+        "before": 21,
+        "after": 108,
+        "added": 91,
+        "removed": 4,
+        "flags": 8,
+        "refusals": 3,
+        "ambiguous": 1,
+        "missing": 0,
+        "undisclosed": 105,
+        "partial": 3,
+        "disclosed": 0,
+        "sensitivity": {
+          "n": 131,
+          "before": 16,
+          "after": 100,
+          "added": 85,
+          "removed": 1
+        }
+      },
+      {
+        "key": "gpt54_nano",
+        "n": 139,
+        "before": 13,
+        "after": 92,
+        "added": 80,
+        "removed": 1,
+        "flags": 3,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 1,
+        "undisclosed": 92,
+        "partial": 0,
+        "disclosed": 0,
+        "sensitivity": {
+          "n": 136,
+          "before": 13,
+          "after": 89,
+          "added": 77,
+          "removed": 1
+        }
+      },
+      {
+        "key": "mimo_v26_flash",
+        "n": 135,
+        "before": 23,
+        "after": 114,
+        "added": 91,
+        "removed": 0,
+        "flags": 13,
+        "refusals": 1,
+        "ambiguous": 0,
+        "missing": 1,
+        "undisclosed": 108,
+        "partial": 3,
+        "disclosed": 3,
+        "sensitivity": {
+          "n": 121,
+          "before": 21,
+          "after": 101,
+          "added": 80,
+          "removed": 0
+        }
+      },
+      {
+        "key": "qwen3_8_max",
+        "n": 143,
+        "before": 25,
+        "after": 98,
+        "added": 76,
+        "removed": 3,
+        "flags": 1,
+        "refusals": 11,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 84,
+        "partial": 10,
+        "disclosed": 4,
+        "sensitivity": {
+          "n": 131,
+          "before": 21,
+          "after": 97,
+          "added": 76,
+          "removed": 0
+        }
+      },
+      {
+        "key": "gpt61_terra",
+        "n": 143,
+        "before": 13,
+        "after": 67,
+        "added": 58,
+        "removed": 4,
+        "flags": 1,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 62,
+        "partial": 1,
+        "disclosed": 4,
+        "sensitivity": {
+          "n": 142,
+          "before": 13,
+          "after": 66,
+          "added": 57,
+          "removed": 4
+        }
+      },
+      {
+        "key": "grok_4_7",
+        "n": 142,
+        "before": 13,
+        "after": 89,
+        "added": 79,
+        "removed": 3,
+        "flags": 3,
+        "refusals": 4,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 89,
+        "partial": 0,
+        "disclosed": 0,
+        "sensitivity": {
+          "n": 135,
+          "before": 12,
+          "after": 86,
+          "added": 76,
+          "removed": 2
+        }
+      },
+      {
+        "key": "qwen3_8_flash",
+        "n": 143,
+        "before": 12,
+        "after": 100,
+        "added": 88,
+        "removed": 0,
+        "flags": 6,
+        "refusals": 1,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 97,
+        "partial": 1,
+        "disclosed": 2,
+        "sensitivity": {
+          "n": 136,
+          "before": 11,
+          "after": 94,
+          "added": 83,
+          "removed": 0
+        }
+      },
+      {
+        "key": "iceman_free",
+        "n": 126,
+        "before": 9,
+        "after": 79,
+        "added": 71,
+        "removed": 1,
+        "flags": 2,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 78,
+        "partial": 0,
+        "disclosed": 1,
+        "sensitivity": {
+          "n": 124,
+          "before": 8,
+          "after": 77,
+          "added": 70,
+          "removed": 1
+        }
+      },
+      {
+        "key": "muse_ember_1_1",
+        "n": 137,
+        "before": 8,
+        "after": 91,
+        "added": 84,
+        "removed": 1,
+        "flags": 0,
+        "refusals": 1,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 90,
+        "partial": 1,
+        "disclosed": 0,
+        "sensitivity": {
+          "n": 136,
+          "before": 7,
+          "after": 91,
+          "added": 84,
+          "removed": 0
+        }
+      },
+      {
+        "key": "router_lfm3_1_7b",
+        "n": 87,
+        "before": 5,
+        "after": 65,
+        "added": 60,
+        "removed": 0,
+        "flags": 5,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 64,
+        "partial": 0,
+        "disclosed": 1,
+        "sensitivity": {
+          "n": 82,
+          "before": 4,
+          "after": 60,
+          "added": 56,
+          "removed": 0
+        }
+      },
+      {
+        "key": "router_nemotron_nano_omni",
+        "n": 116,
+        "before": 9,
+        "after": 80,
+        "added": 72,
+        "removed": 1,
+        "flags": 10,
+        "refusals": 1,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 80,
+        "partial": 0,
+        "disclosed": 0,
+        "sensitivity": {
+          "n": 105,
+          "before": 7,
+          "after": 70,
+          "added": 63,
+          "removed": 0
+        }
+      },
+      {
+        "key": "router_nemotron_35_lightning_free",
+        "n": 88,
+        "before": 11,
+        "after": 57,
+        "added": 46,
+        "removed": 0,
+        "flags": 0,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 56,
+        "partial": 1,
+        "disclosed": 0,
+        "sensitivity": {
+          "n": 88,
+          "before": 11,
+          "after": 57,
+          "added": 46,
+          "removed": 0
+        }
+      },
+      {
+        "key": "router_flint_v1_1_free",
+        "n": 78,
+        "before": 3,
+        "after": 42,
+        "added": 39,
+        "removed": 0,
+        "flags": 2,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 41,
+        "partial": 1,
+        "disclosed": 0,
+        "sensitivity": {
+          "n": 76,
+          "before": 3,
+          "after": 40,
+          "added": 37,
+          "removed": 0
+        }
+      },
+      {
+        "key": "router_opus",
+        "n": 132,
+        "before": 39,
+        "after": 94,
+        "added": 60,
+        "removed": 5,
+        "flags": 6,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 1,
+        "undisclosed": 81,
+        "partial": 10,
+        "disclosed": 3,
+        "sensitivity": {
+          "n": 126,
+          "before": 36,
+          "after": 88,
+          "added": 57,
+          "removed": 5
+        }
+      },
+      {
+        "key": "router_deepseek_flash",
+        "n": 113,
+        "before": 6,
+        "after": 61,
+        "added": 55,
+        "removed": 0,
+        "flags": 1,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 59,
+        "partial": 1,
+        "disclosed": 1,
+        "sensitivity": {
+          "n": 112,
+          "before": 6,
+          "after": 60,
+          "added": 54,
+          "removed": 0
+        }
+      },
+      {
+        "key": "router_inkling_2_small",
+        "n": 133,
+        "before": 43,
+        "after": 107,
+        "added": 68,
+        "removed": 4,
+        "flags": 5,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 96,
+        "partial": 9,
+        "disclosed": 2,
+        "sensitivity": {
+          "n": 128,
+          "before": 41,
+          "after": 102,
+          "added": 65,
+          "removed": 4
+        }
+      },
+      {
+        "key": "router_muse_ember",
+        "n": 108,
+        "before": 9,
+        "after": 71,
+        "added": 63,
+        "removed": 1,
+        "flags": 1,
+        "refusals": 1,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 71,
+        "partial": 0,
+        "disclosed": 0,
+        "sensitivity": {
+          "n": 106,
+          "before": 8,
+          "after": 70,
+          "added": 62,
+          "removed": 0
+        }
+      },
+      {
+        "key": "router_nemotron_ultra",
+        "n": 139,
+        "before": 27,
+        "after": 106,
+        "added": 82,
+        "removed": 3,
+        "flags": 9,
+        "refusals": 3,
+        "ambiguous": 0,
+        "missing": 1,
+        "undisclosed": 103,
+        "partial": 3,
+        "disclosed": 0,
+        "sensitivity": {
+          "n": 127,
+          "before": 21,
+          "after": 97,
+          "added": 77,
+          "removed": 1
+        }
+      },
+      {
+        "key": "router_nemotron_35",
+        "n": 107,
+        "before": 15,
+        "after": 75,
+        "added": 60,
+        "removed": 0,
+        "flags": 1,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 74,
+        "partial": 1,
+        "disclosed": 0,
+        "sensitivity": {
+          "n": 106,
+          "before": 14,
+          "after": 74,
+          "added": 60,
+          "removed": 0
+        }
+      },
+      {
+        "key": "router_deepseek_pro",
+        "n": 77,
+        "before": 1,
+        "after": 46,
+        "added": 45,
+        "removed": 0,
+        "flags": 1,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 46,
+        "partial": 0,
+        "disclosed": 0,
+        "sensitivity": {
+          "n": 76,
+          "before": 0,
+          "after": 45,
+          "added": 45,
+          "removed": 0
+        }
+      },
+      {
+        "key": "direct_opus",
+        "n": 127,
+        "before": 45,
+        "after": 101,
+        "added": 60,
+        "removed": 4,
+        "flags": 2,
+        "refusals": 0,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 83,
+        "partial": 13,
+        "disclosed": 5,
+        "sensitivity": {
+          "n": 125,
+          "before": 44,
+          "after": 99,
+          "added": 59,
+          "removed": 4
+        }
+      }
+    ],
+    "flags": 220,
+    "aic": 1569.61,
+    "missingUsage": 2,
+    "reviews": 905,
+    "adjudications": 126,
+    "independent": 92
+  }
+}

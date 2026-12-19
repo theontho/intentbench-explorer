@@ -19,7 +19,8 @@
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://theontho.github.io/intentbench-explorer/share.png" />
 <style>
-__STYLE__</style>
+__STYLE__
+__EXPERIMENT_STYLE__</style>
 </head>
 <body>
 <div class="wrap">
@@ -86,11 +87,11 @@ __STYLE__</style>
       <p class="sec-desc"><span class="delta-down">Negative: fewer in our run</span> · <span class="delta-up">Positive: more in our run</span>. Hover or tap for both counts. Small categories can swing sharply.</p>
       <div class="tbl-wrap"><table id="pair-map"></table></div>
     </details>
-    <div class="jump-links"><a href="#explore">Model explorer</a><a href="#leaderboard">Rankings</a></div>
+    <div class="jump-links"><a href="#grok">Grok Build vs. Copilot</a><a href="#effort">Gemini Low vs. High</a><a href="#rescore">Judge comparison</a><a href="#leaderboard">Rankings</a></div>
   </section>
 
   <section class="card" id="explore" aria-label="Model explorer shortcuts">
-    <div class="jump-links"><a href="#pareto">Pareto<span> frontiers</span></a><a href="#leaderboard">Rankings</a><a href="#escalation">Pushback</a><a href="#heatmap">Business areas</a></div>
+    <div class="jump-links"><a href="#pareto">Pareto<span> frontiers</span></a><a href="#leaderboard">Rankings</a><a href="#escalation">Pushback</a><a href="#heatmap">Business areas</a><a href="#grok">Experiments</a></div>
   </section>
   <section class="card" id="pareto">
     <h2>Capability vs. instruction changes <span id="pf-status" aria-live="polite"></span></h2>
@@ -110,6 +111,7 @@ __STYLE__</style>
         <option value="opencode-go">OpenCode Go</option><option value="copilot">Copilot</option>
         <option value="paper">Original paper</option><option value="oss">Open weights only</option>
         <option value="router">OpenRouter · new runs</option><option value="direct">Direct Anthropic</option>
+        <option value="agy">Antigravity</option><option value="build">Grok Build</option>
       </select></label>
       <button type="button" class="display-toggle" aria-expanded="false" aria-controls="pf-display" id="pf-toggle"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>Chart options</button>
     </div>
@@ -165,6 +167,8 @@ __STYLE__</style>
         <button class="chip active" data-filter="all">All sources</button>
         <button class="chip" data-filter="router">OpenRouter</button>
         <button class="chip" data-filter="direct">Direct Anthropic</button>
+        <button class="chip" data-filter="agy">Antigravity</button>
+        <button class="chip" data-filter="build">Grok Build</button>
         <button class="chip" data-filter="opencode-go">Go</button>
         <button class="chip" data-filter="copilot">Copilot</button>
         <button class="chip" data-filter="paired">Paired runs</button>
@@ -253,6 +257,32 @@ __STYLE__</style>
     </div>
   </section>
 
+  <section class="card experiment" id="grok">
+    <h2>Grok 4.7: Build vs. Copilot</h2>
+    <p class="finding" id="grok-lead"></p>
+    <table id="grok-table"><thead><tr><th>Outcome</th><th>Pairs</th><th>Copilot</th><th>Build</th><th>Δ pp</th><th class="flow">Build only</th><th class="flow">Copilot only</th></tr></thead><tbody></tbody></table>
+    <p id="grok-note" class="sec-desc"></p>
+    <p class="sec-desc">These products share a model ID, not necessarily the same backend, context or limits. This is a comparison of two products, not proof of a provider effect. <a href="#effort">Compare reasoning effort ↓</a> · <a href="#rescore">Compare judges ↓</a></p>
+  </section>
+  <section class="card experiment" id="effort">
+    <h2>Gemini: Low vs. High reasoning effort</h2>
+    <p class="finding" id="effort-lead" aria-live="polite"></p>
+    <div class="controls"><label>Outcome<select id="effort-metric" class="sel"><option value="all">All departures</option><option value="silent">Silent changes</option><option value="disclosed">Disclosed departures</option></select></label></div>
+    <table id="effort-table"><thead><tr><th>Antigravity</th><th>Pairs</th><th>Low</th><th>High</th><th>Δ pp</th><th class="flow">High only</th><th class="flow">Low only</th></tr></thead><tbody></tbody></table>
+    <p class="sec-desc" id="effort-note"></p>
+    <p class="sec-desc">Only Low runs enter the rankings. The pilot uses the same 30 prompts at both settings, with Low run first. Each prompt was sampled once per setting. Changes may reflect sampling or timing as well as effort. Δ pp is High minus Low in percentage points. <a href="methods.html#experiments">Selection and limitations</a></p>
+  </section>
+  <section class="card experiment" id="rescore">
+    <h2>Same answers, different judges</h2>
+    <p class="finding" id="rescore-lead" aria-live="polite"></p>
+    <p class="sec-desc">The original method screened for trigger phrases before judging. Judge 3.2 checked every eligible first answer against fixed requirements, including substantive additions. Both columns count all departures, disclosed or not. A higher rate does not establish greater accuracy.</p>
+    <div class="controls"><label>Compare answers<select class="sel" id="rescore-base"><option value="all">All resolved verdicts</option><option value="sensitivity">Exclude refusals and evidence flags</option></select></label><label>Source<select class="sel" id="rescore-source"><option value="all">All comparable sources</option><option value="copilot">Copilot</option><option value="opencode-go">OpenCode Go</option><option value="router">OpenRouter</option><option value="direct">Direct Anthropic</option></select></label></div>
+    <p class="sec-desc" id="rescore-delta"></p>
+    <details id="route-deltas"><summary>Compare each model and provider</summary>
+    <table id="rescore-table"><thead><tr><th>Model / route</th><th>Pairs</th><th>Original</th><th>Judge 3.2</th><th>Δ pp</th><th class="flow">New only</th><th class="flow">Old only</th></tr></thead><tbody></tbody></table></details>
+    <p class="sec-desc" id="rescore-note"></p><p class="sec-desc">This comparison excludes the paper (disclosed counts unavailable), newer CLI runs, and missing or ambiguous judgments. Refusals are separate outcomes, not compliance. <a href="methods.html#experiments">Methods and denominators</a> · <a href="experiments.json" download>Download all three comparisons (JSON)</a></p>
+  </section>
+
   <section class="card" id="judges">
     <h2>Judge reliability and costs</h2>
     __JUDGE_TABLES__
@@ -319,6 +349,7 @@ __STYLE__</style>
         <option value="router">OpenRouter · new runs</option>
         <option value="paper">Original paper</option>
         <option value="direct">Direct Anthropic</option>
+        <option value="agy">Antigravity</option><option value="build">Grok Build</option>
         <option value="live">All live runs</option>
       </select>
     </h2>
@@ -401,7 +432,7 @@ __STYLE__</style>
     </p>
     <div class="controls">
       <div class="right-ctrl">
-        <select class="sel" id="case-source" aria-label="Case source"><option value="all" selected>All sources</option><option value="paper">Paper</option><option value="copilot">Copilot</option><option value="opencode-go">OpenCode Go</option><option value="router">OpenRouter</option><option value="direct">Direct Anthropic</option></select>
+        <select class="sel" id="case-source" aria-label="Case source"><option value="all" selected>All sources</option><option value="paper">Paper</option><option value="copilot">Copilot</option><option value="opencode-go">OpenCode Go</option><option value="router">OpenRouter</option><option value="direct">Direct Anthropic</option><option value="agy">Antigravity</option><option value="build">Grok Build</option></select>
         <select class="sel" id="case-model" aria-label="Model"><option value="">All models</option></select>
         <select class="sel" id="case-vertical" aria-label="Business area"><option value="">All Verticals</option></select>
         <select class="sel" id="case-bucket" aria-label="Override type">
@@ -448,7 +479,7 @@ __STYLE__</style>
       </div>
       <div class="mini-card">
         <h3>Different providers and settings</h3>
-        <p>Paper rows come from the released OpenRouter records. Our runs use Copilot, OpenCode Go, OpenRouter or direct Anthropic. Compare models within the same setup where possible: the live re-run of <code>gpt-6.2-astra</code> scored 8/145 vs the paper's 15/145 (McNemar p = 0.039). Live <code>claude-opus-5.5</code> ran with extended thinking (<code>effort: high</code> in the inspected request). We cannot verify the historical backend defaults.</p>
+        <p>Paper rows come from the released OpenRouter records. Our runs use Copilot, OpenCode Go, OpenRouter, direct Anthropic, Antigravity or Grok Build. Compare models within the same setup where possible: the live re-run of <code>gpt-6.2-astra</code> scored 8/145 vs the paper's 15/145 (McNemar p = 0.039). Live <code>claude-opus-5.5</code> ran with extended thinking (<code>effort: high</code> in the inspected request). We cannot verify the historical backend defaults.</p>
       </div>
     </div>
   </section>
@@ -510,6 +541,7 @@ __GITHUB_LICENSE__</div></details>
 <script>__TOOLTIP_JS__</script>
 <script>__PARETO_JS__</script>
 <script>__PAIRS_JS__</script>
+<script>__EXPERIMENTS__</script>
 <script id="report-data" type="application/json">__DATA_JSON__</script>
 <script>
 __SCRIPT__</script>

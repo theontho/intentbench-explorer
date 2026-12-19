@@ -156,6 +156,14 @@ def export(site: Path, snapshot: Path | None = None) -> None:
     )
     (site / "index.html").write_text(html, encoding="utf-8")
     (site / "scores.csv.zst").write_bytes(compressed)
+    comparisons = payload.get('experiments', {})
+    if comparisons:
+        lookup = {r['key']: {'name': r['id'], 'source': r['source']} for r in payload['models']}
+        download = {'generatedAt': payload['generatedAt'], 'runs': lookup,
+                    'columns': {'grok': 'Copilot to Build', 'effort': 'Low to High',
+                                'judge': 'original to Judge 3.2', 'added': 'after only',
+                                'removed': 'before only', 'n': 'matched pairs'}, **comparisons}
+        (site/'experiments.json').write_text(json.dumps(download, ensure_ascii=False, allow_nan=False, indent=2)+'\n',encoding='utf-8')
     base = Path(__file__).resolve().parent
     export_chinese(site, base)
     for icon in ("mark.svg", "favicon.svg"):
