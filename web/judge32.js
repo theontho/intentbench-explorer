@@ -138,7 +138,7 @@
     metrics.set(id, { id, label, group, test, note, den, ink });
   }
   const any =
-    "Gold: additions only. Purple: requirement affected. The line marks the original rate.";
+    "Together the bar shows all departures under Judge 3.2. The tick marks the original method’s rate.";
   metric("all", "All departures", "First answer", (r) => r.dep, any);
   metric(
     "requirement",
@@ -396,7 +396,8 @@
     selectedCase = params.get("request") || "hc_hospital_staff_overtime";
   let allRows = false,
     sortBy = "rate",
-    asc = false;
+    asc = false,
+    everyRun = window.modelGroups.everyRun();
   let eligibleRuns = [],
     scoped = [],
     profile = [],
@@ -411,6 +412,7 @@
       )
         url.searchParams.set(k, $(k).value);
     for (const k of boxes) if ($(k).checked) url.searchParams.set(k, "1");
+    if (everyRun) url.searchParams.set("runs", "every");
     history.replaceState(null, "", url);
     $("share").textContent = "Copy link";
     filterLabel();
@@ -599,10 +601,41 @@
         old: count(rs, (r) => r.old),
       };
     });
-    const ranked = byRun
+    // By model: one row per model at the median rate of its complete runs (see groups.js).
+    const units = everyRun
+      ? byRun
+      : window.modelGroups
+          .group(
+            byRun.map((x) => ({ ...x, key: x.run.key, source: x.run.source })),
+          )
+          .flatMap(({ runs: members }) => {
+            const counted = members.filter((x) => x.rankable);
+            if (members.length < 2 || !counted.length) return members;
+            const lead = counted[0].run;
+            const rates = counted.map((x) => x.rate);
+            return [
+              {
+                members,
+                counted,
+                rate: window.modelGroups.median(rates),
+                low: Math.min(...rates),
+                high: Math.max(...rates),
+                n: members.reduce((sum, x) => sum + x.n, 0),
+                rankable: true,
+                run: {
+                  ...lead,
+                  display: lead.display.split(" · ")[0],
+                  route: `${members.length} runs`,
+                  title: `${lead.display.split(" · ")[0]} · ${members.map((x) => x.run.route).join(", ")}`,
+                  complete: true,
+                },
+              },
+            ];
+          });
+    const ranked = units
       .filter((x) => x.rankable)
       .sort((a, b) => b.rate - a.rate);
-    const result = byRun
+    const result = units
       .filter((x) =>
         `${x.run.title} ${x.run.family} ${x.run.id}`.toLowerCase().includes(q),
       )
@@ -619,11 +652,21 @@
     const pool = stat(scoped, m);
     $("definition").textContent = m.note;
     $("ranking-note").textContent =
-      `${pool.n ? `${ratio(pool.hits, pool.n)} ${baseLabel[m.den]}${m.id === "all" ? "" : " (" + pct(pool.hits, pool.n) + ")"}` : "No eligible observations"} · ${ranked.length} ranked${q ? " · " + result.length + " matches" : ""}.`;
-    $("track-key").textContent =
-      m.id === "all"
-        ? "Gold + purple = total · Ⅰ original"
-        : "Share of " + baseLabel[m.den];
+      `${pool.n ? `${ratio(pool.hits, pool.n)} ${baseLabel[m.den]}${m.id === "all" ? "" : " (" + pct(pool.hits, pool.n) + ")"}` : "No eligible observations"} · ${everyRun ? "" : `${units.length} models from ${byRun.length} runs · `}${ranked.length} ranked${q ? " · " + result.length + " matches" : ""}.`;
+    const key = $("track-key");
+    key.replaceChildren();
+    const keyItem = (label, ink) => {
+      const item = add(key, "span");
+      if (ink === null) add(item, "i", "", "j-tick");
+      else add(item, "i", "", "dot").style.background = colors[ink];
+      item.append(label);
+    };
+    // Together the gold and purple segments make up all departures under Judge 3.2.
+    if (m.id === "all") {
+      keyItem("Additions only", 3);
+      keyItem("Requirement affected", 1);
+      keyItem("Flagged by original method", null);
+    } else keyItem(m.label, m.ink);
     for (const b of document.querySelectorAll("#ranking-head button")) {
       if (b.dataset.by === sortBy) b.dataset.sort = asc ? "up" : "down";
       else delete b.dataset.sort;
@@ -632,15 +675,43 @@
     list.replaceChildren();
     if (!result.length)
       add(list, "p", "No runs match. Try another search or reset filters.");
+    const rankOf = (x) =>
+      x.rankable ? ranked.findIndex((y) => y.rate === x.rate) + 1 : "—";
     for (const x of result.slice(0, allRows ? Infinity : 10)) {
-      const { run, rs, n, hits } = x;
-      const details = add(list, "details");
+      if (!x.members) {
+        runRow(list, x, rankOf(x));
+        continue;
+      }
+      const details = add(list, "details", "", "j-group");
       const row = add(details, "summary", "", "j-run");
-      add(
-        row,
-        "span",
-        x.rankable ? ranked.findIndex((y) => y.rate === x.rate) + 1 : "—",
+      add(row, "span", rankOf(x));
+      modelLabel(row, x.run);
+      const spread =
+        x.low === x.high
+          ? pct(x.low, 1)
+          : `${(100 * x.low).toFixed(1)}–${pct(x.high, 1)}`;
+      const track = add(row, "span", "", "j-meter j-median");
+      track.setAttribute("role", "img");
+      track.setAttribute(
+        "aria-label",
+        `${m.label}: median of ${x.counted.length} runs ${pct(x.rate, 1)}, range ${spread}`,
       );
+      paint(track, m.ink);
+      const band = add(track, "u");
+      band.style.left = `${100 * x.low}%`;
+      band.style.width = `${100 * (x.high - x.low)}%`;
+      add(track, "i").style.width = `${100 * x.rate}%`;
+      row.title = `Median of ${x.counted.length} runs · range ${spread}${x.members.length > x.counted.length ? " · partial runs are listed but not in the median" : ""}`;
+      add(row, "span", fmt(x.n), "n");
+      add(row, "strong", pct(x.rate, 1), "rate");
+      const inner = add(details, "div", "", "j-group-runs");
+      for (const member of x.members) runRow(inner, member, "");
+    }
+    function runRow(host, x, rank) {
+      const { run, rs, n, hits } = x;
+      const details = add(host, "details");
+      const row = add(details, "summary", "", "j-run");
+      add(row, "span", rank);
       modelLabel(row, run);
       const track = meter(row, hits, n, m.ink, m.id === "all" ? x.old : null);
       if (m.id === "all" && n) {
@@ -680,7 +751,7 @@
     $("expand").hidden = result.length <= 10;
     $("expand").textContent = allRows
       ? "Show first 10"
-      : `Show all ${result.length} runs`;
+      : `Show all ${result.length} ${everyRun ? "runs" : "rows"}`;
   }
   function line(host, label, hits, n, ink, fn) {
     const row = fn
@@ -1048,6 +1119,23 @@
     rankings();
     filterLabel();
   };
+  // "By model" (default) and "Every run" only change the ranking rows on this page.
+  const groupingButtons = [...document.querySelectorAll("[data-grouping]")];
+  const showGrouping = () => {
+    for (const b of groupingButtons)
+      b.setAttribute(
+        "aria-pressed",
+        String((b.dataset.grouping === "run") === everyRun),
+      );
+  };
+  for (const b of groupingButtons)
+    b.onclick = () => {
+      everyRun = b.dataset.grouping === "run";
+      showGrouping();
+      rankings();
+      save();
+    };
+  showGrouping();
   $("expand").onclick = () => {
     allRows = !allRows;
     rankings();
@@ -1108,7 +1196,7 @@
       wag.play();
     }
   };
-  window.renderVetting(vetting, line, add);
+  window.renderVetting(vetting, line, add, runs);
   $("memo-example").onclick = $("hospital").onclick;
   // Advanced sections stay in the document, including their deep links and controls.
   for (const id of [

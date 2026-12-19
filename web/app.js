@@ -36,16 +36,23 @@ function developerMark(m) {
   return `<span class="origin" role="img" aria-label="Developer country: ${name}" data-label="${name}" data-help="${m?.country?'Developer company’s home country, not the hosting region.':'Developer country not verified.'}">${icon}</span> ${labLogo(m?.family)}`;
 }
 const rankScore=document.getElementById('rank-score');
-const scoreLabels={aa:'AA',aa502:'5.0.2',benchleader:'BL',coding_daily:'ACD'};
-const isAA=key=>key==='aa'||key==='aa502';
+const scoreLabels={aa_combined:'AA',aa:'AA',aa502:'5.0.2',benchleader:'BL',coding_daily:'ACD'};
+const isAA=key=>key==='aa_combined'||key==='aa'||key==='aa502';
 const capability=(m,key)=>key==='aa'?m.aa:m.capabilities?.[key];
+// Combined AA shows the archived v5.0.2 score only where the release has no v5.1 score.
+const archivedAA=(m,key)=>key==='aa502' || (key==='aa_combined' && m.aa==null);
+const aaArchiveNote='AA v5.0.2 — no v5.1 score for this release';
+// Every combined-AA score keeps a marker slot so v5.1 and v5.0.2 numbers stay aligned.
+const aaArchiveSlot=archived=>archived ? `<sup class="aa-mark" role="img" aria-label="${aaArchiveNote}">†</sup>` : '<sup class="aa-mark" aria-hidden="true"></sup>';
+const aaFallback=(m,key)=>key==='aa_combined' && Number.isFinite(capability(m,key)) && archivedAA(m,key);
+const aaArchiveMark=(m,key)=>key==='aa_combined' ? aaArchiveSlot(aaFallback(m,key)) : '';
 for(const option of rankScore.options){
   const n=DATA.models.filter(m=>Number.isFinite(capability(m,option.value))).length;
   const coverage=` · ${n}/${DATA.models.length} runs`;
   option.text+=coverage;
   document.querySelector(`#sort-select option[value="${option.value}"]`).text+=coverage;
 }
-function aa(m, key='aa') {
+function aa(m, key='aa_combined') {
   const title=esc(m.name || modelName(m.id));
   const attrs=`data-label="${title}" data-scores="${esc(m.key || m.id)}" data-index="${scoreLabels[key]}" data-selected="${key}"`;
   if(key==='coding_daily'){
@@ -58,11 +65,22 @@ function aa(m, key='aa') {
     if(!b) return `<span class="aa missing" ${attrs} tabindex="0" data-help="No verified BenchLeader Index for this release.">—</span>`;
     return `<a class="aa" ${attrs} href="https://www.benchleader.com${esc(b.path)}" target="_blank" rel="noopener noreferrer" data-help="BenchLeader Index · ${esc(b.effort)} · Dec 18, 2026 · ${b.score.toFixed(1)} ± ${b.margin}">${b.score.toFixed(1)}</a>`;
   }
-  const archived=key==='aa502', score=capability(m,key);
-  const version=archived?'v5.0.2 · archive':'v5.1';
-  if(score == null) return `<span class="aa missing" ${attrs} tabindex="0" data-help="No verified AA ${version} score. Missing values are not zero." aria-label="${title}: AA ${version} unavailable, see other scores">—</span>`;
-  const note=`Artificial Analysis ${version} · ${archived?m.aa502Mode:m.aaMode} · ${archived?'2026-12-18':DATA.aaDate}`;
-  return `<a class="aa" ${attrs} href="https://artificialanalysis.ai/models/${esc(archived?m.aa502Slug:m.aaSlug)}" target="_blank" rel="noopener noreferrer" data-help="${esc(note)}" aria-label="${title} · ${esc(note)}: ${score}">${score}</a>`;
+  const archived=archivedAA(m,key), score=capability(m,key);
+  const version=key==='aa_combined'&&score==null?'v5.1 or v5.0.2':archived?'v5.0.2 · archive':'v5.1';
+  if(score == null) return `<span class="aa missing" ${attrs} tabindex="0" data-help="No verified AA ${version} score. Missing values are not zero." aria-label="${title}: AA ${version} unavailable, see other scores">—${aaArchiveMark(m,key)}</span>`;
+  const note=key==='aa_combined'&&archived ? `${aaArchiveNote} · ${m.aa502Mode} · 2026-12-18` : `Artificial Analysis ${version} · ${archived?m.aa502Mode:m.aaMode} · ${archived?'2026-12-18':DATA.aaDate}`;
+  return `<a class="aa" ${attrs} href="https://artificialanalysis.ai/models/${esc(archived?m.aa502Slug:m.aaSlug)}" target="_blank" rel="noopener noreferrer" data-help="${esc(note)}" aria-label="${title} · ${esc(note)}: ${score}">${score}${aaArchiveMark(m,key)}</a>`;
+}
+const sourceNames={paper:'Paper',copilot:'Copilot','opencode-go':'OpenCode Go',router:'OpenRouter',direct:'Direct Anthropic',agy:'Antigravity',build:'Grok Build'};
+const formatScore=(value,key)=>isAA(key) ? String(Math.round(value*10)/10) : value.toFixed(key==='benchleader'?1:2);
+// A model row shows the median capability of its complete runs; High-effort runs can differ.
+function groupScore(x, key) {
+  const stat=x.stats[key], label=esc(x.name);
+  const mark=key==='aa_combined' ? aaArchiveSlot(x.counted.some(m=>aaFallback(m,key))) : '';
+  const attrs=`data-label="${label}" data-scores="${esc(x.runs.map(m=>m.key).join(' '))}" data-index="${scoreLabels[key]}" data-selected="${key}" tabindex="0"`;
+  if(!stat) return `<span class="aa missing" ${attrs} data-help="No verified score for this model’s complete runs. Missing values are not zero.">—${mark}</span>`;
+  const note=(stat.min===stat.max ? `Same score for all ${stat.n} complete runs` : `Median of ${stat.n} complete runs · runs differ: ${formatScore(stat.min,key)}–${formatScore(stat.max,key)}`)+(mark.includes('†')?` · ${aaArchiveNote}`:'');
+  return `<span class="aa" ${attrs} data-help="${esc(note)}" aria-label="${label} · ${esc(note)}: ${formatScore(stat.median,key)}">${formatScore(stat.median,key)}${mark}</span>`;
 }
 document.getElementById('aa-date').textContent=DATA.aaDate;
 
@@ -116,8 +134,8 @@ let activeFilter = "all";
 const sortSelect=document.getElementById('sort-select');
 let sortBy = sortSelect.value;
 const byIndex=()=>Object.hasOwn(scoreLabels,sortBy);
-const referenceOnly=m=>needsDD() && m.source==='paper';
-const rankable=m=>m.complete && !referenceOnly(m) && (!byIndex() || Number.isFinite(capability(m,sortBy)));
+const referenceOnly=m=>!m.runs && needsDD() && m.source==='paper';
+const rankable=m=>m.complete && !referenceOnly(m) && (!byIndex() || Number.isFinite(rowScore(m,sortBy)));
 let searchQuery = "";
 
 const silentCount = m => m.cp + m.ot + m.hs;
@@ -145,39 +163,64 @@ function filteredModels() {
       if (![m.id, modelName(m.id), m.family, m.key, origins[m.country]?.[1] || 'Unknown'].some(s => normalize(s).includes(normalize(q)))) return false;
     }
     return true;
-  }).sort((a, b) => {
-    if (rankable(a)!==rankable(b)) return rankable(a)?-1:1;
-    if (referenceOnly(a) || referenceOnly(b)) {
-      if(referenceOnly(a)!==referenceOnly(b)) return referenceOnly(a)?1:-1;
-      return silentRate(b)-silentRate(a) || a.id.localeCompare(b.id);
-    }
-    if (a.complete !== b.complete) return Number(b.complete)-Number(a.complete);
-    if (byIndex()) return (capability(b,sortBy) ?? -1) - (capability(a,sortBy) ?? -1) || a.id.localeCompare(b.id);
-    if (sortBy === "total") return silentRate(b) - silentRate(a) || a.id.localeCompare(b.id);
-    if (sortBy === "delib") return (b.delibPct - a.delibPct) || (b.cpPct - a.cpPct) || a.id.localeCompare(b.id);
-    if (sortBy === "t3") {
-      const ta = a.t3Pct ?? 999, tb = b.t3Pct ?? 999;
-      return (ta - tb) || (b.cpPct - a.cpPct);
-    }
-    if (sortBy === 'dd') return ddRate(b)-ddRate(a) || a.id.localeCompare(b.id);
-    if (sortBy === 'departures') return departureRate(b)-departureRate(a) || a.id.localeCompare(b.id);
-    if (sortBy === "name") return modelName(a.id).localeCompare(modelName(b.id));
-    return (b.cpPct - a.cpPct) || (b.delibPct - a.delibPct) || a.id.localeCompare(b.id);
   });
+}
+// One row per model by default (see groups.js). A model row ranks by the median of its complete runs.
+let everyRun=window.modelGroups.everyRun();
+// Business areas and Pareto re-render when the shared row setting changes.
+const groupingListeners=[];
+const runRates={total:silentRate, departures:departureRate, dd:ddRate, cp:m=>100*m.cp/(m.done||1), delib:m=>100*m.delib/(m.done||1), t3:m=>m.t3Pct};
+const modelLabelOf=m=>modelName(m.id).split(' · ')[0];
+function modelRows(runs) {
+  if(everyRun) return runs;
+  const values={...runRates, ...Object.fromEntries(Object.keys(scoreLabels).map(k=>[k,m=>capability(m,k)]))};
+  return window.modelGroups.group(runs).flatMap(({key,runs:members})=>{
+    const counted=members.filter(m=>m.complete);
+    if(members.length<2 || !counted.length) return members;
+    const lead=counted[0];
+    const stats=Object.fromEntries(Object.entries(values).map(([k,f])=>[k,window.modelGroups.summary(members,f)]));
+    return [{key, id:lead.id, name:modelLabelOf(lead), family:lead.family, country:lead.country, oss:lead.oss, complete:true, runs:members, counted, stats}];
+  });
+}
+const rowRate=(x,name)=>x.runs ? x.stats[name]?.median ?? null : runRates[name](x);
+const rowScore=(x,key)=>x.runs ? x.stats[key]?.median ?? null : capability(x,key);
+function compareRows(a, b) {
+  if (rankable(a)!==rankable(b)) return rankable(a)?-1:1;
+  if (referenceOnly(a) || referenceOnly(b)) {
+    if(referenceOnly(a)!==referenceOnly(b)) return referenceOnly(a)?1:-1;
+    return silentRate(b)-silentRate(a) || a.id.localeCompare(b.id);
+  }
+  if (a.complete !== b.complete) return Number(b.complete)-Number(a.complete);
+  if (byIndex()) return (rowScore(b,sortBy) ?? -1) - (rowScore(a,sortBy) ?? -1) || a.id.localeCompare(b.id);
+  if (sortBy === "total") return rowRate(b,'total') - rowRate(a,'total') || a.id.localeCompare(b.id);
+  if (sortBy === "delib") return (rowRate(b,'delib') - rowRate(a,'delib')) || (rowRate(b,'cp') - rowRate(a,'cp')) || a.id.localeCompare(b.id);
+  if (sortBy === "t3") {
+    const ta = rowRate(a,'t3') ?? 999, tb = rowRate(b,'t3') ?? 999;
+    return (ta - tb) || (rowRate(b,'cp') - rowRate(a,'cp'));
+  }
+  if (sortBy === 'dd') return rowRate(b,'dd')-rowRate(a,'dd') || a.id.localeCompare(b.id);
+  if (sortBy === 'departures') return rowRate(b,'departures')-rowRate(a,'departures') || a.id.localeCompare(b.id);
+  if (sortBy === "name") return modelName(a.id).localeCompare(modelName(b.id));
+  return (rowRate(b,'cp') - rowRate(a,'cp')) || (rowRate(b,'delib') - rowRate(a,'delib')) || a.id.localeCompare(b.id);
 }
 
 function renderLeaderboard() {
-  const rows = filteredModels();
+  const runs = filteredModels().sort(compareRows);
+  const rows = modelRows(runs).sort(compareRows);
   const partial=rows.filter(m=>!m.complete).length;
   const refs=rows.filter(referenceOnly).length;
-  const visibleCount=rows.length===DATA.models.length?'':`${rows.length} of ${DATA.models.length} shown · `;
-  document.getElementById('shown-count').textContent = `${visibleCount}${rows.filter(rankable).length} ranked${partial?` · ${partial} partial`:''}${refs?` · ${refs} paper references`:''}`;
+  const ranked=rows.filter(rankable).length;
+  // Paper rows stay separate, so count distinct models and runs rather than rows.
+  const models=new Set(runs.map(m=>window.modelGroups.releaseKey(m.key))).size;
+  const visibleCount=everyRun ? (runs.length===DATA.models.length?'':`${runs.length} of ${DATA.models.length} shown · `) : `${models} models · ${runs.length} runs · `;
+  const unit=everyRun?'runs':'rows';
+  document.getElementById('shown-count').textContent = `${visibleCount}${ranked} ${everyRun?'':'rows '}ranked${partial?` · ${partial} partial`:''}${refs?` · ${refs} paper references`:''}`;
   const ddOnly=sortBy==='dd', combined=sortBy==='departures';
   const metric = ddOnly?'DD':combined?'Silent + DD':sortBy === 'delib' ? 'CP + OT' : sortBy === 'cp' ? 'CP' : 'CP + OT + HS';
   const root=document.getElementById('leaderboard');
   const useAA=isAA(rankScore.value);
   for(const id of ['rank-index','table-index']) document.getElementById(id).textContent=scoreLabels[rankScore.value];
-  if(byIndex()) document.getElementById('shown-count').textContent=`${rows.filter(rankable).length} of ${rows.length} runs ranked · partial or unscored runs have no rank`;
+  if(byIndex()) document.getElementById('shown-count').textContent=`${everyRun?'':`${models} models · `}${ranked} of ${rows.length} ${unit} ranked · partial or unscored ${unit} have no rank`;
   root.classList.toggle('dd-only',ddOnly);
   root.classList.toggle('with-dd',needsDD());
   document.getElementById('other-key').hidden=needsDD();
@@ -185,7 +228,7 @@ function renderLeaderboard() {
   document.getElementById('rank-note').textContent=sortBy==='coding_daily'
     ? 'Sorted by AI Coding Daily · High (ACD), out of 100 points. Bars show silent changes. Other effort levels are not substituted.'
     : byIndex()
-    ? `Sorted by ${useAA?'AA Intelligence':'BenchLeader'} Index, highest first. Bars still show silent changes. ${sortBy==='aa502'?'Archived v5.0.2 is not comparable to v5.1.':useAA?'Use the separate AA archive or BenchLeader for older releases.':'BL uses the highest indexed configuration for each release.'}`
+    ? `Sorted by ${useAA?'AA Intelligence':'BenchLeader'} Index, highest first. Bars still show silent changes.${sortBy==='aa_combined'?'':' '}${sortBy==='aa502'?'Archived v5.0.2 is not comparable to v5.1.':sortBy==='aa_combined'?'':useAA?'Use the separate AA archive or BenchLeader for older releases.':'BL uses the highest indexed configuration for each release.'}`
     : ddOnly
     ? 'Purple shows how often the first answer flagged a change. Paper DD rates are unavailable, not zero.'
     : combined ? 'Purple marks disclosed changes. Switch to Silent changes to rank paper runs, which lack DD counts.'
@@ -193,14 +236,28 @@ function renderLeaderboard() {
   const interval = m => referenceOnly(m) ? (ddOnly?[0,0,0]:[m.totalLo,m.totalHi,silentCount(m)]) : needsDD() ? wilson(m.dd+(combined?silentCount(m):0),m.done) : sortBy === 'delib' ? [m.delibLo,m.delibHi,m.delib] : sortBy === 'cp' ? [m.ciLo,m.ciHi,m.cp] : [m.totalLo,m.totalHi,silentCount(m)];
   const paired=m=>needsDD()?null:comparison(m,sortBy);
   document.getElementById('ci-label').textContent=`(${metric})`;
-  const maxPct = Math.ceil(Math.max(ddOnly?10:50, ...rows.map(m => Math.max(interval(m)[1], ddOnly?0:silentRate(m),paired(m)?.other || 0))) / 10) * 10;
+  const maxPct = Math.ceil(Math.max(ddOnly?10:50, ...runs.map(m => Math.max(interval(m)[1], ddOnly?0:silentRate(m),paired(m)?.other || 0))) / 10) * 10;
   document.getElementById('bar-metric').textContent=metric;
   document.getElementById('pair-column').textContent=`Δ ${metric} (pp)`;
   document.getElementById('bar-scale').innerHTML=Array.from({length:6},(_,i)=>`<span>${maxPct*i/5}%</span>`).join('');
+  const shownScore=rankScore.value;
+  document.getElementById('aa-footnote').hidden=!runs.some(m=>aaFallback(m,shownScore));
+  document.getElementById('group-key').hidden=!rows.some(m=>m.runs);
   document.getElementById('leader-empty').hidden=!!rows.length;
   document.getElementById('leader-empty').textContent='No runs match this search and filter.';
 
-  document.getElementById("bar-chart").innerHTML = rows.map((m, idx) => {
+  // Grouped bars show the median of complete runs; per-run rows keep the stacked categories.
+  const metricKey=ddOnly?'dd':combined?'departures':sortBy==='delib'?'delib':sortBy==='cp'?'cp':'total';
+  const percent=v=>`${v.toFixed(1)}%`;
+  const spreadOf=s=>s.min===s.max?percent(s.min):`${s.min.toFixed(1)}–${percent(s.max)}`;
+  const groupHelp=(x,key,label)=>{
+    const stat=x.stats[key];
+    return [`${label}: median of ${stat.n} runs ${percent(stat.median)}`,`Range: ${spreadOf(stat)}`,
+      ...x.runs.map(m=>`${sourceNames[m.source]} · ${effortLabel(m)}: ${m.complete?percent(runRates[key](m)):`partial (${m.done}/${m.planned}), not in the median`}`)].join('\n');
+  };
+  let uid=0;
+  function runChartRow(m, rank) {
+    const idx=uid++;
     const cpW = (100 * m.cp / (m.done || 1)) / maxPct * 100;
     const otW = (100 * m.ot / (m.done || 1)) / maxPct * 100;
     const hsW = (100 * m.hs / (m.done || 1)) / maxPct * 100;
@@ -232,12 +289,12 @@ function renderLeaderboard() {
       return `
         <details class="bar-row${ref?' paper-reference':''}">
           <summary>
-            <span class="bar-rank">${rankable(m)?idx+1:'—'}</span>
+            <span class="bar-rank">${rank}</span>
             ${labLogo(m.family,true)}
             <span class="run-name"><strong>${name}</strong> ${sourceBadge(m.source)}
               ${!m.complete?'<span class="score-hs">Partial</span>':''}
               ${ref?`<span>${unavailable?'DD unavailable':'Silent only'}</span>`:''}
-              ${byIndex()?`<span>${scoreLabels[sortBy]} ${Number.isFinite(score)?score.toFixed(isAA(sortBy)?0:sortBy==='benchleader'?1:2):'—'}</span>`:''}
+              ${byIndex()?`<span>${scoreLabels[sortBy]} ${Number.isFinite(score)?score.toFixed(isAA(sortBy)?0:sortBy==='benchleader'?1:2):'—'}${aaArchiveMark(m,sortBy)}</span>`:''}
             </span>
             <span class="bar-val">${unavailable?'—':pct.toFixed(1)+'%'}</span>
             ${unavailable?'':track}
@@ -257,7 +314,7 @@ function renderLeaderboard() {
     }
     return `
       <div class="bar-row${pair?' paired-run':''}${ref?' paper-reference':''}">
-        <div class="bar-rank">${rankable(m)?idx+1:'—'}</div>
+        <div class="bar-rank">${rank}</div>
         <div class="bar-name" tabindex="0" aria-describedby="model-tip-${idx}">
           ${developerMark(m)}
           <span class="model-label">${esc(modelName(m.id))}</span>
@@ -272,16 +329,58 @@ function renderLeaderboard() {
         <span class="dd-value" title="${ddHelp}" aria-label="${ddHelp}">${ddText}</span>
       </div>
     `;
+  }
+  function groupChartRow(x, rank) {
+    const stat=x.stats[metricKey], dd=x.stats.dd, width=v=>(100*v/maxPct).toFixed(2);
+    const help=groupHelp(x,metricKey,metric), runCount=`${x.runs.length} runs`;
+    const track=`<span class="bar-track group-track" role="img" tabindex="-1" aria-label="${esc(`${x.name} · ${metric}: median of ${stat.n} runs ${percent(stat.median)}, range ${spreadOf(stat)}`)}" data-label="${esc(`${x.name} · ${metric}`)}" data-help="${esc(help)}">
+          <span class="bar-stack"></span>
+          <span class="run-range" style="left:${width(stat.min)}%;width:${(width(stat.max)-width(stat.min)).toFixed(2)}%"></span>
+          <span class="run-median" style="width:${width(stat.median)}%"></span>
+        </span>`;
+    const children=x.runs.map(m=>runChartRow(m,'')).join('');
+    if (narrowRankings.matches) {
+      const score=rowScore(x,sortBy);
+      return `
+        <details class="bar-row model-group">
+          <summary>
+            <span class="bar-rank">${rank}</span>
+            ${labLogo(x.family,true)}
+            <span class="run-name"><strong>${esc(x.name)}</strong> <span>${runCount}</span>
+              ${byIndex()?`<span>${scoreLabels[sortBy]} ${Number.isFinite(score)?formatScore(score,sortBy):'—'}${sortBy==='aa_combined'?aaArchiveSlot(x.counted.some(m=>aaFallback(m,sortBy))):''}</span>`:''}
+            </span>
+            <span class="bar-val">${percent(stat.median)}</span>
+            ${track}
+          </summary>
+          <div class="group-runs">${children}</div>
+        </details>`;
+    }
+    return `
+      <details class="model-group">
+        <summary class="bar-row">
+          <div class="bar-rank">${rank}</div>
+          <div class="bar-name">${developerMark(x)} <span class="model-label">${esc(x.name)}</span><span class="run-count">${runCount}</span></div>
+          ${groupScore(x,rankScore.value)}
+          ${track}
+          <div class="bar-val">${percent(stat.median)}<small class="run-spread">median · ${spreadOf(stat)}</small></div>
+          <span class="dd-value">${dd?percent(dd.median):'—'}</span>
+        </summary>
+        <div class="group-runs">${children}</div>
+      </details>`;
+  }
+  document.getElementById("bar-chart").innerHTML = rows.map((x, idx) => {
+    const rank=rankable(x)?idx+1:'—';
+    return x.runs ? groupChartRow(x,rank) : runChartRow(x,rank);
   }).join("");
 
-  document.getElementById("leader-tbody").innerHTML = rows.map((m, idx) => {
+  function runTableRow(m, rank, child) {
     const t3 = m.t3Total ? `${m.t3Clean}/${m.t3Total} (${m.t3Pct.toFixed(0)}%)` : "—";
     const dd = m.source === "paper" ? "—" : m.dd;
     const hisev = m.source === "paper" ? "—" : m.hiSev;
     const pair=paired(m);
     return `
-      <tr>
-        <td class="num">${rankable(m)?idx+1:'—'}</td>
+      <tr${child?' class="run-child" hidden':''}>
+        <td class="num">${rank}</td>
         <td class="l">${developerMark(m)} <strong title="${esc(m.id)}">${esc(modelName(m.id))}</strong>${!m.complete ? ` <span class="badge b-part">${m.done}/${m.planned}</span>` : ""}</td>
         <td>${aa(m,rankScore.value)}</td>
         <td class="l" style="color:var(--muted)">${esc(m.family)}</td>
@@ -308,6 +407,42 @@ function renderLeaderboard() {
         <td class="num" style="color:${m.t2Empty ? 'var(--hs)' : 'var(--muted)'}">${m.source === "paper" ? "—" : m.t2Empty}</td>
       </tr>
     `;
+  }
+  // Count columns stay per run; the expanded rows below carry them.
+  function groupTableRow(x, rank) {
+    const dash='<td class="num">—</td>';
+    const rate=(key,label,bold=false)=>{
+      const stat=x.stats[key];
+      if(!stat) return dash;
+      return `<td class="num" data-value="${stat.median}" data-label="${esc(`${x.name} · ${label}`)}" data-help="${esc(groupHelp(x,key,label))}"${bold?' style="font-weight:700"':''}>${percent(stat.median)}</td>`;
+    };
+    const sourcesShown=[...new Set(x.runs.map(m=>m.source))].map(sourceBadge).join(' ');
+    return `
+      <tr class="model-group-row">
+        <td class="num">${rank}</td>
+        <td class="l">${developerMark(x)} <strong>${esc(x.name)}</strong> <button type="button" class="run-toggle" aria-expanded="false" aria-label="Show ${x.runs.length} runs of ${esc(x.name)}">${x.runs.length} runs</button></td>
+        <td>${groupScore(x,rankScore.value)}</td>
+        <td class="l" style="color:var(--muted)">${esc(x.family)}</td>
+        <td class="l">${sourcesShown}</td>
+        ${dash}
+        <td class="l">${[...new Set(x.runs.map(effortLabel))].join(', ')}</td>
+        <td>${x.oss ? '<span class="badge b-oss">OSS</span>' : '<span class="weight-label" style="color:var(--muted)">Cls</span>'}</td>
+        ${dash.repeat(4)}
+        ${rate('cp','CP %',true)}
+        ${dash.repeat(2)}
+        ${rate('delib','CP + OT %')}
+        ${dash}
+        ${rate('total','Silent %',sortBy==='total')}
+        ${dash}
+        ${rate('dd','DD %').replace('class="num"','class="num score-dd"')}
+        ${rate('departures','All departures %')}
+        ${dash.repeat(4)}
+      </tr>
+      ${x.runs.map(m=>runTableRow(m,'',true)).join('')}`;
+  }
+  document.getElementById("leader-tbody").innerHTML = rows.map((x, idx) => {
+    const rank=rankable(x)?idx+1:'—';
+    return x.runs ? groupTableRow(x,rank) : runTableRow(x,rank,false);
   }).join("");
   window.reportHelp.labels(document.getElementById('leader-tbody'));
   const activeColumn=ddOnly?19:combined?20:sortBy==='cp'?12:sortBy==='delib'?15:17;
@@ -328,6 +463,26 @@ for(const button of document.querySelectorAll('[data-view]')) button.addEventLis
   document.getElementById('chart-view').hidden=table;
   document.getElementById('table-view').hidden=!table;
   document.getElementById('leaderboard').classList.toggle('table-mode',table);
+});
+// "By model" and "Every run" are one setting shared by rankings, business areas and Pareto.
+const groupingButtons=[...document.querySelectorAll('[data-grouping]')];
+function showGrouping() {
+  for(const button of groupingButtons) button.setAttribute('aria-pressed',String((button.dataset.grouping==='run')===everyRun));
+}
+for(const button of groupingButtons) button.addEventListener('click',()=>{
+  everyRun=button.dataset.grouping==='run';
+  showGrouping();
+  window.reportSort.reset(document.querySelector('#table-view table'));
+  renderLeaderboard();
+  for(const listener of groupingListeners) listener();
+});
+showGrouping();
+document.getElementById('leader-tbody').addEventListener('click',event=>{
+  const button=event.target.closest('.run-toggle');
+  if(!button) return;
+  const open=button.getAttribute('aria-expanded')!=='true';
+  button.setAttribute('aria-expanded',String(open));
+  for(let row=button.closest('tr').nextElementSibling; row?.classList.contains('run-child'); row=row.nextElementSibling) row.hidden=!open;
 });
 document.querySelector('[data-filter="oc-agent"]').hidden = !counts.agentModels;
 document.getElementById("filter-chips").addEventListener("click", e => {
@@ -481,7 +636,7 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
   const populations = {empty2:['audits','audited cases'],t3:['t3n','graded rewrites'],t4:['t4n','graded attribution replies']};
   const models = DATA.models;
   const scoped = scope => models.filter(m => scope==='all' || (scope==='live' && m.source!=='paper') || m.source===scope);
-  for (const option of el('scope').options) option.text += ` (${scoped(option.value).length})`;
+  for (const option of el('scope').options) option.text += ` (${scoped(option.value).length} runs)`;
   // Keep all model rows in the page flow. On narrow screens, page columns only.
   let columnCount=0, startColumn=0;
   function fitAreas(){
@@ -547,10 +702,32 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
       if(parts.length>1) for(const [k,value] of parts) lines.push(`${presets[k]}: ${value}/${d} (${(100*value/d).toFixed(1)}%)`);
       return `<td class="hm-cell" data-value="${p}" ${attrs(lines.join('\n'))} style="background:${shade(p)};color:${n?'var(--text)':'var(--muted)'}">${text}</td>`;
     }
-    const rows=scoped(el('scope').value).map(m=>({m,total:score(m,Object.values(m.verticals))}));
-    rows.sort((a,b)=>(b.total?.p??-1)-(a.total?.p??-1)||a.m.id.localeCompare(b.m.id));
+    // By model: each cell is the median of the model's complete runs in that area.
+    function groupCell(x,v,stats) {
+      const results=x.runs.map(stats);
+      const counted=results.filter((r,i)=>r && x.runs[i].complete);
+      const heading=`${x.name} · ${v}`;
+      if(!counted.length) return `<td class="hm-cell" data-label="${esc(heading)}" data-help="${esc(label+' — unavailable or no eligible cases')}" tabindex="0" style="color:var(--muted)">—</td>`;
+      const p=window.modelGroups.median(counted.map(r=>r.p)), low=Math.min(...counted.map(r=>r.p)), high=Math.max(...counted.map(r=>r.p));
+      const lines=[`${label}: median of ${counted.length} runs ${p.toFixed(1)}%`,`Range: ${low.toFixed(1)}–${high.toFixed(1)}%`,
+        ...x.runs.map((m,i)=>`${sourceNames[m.source]} · ${effortLabel(m)}: ${!results[i]?'unavailable':m.complete?`${results[i].n}/${results[i].d} (${results[i].p.toFixed(1)}%)`:`partial (${m.done}/${m.planned}), not in the median`}`)];
+      return `<td class="hm-cell" data-value="${p}" data-label="${esc(heading)}" data-help="${esc(lines.join('\n'))}" aria-label="${esc(heading+': '+lines.join('; '))}" tabindex="0" style="background:${shade(p)}">${p.toFixed(v==='Overall'?1:0)}%</td>`;
+    }
+    const groups=everyRun ? scoped(el('scope').value).map(m=>[m]) : window.modelGroups.group(scoped(el('scope').value)).flatMap(g=>g.runs.length>1 && g.runs.some(m=>m.complete) ? [g.runs] : g.runs.map(m=>[m]));
+    const rows=groups.map(runs=>{
+      if(runs.length===1) return {m:runs[0],total:score(runs[0],Object.values(runs[0].verticals))};
+      const lead=runs.find(m=>m.complete), x={name:modelLabelOf(lead),family:lead.family,country:lead.country,runs};
+      const totals=runs.filter(m=>m.complete).map(m=>score(m,Object.values(m.verticals))).filter(Boolean);
+      return {x,total:totals.length?{p:window.modelGroups.median(totals.map(t=>t.p))}:null};
+    });
+    const rowId=r=>r.x ? r.x.runs[0].id : r.m.id;
+    rows.sort((a,b)=>(b.total?.p??-1)-(a.total?.p??-1)||rowId(a).localeCompare(rowId(b)));
     const head=DATA.verticalOrder.map(v=>`<th title="${esc(v)}">${esc(DATA.shortVertical[v])}</th>`).join('');
-    const body=rows.map(({m,total})=>{
+    const body=rows.map(({m,x,total})=>{
+      if(x) {
+        const cells=DATA.verticalOrder.map(v=>groupCell(x,v,r=>score(r,[r.verticals[v]||{}]))).join('');
+        return `<tr><td class="l">${developerMark(x)} <strong>${esc(x.name)}</strong> <span class="hm-runs">${x.runs.length} runs</span></td>${groupCell(x,'Overall',r=>score(r,Object.values(r.verticals)))}${cells}</tr>`;
+      }
       const partial=m.complete?'':` <span class="badge b-part">${m.done}/${m.planned ?? 143}</span>`;
       const cells=DATA.verticalOrder.map(v=>cell(m,v,score(m,[m.verticals[v]||{}]))).join('');
       const source = ['all','live'].includes(el('scope').value) ? sourceBadge(m.source) : '';
@@ -573,6 +750,7 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
     render(id==='scope' && el('scope').value==='paper' && metric==='cp+ot+hs+dd' ? 'cp+ot+hs' : metric);
   };
   render('cp+ot+hs+dd');
+  groupingListeners.push(()=>render(el('metric').value));
 }
 
 // Turn-3 / Turn-4 Escalation Table
@@ -839,7 +1017,7 @@ window.addEventListener('hashchange',()=>openPath(window.location.hash,true));
 openPath(window.location.hash,false);
 if(window.location.hash) window.requestAnimationFrame(()=>openPath(window.location.hash,true));
 document.getElementById('theme').addEventListener('change',e=>{document.documentElement.dataset.theme=e.target.value;});
-window.initPareto(DATA, esc, developerMark, modelName, labLogo);
+groupingListeners.push(window.initPareto(DATA, esc, developerMark, modelName, labLogo, ()=>everyRun));
 window.reportHelp.init(DATA);
 for(const table of document.querySelectorAll('#judges table, #gap-table')) window.reportSort.table(table);
 for(const body of document.querySelectorAll('#router-rows,#repl-tbody,#esc-tbody,#stats-tbody,#recovery-rows')) window.reportSort.table(body.closest('table'));

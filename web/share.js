@@ -51,6 +51,8 @@
     if(screening.open) url.searchParams.set('screen','show');
     if(routes.open) url.searchParams.set('routes','show');
     if (!document.getElementById('table-view').hidden) url.searchParams.set('view','table');
+    // By model is the default, so only the per-run view needs a parameter.
+    if (document.querySelector('[data-grouping="run"]').getAttribute('aria-pressed')==='true') url.searchParams.set('runs','every');
     // Prefer the section occupying the largest part of the viewport, even
     // if its top is still below the sticky navigation.
     let largest=0;

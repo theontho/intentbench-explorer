@@ -104,17 +104,26 @@ window.reportSort = (() => {
     if (!table?.tHead || !table.tBodies.length) return;
     const body = table.tBodies[0];
     const headers = [...table.tHead.rows[0].cells].map((h, i) => [h, i]);
+    // Expanded per-run rows (.run-child) follow their model row when sorting.
+    const children = new Map();
+    let parent = null;
+    for (const row of body.rows) {
+      if (row.classList.contains("run-child") && parent)
+        children.get(parent).push(row);
+      else children.set((parent = row), []);
+    }
+    const primary = [...children.keys()];
     const bars = extra.length ? document.getElementById("bar-chart") : null;
     const linked = bars
-      ? new Map([...body.rows].map((r, i) => [r, bars.children[i]]))
+      ? new Map(primary.map((r, i) => [r, bars.children[i]]))
       : null;
     bind(
       table,
       headers.concat(extra),
-      () => [...body.rows],
+      () => [...body.rows].filter((r) => children.has(r)),
       (row, key) => value(row.cells[key]),
       (rows) => {
-        body.append(...rows);
+        body.append(...rows.flatMap((r) => [r, ...children.get(r)]));
         if (linked) bars.append(...rows.map((r) => linked.get(r)));
       },
     );
