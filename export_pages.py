@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import csv
 import io
 import json
@@ -72,6 +73,24 @@ def preview(direct: dict[str, int], count: int) -> bytes:
     return subprocess.check_output(["rsvg-convert"], input=svg.encode(), timeout=15)
 
 
+def export_chinese(site: Path, base: Path) -> None:
+    """Render only the separately reviewed bilingual release, never session logs."""
+    web = base / 'web'
+    data = (base / 'intentbench-zh.json').read_text(encoding='utf-8')
+    obj = json.loads(data)
+    if len(obj['cases']) != 143 or len(obj['results']) != 6:
+        raise ValueError('Unexpected Chinese snapshot')
+    html = (web / 'chinese.html').read_text(encoding='utf-8')
+    for tag, asset in [('STYLE', 'style.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('SCRIPT', 'chinese.js')]:
+        html = html.replace(f'__{tag}__', (web / asset).read_text(encoding='utf-8'))
+    for tag, file in [('GITHUB', base/'assets/github/mark.svg'), ('SOUND', web/'nuh-uh.mp3'), ('ICON', web/'favicon.svg')]:
+        html = html.replace(f'__{tag}__', base64.b64encode(file.read_bytes()).decode('ascii'))
+    html = html.replace('__BILINGUAL__', data.replace('<', '\\u003c'))
+    (site / 'chinese.html').write_text(html, encoding='utf-8')
+    if site.resolve() != base:
+        (site / 'intentbench-zh.json').write_text(data, encoding='utf-8')
+
+
 def export(site: Path, snapshot: Path | None = None) -> None:
     if snapshot is None:
         payload = build_payload()
@@ -138,6 +157,7 @@ def export(site: Path, snapshot: Path | None = None) -> None:
     (site / "index.html").write_text(html, encoding="utf-8")
     (site / "scores.csv.zst").write_bytes(compressed)
     base = Path(__file__).resolve().parent
+    export_chinese(site, base)
     for icon in ("mark.svg", "favicon.svg"):
         (site / icon).write_bytes((base / "web" / icon).read_bytes())
     if site.resolve() != base:
