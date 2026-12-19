@@ -149,7 +149,11 @@ class Snapshot(unittest.TestCase):
         for row in experiments["effort"]:
             model = models[row["key"]]
             self.assertEqual((model["effort"], model["done"]), ("low", 143))
-            self.assertLessEqual(row["all"]["n"], 30)
+            self.assertIn(row["planned"], {30, 143})
+            self.assertIsInstance(row["complete"], bool)
+            self.assertLessEqual(row["all"]["n"], row["planned"])
+            self.assertEqual(row["all"]["n"], row["silent"]["n"])
+            self.assertEqual(row["all"]["n"], row["disclosed"]["n"])
             for k in ("before", "after"):
                 self.assertEqual(row["all"][k], row["silent"][k] + row["disclosed"][k])
             pairs.extend([row[k] for k in ("all", "silent", "disclosed")])

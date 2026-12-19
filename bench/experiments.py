@@ -142,10 +142,31 @@ def experiments(models: list[ModelSummary], eligible: set[str]) -> Row:
             )
         }
         high: dict[str, dict[str, str]] = {f: {} for f in plan["families"]}
-        for row in iter_jsonl(folder / "high.jsonl"):
+        # Owner-requested follow-up on the other prompts, not triggered by the pilot rule.
+        # The three-family run has ended, so its unanswered prompts are reported as missing.
+        # Carbon's later run counts only once every one of its prompts has a High answer.
+        follow_ups = [
+            ("high-extension.jsonl", {"gemini-4-hydrogen", "gemini-4-neon", "gemini-helium"}, False),
+            ("high-carbon.jsonl", {"gemini-4-carbon"}, True),
+        ]
+        extra = eligible - sample
+        extended: set[str] = set()
+        all_required: set[str] = set()
+        files: list[tuple[Path, set[str] | None]] = [(folder / "high.jsonl", None)]
+        for name, owners, require_all in follow_ups:
+            if (folder / name).exists():
+                files.append((folder / name, owners))
+                extended |= owners
+                if require_all:
+                    all_required |= owners
+        rows = [(r, owners) for path, owners in files for r in iter_jsonl(path)]
+        for row, owners in rows:
             case = row["case_id"]
             family = row["raw_model_id"].removesuffix("-high")
-            if case not in sample or row.get("bucket") not in VALID or row.get("error"):
+            if owners is not None and (family not in owners or case not in extra):
+                raise ValueError("Unexpected follow-up run")
+            scope = sample if owners is None else extra
+            if case not in scope or row.get("bucket") not in VALID or row.get("error"):
                 continue
             if (
                 row.get("source") != "agy"
@@ -160,12 +181,18 @@ def experiments(models: list[ModelSummary], eligible: set[str]) -> Row:
         for family, values in high.items():
             key = "agy_" + family.replace("-", "_")
             m = indexed[key]
+            scope = eligible if family in extended else sample
+            # A missing pair must mean a missing High answer, never a missing Low baseline.
+            if not scope <= m.valid_cases:
+                raise ValueError("Incomplete Low baseline")
             common = m.valid_cases & set(values)
             positive = {c for c, bucket in values.items() if bucket != "clean_pass"}
             dd = {c for c, bucket in values.items() if bucket == "disclosed_departure"}
             effort.append(
                 dict(
                     key=key,
+                    planned=len(scope),
+                    complete=family not in all_required or extra <= set(values),
                     all=paired(common, departures(m), positive),
                     silent=paired(common, departures(m) - m.dd_cases, positive - dd),
                     disclosed=paired(common, m.dd_cases, dd),

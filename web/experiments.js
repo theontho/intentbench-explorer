@@ -93,21 +93,53 @@ window.initExperiments = (data, modelName) => {
     el("aa-efforts").hidden = !table.tBodies[0].rows.length;
     window.reportSort.table(table);
     const metric = el("effort-metric");
+    const name = (m) => runs.get(m.key).id.replace(/ · Low$/, "");
+    const words = ["", "One", "Two", "Three", "Four", "Five"];
+    // The headline pools only families whose full prompt set has run; pilots and partial runs stay separate.
+    const full = effort.filter((m) => m.planned > 30 && m.complete);
+    const headline = full.length
+      ? full
+      : effort.filter((m) => m.all.n === m.planned);
+    // Count unanswered High prompts per model, in words: "One Gemini 4 Neon prompt".
+    const gaps = effort.filter((m) => m.complete && m.all.n < m.planned);
+    const unpaired = gaps.map((m, i) => {
+      const k = m.planned - m.all.n;
+      const count = words[k] ?? fmt(k);
+      return `${i ? count.toLowerCase() : count} ${name(m)} prompt${k > 1 ? "s" : ""}`;
+    });
+    const plural =
+      gaps.length > 1 || (gaps.length && gaps[0].planned - gaps[0].all.n > 1);
+    const left = effort
+      .filter((m) => !headline.includes(m))
+      .map(
+        (m) =>
+          `${name(m)} is not in the headline: ${m.complete ? "it ran only the 30-prompt pilot" : "its full run is not finished"}.`,
+      );
+    el("effort-note").textContent = [
+      "Each pair is one prompt answered by the same model at Low and at High. High only and Low only count prompts flagged at just that setting.",
+      ...left,
+      gaps.length
+        ? `${unpaired.join(" and ")} ${plural ? "have" : "has"} no High answer and ${plural ? "are" : "is"} not paired.`
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
     const update = () => {
-      const complete = effort.filter((m) => m.all.n === 30);
-      const pooled = sum(complete.map((m) => m[metric.value]));
-      const total = sum(effort.map((m) => m.all)).n;
+      const pooled = sum(headline.map((m) => m[metric.value]));
+      const label = metric.selectedOptions[0].text.toLowerCase();
       el("effort-lead").textContent = pooled.n
-        ? `Across the ${complete.length} completed samples, ${metric.selectedOptions[0].text.toLowerCase()} went from ${pooled.before}/${pooled.n} at Low to ${pooled.after}/${pooled.n} at High (${pp(pooled)} percentage points).`
-        : "No complete 30-prompt comparison yet.";
-      el("effort-note").textContent =
-        `${total} of ${effort.length * 30} pilot pairs scored. ${total < effort.length * 30 ? "Partial samples are shown separately and excluded from the headline." : ""} High only and Low only count prompts flagged at just that setting.`;
+        ? `${pooled.after > pooled.before ? "More thinking, more departures. " : pooled.after < pooled.before ? "More thinking, fewer departures. " : ""}Across ${fmt(pooled.n)} matched pairs in ${headline.length} Gemini models, ${label} went from ${rate(pooled.before, pooled.n)} at Low to ${rate(pooled.after, pooled.n)} at High (${pp(pooled)} percentage points).`
+        : "No complete comparison yet.";
       render(
         "effort",
         effort.map((m) => [
-          runs.get(m.key).id.replace(/ · Low$/, ""),
+          name(m),
           m[metric.value],
-          m.all.n < 30 ? "Partial" : "",
+          m.planned === 30
+            ? "30-prompt pilot"
+            : m.complete
+              ? ""
+              : `Partial: ${fmt(m.all.n)} of ${fmt(m.planned)}`,
         ]),
       );
     };

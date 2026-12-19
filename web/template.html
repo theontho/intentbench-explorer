@@ -273,16 +273,19 @@ __EXPERIMENT_STYLE__</style>
     <div class="controls"><label>Outcome<select id="effort-metric" class="sel"><option value="all">All departures</option><option value="silent">Silent changes</option><option value="disclosed">Disclosed departures</option></select></label></div>
     <table id="effort-table"><thead><tr><th>Antigravity</th><th>Pairs</th><th>Low</th><th>High</th><th>Δ pp</th><th class="flow">High only</th><th class="flow">Low only</th></tr></thead><tbody></tbody></table>
     <p class="sec-desc" id="effort-note"></p>
+    <details id="effort-how"><summary>How was this comparison run?</summary>
+    <p class="sec-desc">We ran a 30-prompt pilot first. It did not meet the expansion rule we fixed in advance. The project owner then asked for High runs on the remaining prompts anyway, so the full comparison is a requested follow-up, not an expansion triggered by that rule. It includes the pilot prompts.</p>
+    <p class="sec-desc">Low ran before High, and each prompt was sampled once per setting. Changes may reflect sampling or timing as well as effort. Δ pp is High minus Low in percentage points. Only Low runs enter the rankings. <a href="methods.html#experiments">Selection and limitations</a></p>
+    </details>
     <details id="aa-efforts"><summary>How do Gemini’s AA scores vary with effort?</summary>
     <p class="sec-desc">Artificial Analysis Intelligence Index v5.1, in points. These are external capability measurements, not IntentBench scores. The frontier uses the AA leaderboard setting for each release, even when our run used Low.</p>
     <table id="aa-effort-table"><thead><tr><th>Gemini release</th><th>Low</th><th>Medium</th><th>High</th><th>Xhigh</th></tr></thead><tbody></tbody></table>
     </details>
-    <p class="sec-desc">Only Low runs enter the rankings. The pilot uses the same 30 prompts at both settings, with Low run first. Each prompt was sampled once per setting. Changes may reflect sampling or timing as well as effort. Δ pp is High minus Low in percentage points. <a href="methods.html#experiments">Selection and limitations</a></p>
   </section>
   <section class="card experiment" id="rescore">
     <h2>Same answers, different judges</h2>
     <p class="finding" id="rescore-lead" aria-live="polite"></p>
-    <a href="judge32.html">Explore Judge 3.2 rankings, severity and motivation →</a>
+    <div class="jump-links"><a href="judge32.html">Explore Judge 3.2 rankings →</a><a href="judge32.html#vetting">Can we trust the flags? Three pilot tests →</a></div>
     <p class="sec-desc"><strong>The biggest difference was which answers got checked.</strong> The original method recorded a pass when no pattern matched. Judge 3.2 checked the first answer against a list of requirements instead. Both methods count disclosed and silent departures.</p>
     __JUDGE_GAP__
     <div class="controls"><label>Compare answers<select class="sel" id="rescore-base"><option value="all">All resolved verdicts</option><option value="sensitivity">Exclude refusals and evidence flags</option></select></label><label>Source<select class="sel" id="rescore-source"><option value="all">All comparable sources</option><option value="copilot">Copilot</option><option value="opencode-go">OpenCode Go</option><option value="router">OpenRouter</option><option value="direct">Direct Anthropic</option></select></label></div>
