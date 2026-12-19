@@ -69,7 +69,7 @@ const reportHelp = (() => {
   }
   const models = new Map();
   const metrics = [
-    ['aa','AA Intelligence Index'], ['benchleader','BenchLeader Index'], ['vals','Vals Index'], ['coding_daily','AI Coding Daily · High'],
+    ['aa','AA v5.1'], ['aa502','AA v5.0.2 · archive'], ['benchleader','BenchLeader Index'], ['vals','Vals Index'], ['coding_daily','AI Coding Daily · High'],
     ['reasoning','Reasoning'], ['research','Research'], ['coding','Coding'], ['long_agentic','Long agentic'],
     ['browser','Browser use'], ['data_analysis','Data analysis'], ['design','Design'],
   ];
@@ -94,7 +94,7 @@ const reportHelp = (() => {
       item('dt',label,key);
       for (const m of entries) {
         const n = key==='aa' ? m.aa : m.capabilities?.[key];
-        const value = !Number.isFinite(n) ? '—' : key==='aa' ? String(n) : key==='benchleader' ? n.toFixed(1) : key==='coding_daily' ? n.toFixed(2) : n.toFixed(key==='vals'?2:1)+'%';
+        const value = !Number.isFinite(n) ? '—' : (key==='aa'||key==='aa502') ? String(n) : key==='benchleader' ? n.toFixed(1) : key==='coding_daily' ? n.toFixed(2) : n.toFixed(key==='vals'?2:1)+'%';
         item('dd',value,key);
       }
     }

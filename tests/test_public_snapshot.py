@@ -85,6 +85,28 @@ class Snapshot(unittest.TestCase):
                 self.assertEqual(overall.get("live_" + key, 0), run[key])
             self.assertEqual(pair["liveDD"], run["dd"])
 
+    def test_aa_versions_stay_separate(self) -> None:
+        models = {m["key"]: m for m in self.data["models"]}
+        self.assertEqual(self.data["aaDate"], "2026-12-19")
+        self.assertEqual(sum(m["aa"] is not None for m in models.values()), 38)
+        self.assertEqual(
+            sum(m["capabilities"]["aa502"] is not None for m in models.values()), 59
+        )
+        helium = models["agy_gemini_helium"]
+        self.assertEqual(
+            (helium["aaSlug"], helium["aa"], helium["aaMode"]),
+            ("gemini-helium", 55, "Xhigh"),
+        )
+        self.assertEqual(helium["effort"], "low")
+        self.assertEqual(helium["aaEfforts"]["low"], 25)
+        self.assertEqual(helium["aaEfforts"]["high"], 50)
+        self.assertIsNone(helium["capabilities"]["aa502"])
+        self.assertIsNone(models["gpt62_astra"]["aa"])
+        self.assertEqual(models["gpt62_astra"]["capabilities"]["aa502"], 62)
+        for m in models.values():
+            if m.get("aaEfforts"):
+                self.assertEqual(m["aa"], m["aaEfforts"][m["aaMode"].lower()])
+
     def test_matched_experiments(self) -> None:
         experiments = self.data["experiments"]
         download = json.loads((ROOT / "experiments.json").read_text())

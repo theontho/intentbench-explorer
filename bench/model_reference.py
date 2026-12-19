@@ -75,7 +75,11 @@ VALS = {
     "beam_1_0": 41.65,
     "nemotron_35": 29.68,
 }
-AA_DATE = "2026-12-18"
+AA_BOARD = json.loads((ROOT / 'data/aa_20261219.json').read_text(encoding='utf-8'))
+AA_DATE: str = AA_BOARD['date']
+AA: dict[str, tuple[str, int, str]] = {
+    key: (row['slug'], row['score'], row['mode']) for key, row in AA_BOARD['models'].items()
+}
 # BenchLeader, All AI models, 18 Dec 2026, https://www.benchleader.com/models
 # Index v1.8 (CC BY 4.0). Highest indexed configuration for the named release.
 BENCHLEADER: dict[str, dict[str, str | float]] = json.loads(
@@ -118,7 +122,8 @@ LAB_COUNTRY = {
 # Stable model key -> (AA model page slug, integer score shown, AA configuration/source).
 # Source: https://artificialanalysis.ai/leaderboards/models and linked release summaries.
 # Do not substitute similarly named versions (e.g. Qwen3.8 Flash Next or Max 0902).
-AA: dict[str, tuple[str, int, str]] = {
+# Archived v5.0.2 points are not a fallback for missing v5.1 scores.
+AA_502: dict[str, tuple[str, int, str]] = {
     'gpt6_astra': ('gpt-6-astra',57,'Max'),
     'gpt61_sol': ('gpt-6-1-sol',55,'Max'),
     'gpt6_sol': ('gpt-6-sol',44,'Max'),
@@ -212,10 +217,12 @@ CODING_DAILY_HIGH = {
 def reference(family: str, key: str) -> dict[str, object]:
     release = key.removesuffix("_live")
     match = AA.get(release)
+    archived = AA_502.get(release)
     bench = BENCHLEADER.get(release)
     return {
         'benchLeader': bench,
         "capabilities": {
+            'aa502': archived[1] if archived else None,
             'benchleader': bench['score'] if bench else None,
             "vals": VALS.get(release),
             "coding_daily": CODING_DAILY_HIGH.get(release),
@@ -225,4 +232,7 @@ def reference(family: str, key: str) -> dict[str, object]:
         "aa": match[1] if match else None,
         "aaSlug": match[0] if match else None,
         "aaMode": match[2] if match else None,
+        'aaEfforts': AA_BOARD['models'].get(release, {}).get('efforts'),
+        'aa502Slug': archived[0] if archived else None,
+        'aa502Mode': archived[2] if archived else None,
     }

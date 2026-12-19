@@ -77,6 +77,20 @@ window.initExperiments = (data, modelName) => {
       `${r.added} requests had a departure only in Build, ${r.removed} only in Copilot and ${r.after - r.added} in both. Build attempted ${grok.attempts} prompts. ${grok.limits} hit its turn limit and one CLI request failed. ${grok.multiStep} first answers used more than one internal step. Unscored pairs are excluded.`;
   }
   if (effort) {
+    const table = el("aa-effort-table");
+    for (const { key } of effort) {
+      const m = runs.get(key);
+      if (!m?.aaEfforts) continue;
+      const row = table.tBodies[0].insertRow();
+      const link = document.createElement("a");
+      link.href = `https://artificialanalysis.ai/models/${encodeURIComponent(m.aaSlug)}`;
+      link.textContent = m.id.replace(/ · Low$/, "");
+      row.insertCell().append(link);
+      for (const level of ["low", "medium", "high", "xhigh"])
+        row.insertCell().textContent = m.aaEfforts[level] ?? "—";
+    }
+    el("aa-efforts").hidden = !table.tBodies[0].rows.length;
+    window.reportSort.table(table);
     const metric = el("effort-metric");
     const update = () => {
       const complete = effort.filter((m) => m.all.n === 30);

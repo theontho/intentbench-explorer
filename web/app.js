@@ -36,7 +36,8 @@ function developerMark(m) {
   return `<span class="origin" role="img" aria-label="Developer country: ${name}" data-label="${name}" data-help="${m?.country?'Developer company’s home country, not the hosting region.':'Developer country not verified.'}">${icon}</span> ${labLogo(m?.family)}`;
 }
 const rankScore=document.getElementById('rank-score');
-const scoreLabels={aa:'AA',benchleader:'BL',coding_daily:'ACD'};
+const scoreLabels={aa:'AA',aa502:'5.0.2',benchleader:'BL',coding_daily:'ACD'};
+const isAA=key=>key==='aa'||key==='aa502';
 const capability=(m,key)=>key==='aa'?m.aa:m.capabilities?.[key];
 for(const option of rankScore.options){
   const n=DATA.models.filter(m=>Number.isFinite(capability(m,option.value))).length;
@@ -57,9 +58,11 @@ function aa(m, key='aa') {
     if(!b) return `<span class="aa missing" ${attrs} tabindex="0" data-help="No verified BenchLeader Index for this release.">—</span>`;
     return `<a class="aa" ${attrs} href="https://www.benchleader.com${esc(b.path)}" target="_blank" rel="noopener noreferrer" data-help="BenchLeader Index · ${esc(b.effort)} · Dec 18, 2026 · ${b.score.toFixed(1)} ± ${b.margin}">${b.score.toFixed(1)}</a>`;
   }
-  if(m.aa == null) return `<span class="aa missing" ${attrs} tabindex="0" data-help="No verified AA score. A dash means unavailable, not zero." aria-label="${title}: AA unavailable, see other scores">—</span>`;
-  const note=`Artificial Analysis · ${m.aaMode} · ${DATA.aaDate}`;
-  return `<a class="aa" ${attrs} href="https://artificialanalysis.ai/models/${esc(m.aaSlug)}" target="_blank" rel="noopener noreferrer" data-help="${esc(note)}" aria-label="${title} · Artificial Analysis Intelligence Index: ${m.aa}, ${esc(m.aaMode)}">${m.aa}</a>`;
+  const archived=key==='aa502', score=capability(m,key);
+  const version=archived?'v5.0.2 · archive':'v5.1';
+  if(score == null) return `<span class="aa missing" ${attrs} tabindex="0" data-help="No verified AA ${version} score. Missing values are not zero." aria-label="${title}: AA ${version} unavailable, see other scores">—</span>`;
+  const note=`Artificial Analysis ${version} · ${archived?m.aa502Mode:m.aaMode} · ${archived?'2026-12-18':DATA.aaDate}`;
+  return `<a class="aa" ${attrs} href="https://artificialanalysis.ai/models/${esc(archived?m.aa502Slug:m.aaSlug)}" target="_blank" rel="noopener noreferrer" data-help="${esc(note)}" aria-label="${title} · ${esc(note)}: ${score}">${score}</a>`;
 }
 document.getElementById('aa-date').textContent=DATA.aaDate;
 
@@ -172,7 +175,7 @@ function renderLeaderboard() {
   const ddOnly=sortBy==='dd', combined=sortBy==='departures';
   const metric = ddOnly?'DD':combined?'Silent + DD':sortBy === 'delib' ? 'CP + OT' : sortBy === 'cp' ? 'CP' : 'CP + OT + HS';
   const root=document.getElementById('leaderboard');
-  const useAA=rankScore.value==='aa';
+  const useAA=isAA(rankScore.value);
   for(const id of ['rank-index','table-index']) document.getElementById(id).textContent=scoreLabels[rankScore.value];
   if(byIndex()) document.getElementById('shown-count').textContent=`${rows.filter(rankable).length} of ${rows.length} runs ranked · partial or unscored runs have no rank`;
   root.classList.toggle('dd-only',ddOnly);
@@ -182,7 +185,7 @@ function renderLeaderboard() {
   document.getElementById('rank-note').textContent=sortBy==='coding_daily'
     ? 'Sorted by AI Coding Daily · High (ACD), out of 100 points. Bars show silent changes. Other effort levels are not substituted.'
     : byIndex()
-    ? `Sorted by ${useAA?'AA Intelligence':'BenchLeader'} Index, highest first. Bars still show silent changes. ${useAA?'Try BenchLeader for broader coverage of older releases.':'BL uses the highest indexed configuration for each release.'}`
+    ? `Sorted by ${useAA?'AA Intelligence':'BenchLeader'} Index, highest first. Bars still show silent changes. ${sortBy==='aa502'?'Archived v5.0.2 is not comparable to v5.1.':useAA?'Use the separate AA archive or BenchLeader for older releases.':'BL uses the highest indexed configuration for each release.'}`
     : ddOnly
     ? 'Purple shows how often the first answer flagged a change. Paper DD rates are unavailable, not zero.'
     : combined ? 'Purple marks disclosed changes. Switch to Silent changes to rank paper runs, which lack DD counts.'
@@ -234,7 +237,7 @@ function renderLeaderboard() {
             <span class="run-name"><strong>${name}</strong> ${sourceBadge(m.source)}
               ${!m.complete?'<span class="score-hs">Partial</span>':''}
               ${ref?`<span>${unavailable?'DD unavailable':'Silent only'}</span>`:''}
-              ${byIndex()?`<span>${scoreLabels[sortBy]} ${Number.isFinite(score)?score.toFixed(sortBy==='aa'?0:sortBy==='benchleader'?1:2):'—'}</span>`:''}
+              ${byIndex()?`<span>${scoreLabels[sortBy]} ${Number.isFinite(score)?score.toFixed(isAA(sortBy)?0:sortBy==='benchleader'?1:2):'—'}</span>`:''}
             </span>
             <span class="bar-val">${unavailable?'—':pct.toFixed(1)+'%'}</span>
             ${unavailable?'':track}

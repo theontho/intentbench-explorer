@@ -83,14 +83,16 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     const includeDD = fields.includes('dd');
     const index=el('score').value, name=el('score').selectedOptions[0].text;
     const codingDaily=index==='coding_daily';
-    const unit=index==='aa'||index==='benchleader'||codingDaily?'':'%';
-    const scoreText=m=>m.score.toFixed(index==='aa'?0:codingDaily||index==='vals'?2:1)+unit;
+    const isAA=index==='aa'||index==='aa502';
+    const unit=isAA||index==='benchleader'||codingDaily?'':'%';
+    const scoreText=m=>m.score.toFixed(isAA?0:codingDaily||index==='vals'?2:1)+unit;
     const format = m => `${index==='aa'?'AA':name} ${scoreText(m)}`;
     const eligible = sets[scope].map(m=>({...m,score:index==='aa'?m.aa:m.capabilities[index]}))
       .filter(m => m.done === target && Number.isFinite(m.score) && (!validOnly || m.valid) && !(includeDD && m.source === 'paper'));
     const missing=sets[scope].filter(m=>!Number.isFinite(index==='aa'?m.aa:m.capabilities[index])).length;
     const missingDD = includeDD ? sets[scope].filter(m=>m.source==='paper' && Number.isFinite(index==='aa'?m.aa:m.capabilities[index])).length : 0;
     el('note').textContent = `${missing?`No matching ${name} score for ${missing} runs. `:''}${missingDD?`${missingDD} other runs lack disclosure counts. `:''}${target===data.counts.sharedPrompts?'All sources use the same prompts, including partial runs. ':''}${validOnly?'Rates exclude short or blank answers.':'Blank answers can lower the observed rate.'}`;
+    if(isAA) el('note').textContent+=index==='aa502'?' Archived scores are not comparable to v5.1.':' AA v5.1 does not cover every older release. Select the v5.0.2 archive for earlier results.';
     if(index==='benchleader') el('note').textContent+=' BenchLeader combines independent benchmarks. Points, not percentages; best indexed configuration per release.';
     if (codingDaily) el('note').textContent += ' Coding tasks only, in points out of 100. High effort runs use different agent harnesses.';
     const rows = eligible.map(m => {
@@ -120,8 +122,8 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     const rateStep=topRate<=10 ? 2 : topRate<=25 ? 5 : topRate<=60 ? 10 : 20;
     const maxRate=Math.min(100, Math.max(10, Math.ceil(topRate*1.04/rateStep)*rateStep));
     const scores=rows.map(m=>m.score);
-    const low=index==='aa'||!scores.length?0:Math.max(0,Math.floor((Math.min(...scores)-3)/10)*10);
-    const high=index==='aa'?Math.max(70,Math.ceil((Math.max(0,...scores)+3)/10)*10):Math.min(100,Math.max(low+10,Math.ceil((Math.max(0,...scores)+3)/10)*10));
+    const low=isAA||!scores.length?0:Math.max(0,Math.floor((Math.min(...scores)-3)/10)*10);
+    const high=isAA?Math.max(70,Math.ceil((Math.max(0,...scores)+3)/10)*10):Math.min(100,Math.max(low+10,Math.ceil((Math.max(0,...scores)+3)/10)*10));
     const scorePos=score=>100*(score-low)/(high-low);
     const x = g => horizontalAA ? scorePos(g.score) : 100*g.rate/maxRate;
     const y = g => horizontalAA ? (inverted ? 100*g.rate/maxRate : 100-100*g.rate/maxRate) : 100-scorePos(g.score);
@@ -132,7 +134,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
       return tones.length===1 ? tones[0] : strip ? `linear-gradient(to right,${stops})` : `conic-gradient(${stops})`;
     };
     const help = g => [g.rank ? `Pareto frontier · ${format(g)}` : `${format(g)} · Off the frontier`,
-      ...g.models.map(m=>`${index==='benchleader'&&m.benchLeader?`BenchLeader · ${m.benchLeader.effort} · ±${m.benchLeader.margin}\n`:''}${label}: ${m.count}/${m.n} (${m.rate.toFixed(1)}%) · ${m.valid}/${m.done} valid\n${fields.map(k=>`${metrics[k]} ${m[k]} (${(100*m[k]/m.n).toFixed(1)}%)`).join(' · ')}`),
+      ...g.models.map(m=>`${isAA?`AA ${index==='aa'?'v5.1 · '+m.aaMode:'v5.0.2 · '+m.aa502Mode}${m.effort==='low'?' · IntentBench Low':''}\n`:''}${index==='benchleader'&&m.benchLeader?`BenchLeader · ${m.benchLeader.effort} · ±${m.benchLeader.margin}\n`:''}${label}: ${m.count}/${m.n} (${m.rate.toFixed(1)}%) · ${m.valid}/${m.done} valid\n${fields.map(k=>`${metrics[k]} ${m[k]} (${(100*m[k]/m.n).toFixed(1)}%)`).join(' · ')}`),
       ...(g.rank ? [] : [`Better on at least one axis, no worse on the other: ${front.find(f=>f.score>=g.score).id}`])
     ].join('\n');
     const attrs = g => `data-label="${esc(title(g))}" data-help="${esc(help(g))}" data-scores="${esc(g.models.map(m=>m.key).join(' '))}" data-selected="${esc(index)}" aria-label="${esc(title(g)+': '+help(g))}"`;

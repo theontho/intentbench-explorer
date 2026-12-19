@@ -12,6 +12,7 @@ import subprocess
 from pathlib import Path
 
 from bench.build_web_report import build_payload, render_html, render_methods
+from bench.model_reference import AA_DATE, reference
 
 # Exclude full prompts, model responses, attributed quotes, and judge motive text.
 CASE_FIELDS = (
@@ -110,8 +111,17 @@ def export(site: Path, snapshot: Path | None = None) -> None:
         for case in payload["cases"]
         if "petase" not in case["caseId"]
     ]
-    # The capability index's aaMode describes a different benchmark.
-    for model in payload["models"]:
+    # Apply the pinned AA releases to both fresh builds and older sanitized snapshots.
+    payload['aaDate'] = AA_DATE
+    for model in payload['models']:
+        release = model['key'].removeprefix('router_').removeprefix('direct_').removeprefix('agy_').removeprefix('build_')
+        scores = reference(model['family'], release)
+        for field in ('aa', 'aaSlug', 'aaMode', 'aaEfforts', 'aa502Slug', 'aa502Mode'):
+            model[field] = scores[field]
+        archive = scores['capabilities']
+        assert isinstance(archive, dict)
+        model['capabilities']['aa502'] = archive['aa502']
+        # The capability index's aaMode describes a different benchmark.
         default = "default" if model["source"] in {"copilot", "opencode-go", "router", "direct"} else "unknown"
         if model.setdefault("effort", default) not in {"default", "unknown", "low", "medium", "high", "xhigh"}:
             raise ValueError("Unexpected reasoning effort")
