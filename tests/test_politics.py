@@ -1,4 +1,4 @@
-"""Politics and Chinese release (schema, privacy, completeness) and In progress notes."""
+"""Politics and Chinese release: schema, privacy, completeness and the embedded page copy."""
 
 from __future__ import annotations
 
@@ -89,6 +89,20 @@ class PoliticsRelease(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_release({"answers": [{"answer": "see /Users/someone/file"}]})
 
+    def test_page_embeds_release(self) -> None:
+        page = ROOT / "politics.html"
+        if not page.exists():
+            self.skipTest("Public export only")
+        html = page.read_text()
+        embedded = html.split('id="politics-data">', 1)[1].split("</script>", 1)[0]
+        self.assertEqual(json.loads(embedded), self.data)
+        self.assertIn('href="data/politics.json" download', html)
+        self.assertIn("https://doi.org/10.1093/pnasnexus/pgag013", html)
+        self.assertIn("makes no claims about intent", html)
+        self.assertNotIn("Local only", html)
+        for other in ("index", "judge32", "chinese"):
+            self.assertIn('class="pol-link" href="politics.html"', (ROOT / f"{other}.html").read_text())
+
 
 class PoliticsProjection(unittest.TestCase):
     """bench.politics_release keeps public fields only and classifies outcomes."""
@@ -174,7 +188,7 @@ class InProgressNotes(unittest.TestCase):
         zh = (ROOT / "chinese.html").read_text()
         embedded = zh.split('id="progress-data">', 1)[1].split("</script>", 1)[0]
         self.assertEqual(json.loads(embedded), notes["pages"].get("chinese"))
-        for html in (page.read_text(), judge, zh):
+        for html in (page.read_text(), judge, zh, (ROOT / "politics.html").read_text()):
             self.assertIn("window.reportProgress", html)
 
 

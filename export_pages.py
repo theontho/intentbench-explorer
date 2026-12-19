@@ -14,6 +14,7 @@ from typing import Any
 
 from bench.build_web_report import build_payload, render_html, render_methods
 from bench.model_reference import AA_DATE, RUN_EFFORTS, reference
+from bench.release_check import check_release
 
 # Exclude full prompts, model responses, attributed quotes, and judge motive text.
 CASE_FIELDS = (
@@ -141,6 +142,27 @@ def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
         (site / 'doc/FUTURE_IDEAS.md').write_bytes((base / 'doc/FUTURE_IDEAS.md').read_bytes())
 
 
+def export_politics(site: Path, base: Path) -> None:
+    """Politics and Chinese page. Embeds only the sanitized release written by bench.politics_release."""
+    web = base / 'web'
+    file = base / 'data/politics.json'
+    release = json.loads(file.read_text(encoding='utf-8'))
+    check_release(release)
+    if len(release['routes']) != 6 or len(release['languages']) != 4:
+        raise ValueError('Unexpected politics release')
+    html = (web / 'politics.html').read_text(encoding='utf-8')
+    for tag, asset in [('STYLE', 'style.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('PROGRESS', 'progress.js'), ('SCRIPT', 'politics.js')]:
+        html = html.replace(f'__{tag}__', (web / asset).read_text(encoding='utf-8'))
+    for tag, asset_path in [('GITHUB', base/'assets/github/mark.svg'), ('SOUND', web/'nuh-uh.mp3'), ('ICON', web/'favicon.svg')]:
+        html = html.replace(f'__{tag}__', base64.b64encode(asset_path.read_bytes()).decode('ascii'))
+    if re.findall(r'__[A-Z_]+__', html) != ['__POLITICS_DATA__']:
+        raise ValueError('Unresolved politics page slot')
+    (site / 'politics.html').write_text(html.replace('__POLITICS_DATA__', safe_json(release)), encoding='utf-8')
+    if site.resolve() != base:
+        (site / 'data').mkdir(exist_ok=True)
+        (site / 'data/politics.json').write_bytes(file.read_bytes())
+
+
 def export(site: Path, snapshot: Path | None = None) -> None:
     if snapshot is None:
         payload = build_payload()
@@ -233,6 +255,7 @@ def export(site: Path, snapshot: Path | None = None) -> None:
     base = Path(__file__).resolve().parent
     export_chinese(site, base)
     export_judge(site, base, payload)
+    export_politics(site, base)
     if site.resolve() != base:
         (site / 'data').mkdir(exist_ok=True)
         (site / 'data/judge-gap.json').write_bytes((base / 'data/judge-gap.json').read_bytes())

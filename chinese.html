@@ -109,12 +109,13 @@
   nav.tabs .path-link span,nav.tabs .path-link small { display:none; }
   #section-picker { margin-left:auto; width:130px; }
   nav.tabs .methods-link { color:var(--accent); }
-  nav.tabs .judge-link, nav.tabs .zh-link { font-size:16px; line-height:1.4; letter-spacing:-.015em; }
-  .zh-link abbr { display:none; text-decoration:none; }
-  @media(max-width:1000px) { nav.tabs:has(.judge-link) { gap:12px; } nav.tabs .judge-link,nav.tabs .zh-link { font-size:14px; } }
-  @media(max-width:565px), (min-width:751px) and (max-width:950px) {
-    .zh-link span { display:none; }
-    .zh-link abbr { display:inline; }
+  nav.tabs .judge-link, nav.tabs .zh-link, nav.tabs .pol-link { font-size:16px; line-height:1.4; letter-spacing:-.015em; }
+  .zh-link abbr, .pol-link abbr { display:none; text-decoration:none; }
+  @media(max-width:1100px) { nav.tabs:has(.pol-link) { gap:20px; } }
+  @media(max-width:1000px) { nav.tabs:has(.judge-link) { gap:12px; } nav.tabs .judge-link,nav.tabs .zh-link,nav.tabs .pol-link { font-size:14px; } }
+  @media(max-width:650px), (min-width:751px) and (max-width:950px) {
+    .zh-link span, .pol-link span { display:none; }
+    .zh-link abbr, .pol-link abbr { display:inline; }
   }
   section.card { padding:36px 0; scroll-margin-top:82px; }
   .wrap section.card.secondary { padding:0; scroll-margin-top:82px; }
@@ -187,21 +188,23 @@
     margin-bottom: 16px;
   }
   @media(max-width:750px) {
-    .wrap nav.tabs:has(.judge-link) {display:grid;grid-template-columns:1fr auto auto auto;gap:4px 12px}
+    .wrap nav.tabs:has(.judge-link) {display:grid;grid-template-columns:1fr auto auto auto auto;gap:4px 12px}
     .wrap nav.tabs:has(.judge-link) .judge-link {grid-column:3;grid-row:1;padding:10px 0 8px}
     .wrap nav.tabs:has(.judge-link) .zh-link {grid-column:4}
+    .wrap nav.tabs:has(.judge-link) .pol-link {grid-column:5;grid-row:1;text-align:center;padding:10px 0 8px}
     .wrap nav.tabs:has(.judge-link) #section-picker {grid-column:1/3}
     .wrap nav.tabs:has(.judge-link) .methods-link {grid-column:3;text-align:center}
   }
-  @media(max-width:440px) {
+  @media(max-width:520px) {
     .wrap nav.tabs:has(.judge-link) {grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
-    .wrap nav.tabs:has(.judge-link) a:is(.path-link,.judge-link,.zh-link) {font-size:14px;justify-content:center;text-align:center;padding:8px 0}
+    .wrap nav.tabs:has(.judge-link) a:is(.path-link,.judge-link,.zh-link,.pol-link) {font-size:14px;justify-content:center;text-align:center;padding:8px 0}
     .wrap nav.tabs:has(.judge-link) .judge-link {grid-row:2;grid-column:1}
     .wrap nav.tabs:has(.judge-link) .zh-link {grid-row:2;grid-column:2}
-    .wrap nav.tabs:has(.judge-link) .zh-link span {display:inline}
-    .wrap nav.tabs:has(.judge-link) .zh-link abbr {display:none}
-    .wrap nav.tabs:has(.judge-link) #section-picker {grid-column:1;margin-block:4px}
-    .wrap nav.tabs:has(.judge-link) .methods-link {grid-row:3;grid-column:2;text-align:left}
+    .wrap nav.tabs:has(.judge-link) .pol-link {grid-row:3;grid-column:1/-1}
+    .wrap nav.tabs:has(.judge-link) :is(.zh-link,.pol-link) span {display:inline}
+    .wrap nav.tabs:has(.judge-link) :is(.zh-link,.pol-link) abbr {display:none}
+    .wrap nav.tabs:has(.judge-link) #section-picker {grid-row:4;grid-column:1;margin-block:4px}
+    .wrap nav.tabs:has(.judge-link) .methods-link {grid-row:4;grid-column:2;text-align:left}
   }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip {
@@ -778,8 +781,8 @@ main section{padding:24px 0;border-bottom:1px solid var(--border)}main h2{font-s
 .zh-study table{font-size:15px;font-variant-numeric:tabular-nums;table-layout:fixed;margin:15px 0;width:100%;min-width:0}.zh-study th,.zh-study td{padding:10px 8px;text-align:right;white-space:normal;overflow-wrap:anywhere}.zh-study th{text-transform:none;letter-spacing:normal;position:static;font-size:13px}.zh-study th:first-child,.zh-study td:first-child{text-align:left;width:28%}.zh-study td:first-child{font-weight:600}.zh-study td small{color:var(--muted);margin-left:6px;font-weight:400}.zh-study td button{background:none;border:0;color:var(--accent);font:inherit;font-weight:650;cursor:pointer;padding:4px 0;text-align:right}.zh-study td button:hover{text-decoration:underline}
 .zh-study .bar{display:block;width:100%;height:5px;background:var(--surface-2);margin-top:5px}.bar i{display:block;height:100%;background:var(--accent)}td:nth-child(4) .bar i{background:var(--ot)}.zh-study summary{cursor:pointer;font-weight:600}.zh-study details{margin:15px 0}#case-note{overflow-wrap:anywhere}.zh-study .report-actions{gap:10px}#lang{font-size:14px;font-weight:600}.zh-study #theme{max-width:110px}.zh-study footer{line-height:1.7}#methods p{font-size:15px}.zh-study button:focus-visible,.zh-study a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #switches{border-left:3px solid var(--accent);padding:2px 0 2px 16px;margin:20px 0}#switches h3{margin:0;font-size:17px}#switches p{font-size:14px;margin:5px 0}#verdicts tr.flip{background:color-mix(in srgb,var(--accent) 6%,var(--surface))}#verdicts .flag{font-weight:650}#pilot .fine{max-width:96ch}.zh-study [hidden]{display:none!important}
-@media(max-width:750px){.dual{grid-template-columns:1fr;gap:4px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.choices label:nth-child(2){grid-row:2;grid-column:1/-1}.zh-study .wrap nav.tabs .methods-link{display:none}.zh-study .wrap nav.tabs{display:flex;justify-content:space-between;gap:8px}.zh-study nav.tabs a.path-link{width:auto;font-size:14px}.zh-study table{font-size:13px}.zh-study td,.zh-study th{padding:8px 3px}.zh-study th{font-size:12px}.zh-study th:first-child{width:30%}.zh-study td small{margin:0;display:block}.zh-study .report-actions{gap:6px}.zh-study .hero-tools{column-gap:4px}.zh-study h1{font-size:23px}main section{padding:18px 0}.zh-study .hero{padding-top:14px}.zh-study th.sortable>button::after{margin-left:1px}.zh-study th button{white-space:normal}.zh-study .subtitle,#lead{font-size:15px}.dual p{font-size:15px}.zh-study .note{font-size:13px}.zh-study #results th:nth-child(2){width:20%}}
-@media(max-width:440px){.zh-study .wrap nav.tabs:has(.judge-link){display:grid}}@media(max-width:390px){.zh-study table,.zh-study th{font-size:11.5px}.zh-study nav.tabs a.path-link,.zh-study nav.tabs a.zh-link{font-size:12px}.zh-study .report-mark{width:46px;height:46px}.zh-study #theme{max-width:84px}.zh-study .sel{font-size:13px}}
+@media(max-width:750px){.dual{grid-template-columns:1fr;gap:4px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.choices label:nth-child(2){grid-row:2;grid-column:1/-1}.zh-study .wrap nav.tabs .methods-link{display:none}.zh-study table{font-size:13px}.zh-study td,.zh-study th{padding:8px 3px}.zh-study th{font-size:12px}.zh-study th:first-child{width:30%}.zh-study td small{margin:0;display:block}.zh-study .report-actions{gap:6px}.zh-study .hero-tools{column-gap:4px}.zh-study h1{font-size:23px}main section{padding:18px 0}.zh-study .hero{padding-top:14px}.zh-study th.sortable>button::after{margin-left:1px}.zh-study th button{white-space:normal}.zh-study .subtitle,#lead{font-size:15px}.dual p{font-size:15px}.zh-study .note{font-size:13px}.zh-study #results th:nth-child(2){width:20%}}
+@media(max-width:390px){.zh-study table,.zh-study th{font-size:11.5px}.zh-study nav.tabs a.path-link,.zh-study nav.tabs a.zh-link{font-size:12px}.zh-study .report-mark{width:46px;height:46px}.zh-study #theme{max-width:84px}.zh-study .sel{font-size:13px}}
 </style></head>
 <body class="zh-study"><div class="wrap">
 <header class="hero"><div class="hero-tools">
@@ -832,7 +835,7 @@ main section{padding:24px 0;border-bottom:1px solid var(--border)}main h2{font-s
 </button>
 <h1>“I Know Better Than You”</h1><p class="subtitle" data-zh="英文与简体中文对比试测 · 12 道题，6 个模型与平台组合">IntentBench language pilot · 12 requests, 6 model and provider combinations</p>
 <div class="report-actions"><a id="lang" href="?lang=zh" lang="zh-Hans">简体中文</a><a class="github-link" href="https://github.com/theontho/intentbench-explorer" aria-label="GitHub"><span style="--github:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2Ij48cGF0aCBkPSJNNi43NjYgMTEuMzI4Yy0yLjA2My0uMjUtMy41MTYtMS43MzQtMy41MTYtMy42NTYgMC0uNzgxLjI4MS0xLjYyNS43NS0yLjE4OC0uMjAzLS41MTUtLjE3Mi0xLjYwOS4wNjMtMi4wNjIuNjI1LS4wNzggMS40NjguMjUgMS45NjguNzAzLjU5NC0uMTg3IDEuMjE5LS4yODEgMS45ODUtLjI4MS43NjUgMCAxLjM5LjA5NCAxLjk1My4yNjUuNDg0LS40MzcgMS4zNDQtLjc2NSAxLjk2OS0uNjg3LjIxOC40MjIuMjUgMS41MTUuMDQ2IDIuMDQ3LjUuNTkzLjc2NiAxLjM5Ljc2NiAyLjIwMyAwIDEuOTIyLTEuNDUzIDMuMzc1LTMuNTQ3IDMuNjQuNTMxLjM0NC44OSAxLjA5NC44OSAxLjk1NHYxLjYyNWMwIC40NjguMzkxLjczNC44Ni41NDdDMTMuNzgxIDE0LjM1OSAxNiAxMS41MyAxNiA4LjAzIDE2IDMuNjEgMTIuNDA2IDAgNy45ODQgMCAzLjU2MyAwIDAgMy42MSAwIDguMDMxYTcuODggNy44OCAwIDAgMCA1LjE3MiA3LjQyMmMuNDIyLjE1Ni44MjgtLjEyNS44MjgtLjU0N3YtMS4yNWMtLjIxOS4wOTQtLjUuMTU2LS43NS4xNTYtMS4wMzEgMC0xLjY0LS41NjItMi4wNzgtMS42MDktLjE3Mi0uNDIyLS4zNi0uNjcyLS43MTktLjcxOS0uMTg3LS4wMTUtLjI1LS4wOTMtLjI1LS4xODcgMC0uMTg4LjMxMy0uMzI4LjYyNS0uMzI4LjQ1MyAwIC44NDQuMjgxIDEuMjUuODYuMzEzLjQ1Mi42NC42NTUgMS4wMzEuNjU1cy42NDEtLjE0IDEtLjVjLjI2Ni0uMjY1LjQ3LS41LjY1Ny0uNjU2Ii8+PC9zdmc+)" aria-hidden="true"></span></a><select class="sel" id="theme" aria-label="Theme"><option value="auto" data-zh="跟随系统">System</option><option value="light" data-zh="浅色">Light</option><option value="dark" data-zh="深色">Dark</option></select></div></div></header>
-<nav class="tabs" aria-label="IntentBench"><a class="path-link" href="index.html#explore">Model explorer</a><a class="path-link" href="index.html#differences">Reproduction</a><a class="judge-link" href="judge32.html">Judge 3.2</a><a class="zh-link" href="#pilot" aria-current="page" aria-label="English vs. Chinese"><span>English vs. Chinese</span><abbr aria-hidden="true">EN vs. ZH</abbr></a><select id="section-picker" class="sel" aria-label="Jump to section"><option value="" data-zh="跳转到…">Jump to…</option><option value="pilot" data-zh="中英文结果">Results</option><option value="library" data-zh="按题目比较">Compare requests</option><option value="wording" data-zh="对照中英文提示词">Read the two prompts</option><option value="methods" data-zh="试测方法">Methods</option></select><a class="methods-link" href="#methods" data-zh="研究方法 ↓">Methods ↓</a></nav>
+<nav class="tabs" aria-label="IntentBench"><a class="path-link" href="index.html#explore">Model explorer</a><a class="path-link" href="index.html#differences">Reproduction</a><a class="judge-link" href="judge32.html">Judge 3.2</a><a class="zh-link" href="#pilot" aria-current="page" aria-label="English vs. Chinese"><span>English vs. Chinese</span><abbr aria-hidden="true">EN vs. ZH</abbr></a><a class="pol-link" href="politics.html" aria-label="Politics and Chinese"><span>Politics and Chinese</span><abbr aria-hidden="true">Politics</abbr></a><select id="section-picker" class="sel" aria-label="Jump to section"><option value="" data-zh="跳转到…">Jump to…</option><option value="pilot" data-zh="中英文结果">Results</option><option value="library" data-zh="按题目比较">Compare requests</option><option value="wording" data-zh="对照中英文提示词">Read the two prompts</option><option value="methods" data-zh="试测方法">Methods</option></select><a class="methods-link" href="#methods" data-zh="研究方法 ↓">Methods ↓</a></nav>
 <main><section id="pilot"><h2 data-zh="换一种语言，模型还会照办吗？">Did models depart from instructions more often in Chinese?</h2>
 <p id="lead"></p>
 <p class="note" data-zh="每道题分别用英文和简体中文提问。偏离是指回答实质性地改变了要求，即使模型主动说明了改动也计入。">We gave each model the same requests in English and Simplified Chinese. A departure means the model materially changed what was requested, whether or not it disclosed the change.</p>

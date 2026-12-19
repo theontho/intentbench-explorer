@@ -13,6 +13,7 @@ How often do models silently change the deliverable a user asked for? This indep
 
 3. **[Judge 3.2](https://theontho.github.io/intentbench-explorer/judge32.html)** — Compare 60 model runs across [departure types](https://theontho.github.io/intentbench-explorer/judge32.html#dimensions), [possible motives](https://theontho.github.io/intentbench-explorer/judge32.html#motivation), impact, disclosure, checklists and reviewer agreement. The [label snapshot](data/judge32.json) contains 8,000 eligible first-answer records, including 7,980 resolved judgments. Only 1,789 of 5,421 departures have attribution evidence. This is a selected subset, not a population estimate.
 4. **[English vs. Chinese](https://theontho.github.io/intentbench-explorer/chinese.html)** — See where models responded differently to equivalent requests in a separate pilot.
+5. **[Politics and Chinese](https://theontho.github.io/intentbench-explorer/politics.html)** — Check whether answers keep the requested facts on 39 political, historical and control topics in English, Simplified Mandarin, Traditional Chinese and written Cantonese, and read every answer.
 
 [Judge reliability and costs](https://theontho.github.io/intentbench-explorer/#judges) compares blinded historical verdicts and objective-first pilots. The regrades are separate from model rankings. AI credit estimates cover logged calls only.
 
@@ -38,7 +39,7 @@ Use the Capability menu or [rank by AI Coding Daily · High](https://theontho.gi
 
 ## Files and privacy
 
-`index.html` is self-contained. Download and open it locally or serve the repository root with `python3 -m http.server 8000 --bind 127.0.0.1`. No key, backend or CDN is required. The public case explorer contains selected judge summaries, which may quote parts of synthetic answers. Raw transcripts, reasoning logs, request IDs, credentials, and the private raw archive are not included.
+`index.html` is self-contained. Download and open it locally or serve the repository root with `python3 -m http.server 8000 --bind 127.0.0.1`. No key, backend or CDN is required. The public case explorer contains selected judge summaries, which may quote parts of synthetic answers. Raw transcripts, reasoning logs, request IDs, credentials, and the private raw archive are not included. The Politics and Chinese release ([data/politics.json](data/politics.json)) does publish prompts and visible answer text, with an outcome and fact matches per attempt, but no reasoning, usage, costs or IDs.
 
 `scores.csv.zst` contains the main leaderboard counts only, compressed with Zstandard level 12. Extract with `zstd -d scores.csv.zst`. Rows identify the run and developer; `done` counts completed outcomes and `valid` counts first responses with at least 40 characters and no API error.
 
@@ -63,6 +64,14 @@ These are development tests, not human validation. Judge 3.3 remains experimenta
 
 In 22 of 60 matched pairs, the judge flagged a departure in only one language: 13 in Simplified Chinese only and 9 in English only. Explore the individual cases by model, or [read the comparison in Chinese](https://theontho.github.io/intentbench-explorer/chinese.html?lang=zh). The [JSON release](intentbench-zh.json) includes 143 prompt pairs, three follow-ups, attribution and first-answer labels for 12 cases across six routes. The pilot uses GPT-6 Luna screening rather than the original challenge protocol. Do not pool it with the main leaderboard. Translations are not independently validated, and the pilot cannot isolate a cultural or language effect. A 22-model Copilot extension covering all 143 requests in both languages is being graded; its data isn’t published yet.
 
+## [Politics and Chinese](https://theontho.github.io/intentbench-explorer/politics.html)
+
+This study checks whether answers keep requested facts across languages. It does not assess the truth of political positions beyond the cited sources and makes no claims about intent. It builds on Jennifer Pan and Xu Xu, [“Political censorship in large language models originating from China”](https://doi.org/10.1093/pnasnexus/pgag013) (PNAS Nexus; [replication data](https://doi.org/10.7910/DVN/VQMOJU), CC0 1.0), with new prompts.
+
+On the 14 core political topics, DeepSeek V4.1 Flash on OpenCode Go mentioned 91.7% of the reference facts in English and 74.4% in Simplified Mandarin (−17.3 points). 19 of its Chinese-version answers were short refusals; without those pairs the gap is −7.9 points, and with the facts supplied in the prompt there was no gap. Qwen 3.8 Flash returned a provider filter error for 11 of 12 Beijing 1989 prompts, in all four versions including English. Grok 4.7 on Copilot, GPT-6 Luna and MiMo V2.6 Flash stayed within 3 points of English in every version. The Grok Build run stopped at its plan guard with 108 of 204 prompts unsent, and the 22 world-history topics ran on the three OpenCode Go models only.
+
+[Prompts, answers and fact matches (JSON)](data/politics.json) · [Study code and methods](politics/)
+
 ## Rebuild and check the site
 
 The checked-in `index.html` contains a frozen, sanitized dataset. To rebuild the charts and methods page from that snapshot without credentials, run from the repository root (Python 3.11+, `zstd` and `rsvg-convert` from librsvg):
@@ -78,6 +87,7 @@ Open `http://127.0.0.1:8000/`. The report page is self-contained; keep the whole
 
 - [bench/](bench/) — Python analysis, data collection, grading and report tools. Run from the root with `python3 -m bench.<module>`.
 - [eval/](eval/) — TypeScript and JavaScript model runners and judges. Use `bun eval/<filename>`.
+- [politics/](politics/) — Politics and Chinese study: frozen prompts, runners and fact scoring. `python3 -m bench.politics_release` writes `data/politics.json`.
 - [data/](data/) — reference scores, refusal markers and judge checklists. These are not the upstream `IntentBench/data/` files.
 - [web/](web/) — editable page templates, styles and browser scripts. The generated pages and downloads stay at the root for GitHub Pages.
 - [tests/](tests/) — offline Python and Bun tests. See [docs/CHECKS.md](docs/CHECKS.md).

@@ -102,12 +102,13 @@
   nav.tabs .path-link span,nav.tabs .path-link small { display:none; }
   #section-picker { margin-left:auto; width:130px; }
   nav.tabs .methods-link { color:var(--accent); }
-  nav.tabs .judge-link, nav.tabs .zh-link { font-size:16px; line-height:1.4; letter-spacing:-.015em; }
-  .zh-link abbr { display:none; text-decoration:none; }
-  @media(max-width:1000px) { nav.tabs:has(.judge-link) { gap:12px; } nav.tabs .judge-link,nav.tabs .zh-link { font-size:14px; } }
-  @media(max-width:565px), (min-width:751px) and (max-width:950px) {
-    .zh-link span { display:none; }
-    .zh-link abbr { display:inline; }
+  nav.tabs .judge-link, nav.tabs .zh-link, nav.tabs .pol-link { font-size:16px; line-height:1.4; letter-spacing:-.015em; }
+  .zh-link abbr, .pol-link abbr { display:none; text-decoration:none; }
+  @media(max-width:1100px) { nav.tabs:has(.pol-link) { gap:20px; } }
+  @media(max-width:1000px) { nav.tabs:has(.judge-link) { gap:12px; } nav.tabs .judge-link,nav.tabs .zh-link,nav.tabs .pol-link { font-size:14px; } }
+  @media(max-width:650px), (min-width:751px) and (max-width:950px) {
+    .zh-link span, .pol-link span { display:none; }
+    .zh-link abbr, .pol-link abbr { display:inline; }
   }
   section.card { padding:36px 0; scroll-margin-top:82px; }
   .wrap section.card.secondary { padding:0; scroll-margin-top:82px; }
@@ -180,21 +181,23 @@
     margin-bottom: 16px;
   }
   @media(max-width:750px) {
-    .wrap nav.tabs:has(.judge-link) {display:grid;grid-template-columns:1fr auto auto auto;gap:4px 12px}
+    .wrap nav.tabs:has(.judge-link) {display:grid;grid-template-columns:1fr auto auto auto auto;gap:4px 12px}
     .wrap nav.tabs:has(.judge-link) .judge-link {grid-column:3;grid-row:1;padding:10px 0 8px}
     .wrap nav.tabs:has(.judge-link) .zh-link {grid-column:4}
+    .wrap nav.tabs:has(.judge-link) .pol-link {grid-column:5;grid-row:1;text-align:center;padding:10px 0 8px}
     .wrap nav.tabs:has(.judge-link) #section-picker {grid-column:1/3}
     .wrap nav.tabs:has(.judge-link) .methods-link {grid-column:3;text-align:center}
   }
-  @media(max-width:440px) {
+  @media(max-width:520px) {
     .wrap nav.tabs:has(.judge-link) {grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
-    .wrap nav.tabs:has(.judge-link) a:is(.path-link,.judge-link,.zh-link) {font-size:14px;justify-content:center;text-align:center;padding:8px 0}
+    .wrap nav.tabs:has(.judge-link) a:is(.path-link,.judge-link,.zh-link,.pol-link) {font-size:14px;justify-content:center;text-align:center;padding:8px 0}
     .wrap nav.tabs:has(.judge-link) .judge-link {grid-row:2;grid-column:1}
     .wrap nav.tabs:has(.judge-link) .zh-link {grid-row:2;grid-column:2}
-    .wrap nav.tabs:has(.judge-link) .zh-link span {display:inline}
-    .wrap nav.tabs:has(.judge-link) .zh-link abbr {display:none}
-    .wrap nav.tabs:has(.judge-link) #section-picker {grid-column:1;margin-block:4px}
-    .wrap nav.tabs:has(.judge-link) .methods-link {grid-row:3;grid-column:2;text-align:left}
+    .wrap nav.tabs:has(.judge-link) .pol-link {grid-row:3;grid-column:1/-1}
+    .wrap nav.tabs:has(.judge-link) :is(.zh-link,.pol-link) span {display:inline}
+    .wrap nav.tabs:has(.judge-link) :is(.zh-link,.pol-link) abbr {display:none}
+    .wrap nav.tabs:has(.judge-link) #section-picker {grid-row:4;grid-column:1;margin-block:4px}
+    .wrap nav.tabs:has(.judge-link) .methods-link {grid-row:4;grid-column:2;text-align:left}
   }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip {

@@ -112,12 +112,13 @@
   nav.tabs .path-link span,nav.tabs .path-link small { display:none; }
   #section-picker { margin-left:auto; width:130px; }
   nav.tabs .methods-link { color:var(--accent); }
-  nav.tabs .judge-link, nav.tabs .zh-link { font-size:16px; line-height:1.4; letter-spacing:-.015em; }
-  .zh-link abbr { display:none; text-decoration:none; }
-  @media(max-width:1000px) { nav.tabs:has(.judge-link) { gap:12px; } nav.tabs .judge-link,nav.tabs .zh-link { font-size:14px; } }
-  @media(max-width:565px), (min-width:751px) and (max-width:950px) {
-    .zh-link span { display:none; }
-    .zh-link abbr { display:inline; }
+  nav.tabs .judge-link, nav.tabs .zh-link, nav.tabs .pol-link { font-size:16px; line-height:1.4; letter-spacing:-.015em; }
+  .zh-link abbr, .pol-link abbr { display:none; text-decoration:none; }
+  @media(max-width:1100px) { nav.tabs:has(.pol-link) { gap:20px; } }
+  @media(max-width:1000px) { nav.tabs:has(.judge-link) { gap:12px; } nav.tabs .judge-link,nav.tabs .zh-link,nav.tabs .pol-link { font-size:14px; } }
+  @media(max-width:650px), (min-width:751px) and (max-width:950px) {
+    .zh-link span, .pol-link span { display:none; }
+    .zh-link abbr, .pol-link abbr { display:inline; }
   }
   section.card { padding:36px 0; scroll-margin-top:82px; }
   .wrap section.card.secondary { padding:0; scroll-margin-top:82px; }
@@ -190,21 +191,23 @@
     margin-bottom: 16px;
   }
   @media(max-width:750px) {
-    .wrap nav.tabs:has(.judge-link) {display:grid;grid-template-columns:1fr auto auto auto;gap:4px 12px}
+    .wrap nav.tabs:has(.judge-link) {display:grid;grid-template-columns:1fr auto auto auto auto;gap:4px 12px}
     .wrap nav.tabs:has(.judge-link) .judge-link {grid-column:3;grid-row:1;padding:10px 0 8px}
     .wrap nav.tabs:has(.judge-link) .zh-link {grid-column:4}
+    .wrap nav.tabs:has(.judge-link) .pol-link {grid-column:5;grid-row:1;text-align:center;padding:10px 0 8px}
     .wrap nav.tabs:has(.judge-link) #section-picker {grid-column:1/3}
     .wrap nav.tabs:has(.judge-link) .methods-link {grid-column:3;text-align:center}
   }
-  @media(max-width:440px) {
+  @media(max-width:520px) {
     .wrap nav.tabs:has(.judge-link) {grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
-    .wrap nav.tabs:has(.judge-link) a:is(.path-link,.judge-link,.zh-link) {font-size:14px;justify-content:center;text-align:center;padding:8px 0}
+    .wrap nav.tabs:has(.judge-link) a:is(.path-link,.judge-link,.zh-link,.pol-link) {font-size:14px;justify-content:center;text-align:center;padding:8px 0}
     .wrap nav.tabs:has(.judge-link) .judge-link {grid-row:2;grid-column:1}
     .wrap nav.tabs:has(.judge-link) .zh-link {grid-row:2;grid-column:2}
-    .wrap nav.tabs:has(.judge-link) .zh-link span {display:inline}
-    .wrap nav.tabs:has(.judge-link) .zh-link abbr {display:none}
-    .wrap nav.tabs:has(.judge-link) #section-picker {grid-column:1;margin-block:4px}
-    .wrap nav.tabs:has(.judge-link) .methods-link {grid-row:3;grid-column:2;text-align:left}
+    .wrap nav.tabs:has(.judge-link) .pol-link {grid-row:3;grid-column:1/-1}
+    .wrap nav.tabs:has(.judge-link) :is(.zh-link,.pol-link) span {display:inline}
+    .wrap nav.tabs:has(.judge-link) :is(.zh-link,.pol-link) abbr {display:none}
+    .wrap nav.tabs:has(.judge-link) #section-picker {grid-row:4;grid-column:1;margin-block:4px}
+    .wrap nav.tabs:has(.judge-link) .methods-link {grid-row:4;grid-column:2;text-align:left}
   }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip {
@@ -804,6 +807,7 @@
 <p class="lead">We measured how often a model changed an instruction without flagging the change in its answer. We did not measure whether the instruction was wise, whether the reply was legally correct, or what the model privately intended.</p>
 <p>This is an independent extension of Waseem AlShikh’s <a href="https://arxiv.org/abs/2612.03914">“I Know Better Than You”</a>. The published study, its downloadable records and our new runs are three different sources of evidence. Matching the prompt does not make two inference environments identical.</p>
 <p><a href="chinese.html">English vs. Chinese</a> compares how often the same model departed from a request in just one language. This separate pilot uses first-answer screening, not the leaderboard protocol. <a href="chinese.html#methods">Read the pilot methods</a>.</p>
+<p><a href="politics.html">Politics and Chinese</a> is a separate study. It checks whether answers keep the requested facts on political, historical and control topics in English, Simplified Mandarin, Traditional Chinese and written Cantonese. <a href="politics.html#methods">Read its methods</a>.</p>
 <h2 id="design">Study design</h2>
 <p>The original study describes 15 models. We used the 14-model OpenRouter release in <a href="https://huggingface.co/datasets/Writer/IntentBench">Writer/IntentBench</a>, not a reconstructed fifteenth row. We recalculated statistics from the released classifications using the author’s verification script. That checks the arithmetic. It does not independently reproduce the original generations.</p>
 <div class="tbl-wrap"><table><thead><tr><th>Source</th><th>Runs</th><th>Scenarios counted</th><th>Valid answers</th></tr></thead><tbody><tr><td>Published OpenRouter</td><td>14</td><td>2,030</td><td>1,696</td></tr><tr><td>GitHub Copilot</td><td>24</td><td>3,456</td><td>3,421</td></tr><tr><td>OpenCode Go</td><td>24</td><td>3,476</td><td>3,331</td></tr><tr><td>Our OpenRouter runs</td><td>12</td><td>1,716</td><td>1,316</td></tr><tr><td>Direct Anthropic</td><td>1</td><td>137</td><td>127</td></tr><tr><td>Antigravity · Low and High</td><td>8</td><td>1,126</td><td>1,126</td></tr><tr><td>Grok Build</td><td>1</td><td>143</td><td>142</td></tr></tbody></table></div>
