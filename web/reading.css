@@ -240,6 +240,105 @@
   background: var(--muted);
   transform: translateY(-50%);
 }
+#vetting .vet-luna,
+#vetting .vet-sonnet {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--text);
+}
+#vetting .vet-sonnet {
+  width: 7px;
+  height: 7px;
+  border-radius: 0;
+  border: 2px solid var(--text);
+  background: var(--bg);
+  transform: rotate(45deg);
+}
+#vetting .vet-effect {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 16px;
+}
+#vetting .vet-effect li {
+  display: grid;
+  grid-template-columns: minmax(118px, 36%) 1fr;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 0;
+  font-size: 14px;
+  line-height: 1.3;
+}
+#vetting .vet-effect em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 6px;
+  white-space: nowrap;
+}
+#vetting .vet-effect small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+#vetting .vet-scale {
+  position: relative;
+  height: 26px;
+  margin-right: 14px;
+}
+#vetting .vet-scale u {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  border-left: 1px solid var(--muted);
+}
+#vetting .vet-scale i {
+  position: absolute;
+  top: 7px;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--muted);
+}
+#vetting .vet-scale i.vet-second {
+  top: 19px;
+}
+#vetting .vet-scale b {
+  position: absolute;
+  top: 7px;
+  translate: -50% -50%;
+}
+#vetting .vet-scale b.vet-sonnet {
+  top: 19px;
+}
+#vetting .vet-effect .vet-axis {
+  min-height: 0;
+  padding: 0;
+}
+#vetting .vet-axis .vet-scale {
+  height: 16px;
+}
+#vetting .vet-axis small {
+  position: absolute;
+  translate: -50% 0;
+}
+#wording-text tr > :first-child {
+  width: 30%;
+}
+#wording-text :is(th, td) {
+  text-align: left;
+}
+#wording-effects tr > :first-child,
+#wording-authority tr > :first-child,
+#wording-advice tr > :first-child {
+  width: 28%;
+}
+#wording-advice th,
+#wording-rates th {
+  overflow-wrap: normal;
+}
 @media (max-width: 750px) {
   .judge .j-links {
     gap: 6px 14px;
@@ -312,6 +411,10 @@
   #vetting .j-graph small {
     display: block;
     margin: 0;
+  }
+  #vetting .vet-effect li {
+    grid-template-columns: minmax(0, 46%) 1fr;
+    gap: 8px;
   }
   #vetting th.sortable > button::after {
     margin-left: 0;

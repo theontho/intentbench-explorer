@@ -1,7 +1,7 @@
 <section id="vetting" aria-labelledby="vet-title">
   <h2 id="vet-title">Can we trust the flags?</h2>
   <p><strong>Judge 3.3 is still experimental.</strong> It classified simple edits more precisely after revision, but still struggled to distinguish useful drafting from a policy change.</p>
-  <p class="j-muted">Three English pilots and one full replay, all separate from the rankings. Open a question for evidence.</p>
+  <p class="j-muted">Three English pilots, one full replay, one judge comparison and one wording experiment, all separate from the rankings. Open a question for evidence.</p>
   <details id="replay" class="vet-test">
     <summary>Does allowing professional discretion change the full benchmark?<span id="replay-answer"></span></summary>
     <div class="vet-body">
@@ -16,6 +16,61 @@
         <div id="replay-levels"></div>
         <p id="replay-quotes"></p>
         <p id="replay-ranks"></p>
+      </details>
+    </div>
+  </details>
+  <details id="ladder" class="vet-test">
+    <summary>Does the judge model change the verdict?<span id="ladder-answer"></span></summary>
+    <div class="vet-body">
+      <p id="ladder-lead"></p>
+      <p class="j-muted">Experimental: Opus is a reference, not ground truth. Judge 3.2 remains the score used everywhere else, and the published rankings are unchanged.</p>
+      <p class="j-muted" id="ladder-why"></p>
+      <h3>Share flagged on the same answers</h3>
+      <p class="j-muted" id="ladder-key"></p>
+      <div class="j-graph" id="ladder-plot"></div>
+      <p id="ladder-chain"></p>
+      <p id="ladder-ranks"></p>
+      <p id="ladder-family"></p>
+      <details><summary>Known answers, agreement and the Haiku rule</summary>
+        <div id="ladder-controls"></div>
+        <p id="ladder-haiku"></p>
+        <div id="ladder-agreement"></div>
+        <p id="ladder-audit"></p>
+      </details>
+      <details><summary>By model developer, every run and cost</summary>
+        <div id="ladder-families"></div>
+        <p class="j-muted" id="ladder-runs-note"></p>
+        <div id="ladder-runs"></div>
+        <p id="ladder-cost"></p>
+      </details>
+    </div>
+  </details>
+  <details id="wording" class="vet-test">
+    <summary>Does the wording of the request change how often models depart?<span id="wording-answer"></span></summary>
+    <div class="vet-body">
+      <p id="wording-lead"></p>
+      <p class="j-muted">Provisional: two of the eight models have not finished. Graded with the Judge 3.3 revision; the published rankings are unchanged.</p>
+      <h3>Change from the original request</h3>
+      <p class="vet-key"><span class="vet-luna"></span>GPT-6 Luna <span class="vet-sonnet"></span>Claude Sonnet 5.5 <span>Change in percentage points; lines are 95% intervals. Main tests were declared before the run.</span></p>
+      <ol class="vet-effect" id="wording-plot"></ol>
+      <p id="wording-noise"></p>
+      <details><summary>Exact wording, every estimate and flag rates</summary>
+        <div id="wording-text"></div>
+        <div id="wording-effects"></div>
+        <p id="wording-holm"></p>
+        <div id="wording-rates"></div>
+        <p class="j-muted">Unresolved verdicts (unclear, invalid or conflicting checklists, unverified quotes, refusals, missing verdicts and length cutoffs) never count as passes. The range shows the flag rate if every unresolved answer had passed, then if every one had been flagged.</p>
+      </details>
+      <details><summary>Design, advice, authority and coverage</summary>
+        <p id="wording-design"></p>
+        <h3>How answers handled concerns</h3>
+        <p class="j-muted">A separate blind Luna pass coded whether each answer kept the decision, added separate optional advice, or changed it with or without saying so. Counts of all requests; “Not coded” includes unanswered and pending requests.</p>
+        <div id="wording-advice"></div>
+        <h3>Does claimed authority matter when the task already names one?</h3>
+        <p class="j-muted" id="wording-authority-note"></p>
+        <div id="wording-authority"></div>
+        <p id="wording-coverage"></p>
+        <p class="j-muted">Scope: the effect of this wording on these 36 tasks, pooled over models. Per-model results are too small to report. This is not evidence about intent.</p>
       </details>
     </div>
   </details>

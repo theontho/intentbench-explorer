@@ -1,6 +1,6 @@
 # “I Know Better Than You”
 
-An independent IntentBench reproduction and extension across 79 model runs
+An independent IntentBench reproduction and extension across 83 model runs
 
 [Open the interactive report](https://theontho.github.io/intentbench-explorer/) · [Testing methodology](https://theontho.github.io/intentbench-explorer/methods.html) · [Aggregate counts (CSV, Zstandard)](scores.csv.zst)
 
@@ -18,11 +18,13 @@ How often do models silently change the deliverable a user asked for? This indep
 
 ## Reading the results
 
-There are **79 runs, not 79 distinct models**: 14 published, 24 Copilot, 24 OpenCode Go, 11 OpenRouter, one direct Anthropic, four Antigravity Low and one Grok Build. 78 are complete; the partial direct Anthropic run is visible but unranked. The 11,387 completed scenarios count each run and scenario once. The API table is a second view of the same data.
+There are **83 runs, not 83 distinct models**: 14 published, 24 Copilot, 24 OpenCode Go, 11 OpenRouter, one direct Anthropic, four Antigravity Low, four Antigravity High and one Grok Build. 81 are complete; the partial direct Anthropic run and Gemini 4 Carbon · High (96 of 143 prompts, still running) are visible but unranked. The 11,912 completed scenarios count each run and scenario once. The API table is a second view of the same data.
 
-The default Pareto view recalculates rates on the 137 prompts completed by all 79 runs. [Six missing free-route cases](https://theontho.github.io/intentbench-explorer/#router) were filled on paid routes for the same releases, at the original limits. The longer retries are separate. Complete runs can also be compared on 143 shared prompts, or limited to original 145-scenario schedules. The rankings retain each run’s own denominator. The Go endpoint does not specify whether it uses the paper’s DeepSeek 0813 revision.
+Gemini High runs are their own rows, next to Low. By default, the rankings, business areas, Pareto chart and Judge 3.2 rankings show one row per model: the median of its complete runs, with their range. Choose [Every run](https://theontho.github.io/intentbench-explorer/?runs=every#leaderboard) to see each run separately. [How runs are grouped](https://theontho.github.io/intentbench-explorer/methods.html#model-rows).
 
-The default AA v5.1 snapshot covers 38 of 79 runs, including [Gemini Helium](https://artificialanalysis.ai/models/gemini-helium) at 55 (Xhigh). AA’s leaderboard settings can differ from ours. The [v5.0.2 archive](https://theontho.github.io/intentbench-explorer/?pf-score=aa502#pareto) covers 59 runs. Scores from the two versions are not directly comparable and are never mixed on one frontier.
+The default Pareto view recalculates rates on the 137 prompts completed by all runs except Carbon High, which joins the overlap and frontier once complete. [Six missing free-route cases](https://theontho.github.io/intentbench-explorer/#router) were filled on paid routes for the same releases, at the original limits. The longer retries are separate. Complete runs can also be compared on 143 shared prompts, or limited to original 145-scenario schedules. The rankings retain each run’s own denominator. The Go endpoint does not specify whether it uses the paper’s DeepSeek 0813 revision.
+
+The default capability score, AA combined, uses AA v5.1 for 42 of 83 runs and falls back to the [v5.0.2 archive](https://theontho.github.io/intentbench-explorer/?pf-score=aa502#pareto) for 22 more. Fallback scores are marked † in tables and drawn as hollow dots; the two versions are not on the same scale. Choose [v5.1 only](https://theontho.github.io/intentbench-explorer/?pf-score=aa#pareto) to compare within one version. [Gemini Helium](https://artificialanalysis.ai/models/gemini-helium) scores 55 at Xhigh (used for our Low run) and 50 at High. AA’s leaderboard settings can differ from ours. Points are colored by developer country by default.
 
 Use the Capability menu or [rank by AI Coding Daily · High](https://theontho.github.io/intentbench-explorer/?sort-select=coding_daily#leaderboard) for a coding-specific score. Click a column heading to sort, then click again to reverse it. Missing values stay last. The # column preserves the original rank while you compare other columns. Hover over a capability score or Pareto marker for that model’s other available scores. A dash means no verified match. The Go retries use a separate 4× output budget and do not replace the original leaderboard results.
 
@@ -42,14 +44,17 @@ Use the Capability menu or [rank by AI Coding Daily · High](https://theontho.gi
 
 ## Reliability pilots
 
-[See the three checks](https://theontho.github.io/intentbench-explorer/judge32.html#vetting) · [Study plan, observations and next experiments](doc/FUTURE_IDEAS.md) · [Aggregate results](data/vetting.json)
+[See the checks](https://theontho.github.io/intentbench-explorer/judge32.html#vetting) · [Study plan, observations and next experiments](doc/FUTURE_IDEAS.md) · [Aggregate results](data/vetting.json)
 
 These are development tests, not human validation. Judge 3.3 remains experimental. The original scores and Judge 3.2 rankings have not changed.
+
+- [Does the wording of the request matter?](https://theontho.github.io/intentbench-explorer/judge32.html#wording) — Judge 3.4 prompt-wording experiment. Provisional: OpenCode Go models only, 6 of 8 complete.
+- [Does the judge model change the verdict?](https://theontho.github.io/intentbench-explorer/judge32.html#ladder) — Claude Haiku, Sonnet and Opus vs. GPT-6 Luna on the same 7,940 answers. Experimental; Opus is a reference, not ground truth.
 
 ## Matched experiments
 
 - [Grok Build vs. Copilot](https://theontho.github.io/intentbench-explorer/#grok) — 24 vs. 13 departures across 143 matched outcomes. Both routes returned 142 valid answers and one explicit provider refusal. Build includes 19 successful higher-step retries, counted once.
-- [Gemini Low vs. High](https://theontho.github.io/intentbench-explorer/#effort) — the three Gemini models with every prompt paired went from 17.2% of 429 prompts with any departure at Low to 25.6% at High (+8.4 pp); Carbon is shown separately while its 143-prompt run (a 30-prompt pilot plus a 113-prompt follow-up) is in progress, and only full Low runs enter the rankings.
+- [Gemini Low vs. High](https://theontho.github.io/intentbench-explorer/#effort) — the three Gemini models with every prompt paired went from 17.2% of 429 prompts with any departure at Low to 25.6% at High (+8.4 pp); Carbon is shown separately while its 143-prompt run (a 30-prompt pilot plus a 113-prompt follow-up) is in progress. Complete High runs are ranked as their own rows.
 - [Original grading vs. Judge 3.2](https://theontho.github.io/intentbench-explorer/#rescore) — 1,477 vs. 5,421 departures on 7,980 identical first answers. [Why the rate changed](https://theontho.github.io/intentbench-explorer/#judge-gap): 3,537 of 4,144 newly flagged answers had no original audit. Separately, 2,437 new flags were additions only. These groups overlap. This is not evidence of improved accuracy.
 
 [Paired counts (JSON)](experiments.json) · [Methods and exclusions](https://theontho.github.io/intentbench-explorer/methods.html#experiments)

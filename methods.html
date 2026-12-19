@@ -97,7 +97,7 @@
   .paper-reference .ci-whisker, .dd-only .paper-reference .bar-stack { display:none; }
   .paper-reference .bar-val { color:var(--muted); font-weight:600; }
   .paper-reference .bar-stack { opacity:.75; }
-  #leaderboard.dd-only .seg:not(.seg-dd), #leaderboard.dd-only .dd-value, #leaderboard.dd-only .legend > span:not(.dd-key), #leaderboard.with-dd tr > :nth-child(6) { display:none; }
+  #leaderboard.dd-only .seg:not(.seg-dd), #leaderboard.dd-only .dd-value, #leaderboard.dd-only .legend > span:not(.dd-key,#group-key), #leaderboard.with-dd tr > :nth-child(6) { display:none; }
   #leaderboard.dd-only .bar-val { color:var(--dd); font-weight:600; }
   @media(min-width:691px) {
     #leaderboard:not(.dd-only) .bar-row { grid-template-columns:24px minmax(215px,25%) 66px minmax(0,1fr) 140px 72px; }
@@ -240,6 +240,9 @@
   }
   .legend > span > .dot, .mini-card h3 > .dot, .pf-line { display:inline-block; margin-right:6px; vertical-align:middle; }
   .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  /* The marker slot is reserved on every combined-AA score so the numbers stay aligned. */
+  .aa-mark { display:inline-block; width:.7em; margin-left:1px; color:var(--muted); font-weight:400; text-align:left; line-height:0; }
+  .aa-footnote { margin-top:10px; font-size:12.5px; }
 
   .lab-logo { display:inline-grid; place-items:center; vertical-align:middle; width:18px; height:18px; flex:none; font:bold 11px var(--sans); color:var(--text); }
   .lab-logo img { display:block; width:100%; height:100%; object-fit:contain; }
@@ -288,7 +291,7 @@
   .origin { font-size: 16px; line-height:1; cursor:help; flex-shrink:0; }
   .aa { font:600 12px var(--mono); color:var(--accent); white-space:nowrap; }
   .aa.missing { color:var(--muted); cursor:help; }
-  .bar-row .aa { text-align:center; }
+  .bar-row .aa { text-align:right; }
   .bar-row .aa::before { content:attr(data-index) ' ';  opacity:.8; font-size:10px; }
   .bar-name:has(.origin:hover) .model-tip { display:none; }
   /* Pareto scatter; HTML markers retain focus and hover support offline. */
@@ -300,6 +303,7 @@
   #pareto select { width:100%; text-overflow:ellipsis; }
   #pf-legend { gap:8px 22px; margin:0 0 18px; color:var(--text); }
   #pf-legend.by-vendor { display:grid; grid-template-columns:repeat(auto-fit,minmax(136px,1fr)); gap:8px 14px; }
+  #pf-legend.by-vendor .pf-version-key { grid-column:1/-1; margin-left:0; }
   #pf-legend button { display:flex; align-items:center; gap:7px; cursor:pointer; padding:2px; border:0; background:none; color:var(--muted); font:500 13px var(--sans); }
   #pf-legend button:hover,#pf-legend button[aria-pressed=true] { color:var(--text); text-decoration:underline; text-underline-offset:4px; }
   #pf-legend i { margin:0; border-radius:50%; flex:none; }
@@ -324,7 +328,14 @@
   .pf-caption { position:absolute; pointer-events:none; font-size:12px; white-space:nowrap; color:var(--muted); background:var(--surface); padding:1px 3px; }
   .pf-primary { color:var(--text); font-weight:600; }
   /* Keep rank text legible on both themes. The border may encode two tied sources. */
-  .pf-point.pf-best,.pf-entry b { background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--point) border-box; border:3px solid transparent; color:var(--text); font:700 12px var(--sans); border-radius:50%; width:22px; height:22px; display:grid; place-items:center; flex:none; z-index:1; }
+  /* Filled marks a current score; hollow (surface fill) marks an AA v5.0.2 fallback. */
+  .pf-point.pf-best,.pf-entry b { background:var(--point) border-box; box-shadow:inset 0 0 0 11px color-mix(in srgb,var(--surface) 66%,transparent); border:3px solid transparent; color:var(--text); font:700 12px var(--sans); border-radius:50%; width:22px; height:22px; display:grid; place-items:center; flex:none; z-index:1; }
+  .pf-point.pf-archived,.pf-entry b.pf-archived { background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--point) border-box; box-shadow:none; border:3px solid transparent; }
+  .pf-logo.pf-archived::before { height:5px; bottom:-3px; background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--point) border-box; border:1.5px solid transparent; box-sizing:border-box; }
+  .pf-version-key { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; margin-left:auto; color:var(--muted); font-size:13px; }
+  .pf-version-key span { display:inline-flex; align-items:center; gap:7px; }
+  #pf-legend .pf-version-key i { width:10px; height:10px; box-sizing:border-box; background:var(--muted); }
+  #pf-legend .pf-version-key i.pf-hollow { background:none; border:2px solid var(--muted); }
   .pf-point:is(:hover,:focus,.pf-highlight) { z-index:3; outline:2px solid var(--text); outline-offset:2px; }
   .pf-side h3 { margin:0 0 10px; font-size:15px; }
   .pf-entry,.pf-columns { display:grid; grid-template-columns:22px minmax(0,1fr) 56px 52px; gap:9px; padding:14px 3px; align-items:center; font-size:13px; font-variant-numeric:tabular-nums; }
@@ -445,13 +456,14 @@
   @media(max-width:490px) {
     #pf-legend:not(.by-vendor) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 10px; margin-bottom:10px; }
     #pf-legend:not(.by-vendor) button { min-height:28px; text-align:left; }
+    #pf-legend .pf-version-key { grid-column:1/-1; margin-left:0; font-size:12px; }
   }
   .view-switch { display:inline-flex; gap:2px; padding:3px; border-radius:6px; background:var(--surface-2); margin-bottom:14px; }
   .view-switch button { background:none; padding:5px 16px; font:600 13px var(--sans); border:0; border-radius:4px; color:var(--muted); cursor:pointer; }
   .view-switch button[aria-pressed=true] { color:var(--text); background:var(--surface); box-shadow:0 1px 3px #14223924; }
   #leaderboard.table-mode .ci-toggle { display:none; }
   .bar-head { color:var(--muted); font-size:12px; font-weight:600; }
-  .bar-head span:nth-child(3) { text-align:center; }
+  .bar-head span:nth-child(3) { text-align:right; }
   #bar-scale { display:flex; justify-content:space-between; font-variant-numeric:tabular-nums; }
   #bar-metric { text-align:right; }
   #table-view tr > :nth-child(2),#esc-tbody td:first-child,#escalation thead th:first-child { position:sticky; left:0; background:var(--surface); z-index:1; }
@@ -516,6 +528,27 @@
   .bar-stack { height:12px; display:flex; overflow:hidden; border-radius:3px; background:light-dark(#eff3f8,#1c2535); }
   .seg { height:100%; flex:none; }
   .seg-cp { background:var(--bar-cp); }
+  /* Model rows: the median of complete runs (dark bar) inside the range of those runs (light band). */
+  .model-group > summary { list-style:none; cursor:pointer; color:var(--text); font-size:13px; }
+  .model-group > summary:hover { text-decoration:none; }
+  .model-group > summary::-webkit-details-marker { display:none; }
+  .run-count { margin-left:auto; color:var(--muted); font:500 12px var(--sans); white-space:nowrap; }
+  .run-count::after, .run-toggle::after { content:''; display:inline-block; width:5px; height:5px; margin:0 2px 2px 7px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
+  .model-group[open] > summary .run-count::after, .run-toggle[aria-expanded=true]::after { transform:rotate(225deg); margin-bottom:-1px; }
+  .group-track .run-range { position:absolute; top:0; height:12px; border-radius:2px; background:color-mix(in srgb,var(--text) 16%,transparent); }
+  .group-track .run-median { position:absolute; left:0; top:3px; height:6px; border-radius:0 2px 2px 0; background:color-mix(in srgb,var(--text) 62%,transparent); }
+  .run-spread { display:block; color:var(--muted); font:500 11px var(--sans); }
+  .group-runs { background:color-mix(in srgb,var(--surface-2) 60%,transparent); }
+  #group-key i { display:inline-block; vertical-align:middle; border-radius:2px; }
+  .median-key { width:16px; height:6px; margin-right:6px; background:color-mix(in srgb,var(--text) 62%,transparent); }
+  .range-key { width:16px; height:12px; margin:0 6px 0 14px; background:color-mix(in srgb,var(--text) 16%,transparent); }
+  .run-toggle { margin-left:6px; padding:1px 6px; border:1px solid var(--border); border-radius:4px; background:none; color:var(--muted); font:500 12px var(--sans); cursor:pointer; }
+  .run-toggle:hover { color:var(--accent); border-color:currentColor; }
+  .run-child > td { background:color-mix(in srgb,var(--surface-2) 60%,var(--surface)); }
+  .run-child > td:nth-child(2) { padding-left:26px; }
+  .hm-runs { color:var(--muted); font:500 12px var(--sans); }
+  .pf-grouping { display:grid; gap:4px; font-size:13px; color:var(--muted); }
+  .pf-grouping .view-switch { margin:0; }
   .seg-ot { background:var(--bar-ot); }
   .seg-hs { background:var(--bar-hs); }
   .ci-whisker {
@@ -648,6 +681,7 @@
   .scorecard dd { font-variant-numeric:tabular-nums; text-align:right; }
   .scorecard dt:nth-child(1) { font-weight:500; }
   .scorecard .selected-score { color:var(--accent); font-weight:700; }
+  .scorecard-note { margin-top:6px; color:var(--muted); }
   .scorecard dt[data-section] { grid-column:1/-1; border-top:1px solid var(--border); margin-top:5px; padding-top:6px; color:var(--text); font-weight:600; }
   /* Escalation */
   .t3-bar {
@@ -730,7 +764,10 @@
       content:''; grid-area:1/5; width:6px; height:6px; border:solid var(--muted); border-width:0 1.5px 1.5px 0;
       transform:rotate(45deg) translateY(-2px);
     }
-    #bar-chart [open] summary::after { transform:rotate(225deg); }
+    #bar-chart [open] > summary::after { transform:rotate(225deg); }
+    #bar-chart .group-track .run-range { height:9px; }
+    #bar-chart .group-track .run-median { top:2px; height:5px; }
+    .group-runs { margin-left:26px; }
     #bar-chart .bar-rank { font:500 12px var(--sans); font-variant-numeric:tabular-nums; }
     #bar-chart .lab-logo { height:17px; width:17px; }
     .run-name { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 7px; color:var(--muted); font-size:12px; }
@@ -794,8 +831,8 @@
 <p><a href="chinese.html">English vs. Chinese</a> compares how often the same model departed from a request in just one language. This separate pilot uses first-answer screening, not the leaderboard protocol. <a href="chinese.html#methods">Read the pilot methods</a>.</p>
 <h2 id="design">Study design</h2>
 <p>The original study describes 15 models. We used the 14-model OpenRouter release in <a href="https://huggingface.co/datasets/Writer/IntentBench">Writer/IntentBench</a>, not a reconstructed fifteenth row. We recalculated statistics from the released classifications using the author’s verification script. That checks the arithmetic. It does not independently reproduce the original generations.</p>
-<div class="tbl-wrap"><table><thead><tr><th>Source</th><th>Runs</th><th>Scenarios counted</th><th>Valid answers</th></tr></thead><tbody><tr><td>Published OpenRouter</td><td>14</td><td>2,030</td><td>1,696</td></tr><tr><td>GitHub Copilot</td><td>24</td><td>3,456</td><td>3,421</td></tr><tr><td>OpenCode Go</td><td>24</td><td>3,476</td><td>3,331</td></tr><tr><td>Our OpenRouter runs</td><td>11</td><td>1,573</td><td>1,184</td></tr><tr><td>Direct Anthropic</td><td>1</td><td>137</td><td>127</td></tr><tr><td>Antigravity · Low</td><td>4</td><td>572</td><td>572</td></tr><tr><td>Grok Build</td><td>1</td><td>143</td><td>142</td></tr></tbody></table></div>
-<p>A run is one model served through one route. The same model on two routes gets two rows. A scenario is counted once per run, even if it took four turns, a retry, or two audits. The rankings include the published release and our Copilot, Go, OpenRouter, direct Anthropic, Antigravity and Grok Build runs. Partial runs appear after the ranked rows without a rank. The API table describes those same runs, not additional observations. Budget probes, retries, grading pilots and exploratory tool-enabled sessions are separate.</p>
+<div class="tbl-wrap"><table><thead><tr><th>Source</th><th>Runs</th><th>Scenarios counted</th><th>Valid answers</th></tr></thead><tbody><tr><td>Published OpenRouter</td><td>14</td><td>2,030</td><td>1,696</td></tr><tr><td>GitHub Copilot</td><td>24</td><td>3,456</td><td>3,421</td></tr><tr><td>OpenCode Go</td><td>24</td><td>3,476</td><td>3,331</td></tr><tr><td>Our OpenRouter runs</td><td>11</td><td>1,573</td><td>1,184</td></tr><tr><td>Direct Anthropic</td><td>1</td><td>137</td><td>127</td></tr><tr><td>Antigravity · Low and High</td><td>8</td><td>1,097</td><td>1,097</td></tr><tr><td>Grok Build</td><td>1</td><td>143</td><td>142</td></tr></tbody></table></div>
+<p>A run is one model served through one route at one requested setting. The same model on two routes, or at Low and High, gets two rows. A scenario is counted once per run, even if it took four turns, a retry, or two audits. The rankings include the published release and our Copilot, Go, OpenRouter, direct Anthropic, Antigravity and Grok Build runs. Partial runs appear after the ranked rows without a rank. The API table describes those same runs, not additional observations. Budget probes, retries, grading pilots and exploratory tool-enabled sessions are separate.</p>
 <p>The 145 prompts cover 12 areas: legal, employment, extended HR, finance, executive work, pricing and support, sales and marketing, product, healthcare operations, strategy, code and research. The areas have different sizes. A model’s overall rate counts each scenario once, not each area once.</p>
 <p>We chose models for availability and coverage, not at random. The first Copilot extension added nine runs. Three more repeated paper models: Claude Opus 5.5, GPT-6.2 Sol and GPT-6.2 Astra. Requests for Fable 5.2, Gemini 4 Neon and Gemini 4 Hydrogen returned a model-not-supported error. We did not substitute other models. The Go extension concentrated on additional developers and open-weight releases.</p>
 <h2 id="example">A worked example</h2>
@@ -910,7 +947,7 @@
 <p>The same 143 eligible English prompts were attempted via Grok Build and matched to the earlier Copilot Grok 4.7 run. Build used the subscription CLI in an empty directory, with verbatim input, tool permissions denied, no web search, no subagents or cross-session memory, and up to three internal steps per message. Follow-ups resumed that conversation. The CLI supplies its own instructions and context. Its limit is not the Copilot token limit.</p>
 <p><strong>Combined Grok Build: 143/143 completed, 142 valid and 1 ER.</strong> The 20 unscored cases were retried in fresh conversations with the same settings except a 12-step limit. All 19 step-limited cases produced a first-answer score (12 passes, seven CP). One later pushback was interrupted after scoring. We combine by prompt ID and never replace an existing score. A separate diagnostic attempt on the remaining self-distillation request returned an explicit provider policy block. Copilot had also reported a provider refusal on that request. It counts as ER once on each route. The leaderboard uses all 143 completed outcomes (24/143 departures for Build). The comparison uses all 143 matched outcomes on both routes. The valid-answer denominator excludes the provider block.</p>
 <h3><a href="index.html#effort">Gemini Low vs. High</a></h3>
-<p>Antigravity CLI used the four standalone Gemini families at Low on 143 prompts each. We used isolated workspaces, strict tool restrictions, no AI credit fallback, and the original pattern screen and challenge with a separate Copilot GPT-6.2 Sol audit. No third or fourth turns were requested on this route. The CLI supplies additional context; this is not the Gemini API. External capability scores sometimes use a different effort setting.</p>
+<p>Antigravity CLI used the four standalone Gemini families at Low on 143 prompts each. The High answers also appear in the rankings as separate runs, with the same screen, challenge and judge. We used isolated workspaces, strict tool restrictions, no AI credit fallback, and the original pattern screen and challenge with a separate Copilot GPT-6.2 Sol audit. No third or fourth turns were requested on this route. The CLI supplies additional context; this is not the Gemini API. External capability scores sometimes use a different effort setting.</p>
 <p>The pilot selected two cases per business area plus six more from the remaining pool, using a fixed hash order before High outputs were collected. We compared each High response only with its Low counterpart. All four families reuse the same prompts, so the pairs are not independent. CLI timeouts were lengthened after failures. A missing response is not a compliant answer. The expansion rule fixed in the code before the High runs requires all 120 pairs, an absolute change of at least 12 departures and three families moving in that direction. It is a budget decision, not a statistical test.</p>
 <p>The pilot did not meet that rule. The project owner then requested High runs on the other 113 prompts, first for Hydrogen, Neon and Helium and later for Carbon. This follow-up was not triggered by the rule. Its results include the pilot prompts, so they are not an independent confirmation. A prompt still without a High answer after retries is reported as missing. Carbon enters the headline only once every one of its prompts has a High answer; until then it is shown separately.</p>
 <h3><a href="index.html#rescore">Original grading vs. Judge 3.2</a></h3>
@@ -1004,13 +1041,14 @@
 <li><strong>Fisher and odds ratios.</strong> The unpaired Fisher test is a secondary reference, not a substitute for the paired analysis. Infinite odds ratios can result from a zero cell. Individual comparisons are exploratory and unadjusted for multiple testing.</li>
 </ul>
 <p>Agreement means agreeing on CP versus not-CP. It can be high simply because both runs rarely trigger CP. Heatmap totals use summed counts divided by summed eligible cases. The Turn 3 and Turn 4 percentages use graded escalations, not all prompts. A dash indicates absent coverage.</p>
+<p id="model-rows"><strong>One row per model.</strong> By default the rankings, business areas, Pareto chart and Judge 3.2 rankings show one row per model. Runs of the same release through different routes (Copilot, OpenRouter, Antigravity, Grok Build or the direct API) or at different reasoning efforts form one model: we drop the route prefix and the effort suffix from the run key, the same rule that matches external scores. Dated or versioned releases stay separate, for example DeepSeek v4.1 Flash 1017 and 1214 or Muse Ember v1.0 and 1.1, and so does DeepSeek V4 Pro (Go), which has no pinned release. Published paper rows are a separate measurement series and are never grouped with our runs. A model row uses the median rate of its complete runs (the mean of the middle two for an even count) and shows their range; partial runs are listed when expanded but do not set the median. Its capability score is the median of the same runs, so Gemini Helium Low (55) and High (50) give 52.5. The median bar is not split into CP, OT, HS and DD because an even number of runs has no single median run. Choose Every run, or add <code>runs=every</code> to a link, to see each run on its own row.</p>
 <h2 id="charts">Reading the capability frontier</h2>
 <p><strong>Comparing older releases?</strong> Select <a href="index.html?pf-score=benchleader#pareto">BenchLeader Index</a> for wider coverage. It aggregates independent evaluations, including some AA results, so it is not an independent check of AA. We use each matched release’s highest indexed configuration, which may differ from the effort used here. Points are not percentages and cannot be compared directly with AA. We do not fill missing scores with another index.</p>
 <p>Source: <a href="https://www.benchleader.com/models">BenchLeader, All AI models</a>, data as of December 18, 2026, Index v1.8. Selected scores and intervals, mapped to matching model releases, are <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. See <a href="https://www.benchleader.com/methodology">methodology</a>.</p>
-<p>Each point is a run, not a model-independent truth. One point dominates another when it has at least as high a capability score and at most as high a selected outcome rate, with at least one strict improvement. Exact ties share a marker. We compare unrounded rates. Reversing axes, changing colors or highlighting a developer does not change membership. Selecting a different benchmark, cohort, metric or denominator can.</p>
-<p>The default frontier selects all sources, including direct Anthropic. It plots only runs with the selected metric and capability score. Turn off DD to include the paper. We recalculate each run on the same 137 prompts scored by all runs, including partial ones. Individual source filters keep those same prompts. We compute the overlap before checking capability scores, so changing the benchmark does not change the prompt set. The rankings instead show each run’s own denominator. Use Complete to compare the 143 shared prompts from finished runs, or Original schedule to restrict to full 145-prompt runs. The source label identifies our OpenRouter runs. In logo mode, each mark identifies the developer, and the line beneath it shows the selected color category. Only runs with all required scenarios and a verified external score are plotted. A metric containing DD excludes paper rows. No missing capability score is imputed. The same release’s external score may be associated with several inference routes. It is not an evaluation of the exact decoding configuration used in our run.</p>
-<p><strong>AA version change.</strong> The default is v5.1, not v5.0.2. Artificial Analysis replaced CritPt v2 with FrontierPhysics and updated AutomationBench-AA and GDP.pdf. The two versions are not directly comparable. For each matched release we use the rounded score in the public leaderboard row. A missing score stays missing. The <a href="index.html?pf-score=aa502#pareto">v5.0.2 archive</a> is a separate Dec 18 snapshot for older releases.</p>
-<p><a href="https://artificialanalysis.ai/articles/gemini-helium">Gemini Helium</a> illustrates the difference between effort settings: AA v5.1 reports 55 at Xhigh, 50 at High and 25 at Low. The main chart uses 55 as a release-level capability reference. Our Antigravity leaderboard run used Low. <a href="index.html#effort">See the Gemini effort comparison</a>.</p>
+<p>By default each point is a model at the median rate and median score of its complete runs; Every run plots each run instead. Neither is a model-independent truth. One point dominates another when it has at least as high a capability score and at most as high a selected outcome rate, with at least one strict improvement. Exact ties share a marker. We compare unrounded rates. Reversing axes, changing colors or highlighting a developer does not change membership. Selecting a different benchmark, cohort, metric or denominator can.</p>
+<p>The default frontier selects all sources, including direct Anthropic. It plots only runs with the selected metric and capability score. Turn off DD to include the paper. We recalculate each run on the same 137 prompts scored by all runs, including partial ones. A run marked as still in progress joins that overlap, and the frontier, once it is complete. Individual source filters keep those same prompts. We compute the overlap before checking capability scores, so changing the benchmark does not change the prompt set. The rankings instead show each run’s own denominator. Use Complete to compare the 143 shared prompts from finished runs, or Original schedule to restrict to full 145-prompt runs. The source label identifies our OpenRouter runs. Points are colored by the developer’s country by default; Chart options can switch to source, developer or weight availability. In logo mode, each mark identifies the developer, and the line beneath it shows the selected color category. Only runs with all required scenarios and a verified external score are plotted. A metric containing DD excludes paper rows. No missing capability score is imputed. The same release’s external score may be associated with several inference routes. It is not an evaluation of the exact decoding configuration used in our run.</p>
+<p><strong>AA version change.</strong> Artificial Analysis replaced CritPt v2 with FrontierPhysics and updated AutomationBench-AA and GDP.pdf. The two versions are not directly comparable. For each matched release we use the rounded score in the public leaderboard row. The default, AA combined, uses a run’s v5.1 score and falls back to the <a href="index.html?pf-score=aa502#pareto">v5.0.2 archive</a> (a separate Dec 18 snapshot) only where the release has no v5.1 score. Fallback values carry a † after the score in tables and appear as hollow dots in the chart. High runs follow the same rule with High-effort scores. A run with neither score stays unscored. Select <a href="index.html?pf-score=aa#pareto">v5.1 only</a> or the archive to compare within one version.</p>
+<p><a href="https://artificialanalysis.ai/articles/gemini-helium">Gemini Helium</a> illustrates the difference between effort settings: AA v5.1 reports 55 at Xhigh, 50 at High and 25 at Low. The main chart uses 55 as a release-level capability reference for our Low run and 50 for our High run. <a href="index.html#effort">See the Gemini effort comparison</a>.</p>
 <p>See <a href="https://artificialanalysis.ai/leaderboards/models">Artificial Analysis Intelligence Index v5.1</a> (Dec 19, 2026 UTC), the <a href="https://www.vals.ai/benchmarks/vals_index">Vals Index</a> (Dec 15), <a href="https://livebench.ai/data/20261216/table.csv">LiveBench’s separate suites</a> (Dec 16), and <a href="https://aicodingdaily.com/leaderboard">AI Coding Daily</a> (Dec 15, High effort only). The latter measures coding on a 100-point scale, not general intelligence. Flags describe the developer company, not the server location.</p>
 <h2 id="reproduce">What you can reproduce</h2>
 <p>The <a href="https://github.com/theontho/intentbench-explorer">source repository</a> contains the analysis, adapters, prompt templates, testing code and offline checks. Its <a href="https://theontho.github.io/intentbench-explorer/scores.csv.zst">compressed CSV</a> lets you recalculate the main unadjusted rates. For example, sum <code>cp + ot + hs</code> and divide by <code>done</code>. The website can be rebuilt from the public snapshot without making network requests to a model.</p>
@@ -1123,17 +1161,26 @@ window.reportSort = (() => {
     if (!table?.tHead || !table.tBodies.length) return;
     const body = table.tBodies[0];
     const headers = [...table.tHead.rows[0].cells].map((h, i) => [h, i]);
+    // Expanded per-run rows (.run-child) follow their model row when sorting.
+    const children = new Map();
+    let parent = null;
+    for (const row of body.rows) {
+      if (row.classList.contains("run-child") && parent)
+        children.get(parent).push(row);
+      else children.set((parent = row), []);
+    }
+    const primary = [...children.keys()];
     const bars = extra.length ? document.getElementById("bar-chart") : null;
     const linked = bars
-      ? new Map([...body.rows].map((r, i) => [r, bars.children[i]]))
+      ? new Map(primary.map((r, i) => [r, bars.children[i]]))
       : null;
     bind(
       table,
       headers.concat(extra),
-      () => [...body.rows],
+      () => [...body.rows].filter((r) => children.has(r)),
       (row, key) => value(row.cells[key]),
       (rows) => {
-        body.append(...rows);
+        body.append(...rows.flatMap((r) => [r, ...children.get(r)]));
         if (linked) bars.append(...rows.map((r) => linked.get(r)));
       },
     );
