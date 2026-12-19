@@ -414,7 +414,6 @@
     for (const k of boxes) if ($(k).checked) url.searchParams.set(k, "1");
     if (everyRun) url.searchParams.set("runs", "every");
     history.replaceState(null, "", url);
-    $("share").textContent = "Copy link";
     filterLabel();
   }
   const metricNow = () => metrics.get(metricSelect.value);
@@ -1176,25 +1175,6 @@
   };
   $("theme").onchange = () =>
     (document.documentElement.dataset.theme = $("theme").value);
-  $("share").onclick = async () => {
-    const page = new URL(location.href);
-    const open = [
-      ...document.querySelectorAll(
-        "details.vet-test[open],.research-detail[open]",
-      ),
-    ].find((d) => {
-      const r = d.getBoundingClientRect();
-      return r.top < innerHeight / 2 && r.bottom > innerHeight / 2;
-    });
-    if (open) page.hash = open.id || open.parentElement.id;
-    const url = page.href;
-    try {
-      await navigator.clipboard.writeText(url);
-      $("share").textContent = "Link copied";
-    } catch {
-      window.prompt("Copy this view link:", url);
-    }
-  };
   const mascot = document.querySelector(".report-mark");
   mascot.onclick = () => {
     const sound = $("sound");
@@ -1240,10 +1220,10 @@
     reveal(t);
     t.scrollIntoView();
   }
-  $("jump").onchange = () => {
-    const id = $("jump").value;
+  $("section-picker").onchange = () => {
+    const id = $("section-picker").value;
     if (id) move(id);
-    $("jump").selectedIndex = 0;
+    $("section-picker").selectedIndex = 0;
   };
   window.addEventListener("hashchange", goToHash);
   render();

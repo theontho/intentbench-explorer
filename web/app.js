@@ -67,7 +67,9 @@ function aa(m, key='aa_combined') {
   }
   const archived=archivedAA(m,key), score=capability(m,key);
   const version=key==='aa_combined'&&score==null?'v5.1 or v5.0.2':archived?'v5.0.2 · archive':'v5.1';
-  if(score == null) return `<span class="aa missing" ${attrs} tabindex="0" data-help="No verified AA ${version} score. Missing values are not zero." aria-label="${title}: AA ${version} unavailable, see other scores">—${aaArchiveMark(m,key)}</span>`;
+  // A run with a known effort is unscored when AA has no level within one step of it.
+  const effortGap=['low','medium','high','xhigh'].includes(m.effort) ? ` at ${m.effort[0].toUpperCase()+m.effort.slice(1)} effort or one level away` : '';
+  if(score == null) return `<span class="aa missing" ${attrs} tabindex="0" data-help="No verified AA ${version} score${effortGap}. Missing values are not zero." aria-label="${title}: AA ${version} unavailable, see other scores">—${aaArchiveMark(m,key)}</span>`;
   const note=key==='aa_combined'&&archived ? `${aaArchiveNote} · ${m.aa502Mode} · 2026-12-18` : `Artificial Analysis ${version} · ${archived?m.aa502Mode:m.aaMode} · ${archived?'2026-12-18':DATA.aaDate}`;
   return `<a class="aa" ${attrs} href="https://artificialanalysis.ai/models/${esc(archived?m.aa502Slug:m.aaSlug)}" target="_blank" rel="noopener noreferrer" data-help="${esc(note)}" aria-label="${title} · ${esc(note)}: ${score}">${score}${aaArchiveMark(m,key)}</a>`;
 }

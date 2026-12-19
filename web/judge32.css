@@ -40,19 +40,6 @@
   font-family: inherit;
   cursor: pointer;
 }
-.j-links {
-  display: flex;
-  gap: 6px 22px;
-  flex-wrap: wrap;
-  padding: 14px 0 0;
-  align-items: center;
-  font-size: 14px;
-  font-weight: 600;
-}
-.j-links button {
-  margin-left: auto;
-}
-.j-links button,
 .j-link,
 .j-header button,
 .j-action {
@@ -62,7 +49,6 @@
   color: var(--accent);
   font: inherit;
 }
-.j-links button:hover,
 .j-link:hover,
 .j-action:hover {
   text-decoration: underline;
@@ -431,9 +417,6 @@
 .judge #methods p {
   max-width: 92ch;
 }
-.judge #share-result {
-  overflow-wrap: anywhere;
-}
 .judge #methods {
   border-bottom: 0;
 }
@@ -520,12 +503,6 @@
     display: grid;
     grid-template-columns: 1.2fr 1fr 1fr auto;
   }
-  .judge .j-links {
-    gap: 6px 14px;
-  }
-  .j-links button {
-    margin-left: 0;
-  }
   .judge #legend {
     grid-template-columns: 1fr;
   }
@@ -572,9 +549,6 @@
   }
   .judge .j-muted,
   .judge #legend .j-action {
-    font-size: 13px;
-  }
-  .j-links {
     font-size: 13px;
   }
   .j-graph .j-line {
@@ -685,9 +659,6 @@
   }
   .judge .j-controls .chip {
     padding-inline: 7px;
-  }
-  .judge .j-links {
-    gap: 6px 12px;
   }
 }
 .judge .run-grouping {

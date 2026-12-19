@@ -59,7 +59,6 @@ __EXPERIMENT_STYLE__</style>
     <a class="zh-link" href="chinese.html" aria-label="English vs. Chinese"><span>English vs. Chinese</span><abbr aria-hidden="true">EN vs. ZH</abbr></a>
     <select id="section-picker" class="sel" aria-label="Jump to section"><option value="">Jump to…</option></select>
     <a href="methods.html" class="methods-link">Methods ↗</a>
-    <button type="button" id="share-open" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12V2m-4 4 4-4 4 4M5 9H3v9h14V9h-2"/></svg>Share</button>
   </nav>
 
   <section class="card" id="differences">
@@ -88,7 +87,6 @@ __EXPERIMENT_STYLE__</style>
       <p class="sec-desc"><span class="delta-down">Negative: fewer in our run</span> · <span class="delta-up">Positive: more in our run</span>. Hover or tap for both counts. Small categories can swing sharply.</p>
       <div class="tbl-wrap"><table id="pair-map"></table></div>
     </details>
-    <div class="jump-links"><a href="#grok">Grok Build vs. Copilot</a><a href="#effort">Gemini Low vs. High</a><a href="#rescore">Judge comparison</a><a href="#leaderboard">Rankings</a></div>
   </section>
 
   <section class="card" id="pareto">
@@ -280,7 +278,7 @@ __EXPERIMENT_STYLE__</style>
     <p class="sec-desc">Low ran before High, and each prompt was sampled once per setting. Changes may reflect sampling or timing as well as effort. Δ pp is High minus Low in percentage points. Each setting is also its own run in the rankings, such as Gemini 4 Neon · High. <a href="methods.html#experiments">Selection and limitations</a></p>
     </details>
     <details id="aa-efforts"><summary>How do Gemini’s AA scores vary with effort?</summary>
-    <p class="sec-desc">Artificial Analysis Intelligence Index v5.1, in points. These are external capability measurements, not IntentBench scores. For Low runs the frontier uses the AA leaderboard setting for each release. High runs use the High score.</p>
+    <p class="sec-desc">Artificial Analysis Intelligence Index v5.1, in points. These are external capability measurements, not IntentBench scores. Runs with a known reasoning effort use AA’s score at that effort, or one level away if AA did not measure it. Default and unknown efforts use AA’s headline setting.</p>
     <table id="aa-effort-table"><thead><tr><th>Gemini release</th><th>Low</th><th>Medium</th><th>High</th><th>Xhigh</th></tr></thead><tbody></tbody></table>
     </details>
   </section>
@@ -537,19 +535,6 @@ __GITHUB_LICENSE__</div></details>
   </footer>
 </div>
 
-<dialog id="share-dialog" aria-labelledby="share-heading">
-  <form method="dialog"><button type="submit" class="chip">Close</button></form>
-  <h2 id="share-heading">Share this view</h2>
-  <p>The link includes chart settings and filters, but not search text.</p>
-  <input id="share-link" aria-label="Public report URL" readonly />
-  <div class="share-actions">
-    <button id="share-copy" class="chip active" type="button">Copy link</button>
-    <button id="share-native" class="chip" type="button" hidden>Share via device</button>
-    <a id="share-x" target="_blank" rel="noopener noreferrer">X</a>
-    <a id="share-linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-  </div>
-  <div id="share-status" role="status"></div>
-</dialog>
 <aside id="help-popover" role="tooltip" hidden></aside>
 <audio id="mascot-sound" preload="auto" src="data:audio/mpeg;base64,__MASCOT_SOUND__"></audio>
 <script>__SORT_JS__</script>
@@ -561,6 +546,6 @@ __GITHUB_LICENSE__</div></details>
 <script id="report-data" type="application/json">__DATA_JSON__</script>
 <script>
 __SCRIPT__</script>
-<script>__SHARE_JS__</script>
+<script>__URL_STATE_JS__</script>
 </body>
 </html>

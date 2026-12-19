@@ -1,13 +1,4 @@
 /* Reading order: finding, scope, then controls. Evidence stays in normal page flow. */
-.judge .j-links {
-  padding-top: 10px;
-  gap: 8px 20px;
-}
-.judge #jump {
-  width: 130px;
-  height: 34px;
-  font-size: 14px;
-}
 .judge #overview {
   padding: 18px 0 22px;
 }
@@ -340,17 +331,6 @@
   overflow-wrap: normal;
 }
 @media (max-width: 750px) {
-  .judge .j-links {
-    gap: 6px 14px;
-    justify-content: space-between;
-  }
-  .judge .j-links button {
-    padding: 8px 0;
-  }
-  .judge #jump {
-    width: 106px;
-    font-size: 13px;
-  }
   .judge .j-context {
     border: 0;
     padding: 0;
@@ -417,32 +397,5 @@
   }
   #vetting th.sortable > button::after {
     margin-left: 0;
-  }
-}
-@media (max-width: 410px) {
-  .judge .j-links {
-    gap: 4px 10px;
-  }
-  .judge #share {
-    font-size: 12px;
-  }
-  .judge #jump {
-    width: 94px;
-    height: 32px;
-    padding-left: 6px;
-    background-position: right 4px center;
-  }
-}
-@media (max-width: 370px) {
-  .judge .j-links {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 12px;
-  }
-  .judge #share {
-    justify-self: start;
-  }
-  .judge #jump {
-    width: 100%;
   }
 }

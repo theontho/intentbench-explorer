@@ -214,22 +214,48 @@ CODING_DAILY_HIGH = {
 }
 
 
+# AA effort levels in order. A run with a known effort uses AA's score at that level, or at a
+# measured level one step away (the lower one on a tie). Farther levels leave the run unscored.
+AA_EFFORTS = ("low", "medium", "high", "xhigh")
+
+
+def effort_score(levels: dict[str, int], effort: str) -> tuple[int, str] | None:
+    """Score and label for a run's effort, e.g. (25, 'Low') or (54, 'Xhigh; High not measured')."""
+    want = AA_EFFORTS.index(effort)
+    near = sorted(
+        (abs(AA_EFFORTS.index(level) - want), AA_EFFORTS.index(level), level)
+        for level in levels
+        if level in AA_EFFORTS
+    )
+    if not near or near[0][0] > 1:
+        return None
+    distance, _, level = near[0]
+    label = level.capitalize()
+    if distance:
+        tie = len(near) > 1 and near[1][0] == distance
+        label += f"; {effort.capitalize()} not measured" + (", tie, lower level used" if tie else "")
+    return levels[level], label
+
+
+def aa_score(row: tuple[str, int, str] | None, efforts: dict[str, int] | None, effort: str | None) -> tuple[str, int, str] | None:
+    """One AA version's (slug, score, label) for a run. Default or unknown effort keeps the
+    headline score; a known effort snaps within this version only."""
+    if row is None:
+        return None
+    slug, score, mode = row
+    if effort not in AA_EFFORTS:
+        return slug, score, f"{mode} · AA headline setting"
+    found = effort_score(efforts or {mode.lower(): score}, effort)
+    return (slug, *found) if found else None
+
+
 def reference(family: str, key: str, effort: str | None = None) -> dict[str, object]:
-    """External scores for a release. A High run uses AA's High-effort scores or none at all;
-    Low runs keep the release's leaderboard setting. Combined AA falls back to v5.0.2 only
-    where the release has no v5.1 score."""
-    release = key.removesuffix("_live")
-    if effort == "high":
-        release = release.removesuffix("_high")
-        board = AA_BOARD["models"].get(release, {})
-        score = (board.get("efforts") or {}).get("high")
-        match = (board["slug"], score, "High") if score is not None else None
-        archived = AA_502.get(release)
-        if archived and archived[2] != "High":
-            archived = None
-    else:
-        match = AA.get(release)
-        archived = AA_502.get(release)
+    """External scores for a release at the run's reasoning effort (see aa_score). Combined
+    AA falls back to v5.0.2, at the same effort rule, only where v5.1 has no score."""
+    release = key.removesuffix("_live").removesuffix("_high")
+    board = AA_BOARD["models"].get(release)
+    match = aa_score(AA.get(release), board.get("efforts") if board else None, effort)
+    archived = aa_score(AA_502.get(release), None, effort)
     bench = BENCHLEADER.get(release)
     return {
         'benchLeader': bench,

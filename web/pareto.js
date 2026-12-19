@@ -107,7 +107,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     const missing=sets[scope].filter(m=>!Number.isFinite(scoreOf(m,index))).length;
     const missingDD = includeDD ? sets[scope].filter(m=>m.source==='paper' && Number.isFinite(scoreOf(m,index))).length : 0;
     el('note').textContent = `${missing?`No matching ${name} score for ${missing} runs. `:''}${missingDD?`${missingDD} other runs lack disclosure counts. `:''}${target===data.counts.sharedPrompts?'All sources use the same prompts, including partial runs. ':''}${validOnly?'Rates exclude short or blank answers.':'Blank answers can lower the observed rate.'}`;
-    if(isAA) el('note').textContent+=index==='aa502'?' Archived scores are not comparable to v5.1.':combined?' Combined AA uses the v5.0.2 archive only where a release has no v5.1 score.':' AA v5.1 does not cover every older release. Select the v5.0.2 archive for earlier results.';
+    if(isAA) el('note').textContent+=index==='aa502'?' Archived scores are not comparable to v5.1.':combined?' Combined AA uses the v5.0.2 archive only where a run has no v5.1 score at its effort.':' AA v5.1 does not cover every older release. Select the v5.0.2 archive for earlier results.';
     const anyFallback=eligible.some(fallback);
     el('versions').hidden=!anyFallback;
     if(index==='benchleader') el('note').textContent+=' BenchLeader combines independent benchmarks. Points, not percentages; best indexed configuration per release.';

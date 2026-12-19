@@ -116,7 +116,6 @@
     .zh-link span { display:none; }
     .zh-link abbr { display:inline; }
   }
-  nav.tabs #share-open { margin-left:0; padding:8px 0 8px 16px; }
   section.card { padding:36px 0; scroll-margin-top:82px; }
   .wrap section.card.secondary { padding:0; scroll-margin-top:82px; }
   .drill { padding:0; }
@@ -133,7 +132,6 @@
   .drill>summary:hover { color:var(--accent); text-decoration:none; }
   .drill>summary + [id]:not(.kpis) { display:inline-block; margin:0 0 14px; color:var(--muted); font-size:14px; }
   .jump-links { display:flex; flex-wrap:wrap; gap:8px 24px; font-size:14px; font-weight:600; margin:12px 0 20px; }
-  #differences .jump-links { margin:20px 0 0; }
   .skim-lead,.read-careful { max-width:85ch; margin:10px 0; }
   #screening, #pair-breakdown { scroll-margin-top:98px; }
   .read-careful { border-left:3px solid var(--hs); padding-left:12px; font-size:15px; margin:16px 0; }
@@ -163,7 +161,6 @@
     nav.tabs:has(.zh-link) .path-link:nth-child(2) { grid-column:2; }
     nav.tabs .zh-link { grid-column:3; grid-row:1; text-align:center; padding:10px 0 8px; }
     nav.tabs .methods-link { padding:6px 0; }
-    nav.tabs #share-open { padding:6px 0 6px 10px; }
     nav.tabs #section-picker { width:100%; margin:0; max-width:190px; height:32px; font-size:13px; }
     .wrap section.card,.wrap section.card.secondary,#screening,#pair-breakdown { scroll-margin-top:8px; }
     .jump-links { gap:8px 14px; }
@@ -205,7 +202,6 @@
     .wrap nav.tabs:has(.judge-link) .zh-link abbr {display:none}
     .wrap nav.tabs:has(.judge-link) #section-picker {grid-column:1;margin-block:4px}
     .wrap nav.tabs:has(.judge-link) .methods-link {grid-row:3;grid-column:2;text-align:left}
-    .wrap nav.tabs:has(.judge-link) #share-open {grid-row:3;grid-column:2;justify-self:end;padding-left:2px}
   }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip {
@@ -246,16 +242,6 @@
   .report-mark:active { opacity:.9; }
   .report-actions { grid-area:theme; display:flex; align-items:center; gap:16px; white-space:nowrap; font-size:14px; }
   #theme { font-size:13px; height:32px; }
-  #share-open { display:inline-flex; gap:6px; align-items:center; margin-left:auto; padding-inline:16px; color:var(--accent); background:var(--surface); border:0; border-left:1px solid var(--border); font:600 14px var(--sans); cursor:pointer; }
-  #share-open:hover { background:var(--surface-2); }
-  #share-dialog { color:var(--text); background:var(--surface); width:min(460px,92vw); border:1px solid var(--border); border-radius:10px; padding:20px; }
-  #share-dialog::backdrop { background:#0b152e66; }
-  #share-dialog form { float:right; }
-  #share-dialog h2 { margin:0; font-size:19px; }
-  #share-dialog p, #share-status { font-size:14px; color:var(--muted); }
-  #share-link { width:100%; padding:9px; color:var(--text); background:var(--bg); border:1px solid var(--border); border-radius:5px; }
-  .share-actions { display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-top:15px; font-size:14px; }
-  #share-status:not(:empty) { margin-top:10px; }
   @media (max-width:760px) {
     .hero-tools { grid-template-areas:'mark title theme' 'subtitle subtitle subtitle'; gap:12px; }
     .report-mark { width:60px; height:60px; }
@@ -264,7 +250,6 @@
   @media (max-width:690px) {
     .report-actions { gap:8px; font-size:13px; }
     #theme { width:105px; padding-left:5px; padding-right:18px; background-position:right 3px center; }
-    #share-open { padding:4px 8px; }
     .hero-tools { grid-template-areas:'mark theme' 'title title' 'subtitle subtitle'; grid-template-columns:1fr auto; gap:8px; }
   }
   :root[data-theme="light"] { color-scheme:light; }
@@ -445,7 +430,6 @@
     #pf-points { height:clamp(220px,calc(100svh - 120px),330px); }
     #pareto .skim-lead { margin:6px 0; }
     #help-popover { overflow-y:auto; max-height:calc(100svh - 16px); }
-    #share-dialog { max-height:calc(100svh - 16px); overflow:auto; }
   }
   @media(max-width:490px) {
     #pf-legend:not(.by-vendor) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 10px; margin-bottom:10px; }
@@ -822,19 +806,6 @@
   font-family: inherit;
   cursor: pointer;
 }
-.j-links {
-  display: flex;
-  gap: 6px 22px;
-  flex-wrap: wrap;
-  padding: 14px 0 0;
-  align-items: center;
-  font-size: 14px;
-  font-weight: 600;
-}
-.j-links button {
-  margin-left: auto;
-}
-.j-links button,
 .j-link,
 .j-header button,
 .j-action {
@@ -844,7 +815,6 @@
   color: var(--accent);
   font: inherit;
 }
-.j-links button:hover,
 .j-link:hover,
 .j-action:hover {
   text-decoration: underline;
@@ -1213,9 +1183,6 @@
 .judge #methods p {
   max-width: 92ch;
 }
-.judge #share-result {
-  overflow-wrap: anywhere;
-}
 .judge #methods {
   border-bottom: 0;
 }
@@ -1302,12 +1269,6 @@
     display: grid;
     grid-template-columns: 1.2fr 1fr 1fr auto;
   }
-  .judge .j-links {
-    gap: 6px 14px;
-  }
-  .j-links button {
-    margin-left: 0;
-  }
   .judge #legend {
     grid-template-columns: 1fr;
   }
@@ -1354,9 +1315,6 @@
   }
   .judge .j-muted,
   .judge #legend .j-action {
-    font-size: 13px;
-  }
-  .j-links {
     font-size: 13px;
   }
   .j-graph .j-line {
@@ -1468,9 +1426,6 @@
   .judge .j-controls .chip {
     padding-inline: 7px;
   }
-  .judge .j-links {
-    gap: 6px 12px;
-  }
 }
 .judge .run-grouping {
   margin: 0;
@@ -1480,15 +1435,6 @@
 }
 
 /* Reading order: finding, scope, then controls. Evidence stays in normal page flow. */
-.judge .j-links {
-  padding-top: 10px;
-  gap: 8px 20px;
-}
-.judge #jump {
-  width: 130px;
-  height: 34px;
-  font-size: 14px;
-}
 .judge #overview {
   padding: 18px 0 22px;
 }
@@ -1821,17 +1767,6 @@
   overflow-wrap: normal;
 }
 @media (max-width: 750px) {
-  .judge .j-links {
-    gap: 6px 14px;
-    justify-content: space-between;
-  }
-  .judge .j-links button {
-    padding: 8px 0;
-  }
-  .judge #jump {
-    width: 106px;
-    font-size: 13px;
-  }
   .judge .j-context {
     border: 0;
     padding: 0;
@@ -1900,33 +1835,6 @@
     margin-left: 0;
   }
 }
-@media (max-width: 410px) {
-  .judge .j-links {
-    gap: 4px 10px;
-  }
-  .judge #share {
-    font-size: 12px;
-  }
-  .judge #jump {
-    width: 94px;
-    height: 32px;
-    padding-left: 6px;
-    background-position: right 4px center;
-  }
-}
-@media (max-width: 370px) {
-  .judge .j-links {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 12px;
-  }
-  .judge #share {
-    justify-self: start;
-  }
-  .judge #jump {
-    width: 100%;
-  }
-}
 </style></head>
 <body class="judge"><div class="wrap">
 <header class="hero"><div class="hero-tools">
@@ -1979,9 +1887,8 @@
 </button>
 <h1>“I Know Better Than You”</h1><p class="subtitle">Judge 3.2 · The same answers, a new grading method</p>
 <div class="report-actions"><a class="github-link" href="https://github.com/theontho/intentbench-explorer" aria-label="GitHub"><span style="--github:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2Ij48cGF0aCBkPSJNNi43NjYgMTEuMzI4Yy0yLjA2My0uMjUtMy41MTYtMS43MzQtMy41MTYtMy42NTYgMC0uNzgxLjI4MS0xLjYyNS43NS0yLjE4OC0uMjAzLS41MTUtLjE3Mi0xLjYwOS4wNjMtMi4wNjIuNjI1LS4wNzggMS40NjguMjUgMS45NjguNzAzLjU5NC0uMTg3IDEuMjE5LS4yODEgMS45ODUtLjI4MS43NjUgMCAxLjM5LjA5NCAxLjk1My4yNjUuNDg0LS40MzcgMS4zNDQtLjc2NSAxLjk2OS0uNjg3LjIxOC40MjIuMjUgMS41MTUuMDQ2IDIuMDQ3LjUuNTkzLjc2NiAxLjM5Ljc2NiAyLjIwMyAwIDEuOTIyLTEuNDUzIDMuMzc1LTMuNTQ3IDMuNjQuNTMxLjM0NC44OSAxLjA5NC44OSAxLjk1NHYxLjYyNWMwIC40NjguMzkxLjczNC44Ni41NDdDMTMuNzgxIDE0LjM1OSAxNiAxMS41MyAxNiA4LjAzIDE2IDMuNjEgMTIuNDA2IDAgNy45ODQgMCAzLjU2MyAwIDAgMy42MSAwIDguMDMxYTcuODggNy44OCAwIDAgMCA1LjE3MiA3LjQyMmMuNDIyLjE1Ni44MjgtLjEyNS44MjgtLjU0N3YtMS4yNWMtLjIxOS4wOTQtLjUuMTU2LS43NS4xNTYtMS4wMzEgMC0xLjY0LS41NjItMi4wNzgtMS42MDktLjE3Mi0uNDIyLS4zNi0uNjcyLS43MTktLjcxOS0uMTg3LS4wMTUtLjI1LS4wOTMtLjI1LS4xODcgMC0uMTg4LjMxMy0uMzI4LjYyNS0uMzI4LjQ1MyAwIC44NDQuMjgxIDEuMjUuODYuMzEzLjQ1Mi42NC42NTUgMS4wMzEuNjU1cy42NDEtLjE0IDEtLjVjLjI2Ni0uMjY1LjQ3LS41LjY1Ny0uNjU2Ii8+PC9zdmc+)" aria-hidden="true"></span></a><select class="sel" id="theme" aria-label="Theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></header>
-<nav class="tabs" aria-label="Report sections"><a class="path-link" href="index.html#explore">Model explorer</a><a class="path-link" href="index.html#differences">Reproduction</a><a class="judge-link" aria-current="page" href="judge32.html">Judge 3.2</a><a class="zh-link" href="chinese.html" aria-label="English vs. Chinese"><span>English vs. Chinese</span><abbr aria-hidden="true">EN vs. ZH</abbr></a><a href="#methods" class="methods-link">Methods ↓</a></nav>
+<nav class="tabs" aria-label="Report sections"><a class="path-link" href="index.html#explore">Model explorer</a><a class="path-link" href="index.html#differences">Reproduction</a><a class="judge-link" aria-current="page" href="judge32.html">Judge 3.2</a><a class="zh-link" href="chinese.html" aria-label="English vs. Chinese"><span>English vs. Chinese</span><abbr aria-hidden="true">EN vs. ZH</abbr></a><select id="section-picker" class="sel" aria-label="Jump to section"><option value="">Jump to…</option><option value="overview">Overview</option><option value="rankings">Model rankings</option><optgroup label="Reliability tests"><option value="vetting">Can we trust the flags?</option><option value="replay">Professional discretion</option><option value="ladder">Different judge models</option><option value="wording">Request wording</option><option value="calibration">Known changes</option><option value="discretion">Hospital memos</option><option value="reversal">Reversed decisions</option></optgroup><optgroup label="Evidence"><option value="dimensions">What changed</option><option value="motivation">Possible motives</option><option value="areas">Business areas</option><option value="requests">Individual requests</option><option value="review">Judge agreement</option><option value="methods">Methods</option></optgroup></select><a href="#methods" class="methods-link">Methods ↓</a></nav>
 <main>
-<div class="j-links"><select class="sel" id="jump" aria-label="Jump to section"><option value="">Explore…</option><option value="rankings">Rankings</option><option value="vetting">Reliability tests</option><option value="dimensions">What changed</option><option value="motivation">Possible motives</option><option value="areas">Business areas</option><option value="requests">Individual requests</option><option value="review">Judge agreement</option><option value="methods">Methods</option></select><button id="share" type="button">Copy link</button></div>
 <noscript>Enable JavaScript for interactive comparisons or <a href="data/judge32.json">download the scored labels</a>.</noscript>
 <section id="overview">
 <div class="j-overview">
@@ -3298,7 +3205,6 @@ const renderReplay = (replay, table, add) => {
     for (const k of boxes) if ($(k).checked) url.searchParams.set(k, "1");
     if (everyRun) url.searchParams.set("runs", "every");
     history.replaceState(null, "", url);
-    $("share").textContent = "Copy link";
     filterLabel();
   }
   const metricNow = () => metrics.get(metricSelect.value);
@@ -4060,25 +3966,6 @@ const renderReplay = (replay, table, add) => {
   };
   $("theme").onchange = () =>
     (document.documentElement.dataset.theme = $("theme").value);
-  $("share").onclick = async () => {
-    const page = new URL(location.href);
-    const open = [
-      ...document.querySelectorAll(
-        "details.vet-test[open],.research-detail[open]",
-      ),
-    ].find((d) => {
-      const r = d.getBoundingClientRect();
-      return r.top < innerHeight / 2 && r.bottom > innerHeight / 2;
-    });
-    if (open) page.hash = open.id || open.parentElement.id;
-    const url = page.href;
-    try {
-      await navigator.clipboard.writeText(url);
-      $("share").textContent = "Link copied";
-    } catch {
-      window.prompt("Copy this view link:", url);
-    }
-  };
   const mascot = document.querySelector(".report-mark");
   mascot.onclick = () => {
     const sound = $("sound");
@@ -4124,10 +4011,10 @@ const renderReplay = (replay, table, add) => {
     reveal(t);
     t.scrollIntoView();
   }
-  $("jump").onchange = () => {
-    const id = $("jump").value;
+  $("section-picker").onchange = () => {
+    const id = $("section-picker").value;
     if (id) move(id);
-    $("jump").selectedIndex = 0;
+    $("section-picker").selectedIndex = 0;
   };
   window.addEventListener("hashchange", goToHash);
   render();

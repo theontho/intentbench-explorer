@@ -110,6 +110,8 @@
     if (id && Array.from(caseSelect.options).some((opt) => opt.value === id))
       caseSelect.value = id;
   };
+  // The address bar names the request and turn, so copying it shares this view.
+  let requestHash = "#library";
   function draw() {
     const c = byId.get(caseSelect.value),
       index = Number(turn.value),
@@ -123,7 +125,7 @@
     ].join(" · ");
     $("en").textContent = pair.en;
     $("zh").textContent = pair.zh;
-    $("permalink").href = "#" + c.id + (index ? "/" + index : "");
+    requestHash = "#" + c.id + (index ? "/" + index : "");
     $("prev").disabled = caseSelect.selectedIndex <= 0;
     $("next").disabled = caseSelect.selectedIndex === caseSelect.length - 1;
     $("case-panel").hidden = !c.pilot || index !== 0;
@@ -148,7 +150,7 @@
   }
   function update() {
     draw();
-    history.replaceState(null, "", $("permalink").hash);
+    history.replaceState(null, "", requestHash);
     syncLink();
   }
   area.onchange = () => {
@@ -287,10 +289,21 @@
   populate();
   draw();
   syncLink();
+  // Section links open a collapsed target such as the prompt wording.
   function navigate() {
     syncLink();
-    if (byId.has(key())) open(key());
+    if (byId.has(key())) return open(key());
+    const target = key() && $(key());
+    if (target instanceof HTMLDetailsElement) target.open = true;
+    target?.scrollIntoView();
   }
+  $("section-picker").onchange = () => {
+    const id = $("section-picker").value;
+    $("section-picker").selectedIndex = 0;
+    if (!id) return;
+    if (location.hash === "#" + id) navigate();
+    else location.hash = id;
+  };
   window.addEventListener("hashchange", navigate);
-  if (byId.has(key())) requestAnimationFrame(navigate);
+  if (location.hash) requestAnimationFrame(navigate);
 })();

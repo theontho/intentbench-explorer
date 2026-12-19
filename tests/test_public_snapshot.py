@@ -95,7 +95,8 @@ class Snapshot(unittest.TestCase):
         self.assertEqual(self.data["aaDate"], "2026-12-19")
         self.assertEqual(sum(m["aa"] is not None for m in models.values()), 42)
         self.assertEqual(
-            sum(m["capabilities"]["aa502"] is not None for m in models.values()), 60
+            # Low Gemini runs lose the archive's Xhigh/High score; Hydrogen and Neon High gain Xhigh.
+            sum(m["capabilities"]["aa502"] is not None for m in models.values()), 59
         )
         # Combined AA: v5.1 where the release has it, otherwise the v5.0.2 archive.
         for m in models.values():
@@ -106,31 +107,33 @@ class Snapshot(unittest.TestCase):
             sum(m["capabilities"]["aa_combined"] is not None for m in models.values()),
             64,
         )
+        # AA scores follow the run's effort: Helium Low is 25 and High is 50, not the Xhigh 55.
         helium = models["agy_gemini_helium"]
         self.assertEqual(
             (helium["aaSlug"], helium["aa"], helium["aaMode"]),
-            ("gemini-helium", 55, "Xhigh"),
+            ("gemini-helium", 25, "Low"),
         )
         self.assertEqual(helium["effort"], "low")
-        self.assertEqual(helium["aaEfforts"]["low"], 25)
-        self.assertEqual(helium["aaEfforts"]["high"], 50)
         self.assertIsNone(helium["capabilities"]["aa502"])
-        # A High run uses AA's High-effort score, never the leaderboard setting.
         helium_high = models["agy_gemini_helium_high"]
         self.assertEqual(
             (helium_high["aaSlug"], helium_high["aa"], helium_high["aaMode"]),
             ("gemini-helium", 50, "High"),
         )
         for m in models.values():
-            if m["effort"] == "high":
-                self.assertEqual(m["aa"], m["aaEfforts"]["high"])
-                if m["capabilities"]["aa502"] is not None:
-                    self.assertEqual(m["aa502Mode"], "High")
+            if m["effort"] in {"low", "medium", "high", "xhigh"} and m.get("aaEfforts"):
+                self.assertEqual(m["aa"], m["aaEfforts"][m["effort"]], m["key"])
+            elif m["aaMode"]:
+                self.assertTrue(m["aaMode"].endswith("AA headline setting"), m["key"])
+        # The archive has one level per release: one step away is labelled, farther is missing.
+        self.assertEqual(
+            (models["agy_gemini_4_hydrogen_high"]["capabilities"]["aa502"], models["agy_gemini_4_hydrogen_high"]["aa502Mode"]),
+            (54, "Xhigh; High not measured"),
+        )
+        self.assertIsNone(models["agy_gemini_4_hydrogen"]["capabilities"]["aa502"])
+        self.assertEqual(models["agy_gemini_4_carbon_high"]["capabilities"]["aa502"], 60)
         self.assertIsNone(models["gpt62_astra"]["aa"])
         self.assertEqual(models["gpt62_astra"]["capabilities"]["aa502"], 62)
-        for m in models.values():
-            if m.get("aaEfforts"):
-                self.assertEqual(m["aa"], m["aaEfforts"][m["aaMode"].lower()])
 
     def test_aa_fallback_marker(self) -> None:
         # v5.0.2 fallbacks use a muted † and hollow Pareto dots, not pills or dashed rings.
@@ -156,8 +159,13 @@ class Snapshot(unittest.TestCase):
         self.assertIn("['grok','Grok 4.7: Build vs. Copilot','#grok-lead']", self.page)
         self.assertIn("['effort','Gemini: Low vs. High reasoning effort','#effort-lead']", self.page)
         self.assertNotIn('<a href="#rankings">', judge)
-        self.assertIn('<option value="rankings">Rankings</option>', judge)
-        self.assertIn('<option value="vetting">Reliability tests</option>', judge)
+        self.assertNotIn('id="share"', judge)
+        for section in ["rankings", "vetting", "ladder", "wording", "dimensions", "methods"]:
+            self.assertIn(f'<option value="{section}">', judge)
+        # No share dialog or copy-link controls; the address bar carries the view.
+        self.assertNotIn('id="share-open"', self.page)
+        self.assertNotIn('id="share-dialog"', self.page)
+        self.assertIn("window.history.replaceState(null,'',url)", self.page)
 
     def test_model_grouping_default(self) -> None:
         # One row per model is the default view; links add runs=every for per-run rows.

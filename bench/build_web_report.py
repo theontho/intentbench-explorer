@@ -499,7 +499,7 @@ def render_html(payload: dict[str, Any]) -> str:
         "__PAIRS_JS__": "pairs.js",
         "__EXPERIMENTS__": "experiments.js",
         "__SCRIPT__": "app.js",
-        "__SHARE_JS__": "share.js",
+        "__URL_STATE_JS__": "url-state.js",
     }.items():
         if html.count(marker) != 1:
             raise ValueError(f"Expected one template slot for {asset}")
