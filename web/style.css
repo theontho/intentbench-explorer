@@ -527,7 +527,7 @@
   .model-group[open] > summary .run-count::after, .run-toggle[aria-expanded=true]::after { transform:rotate(225deg); margin-bottom:-1px; }
   .group-track .run-range { position:absolute; top:0; height:12px; border-radius:2px; background:color-mix(in srgb,var(--text) 16%,transparent); }
   .group-track .run-median { position:absolute; left:0; top:3px; height:6px; border-radius:0 2px 2px 0; background:color-mix(in srgb,var(--text) 62%,transparent); }
-  .run-spread { display:block; color:var(--muted); font:500 11px var(--sans); }
+  .group-summary { margin:0; padding:6px 10px 2px; color:var(--muted); font:500 12px var(--sans); }
   .group-runs { background:color-mix(in srgb,var(--surface-2) 60%,transparent); }
   #group-key i { display:inline-block; vertical-align:middle; border-radius:2px; }
   .median-key { width:16px; height:6px; margin-right:6px; background:color-mix(in srgb,var(--text) 62%,transparent); }

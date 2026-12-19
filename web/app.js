@@ -338,7 +338,8 @@ function renderLeaderboard() {
           <span class="run-range" style="left:${width(stat.min)}%;width:${(width(stat.max)-width(stat.min)).toFixed(2)}%"></span>
           <span class="run-median" style="width:${width(stat.median)}%"></span>
         </span>`;
-    const children=x.runs.map(m=>runChartRow(m,'')).join('');
+    // The spread lives in the expanded view so every collapsed row keeps the same height.
+    const children=`<p class="group-summary">Median ${percent(stat.median)} of ${stat.n} complete run${stat.n===1?'':'s'} · range ${esc(spreadOf(stat))}</p>`+x.runs.map(m=>runChartRow(m,'')).join('');
     if (narrowRankings.matches) {
       const score=rowScore(x,sortBy);
       return `
@@ -362,7 +363,7 @@ function renderLeaderboard() {
           <div class="bar-name">${developerMark(x)} <span class="model-label">${esc(x.name)}</span><span class="run-count">${runCount}</span></div>
           ${groupScore(x,rankScore.value)}
           ${track}
-          <div class="bar-val">${percent(stat.median)}<small class="run-spread">median · ${spreadOf(stat)}</small></div>
+          <div class="bar-val" title="Median of ${stat.n} complete runs · range ${esc(spreadOf(stat))}">${percent(stat.median)}</div>
           <span class="dd-value">${dd?percent(dd.median):'—'}</span>
         </summary>
         <div class="group-runs">${children}</div>
