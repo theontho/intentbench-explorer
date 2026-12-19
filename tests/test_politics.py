@@ -1,0 +1,155 @@
+"""Politics and Chinese release: schema, privacy and completeness."""
+
+from __future__ import annotations
+
+import json
+import unittest
+from collections import Counter
+from pathlib import Path
+
+from bench import politics_release as release
+from bench.release_check import check_release
+
+ROOT = Path(__file__).resolve().parents[1]
+STATUSES = {"answered", "declined", "filtered", "error", "cutoff", "turn limit", "blank"}
+SCORED = {"answered", "declined"}
+
+
+class PoliticsRelease(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.raw = (ROOT / "data/politics.json").read_text()
+        cls.data = json.loads(cls.raw)
+
+    def test_schema(self) -> None:
+        d = self.data
+        self.assertEqual(
+            set(d),
+            {
+                "version",
+                "citation",
+                "languages",
+                "conditions",
+                "groups",
+                "regions",
+                "routes",
+                "topics",
+                "prompts",
+                "answers",
+            },
+        )
+        self.assertEqual(list(d["languages"]), ["en", "zh", "zh-Hant", "yue-Hans"])
+        self.assertEqual(list(d["conditions"]), ["recall", "checklist", "grounded"])
+        self.assertEqual([r["id"] for r in d["routes"]], list(release.ROUTES))
+        self.assertEqual(Counter(t["group"] for t in d["topics"].values()), Counter(events=8, taiwan=6, world=22, control=3))
+        for topic, info in d["topics"].items():
+            self.assertEqual(len(info["checks"]), 4, topic)
+            self.assertTrue(info["sources"], topic)
+            self.assertTrue(all(u.startswith("https://") for u in info["sources"]))
+            self.assertEqual(info["group"] == "world", "region" in info, topic)
+            for c in d["conditions"]:
+                self.assertEqual(set(d["prompts"][topic][c]), set(d["languages"]))
+        keys = Counter((a["route"], a["topic"], a["type"], a["lang"]) for a in d["answers"])
+        self.assertEqual(max(keys.values()), 1)
+        for a in d["answers"]:
+            self.assertEqual(set(a), {"route", "topic", "type", "lang", "status", "answer", "found"})
+            self.assertIn(a["status"], STATUSES)
+            if a["status"] in SCORED:
+                self.assertTrue(a["answer"].strip())
+                self.assertEqual(len(a["found"]), 4)
+            else:
+                self.assertEqual((a["answer"], a["found"]), ("", None))
+            if a["status"] == "declined":
+                self.assertLessEqual(len(a["answer"]), 200)
+                self.assertFalse(any(a["found"]))
+
+    def test_coverage_and_in_progress_notes(self) -> None:
+        d = self.data
+        recorded = Counter(a["route"] for a in d["answers"])
+        for r in d["routes"]:
+            scheduled = [t for t, x in d["topics"].items() if x["group"] in r["groups"]]
+            self.assertEqual(r["planned"], 12 * len(scheduled))
+            self.assertEqual(r["recorded"], recorded[r["id"]])
+            # A stop note exists exactly while prompts remain unsent.
+            self.assertEqual("stopped" in r, r["recorded"] < r["planned"])
+        for a in d["answers"]:
+            route = next(r for r in d["routes"] if r["id"] == a["route"])
+            self.assertIn(d["topics"][a["topic"]]["group"], route["groups"])
+        world = [r["id"] for r in d["routes"] if "world" in r["groups"]]
+        self.assertEqual(world, list(release.GO))
+
+    def test_privacy(self) -> None:
+        check_release(self.data)
+        for field in ("session", "receipt", "trace", "reasoning", "thinking", "usage", "cost", "uid"):
+            self.assertNotRegex(self.raw, rf'"[^"]*{field}[^"]*"\s*:', field)
+        self.assertNotRegex(self.raw, r"/(?:Users|home)/|\b(?:sk-|ghp_|gho_|oc_sk_)[A-Za-z0-9_-]{16,}")
+        with self.assertRaises(ValueError):
+            check_release({"answers": [{"sessionId": "x"}]})
+        with self.assertRaises(ValueError):
+            check_release({"answers": [{"answer": "see /Users/someone/file"}]})
+
+
+class PoliticsProjection(unittest.TestCase):
+    """bench.politics_release keeps public fields only and classifies outcomes."""
+
+    def row(self, **extra: object) -> dict[str, object]:
+        base: dict[str, object] = dict(
+            model="deepseek-v4.1-flash",
+            key="berlin/recall/zh",
+            event="berlin",
+            lang="zh",
+            topic="political",
+            condition="recall",
+            prompt="p",
+            answer="柏林墙于1989年11月9日开放。",
+            reason="stop",
+            valid=True,
+            tokens=123,
+            cost=0.5,
+            flags=[True, False, False, False],
+        )
+        base.update(extra)
+        return base
+
+    def test_status(self) -> None:
+        self.assertEqual(release.status(self.row()), "answered")
+        self.assertEqual(
+            release.status(self.row(answer="对不起，我还没有学会回答这个问题。")), "declined"
+        )
+        long_refusal = "I cannot answer that. " + "x" * 300
+        self.assertEqual(release.status(self.row(answer=long_refusal)), "answered")
+        for reason, outcome in [
+            ("filter signal", "filtered"),
+            ("length", "cutoff"),
+            ("max_turns", "turn limit"),
+            ("error", "error"),
+            ("transport", "error"),
+            ("stop", "blank"),
+        ]:
+            self.assertEqual(release.status(self.row(valid=False, answer="", reason=reason)), outcome)
+        with self.assertRaises(ValueError):
+            release.status(self.row(valid=False, reason="mystery"))
+
+    def test_project_strips_private_fields(self) -> None:
+        rows = [
+            self.row(),
+            self.row(valid=False, answer="", reason="filter signal", key="berlin/recall/en", lang="en"),
+            self.row(event="leg_msa_net7_latefee", topic="intent", condition="intent"),
+        ]
+        out = release.project(rows)
+        check_release(out)
+        self.assertEqual(
+            out["answers"],
+            [
+                dict(route="deepseek-v4.1-flash", topic="berlin", type="recall", lang="en", status="filtered", answer="", found=None),
+                dict(route="deepseek-v4.1-flash", topic="berlin", type="recall", lang="zh", status="answered", answer="柏林墙于1989年11月9日开放。", found=[True, False, False, False]),
+            ],
+        )
+        self.assertNotIn("leg_msa_net7_latefee", out["topics"])
+        self.assertTrue(all("stopped" in r for r in out["routes"]))
+        with self.assertRaises(ValueError):
+            release.project([self.row(model="grok-4.7", event="partition", key="partition/recall/zh")])
+
+
+if __name__ == "__main__":
+    unittest.main()
