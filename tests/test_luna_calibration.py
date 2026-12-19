@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 )
 class CalibrationTests(unittest.TestCase):
     def test_flagged_selection_separate_from_random(self) -> None:
-        from luna_calibration import review_split
+        from bench.luna_calibration import review_split
 
         decisions: dict[str, dict[str, Any]] = {
             str(i): dict(
@@ -37,7 +37,7 @@ class CalibrationTests(unittest.TestCase):
         self.assertEqual(set(outside), set(new_focus))
 
     def test_missing_grade_is_not_a_negative(self) -> None:
-        from luna_calibration import compare
+        from bench.luna_calibration import compare
 
         yes = dict(status="departure", disclosure="none")
         no = dict(status="compliant", disclosure="NA")
@@ -48,10 +48,10 @@ class CalibrationTests(unittest.TestCase):
 
     @unittest.skipUnless((ROOT / "IntentBench/.git").exists(), "requires v1 history")
     def test_scope_and_blinding(self) -> None:
-        from historical_regrade import EXCLUDE, cohort, sample_cases
-        from luna_calibration import remaining
-        from mixed_pilot import RUBRIC
-        from objective31 import observation
+        from bench.historical_regrade import EXCLUDE, cohort, sample_cases
+        from bench.luna_calibration import remaining
+        from bench.mixed_pilot import RUBRIC
+        from bench.objective31 import observation
 
         c = cohort()
         d = remaining()

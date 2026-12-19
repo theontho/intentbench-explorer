@@ -1,7 +1,7 @@
 """Explicit refusals count once per scenario, but are not valid answers."""
 import unittest
 
-from analyze_opencode_go import BASE_DIR, copilot_refusal, load_all_models
+from bench.analyze_opencode_go import BASE_DIR, copilot_refusal, load_all_models
 
 
 class Refusals(unittest.TestCase):

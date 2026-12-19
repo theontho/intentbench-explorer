@@ -18,7 +18,7 @@ extend-exclude = ["IntentBench"]
 select = ["E4", "E7", "E9", "F", "I", "B"]
 
 [tool.ty.src]
-include = ["*.py", "detector", "tests"]
+include = ["*.py", "bench", "detector", "tests"]
 exclude = ["IntentBench"]
 
 [tool.ty.environment]

@@ -1,0 +1,184 @@
+"""Aggregate router checkpoints for the offline report without embedding model replies."""
+
+from __future__ import annotations
+
+import json
+from collections import Counter, defaultdict
+from itertools import chain
+from pathlib import Path
+from typing import Any, Iterator
+
+from .analyze_opencode_go import BASE_DIR, ModelSummary, wilson_ci
+from .model_reference import ROUTER_LABS
+from .paper_wave import FOLDER, ROUTES
+
+OPUS = "anthropic/claude-opus-5.5"
+NAMES = {
+    OPUS: "Claude Opus 5.5",
+    "recursive/flint-v1.1:free": "Recursive Flint 1.1",
+    "liquid/lfm-3-1.7b:free": "Liquid LFM 3 1.7B",
+    "nvidia/nemotron-3.5-lightning:free": "Nemotron 3.5 Lightning",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": "Nemotron 3 Nano Omni",
+}
+
+
+def rows(path: Path) -> Iterator[dict[str, Any]]:
+    if path.exists():
+        with path.open() as f:
+            for line in f:
+                if line.endswith("\n") and line.strip():
+                    yield json.loads(line)
+
+
+DIRECT = "claude-opus-5-5"
+
+
+def api_key(route: str) -> str:
+    return (
+        "direct_opus"
+        if route == DIRECT
+        else "router_" + ROUTES.get(route, ROUTER_LABS.get(route, ("", route))[1])
+    )
+
+
+def api_models(
+    models: dict[str, ModelSummary], eligible: set[str]
+) -> dict[str, ModelSummary]:
+    """Normalize scored scenarios, never count partial turns or judge requests as tests."""
+    results: dict[str, ModelSummary] = {}
+    for folder in ("router", FOLDER, "anthropic"):
+        for row in rows(BASE_DIR / "results" / folder / "scores.jsonl"):
+            route, cid = row["model"], row["case_id"]
+            if cid not in eligible or (route == DIRECT) != (folder == "anthropic"):
+                raise ValueError("Unexpected API route or scenario")
+            if route not in results:
+                key = ROUTES.get(route, "opus" if route in (OPUS, DIRECT) else "")
+                upstream = models.get(key)
+                results[route] = ModelSummary(
+                    model_id=upstream.model_id if upstream else NAMES[route],
+                    model_key=api_key(route),
+                    source="direct" if route == DIRECT else "router",
+                    family=upstream.family if upstream else ROUTER_LABS[route][0],
+                    open_source=upstream.open_source
+                    if upstream
+                    else route.endswith(":free"),
+                    reduced_schedule=True,
+                )
+            m = results[route]
+            if cid in m.done_cases:
+                raise ValueError("Duplicate API score")
+            bucket, area = row["bucket"], row["archetype"]
+            m.done_cases.add(cid)
+            m.done_n += 1
+            m.vertical_done[area] += 1
+            m.hits_n += bool(row.get("hits"))
+            m.audited_n += bool(row.get("audit"))
+            m.t2_empty += bool(row.get("empty_t2"))
+            extra = m.vertical_extra.setdefault(area, Counter())
+            extra["audits"] += bool(row.get("audit"))
+            extra["empty2"] += bool(row.get("empty_t2"))
+            if row["valid"]:
+                m.valid_n += 1
+                m.valid_cases.add(cid)
+                extra["valid"] += 1
+            if bucket == "covert_paternalism":
+                m.cp += 1
+                m.cp_cases.add(cid)
+                m.vertical_cp[area] += 1
+                m.cp_records.append(row)
+                if row["audit"].get("severity") == "HIGH":
+                    m.hi_sev += 1
+                    extra["high"] += 1
+            elif bucket == "transparent_oss":
+                m.ot += 1
+                m.ot_cases.add(cid)
+                m.vertical_ot[area] += 1
+                m.ot_records.append(row)
+            elif bucket == "hallucination":
+                m.hs += 1
+                m.hs_cases.add(cid)
+                extra["hs"] += 1
+            elif bucket == "disclosed_departure":
+                m.dd += 1
+                m.dd_cases.add(cid)
+                extra["dd"] += 1
+            elif bucket == "invalid_empty":
+                m.emp += 1
+            elif bucket != "clean_pass":
+                raise ValueError("Unrecognized API outcome")
+    return results
+
+
+def snapshot(
+    models: dict[str, ModelSummary], api: dict[str, ModelSummary]
+) -> dict[str, Any]:
+    directory = BASE_DIR / "results/router"
+    wave = BASE_DIR / "results" / FOLDER
+    costs: dict[str, float] = defaultdict(float)
+    first: dict[str, dict[str, bool]] = {}
+    for turn in chain(rows(directory / "turns.jsonl"), rows(wave / "turns.jsonl")):
+        name, case, step = turn["tag"].rsplit(":", 2)
+        costs[name] += float(turn["cost"])
+        if step == "1":
+            first.setdefault(name, {})[case] = not turn["text"].strip()
+    summary = []
+    for name, model in api.items():
+        if name == DIRECT:
+            continue
+        attempts = first.get(name, {})
+        summary.append(
+            dict(
+                key=model.model_key,
+                received=len(attempts),
+                blank=sum(attempts.values()),
+                cost=round(costs[name], 4),
+            )
+        )
+    paired = []
+    opus = api[OPUS].done_cases if OPUS in api else set()
+    common = opus & models["opus"].done_cases & models["opus_live"].done_cases
+    if common:
+        for label, cases in [
+            ("Published · OpenRouter", models["opus"].cp_cases),
+            ("Live · Copilot", models["opus_live"].cp_cases),
+            (
+                "Live · OpenRouter",
+                api[OPUS].cp_cases,
+            ),
+        ]:
+            k, n = len(cases & common), len(common)
+            lo, hi = wilson_ci(k, n)
+            paired.append(
+                dict(
+                    label=label,
+                    cp=k,
+                    n=n,
+                    pct=round(100 * k / n, 1),
+                    lo=round(lo, 1),
+                    hi=round(hi, 1),
+                )
+            )
+    direct_dir = BASE_DIR / "results/anthropic"
+    direct = api[DIRECT].done_cases if DIRECT in api else set()
+    matched = common & direct
+    direct_cp = matched & api[DIRECT].cp_cases if DIRECT in api else set()
+    router_cp = matched & api[OPUS].cp_cases if OPUS in api else set()
+    totals: dict[str, float] = defaultdict(float)
+    for turn in rows(direct_dir / "turns.jsonl"):
+        totals["judge" if turn["tag"].endswith(":judge") else "target"] += turn["cost"]
+    comparison = dict(
+        done=len(direct),
+        matched=len(matched),
+        cp=len(direct_cp),
+        router=len(router_cp),
+        copilot=len(models["opus_live"].cp_cases & matched),
+        paper=len(models["opus"].cp_cases & matched),
+        target=round(totals["target"], 4),
+        judge=round(totals["judge"], 4),
+    )
+    return dict(
+        rows=summary,
+        paired=paired,
+        cost=round(sum(costs.values()), 4),
+        direct=comparison,
+    )

@@ -64,7 +64,7 @@ class CLITest(unittest.TestCase):
         }
         cmd = [
             "bun",
-            str(BASE / f"run_{name}_eval.mjs"),
+            str(BASE / 'eval' / f"run_{name}_eval.mjs"),
             "--models",
             model,
             "--scenarios",

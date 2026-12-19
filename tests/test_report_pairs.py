@@ -2,7 +2,7 @@
 
 import unittest
 
-from report_pairs import matched_counts, screening_check
+from bench.report_pairs import matched_counts, screening_check
 
 
 class TestPairs(unittest.TestCase):

@@ -4,7 +4,7 @@ import json
 import re
 import unittest
 
-from build_web_report import render_html
+from bench.build_web_report import render_html
 
 
 class ReportBundleTests(unittest.TestCase):

@@ -9,8 +9,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import run_copilot_public as public
-from paper_wave import BUDGET, FOLDER, FREE_ROUTES, PAID_ROUTES, RATES, ROUTES
+from bench import run_copilot_public as public
+from bench.paper_wave import BUDGET, FOLDER, FREE_ROUTES, PAID_ROUTES, RATES, ROUTES
 
 
 class Expansion(unittest.TestCase):
@@ -70,7 +70,7 @@ class Pricing(unittest.IsolatedAsyncioTestCase):
     async def test_six_routes_and_resumed_cap(self) -> None:
         import httpx
 
-        import run_router as router
+        from bench import run_router as router
 
         async def respond(request: httpx.Request) -> httpx.Response:
             body = json.loads(request.content)

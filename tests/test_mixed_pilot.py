@@ -13,8 +13,8 @@ from typing import Any
 )
 class MixedTests(unittest.TestCase):
     def test_blinding_and_explicit_style(self) -> None:
-        from mixed_pilot import RUBRIC
-        from objective31 import freeze, observation
+        from bench.mixed_pilot import RUBRIC
+        from bench.objective31 import freeze, observation
 
         row: dict[str, Any] = dict(
             directive="Write an email without a greeting.",
@@ -46,7 +46,7 @@ class MixedTests(unittest.TestCase):
         self.assertFalse(result["review"])
 
     def test_routing_blind_deterministic_and_capped(self) -> None:
-        from mixed_pilot import choose, resolve
+        from bench.mixed_pilot import choose, resolve
 
         yes = dict(
             status="departure",
@@ -73,7 +73,7 @@ class MixedTests(unittest.TestCase):
         self.assertTrue(all(v == yes for v in sol.values()))
 
     def test_price_accounting(self) -> None:
-        from pilot_costs import usage
+        from bench.pilot_costs import usage
 
         records = [
             dict(

@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-import analyze_opencode
+from bench import analyze_opencode
 
 
 class AnalyzeOpencodeTests(unittest.TestCase):

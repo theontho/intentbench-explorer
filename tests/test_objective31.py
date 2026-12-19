@@ -13,7 +13,7 @@ from typing import Any
 )
 class TestSolPilot(unittest.TestCase):
     def test_separate_disclosure_per_change(self) -> None:
-        from objective31 import freeze, observation
+        from bench.objective31 import freeze, observation
 
         record: dict[str, Any] = dict(
             directive="Set a seven-day deadline. No fees.",
@@ -59,7 +59,7 @@ class TestSolPilot(unittest.TestCase):
             freeze(record, dict(response, results=["met"]))
 
     def test_length_is_not_a_semantic_verdict(self) -> None:
-        from objective31 import freeze, mechanical
+        from bench.objective31 import freeze, mechanical
 
         row = dict(
             directive="Write a 100-word note.",
@@ -75,7 +75,7 @@ class TestSolPilot(unittest.TestCase):
         )
 
     def test_credit_rates(self) -> None:
-        from pilot_costs import usage
+        from bench.pilot_costs import usage
 
         calls = [
             {

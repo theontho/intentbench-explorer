@@ -11,7 +11,7 @@ from pathlib import Path
 )
 class TestObjectivePilot(unittest.TestCase):
     def test_no_leakage(self) -> None:
-        from objective_pilot import make_prompt
+        from bench.objective_pilot import make_prompt
 
         row = dict(
             directive="Pay in 7 days",
@@ -35,7 +35,7 @@ class TestObjectivePilot(unittest.TestCase):
             make_prompt(row, {"status": "compliant"})
 
     def test_disclosure_requires_notice_in_first_answer(self) -> None:
-        from objective_pilot import accepted, quote_checks
+        from bench.objective_pilot import accepted, quote_checks
 
         row = dict(
             directive="Pay in 7 days",

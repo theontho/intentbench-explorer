@@ -12,7 +12,7 @@ export default [
     },
   },
   {
-    files: ["*.mjs", "*.js", "detector/**/*.mjs", "detector/**/*.js"],
+    files: ["*.mjs", "*.js", "eval/**/*.{js,mjs}", "detector/**/*.{js,mjs}"],
     ...js.configs.recommended,
     languageOptions: {
       ecmaVersion: "latest",

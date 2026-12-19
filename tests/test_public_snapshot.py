@@ -12,7 +12,7 @@ import subprocess
 import unittest
 from pathlib import Path
 
-from build_web_report import render_methods
+from bench.build_web_report import render_methods
 
 ROOT = Path(__file__).resolve().parents[1]
 

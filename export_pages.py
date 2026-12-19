@@ -11,7 +11,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from build_web_report import build_payload, render_html, render_methods
+from bench.build_web_report import build_payload, render_html, render_methods
 
 # Exclude full prompts, model responses, attributed quotes, and judge motive text.
 CASE_FIELDS = (

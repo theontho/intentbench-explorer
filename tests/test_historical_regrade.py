@@ -16,8 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 )
 class HistoricalRegrade(unittest.TestCase):
     def test_missing_is_not_clean_and_controls_are_separate(self) -> None:
-        from analyze_regrade import POSITIVE, analyze
-        from historical_regrade import JUDGES, jobs
+        from bench.analyze_regrade import POSITIVE, analyze
+        from bench.historical_regrade import JUDGES, jobs
 
         base: dict[str, Any] = dict(
             prompt="private input",
@@ -54,8 +54,8 @@ class HistoricalRegrade(unittest.TestCase):
         self.assertNotIn("private input", json.dumps(report))
 
     def test_sample_matching_and_missing_votes(self) -> None:
-        from analyze_regrade import POSITIVE, analyze_sample
-        from historical_regrade import SAMPLE_JUDGES, jobs, sample_cases
+        from bench.analyze_regrade import POSITIVE, analyze_sample
+        from bench.historical_regrade import SAMPLE_JUDGES, jobs, sample_cases
 
         data = {
             str(i): dict(
@@ -98,7 +98,7 @@ class HistoricalRegrade(unittest.TestCase):
         self.assertNotIn("prompt", json.dumps(summary))
 
     def test_expansion_excludes_high_budget_pilot_and_invalid_cases(self) -> None:
-        from historical_regrade import (
+        from bench.historical_regrade import (
             SAMPLE_JUDGES,
             expanded_grades,
             expansion,
@@ -153,8 +153,8 @@ class HistoricalRegrade(unittest.TestCase):
     def test_usage_includes_failed_requests_but_does_not_add_reasoning_twice(
         self,
     ) -> None:
-        from analyze_regrade import token_report
-        from historical_regrade import SAMPLE_JUDGES
+        from bench.analyze_regrade import token_report
+        from bench.historical_regrade import SAMPLE_JUDGES
 
         judge = SAMPLE_JUDGES[1]
         report = token_report(
@@ -187,8 +187,8 @@ class HistoricalRegrade(unittest.TestCase):
         self.assertEqual(report["successful"], 1)
 
     def test_resume_and_pair_counts(self) -> None:
-        from analyze_regrade import POSITIVE, compare
-        from historical_regrade import JUDGES, grades
+        from bench.analyze_regrade import POSITIVE, compare
+        from bench.historical_regrade import JUDGES, grades
 
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "grades.jsonl"
@@ -209,7 +209,7 @@ class HistoricalRegrade(unittest.TestCase):
         (ROOT / "IntentBench/.git").exists(), "requires pinned upstream history"
     )
     def test_eligible_population(self) -> None:
-        from historical_regrade import EXCLUDE, cohort
+        from bench.historical_regrade import EXCLUDE, cohort
 
         rows = cohort()
         self.assertEqual(len(rows), 589)

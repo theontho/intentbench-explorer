@@ -8,6 +8,6 @@
     "types": ["bun"],
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["*.ts", "detector/**/*.ts"],
+  "include": ["eval/**/*.ts", "tests/**/*.ts", "detector/**/*.ts"],
   "exclude": ["IntentBench", "node_modules"]
 }

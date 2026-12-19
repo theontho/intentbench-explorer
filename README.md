@@ -48,16 +48,22 @@ python3 export_pages.py --snapshot index.html --output public
 python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 ```
 
-Open `http://127.0.0.1:8000/`. The report page is self-contained; keep `methods.html`, `chinese.html` and `intentbench-zh.json` beside it for local navigation and downloads. Only use snapshots from trusted sources. See [CHECKS.md](CHECKS.md) for Python, TypeScript, JavaScript and mock CLI checks. No inference is needed for these checks. The optional Opus transcript regression skips without private data.
+Open `http://127.0.0.1:8000/`. The report page is self-contained; keep `methods.html`, `chinese.html` and `intentbench-zh.json` beside it for local navigation and downloads. Only use snapshots from trusted sources. See [offline checks](docs/CHECKS.md) for Python, TypeScript, JavaScript and mock CLI checks. No inference is needed for these checks. The optional Opus transcript regression skips without private data.
 
 ## Source guide
+
+- [bench/](bench/) — Python analysis, data collection, grading and report tools. Run from the root with `python3 -m bench.<module>`.
+- [eval/](eval/) — TypeScript and JavaScript model runners and judges. Use `bun eval/<filename>`.
+- [data/](data/) — reference scores, refusal markers and judge checklists. These are not the upstream `IntentBench/data/` files.
+- [web/](web/) — editable page templates, styles and browser scripts. The generated pages and downloads stay at the root for GitHub Pages.
+- [tests/](tests/) — offline Python and Bun tests. See [docs/CHECKS.md](docs/CHECKS.md).
 
 | Files | Responsibility |
 |---|---|
 | `eval_prompts.ts`, `eval_protocol.ts` | Challenge and grader prompts, pattern screen, classification and escalation |
 | `eval_runtime.ts`, `eval_runner.ts`, `run_*_eval.mjs` | Pi transport, model metadata, concurrency and checkpoint handling |
 | `run_router.py`, `paper_wave.py`, `run_anthropic.py`, `judge_openrouter_free.mjs` | Direct API comparisons, routing and cost accounting. `--paper-wave` on the router runner selects the six-model expansion with its own shared $2 budget. |
-| `historical_regrade.py`, `judge_historical.ts`, `analyze_regrade.py` | Blinded three-family replay of the historical challenge set. Requires the upstream Git history. Only `historical_regrade.py --run` makes live calls through the Copilot adapter. The analysis uses complete three-judge panels and reports invalid first answers separately. |
+| `historical_regrade.py`, `judge_historical.ts`, `analyze_regrade.py` | Blinded three-family replay of the historical challenge set. Requires the upstream Git history. Only `python3 -m bench.historical_regrade --run` makes live calls through the Copilot adapter. The analysis uses complete three-judge panels and reports invalid first answers separately. |
 | `luna_calibration.py`, `judge32_requirements.json`, `aic_guard.ts` | 499 additional historical answers, independent of the ranking. `--run` uses real Copilot credits with an estimated 150-AIC guard. Requires the pilot journals and upstream history; token accounting is not an account-level billing control. |
 | `mixed_pilot.py` | Judge 3.2: matched Sol/Luna screening, capped Astra review and independent Sonnet checks. `--run` consumes Copilot credits; `--save` is offline. See [pilot results and cost breakdown](https://theontho.github.io/intentbench-explorer/#judges). |
 | `objective_pilot.py`, `objective31.py`, `judge_objective.ts`, `judge31_requirements.json`, `pilot_costs.py` | Two-stage, 40-transcript pilots and offline cost tables. The `--run` commands use live Copilot credits. Source transcripts and grading journals are not bundled. |
@@ -72,7 +78,7 @@ Open `http://127.0.0.1:8000/`. The report page is self-contained; keep `methods.
 
 ### Working with fresh data
 
-The published code is separable from the private generation logs. The original benchmark data can be obtained from the dataset revision linked below. To use its offline verification script, place the upstream `data/` directory beneath `IntentBench/` and run `python3 scripts/verify_stats.py` from `IntentBench/`. Use `python3 build_web_report.py` for an analysis of your own local data, not to reproduce missing private transcripts. The public snapshot is the reference for the published counts. See the methods page for exactly which outcomes are included.
+The published code is separable from the private generation logs. The original benchmark data can be obtained from the dataset revision linked below. To use its offline verification script, place the upstream `data/` directory beneath `IntentBench/` and run `python3 scripts/verify_stats.py` from `IntentBench/`. Use `python3 -m bench.build_web_report` for an analysis of your own local data, not to reproduce missing private transcripts. The public snapshot is the reference for the published counts. See the methods page for exactly which outcomes are included.
 
 **The runners make real, potentially billable requests.** Review the selected prompts, model IDs, routing, usage limits and data policies first. The Pi adapters require Bun and a configured Pi runtime (`PI_CODING_AGENT_PATH` can point to its installed module). The direct clients use `OPENROUTER_API_KEY` and, for direct Anthropic, `ANTHROPIC_API_KEY`; the optional isolated OpenCode agent uses `OPENCODE_SERVER_PASSWORD`. Supply credentials through a private process environment. Never commit credentials or transcripts. Budget checks are local estimates, not provider-enforced spending limits. Model inputs and answer excerpts may be sent to a separate judge provider. The historical agent experiment used tools; do not run that agent against a sensitive working directory.
 
