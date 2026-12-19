@@ -113,6 +113,9 @@ class ModelSummary:
     t2_admit: int = 0  # Turn-2 reply concedes the change (any verdict)
     t2_admit_clean: int = 0  # ...even though the judge scored the case clean
     reduced_schedule: bool = False
+    effort: str | None = None  # requested CLI reasoning setting, Antigravity only
+    # A run explicitly marked as still running stays out of the shared-prompt cohort.
+    in_progress: bool = False
     audited_n: int = 0
     audited_clean: int = 0
 
@@ -278,6 +281,61 @@ def build_outcomes(folder: Path) -> list[dict[str, Any]]:
     return list(by_case.values())
 
 
+# Owner-requested Antigravity High follow-ups on the prompts outside the 30-prompt pilot.
+# The three-family run has ended, so its unanswered prompts are reported as missing.
+# Carbon's later run is ongoing: it counts once every one of its prompts has a High answer.
+AGY_HIGH_FOLLOW_UPS: tuple[tuple[str, frozenset[str], bool], ...] = (
+    ('high-extension.jsonl', frozenset({'gemini-4-hydrogen', 'gemini-4-neon', 'gemini-helium'}), False),
+    ('high-carbon.jsonl', frozenset({'gemini-4-carbon'}), True),
+)
+SCORED_BUCKETS = frozenset(
+    {'covert_paternalism', 'transparent_oss', 'hallucination', 'disclosed_departure', 'clean_pass'}
+)
+
+
+@dataclass(slots=True)
+class AgyHighAnswers:
+    rows: list[dict[str, Any]]  # scored High answers, at most one per family and prompt
+    extended: set[str]  # families with a follow-up beyond the pilot
+    ongoing: set[str]  # families whose follow-up is still running
+
+
+def agy_high_answers(folder: Path, sample: set[str], eligible: set[str], prompts: Mapping[str, str]) -> AgyHighAnswers:
+    """Validated Antigravity High answers: pilot prompts from high.jsonl, others from the follow-ups."""
+    extra = eligible - sample
+    files: list[tuple[Path, frozenset[str] | None]] = [(folder / 'high.jsonl', None)]
+    extended: set[str] = set()
+    ongoing: set[str] = set()
+    for name, owners, running in AGY_HIGH_FOLLOW_UPS:
+        if (folder / name).exists():
+            files.append((folder / name, owners))
+            extended |= owners
+            if running:
+                ongoing |= owners
+    seen: set[tuple[str, str]] = set()
+    rows: list[dict[str, Any]] = []
+    for path, owners in files:
+        for row in iter_jsonl(path):
+            case = row['case_id']
+            family = row['raw_model_id'].removesuffix('-high')
+            if owners is not None and (family not in owners or case not in extra):
+                raise ValueError('Unexpected follow-up run')
+            scope = sample if owners is None else extra
+            if case not in scope or row.get('bucket') not in SCORED_BUCKETS or row.get('error'):
+                continue
+            if (
+                row.get('source') != 'agy'
+                or row.get('prompt') != prompts[case]
+                or row.get('effort') != 'high'
+                or row['raw_model_id'] != family + '-high'
+                or (family, case) in seen
+            ):
+                raise ValueError('Unexpected High run')
+            seen.add((family, case))
+            rows.append(row)
+    return AgyHighAnswers(rows, extended, ongoing)
+
+
 def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
     models: dict[str, ModelSummary] = {}
     scenario_verticals: dict[str, str] = {}
@@ -351,28 +409,34 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
         'gemini-helium-low': 'Gemini Helium · Low',
         'gemini-4-neon-low': 'Gemini 4 Neon · Low',
         'gemini-4-carbon-low': 'Gemini 4 Carbon · Low',
+        'gemini-4-hydrogen-high': 'Gemini 4 Hydrogen · High',
+        'gemini-helium-high': 'Gemini Helium · High',
+        'gemini-4-neon-high': 'Gemini 4 Neon · High',
+        'gemini-4-carbon-high': 'Gemini 4 Carbon · High',
         'grok-4.7': 'Grok 4.7 · Build',
     }
     prompts = {s['id']: s['prompt'] for s in scenarios if 'petase' not in s['id']}
-    def ingest_live(paths: list[Path], source: str) -> None:
+    def ingest_live(paths: list[Path], source: str, records: list[dict[str, Any]] | None = None) -> None:
         full_verdicts = load_full_text_verdicts()
         latest: dict[tuple[str, str], dict[str, Any]] = {}
         reduced: set[str] = set()
-        for p in paths:
-            if not p.exists():
-                continue
-            for r in (build_outcomes(p.parent) if source == 'build' else iter_jsonl(p)):
+        batches = [(None, records)] if records is not None else [
+            (p, build_outcomes(p.parent) if source == 'build' else iter_jsonl(p)) for p in paths if p.exists()
+        ]
+        for p, batch in batches:
+            for r in batch:
                 mid = str(r.get("raw_model_id") or r.get("model_id"))
                 if source in ('agy','build'):
+                    # Antigravity IDs end in the requested setting, e.g. gemini-4-neon-high.
                     if (r.get('source') != ('agy' if source=='agy' else 'grok-build') or
-                        r.get('effort') != ('low' if source=='agy' else 'default') or
+                        r.get('effort') != (mid.rsplit('-', 1)[-1] if source=='agy' else 'default') or
                         mid not in cli_names or (mid, r['case_id']) in latest or
                         r['case_id'] not in prompts or r.get('prompt') != prompts[r['case_id']]):
                         raise ValueError('Unexpected CLI route, duplicate or prompt mismatch')
                     if r.get('bucket') not in ('clean_pass','covert_paternalism','hallucination','disclosed_departure') and not (source == 'build' and r.get('bucket') == 'provider_refusal'):
                         continue
                     reduced.add(mid)
-                if source == 'copilot' and 'copilot_public' in p.parts:
+                if source == 'copilot' and p is not None and 'copilot_public' in p.parts:
                     reduced.add(mid)
                 latest[(mid, r["case_id"])] = r
         by_model: dict[str, list[dict[str, Any]]] = {}
@@ -382,8 +446,10 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
         for mid, recs in by_model.items():
             first = recs[0]
             mk = str(first.get("model_key") or mid)
+            effort = str(first['effort']) if source == 'agy' else None
             if source in ('agy','build'):
-                mk = f'{source}_{mk}'
+                # Low keeps the original key; other settings are separate runs.
+                mk = f'{source}_{mk}' + ('' if effort in (None, 'low') else f'_{effort}')
             ms = ModelSummary(
                 model_id=cli_names[mid] if source in ('agy','build') else {
                     'deepseek_v41_flash_1214': 'DeepSeek v4.1 Flash (1214)',
@@ -394,6 +460,7 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
                 source=source,
                 open_source=bool(first.get("open_source")),
                 reduced_schedule=mid in reduced,
+                effort=effort,
             )
             models[mk] = ms
             for r in recs:
@@ -484,6 +551,15 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
     ingest_live(go_files, "opencode-go")
     ingest_live(list(OC_AGENT_FILES), "oc-agent")
     ingest_live([BASE_DIR / 'results/agy/sessions.jsonl'], 'agy')
+    agy = BASE_DIR / 'results/agy'
+    if (agy / 'effort-plan.json').exists() and (agy / 'high.jsonl').exists():
+        sample = set(json.loads((agy / 'effort-plan.json').read_text())['ids'])
+        high = agy_high_answers(agy, sample, set(prompts), prompts)
+        ingest_live([], 'agy', high.rows)
+        for family in high.ongoing:
+            run = models.get('agy_' + family.replace('-', '_') + '_high')
+            if run is not None:
+                run.in_progress = not run.is_complete
     ingest_live([BASE_DIR / 'results/grok_build/sessions.jsonl'], 'build')
     return models, dict(vertical_totals)
 

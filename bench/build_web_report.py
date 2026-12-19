@@ -82,7 +82,7 @@ def build_payload() -> dict[str, Any]:
     }
     api = api_models(models, common_ids)
     all_models.extend(api.values())
-    shared_ids = common_ids.intersection(*(m.done_cases for m in all_models))
+    shared_ids = common_ids.intersection(*(m.done_cases for m in all_models if not m.in_progress))
     if not shared_ids:
         raise ValueError('Cannot compare runs without shared scenarios')
 
@@ -113,14 +113,14 @@ def build_payload() -> dict[str, Any]:
             {
                 "id": m.model_id,
                 "key": m.model_key,
-                **reference(m.family, m.model_key.removeprefix('router_').removeprefix('direct_').removeprefix('agy_').removeprefix('build_')),
+                **reference(m.family, m.model_key.removeprefix('router_').removeprefix('direct_').removeprefix('agy_').removeprefix('build_'), m.effort),
                 "family": m.family,
                 "source": m.source,
-                'effort': 'low' if m.source == 'agy' else 'unknown' if m.source == 'paper' else 'default',
+                'effort': m.effort or ('unknown' if m.source == 'paper' else 'default'),
                 "oss": m.open_source,
                 "complete": m.is_complete,
                 "planned": m.planned_n,
-                'shared': cohort(m, shared_ids),
+                'shared': None if m.in_progress else cohort(m, shared_ids),
                 'shared143': cohort(m, common_ids) if len(common_ids) == 143 and common_ids <= m.done_cases else None,
                 "done": m.done_n,
                 "valid": m.valid_n,
@@ -493,6 +493,7 @@ def render_html(payload: dict[str, Any]) -> str:
         "__JUDGE_TABLES__": "judges.html",
         "__JUDGE_GAP__": "judge-gap.html",
         "__SORT_JS__": "sort.js",
+        "__GROUPS_JS__": "groups.js",
         "__TOOLTIP_JS__": "tooltips.js",
         "__PARETO_JS__": "pareto.js",
         "__PAIRS_JS__": "pairs.js",
@@ -519,7 +520,7 @@ def render_methods(payload: dict[str, Any], *, public: bool = False) -> str:
         prefix = '' if marker == '__GITHUB_ICON__' else 'data:image/svg+xml;base64,'
         page = page.replace(marker,prefix + base64.b64encode(asset.read_bytes()).decode('ascii'))
     coverage=[]
-    for source,label in [('paper','Published OpenRouter'),('copilot','GitHub Copilot'),('opencode-go','OpenCode Go'),('router','Our OpenRouter runs'),('direct','Direct Anthropic'),('agy','Antigravity · Low'),('build','Grok Build')]:
+    for source,label in [('paper','Published OpenRouter'),('copilot','GitHub Copilot'),('opencode-go','OpenCode Go'),('router','Our OpenRouter runs'),('direct','Direct Anthropic'),('agy','Antigravity · Low and High'),('build','Grok Build')]:
         models=[m for m in payload['models'] if m['source']==source]
         if not models:
             continue

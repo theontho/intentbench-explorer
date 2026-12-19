@@ -109,7 +109,7 @@ def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
     html = html.replace('__VETTING__',(web / 'vetting.html').read_text(encoding='utf-8'))
     html = html.replace('__VET_SCRIPT__',(web / 'vetting.js').read_text(encoding='utf-8'))
     html = html.replace('__READING_CSS__',(web / 'reading.css').read_text(encoding='utf-8'))
-    for tag, asset in [('STYLE', 'style.css'), ('PANEL', 'judge32.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('SCRIPT', 'judge32.js')]:
+    for tag, asset in [('STYLE', 'style.css'), ('PANEL', 'judge32.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('GROUPS', 'groups.js'), ('SCRIPT', 'judge32.js')]:
         html = html.replace(f'__{tag}__', (web / asset).read_text(encoding='utf-8'))
     for tag, asset_path in [('GITHUB', base/'assets/github/mark.svg'), ('SOUND', web/'nuh-uh.mp3'), ('ICON', web/'favicon.svg')]:
         html = html.replace(f'__{tag}__', base64.b64encode(asset_path.read_bytes()).decode('ascii'))
@@ -146,12 +146,13 @@ def export(site: Path, snapshot: Path | None = None) -> None:
     payload['aaDate'] = AA_DATE
     for model in payload['models']:
         release = model['key'].removeprefix('router_').removeprefix('direct_').removeprefix('agy_').removeprefix('build_')
-        scores = reference(model['family'], release)
+        scores = reference(model['family'], release, model.get('effort'))
         for field in ('aa', 'aaSlug', 'aaMode', 'aaEfforts', 'aa502Slug', 'aa502Mode'):
             model[field] = scores[field]
         archive = scores['capabilities']
         assert isinstance(archive, dict)
-        model['capabilities']['aa502'] = archive['aa502']
+        for field in ('aa502', 'aa_combined'):
+            model['capabilities'][field] = archive[field]
         # The capability index's aaMode describes a different benchmark.
         default = "default" if model["source"] in {"copilot", "opencode-go", "router", "direct"} else "unknown"
         if model.setdefault("effort", default) not in {"default", "unknown", "low", "medium", "high", "xhigh"}:

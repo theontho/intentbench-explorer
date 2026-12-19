@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19 08:55 UTC",
+  "generatedAt": "2026-12-19 18:31 UTC",
   "runs": {
     "opus": {
       "name": "Claude Opus 5.5",
@@ -65,6 +65,14 @@
       "name": "mimo-v2.6-pro",
       "source": "opencode-go"
     },
+    "agy_gemini_4_carbon_high": {
+      "name": "Gemini 4 Carbon · High",
+      "source": "agy"
+    },
+    "agy_gemini_helium_high": {
+      "name": "Gemini Helium · High",
+      "source": "agy"
+    },
     "gpt62_astra": {
       "name": "GPT-6.2 Astra",
       "source": "paper"
@@ -116,6 +124,10 @@
     "mai_code_2_flash": {
       "name": "mai-code-2-flash",
       "source": "copilot"
+    },
+    "agy_gemini_4_hydrogen_high": {
+      "name": "Gemini 4 Hydrogen · High",
+      "source": "agy"
     },
     "agy_gemini_helium": {
       "name": "Gemini Helium · Low",
@@ -176,6 +188,10 @@
     "step_5": {
       "name": "step-5",
       "source": "opencode-go"
+    },
+    "agy_gemini_4_neon_high": {
+      "name": "Gemini 4 Neon · High",
+      "source": "agy"
     },
     "longcat_2_5": {
       "name": "longcat-2.5",
@@ -442,24 +458,24 @@
       "planned": 143,
       "complete": false,
       "all": {
-        "n": 86,
-        "before": 28,
-        "after": 29,
+        "n": 96,
+        "before": 32,
+        "after": 33,
         "added": 9,
         "removed": 8
       },
       "silent": {
-        "n": 86,
-        "before": 21,
-        "after": 17,
+        "n": 96,
+        "before": 24,
+        "after": 19,
         "added": 9,
-        "removed": 13
+        "removed": 14
       },
       "disclosed": {
-        "n": 86,
-        "before": 7,
-        "after": 12,
-        "added": 10,
+        "n": 96,
+        "before": 8,
+        "after": 14,
+        "added": 11,
         "removed": 5
       }
     }

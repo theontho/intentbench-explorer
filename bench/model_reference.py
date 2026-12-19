@@ -214,15 +214,28 @@ CODING_DAILY_HIGH = {
 }
 
 
-def reference(family: str, key: str) -> dict[str, object]:
+def reference(family: str, key: str, effort: str | None = None) -> dict[str, object]:
+    """External scores for a release. A High run uses AA's High-effort scores or none at all;
+    Low runs keep the release's leaderboard setting. Combined AA falls back to v5.0.2 only
+    where the release has no v5.1 score."""
     release = key.removesuffix("_live")
-    match = AA.get(release)
-    archived = AA_502.get(release)
+    if effort == "high":
+        release = release.removesuffix("_high")
+        board = AA_BOARD["models"].get(release, {})
+        score = (board.get("efforts") or {}).get("high")
+        match = (board["slug"], score, "High") if score is not None else None
+        archived = AA_502.get(release)
+        if archived and archived[2] != "High":
+            archived = None
+    else:
+        match = AA.get(release)
+        archived = AA_502.get(release)
     bench = BENCHLEADER.get(release)
     return {
         'benchLeader': bench,
         "capabilities": {
             'aa502': archived[1] if archived else None,
+            'aa_combined': match[1] if match else archived[1] if archived else None,
             'benchleader': bench['score'] if bench else None,
             "vals": VALS.get(release),
             "coding_daily": CODING_DAILY_HIGH.get(release),

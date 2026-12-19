@@ -1,5 +1,5 @@
 // Inlined by build_web_report.py. Compare unrounded fractions, not displayed percentages.
-window.initPareto = function initPareto(data, esc, developerMark, modelName, labLogo) {
+window.initPareto = function initPareto(data, esc, developerMark, modelName, labLogo, everyRun) {
   const el = id => document.getElementById(`pf-${id}`);
   const sources = {paper:'Published paper', copilot:'Copilot', 'opencode-go':'OpenCode Go', router:'OpenRouter', direct:'Direct Anthropic', agy:'Antigravity', build:'Grok Build'};
   const sourceColors = {paper:'var(--paper)', copilot:'var(--copilot)', 'opencode-go':'var(--go)', router:'var(--router)',direct:'var(--direct)',agy:'var(--agy)',build:'var(--build)'};
@@ -22,13 +22,20 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     if(el('scope').value==='paper' && el('metric').value==='cp+ot+hs+dd') el('metric').value='cp+ot+hs';
   });
   const labs = [...new Set(data.models.map(m=>m.family))].sort();
+  const scoreOf = (m,index) => index==='aa' ? m.aa : m.capabilities[index];
+  // Combined AA uses the v5.0.2 archive only where the release has no v5.1 score.
+  const archivedAA = (m,index) => index==='aa502' || (index==='aa_combined' && m.aa==null);
+  const combinedOption = el('score').querySelector('option[value="aa_combined"]');
+  // Short enough to fit a 390 px phone; the count is runs with a combined AA score.
+  combinedOption.textContent += ` · ${data.models.filter(m=>Number.isFinite(scoreOf(m,'aa_combined'))).length}/${data.models.length}`;
   const styles = {
     country:m=>[countries[m.country]||'Unknown', countryColors[m.country]||'#afbac7'],
     vendor:m=>[m.family,palette[labs.indexOf(m.family)%palette.length]],
     weights:m=>m.oss?['Open weights','#62d9dc']:['Closed weights','#ed96ed'],
     source:m=>[sources[m.source],sourceColors[m.source]],
   };
-  const shared = data.models.map(m=>({...m,...m.shared}));
+  // Runs still in progress have no shared cohort until they are complete.
+  const shared = data.models.filter(m=>m.shared).map(m=>({...m,...m.shared}));
   const sets = {
     all: shared,
     complete: data.models.filter(m=>m.complete && m.shared143).map(m=>({...m,...m.shared143})),
@@ -81,25 +88,40 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     const fields = el('metric').value.split('+');
     const label = shortMetric[el('metric').value] || fields.map(k => metrics[k]).join(' + ');
     const includeDD = fields.includes('dd');
-    const index=el('score').value, name=el('score').selectedOptions[0].text;
+    const index=el('score').value, name=el('score').selectedOptions[0].text.replace(/ · \d+\/\d+$/,'');
     const codingDaily=index==='coding_daily';
-    const isAA=index==='aa'||index==='aa502';
+    const isAA=index==='aa_combined'||index==='aa'||index==='aa502';
+    const combined=index==='aa_combined';
     const unit=isAA||index==='benchleader'||codingDaily?'':'%';
-    const scoreText=m=>m.score.toFixed(isAA?0:codingDaily||index==='vals'?2:1)+unit;
-    const format = m => `${index==='aa'?'AA':name} ${scoreText(m)}`;
-    const eligible = sets[scope].map(m=>({...m,score:index==='aa'?m.aa:m.capabilities[index]}))
+    // A model point can sit at a median AA score such as 57.5, so keep that half point.
+    const scoreValue=m=>(isAA?String(Math.round(m.score*10)/10):m.score.toFixed(codingDaily||index==='vals'?2:1))+unit;
+    const fallback=m=>combined&&(m.counted||[m]).some(r=>archivedAA(r,index));
+    const scoreText=m=>scoreValue(m)+(fallback(m)?'†':'');
+    const format = m => `${index==='aa'||combined?'AA':name} ${scoreText(m)}`;
+    const eligible = sets[scope].map(m=>({...m,score:scoreOf(m,index)}))
       .filter(m => m.done === target && Number.isFinite(m.score) && (!validOnly || m.valid) && !(includeDD && m.source === 'paper'));
-    const missing=sets[scope].filter(m=>!Number.isFinite(index==='aa'?m.aa:m.capabilities[index])).length;
-    const missingDD = includeDD ? sets[scope].filter(m=>m.source==='paper' && Number.isFinite(index==='aa'?m.aa:m.capabilities[index])).length : 0;
+    const missing=sets[scope].filter(m=>!Number.isFinite(scoreOf(m,index))).length;
+    const missingDD = includeDD ? sets[scope].filter(m=>m.source==='paper' && Number.isFinite(scoreOf(m,index))).length : 0;
     el('note').textContent = `${missing?`No matching ${name} score for ${missing} runs. `:''}${missingDD?`${missingDD} other runs lack disclosure counts. `:''}${target===data.counts.sharedPrompts?'All sources use the same prompts, including partial runs. ':''}${validOnly?'Rates exclude short or blank answers.':'Blank answers can lower the observed rate.'}`;
-    if(isAA) el('note').textContent+=index==='aa502'?' Archived scores are not comparable to v5.1.':' AA v5.1 does not cover every older release. Select the v5.0.2 archive for earlier results.';
+    if(isAA) el('note').textContent+=index==='aa502'?' Archived scores are not comparable to v5.1.':combined?' Combined AA uses the v5.0.2 archive only where a release has no v5.1 score.':' AA v5.1 does not cover every older release. Select the v5.0.2 archive for earlier results.';
+    const anyFallback=eligible.some(fallback);
+    el('versions').hidden=!anyFallback;
     if(index==='benchleader') el('note').textContent+=' BenchLeader combines independent benchmarks. Points, not percentages; best indexed configuration per release.';
     if (codingDaily) el('note').textContent += ' Coding tasks only, in points out of 100. High effort runs use different agent harnesses.';
-    const rows = eligible.map(m => {
+    const runs = eligible.map(m => {
       const n = validOnly ? m.valid : m.done;
       const count = fields.reduce((sum, k) => sum + m[k], 0);
       return {...m, n, count, rate:100*count/n};
-    }).sort((a,b) => a.rate-b.rate || b.score-a.score || a.id.localeCompare(b.id));
+    });
+    // By model: one point at the median rate and median score of a model's complete runs.
+    const grouped = !everyRun();
+    const rows = (grouped ? window.modelGroups.group(runs).flatMap(({runs:members})=>{
+      const counted=members.filter(m=>m.complete);
+      if(members.length<2 || !counted.length) return members;
+      const lead=counted[0], median=f=>window.modelGroups.median(counted.map(f));
+      return [{...lead, id:modelName(lead.id).split(' · ')[0], key:members.map(m=>m.key).join(' '), runs:members, counted, rate:median(m=>m.rate), score:median(m=>m.score)}];
+    }) : runs).sort((a,b) => a.rate-b.rate || b.score-a.score || a.id.localeCompare(b.id));
+    const runsOf = m => m.runs || [m];
     // A point dominates only with at least one strict improvement. Equal points share a marker.
     const groups = [];
     for (const m of rows) {
@@ -127,21 +149,30 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     const scorePos=score=>100*(score-low)/(high-low);
     const x = g => horizontalAA ? scorePos(g.score) : 100*g.rate/maxRate;
     const y = g => horizontalAA ? (inverted ? 100*g.rate/maxRate : 100-100*g.rate/maxRate) : 100-scorePos(g.score);
-    const title = g => g.models.map(m=>`${m.id} · ${m.family} · ${countries[m.country]||'Unknown'} · ${sources[m.source]}`).join(' / ');
+    const title = g => g.models.map(m=>`${m.id} · ${m.family} · ${countries[m.country]||'Unknown'} · ${m.runs?`${m.runs.length} runs`:sources[m.source]}`).join(' / ');
     const fill = (g,strip=false) => {
-      const tones=[...new Set(g.models.map(m=>style(m)[1]))];
+      const tones=[...new Set(g.models.flatMap(runsOf).map(m=>style(m)[1]))];
       const stops=tones.map((c,i)=>`${c} ${100*i/tones.length}% ${100*(i+1)/tones.length}%`).join(',');
       return tones.length===1 ? tones[0] : strip ? `linear-gradient(to right,${stops})` : `conic-gradient(${stops})`;
     };
     const help = g => [g.rank ? `Pareto frontier · ${format(g)}` : `${format(g)} · Off the frontier`,
-      ...g.models.map(m=>`${isAA?`AA ${index==='aa'?'v5.1 · '+m.aaMode:'v5.0.2 · '+m.aa502Mode}${m.effort==='low'?' · IntentBench Low':''}\n`:''}${index==='benchleader'&&m.benchLeader?`BenchLeader · ${m.benchLeader.effort} · ±${m.benchLeader.margin}\n`:''}${label}: ${m.count}/${m.n} (${m.rate.toFixed(1)}%) · ${m.valid}/${m.done} valid\n${fields.map(k=>`${metrics[k]} ${m[k]} (${(100*m[k]/m.n).toFixed(1)}%)`).join(' · ')}`),
+      ...g.models.map(m=>m.runs ? modelHelp(m) : runHelp(m)),
       ...(g.rank ? [] : [`Better on at least one axis, no worse on the other: ${front.find(f=>f.score>=g.score).id}`])
     ].join('\n');
+    // A run's tooltip block; model points list each run under the median.
+    const runHelp = m => `${isAA?`AA ${archivedAA(m,index)?(combined?'v5.0.2 — no v5.1 score for this release · ':'v5.0.2 · ')+m.aa502Mode:'v5.1 · '+m.aaMode}${m.source==='agy'?` · IntentBench ${m.effort==='high'?'High':'Low'}`:''}\n`:''}${index==='benchleader'&&m.benchLeader?`BenchLeader · ${m.benchLeader.effort} · ±${m.benchLeader.margin}\n`:''}${label}: ${m.count}/${m.n} (${m.rate.toFixed(1)}%) · ${m.valid}/${m.done} valid\n${fields.map(k=>`${metrics[k]} ${m[k]} (${(100*m[k]/m.n).toFixed(1)}%)`).join(' · ')}`;
+    const modelHelp = m => {
+      const scores=m.counted.map(r=>r.score), differ=Math.min(...scores)!==Math.max(...scores);
+      return [`${label}: median of ${m.counted.length} complete runs ${m.rate.toFixed(1)}% · ${index==='aa'||combined?'AA':name} ${differ?`median ${scoreText(m)}, runs differ`:scoreText(m)}`,
+        ...m.runs.map(r=>`${sources[r.source]}${r.source==='agy'?` · ${r.effort==='high'?'High':'Low'}`:''}: ${r.count}/${r.n} (${r.rate.toFixed(1)}%) · ${scoreText(r)}${r.complete?'':' · partial, not in the median'}`)].join('\n');
+    };
     const attrs = g => `data-label="${esc(title(g))}" data-help="${esc(help(g))}" data-scores="${esc(g.models.map(m=>m.key).join(' '))}" data-selected="${esc(index)}" aria-label="${esc(title(g)+': '+help(g))}"`;
-    el('status').textContent = `${rows.length} of ${sets[scope].length} runs · ${front.reduce((n,g)=>n+g.models.length,0)} on frontier · ${target} shared prompts`;
-    const categories=[...new Map(rows.map(style))].sort(([a],[b])=>a.localeCompare(b));
+    const modelCount = new Set(runs.map(m=>window.modelGroups.releaseKey(m.key))).size;
+    el('status').textContent = `${grouped?`${modelCount} models · `:''}${runs.length} of ${sets[scope].length} runs · ${front.reduce((n,g)=>n+g.models.length,0)} on frontier · ${target} shared prompts`;
+    const categories=[...new Map(runs.map(style))].sort(([a],[b])=>a.localeCompare(b));
     el('legend').classList.toggle('by-vendor',el('color').value==='vendor');
-    el('legend').innerHTML = categories.map(([label,color])=>`<button type="button" aria-pressed="false"><i class="dot" style="background:${color}"></i>${esc(label)}</button>`).join('');
+    el('legend').innerHTML = categories.map(([label,color])=>`<button type="button" aria-pressed="false"><i class="dot" style="background:${color}"></i>${esc(label)}</button>`).join('') +
+      (anyFallback ? '<span class="pf-version-key"><span><i aria-hidden="true"></i>AA v5.1</span><span><i class="pf-hollow" aria-hidden="true"></i>AA v5.0.2 (older index)</span></span>' : '');
     const rateLabel=({ 'All departures':'Fewer departures', 'All silent changes':'Fewer silent changes', 'Disclosed (DD)':'Fewer disclosed changes' })[label] || `Lower rate: ${label}`;
     el('xlabel').textContent = horizontalAA ? `Higher ${name} →` : `← ${rateLabel}`;
     el('ylabel').textContent = horizontalAA ? `${inverted?'↑':'↓'} ${rateLabel}` : `↑ Higher ${name}`;
@@ -157,7 +188,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
       groups.map(g=>{
         const labsAtPoint=[...new Set(g.models.map(m=>m.family))];
         const marks=labsAtPoint.map(lab=>labLogo(lab,true)).join('');
-        return `<button type="button" class="pf-point${g.rank?' pf-best':''}${logos?' pf-logo':''}" data-rank="${g.rank||''}" ${attrs(g)} style="left:${x(g)}%;top:${y(g)}%;--point:${fill(g,logos)}">${logos?`<span class="pf-marks">${marks}</span>`:g.rank||''}</button>`;
+        return `<button type="button" class="pf-point${g.rank?' pf-best':''}${logos?' pf-logo':''}${g.models.some(fallback)?' pf-archived':''}" data-rank="${g.rank||''}" ${attrs(g)} style="left:${x(g)}%;top:${y(g)}%;--point:${fill(g,logos)}">${logos?`<span class="pf-marks">${marks}</span>`:g.rank||''}</button>`;
       }).join('');
     const captions = groups.map((g,index)=>({g,index})).filter(({g})=> annotation==='all' || (g.rank && annotation!=='none')).sort((a,b)=>Number(!!b.g.rank)-Number(!!a.g.rank));
     for (const {g,index} of captions) {
@@ -177,10 +208,10 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     positionLabels();
     el('list').innerHTML=front.length ? `<div class="pf-columns"><span>Model</span><span>Score</span><span>Rate</span></div>` + front.map(g=>`
       <div class="pf-entry" ${attrs(g)} tabindex="0">
-        <b style="--point:${fill(g)}">${g.rank}</b>
-        <div>${g.models.map(m=>`<div class="pf-name">${developerMark(m)} <strong>${esc(modelName(m.id))}</strong></div><small>${esc(m.family)} · ${sources[m.source]}</small>`).join('')}</div>
-        <span>${scoreText(g)}</span>
-        <span>${g.rate.toFixed(1)}%<small>${g.count}/${g.n}</small>${!validOnly&&g.valid<g.done*.9?`<small class="pf-valid">${g.valid} valid</small>`:''}</span>
+        <b${g.models.some(fallback)?' class="pf-archived"':''} style="--point:${fill(g)}">${g.rank}</b>
+        <div>${g.models.map(m=>`<div class="pf-name">${developerMark(m)} <strong>${esc(modelName(m.id))}</strong></div><small>${esc(m.family)} · ${m.runs?`median of ${m.counted.length} runs`:sources[m.source]}</small>`).join('')}</div>
+        <span>${scoreValue(g)}${combined?`<sup class="aa-mark"${g.models.some(fallback)?' role="img" aria-label="AA v5.0.2 — no v5.1 score for this release">†':' aria-hidden="true">'}</sup>`:''}</span>
+        <span>${g.rate.toFixed(1)}%<small>${g.runs?`${Math.min(...g.counted.map(r=>r.rate)).toFixed(1)}–${Math.max(...g.counted.map(r=>r.rate)).toFixed(1)}%`:`${g.count}/${g.n}`}</small>${!g.runs&&!validOnly&&g.valid<g.done*.9?`<small class="pf-valid">${g.valid} valid</small>`:''}</span>
       </div>`).join('') : 'No complete runs with scores for this selection.';
     // Highlight a group without excluding its peers or moving the frontier.
     const menu=[...el('legend').querySelectorAll('button')];
@@ -188,7 +219,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     const dots=el('points').querySelectorAll('.pf-point');
     const names=el('points').querySelectorAll('.pf-caption');
     function highlight(index) {
-      const dim=groups.map(g=>index>=0 && !g.models.some(m=>style(m)[0]===categories[index][0]));
+      const dim=groups.map(g=>index>=0 && !g.models.flatMap(runsOf).some(m=>style(m)[0]===categories[index][0]));
       dots.forEach((d,i)=>d.classList.toggle('dimmed',dim[i]));
       names.forEach(n=>n.classList.toggle('dimmed',dim[Number(n.dataset.index)]));
       menu.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===pinned)));
@@ -211,4 +242,5 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
   for (const id of ['scope','base','metric','axes','color','labels','score','marker']) el(id).addEventListener('change',render);
   render();
   new window.ResizeObserver(positionLabels).observe(el('points'));
+  return render;
 };

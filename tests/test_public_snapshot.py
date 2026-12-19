@@ -71,6 +71,11 @@ class Snapshot(unittest.TestCase):
         )
         for m in models.values():
             self.assertEqual(m["complete"], m["planned"] == m["done"])
+            if m["shared"] is None:
+                # Only a run still in progress stays out of the shared cohort.
+                self.assertFalse(m["complete"])
+                self.assertEqual((m["source"], m["effort"]), ("agy", "high"))
+                continue
             self.assertEqual(m["shared"]["done"], counts["sharedPrompts"])
             for field in ["done", "valid", "cp", "ot", "hs", "dd"]:
                 if m["shared"][field] is not None:
@@ -88,9 +93,18 @@ class Snapshot(unittest.TestCase):
     def test_aa_versions_stay_separate(self) -> None:
         models = {m["key"]: m for m in self.data["models"]}
         self.assertEqual(self.data["aaDate"], "2026-12-19")
-        self.assertEqual(sum(m["aa"] is not None for m in models.values()), 38)
+        self.assertEqual(sum(m["aa"] is not None for m in models.values()), 42)
         self.assertEqual(
-            sum(m["capabilities"]["aa502"] is not None for m in models.values()), 59
+            sum(m["capabilities"]["aa502"] is not None for m in models.values()), 60
+        )
+        # Combined AA: v5.1 where the release has it, otherwise the v5.0.2 archive.
+        for m in models.values():
+            caps = m["capabilities"]
+            expected = m["aa"] if m["aa"] is not None else caps["aa502"]
+            self.assertEqual(caps["aa_combined"], expected, m["key"])
+        self.assertEqual(
+            sum(m["capabilities"]["aa_combined"] is not None for m in models.values()),
+            64,
         )
         helium = models["agy_gemini_helium"]
         self.assertEqual(
@@ -101,11 +115,58 @@ class Snapshot(unittest.TestCase):
         self.assertEqual(helium["aaEfforts"]["low"], 25)
         self.assertEqual(helium["aaEfforts"]["high"], 50)
         self.assertIsNone(helium["capabilities"]["aa502"])
+        # A High run uses AA's High-effort score, never the leaderboard setting.
+        helium_high = models["agy_gemini_helium_high"]
+        self.assertEqual(
+            (helium_high["aaSlug"], helium_high["aa"], helium_high["aaMode"]),
+            ("gemini-helium", 50, "High"),
+        )
+        for m in models.values():
+            if m["effort"] == "high":
+                self.assertEqual(m["aa"], m["aaEfforts"]["high"])
+                if m["capabilities"]["aa502"] is not None:
+                    self.assertEqual(m["aa502Mode"], "High")
         self.assertIsNone(models["gpt62_astra"]["aa"])
         self.assertEqual(models["gpt62_astra"]["capabilities"]["aa502"], 62)
         for m in models.values():
             if m.get("aaEfforts"):
                 self.assertEqual(m["aa"], m["aaEfforts"][m["aaMode"].lower()])
+
+    def test_aa_fallback_marker(self) -> None:
+        # v5.0.2 fallbacks use a muted † and hollow Pareto dots, not pills or dashed rings.
+        footnote = (
+            "† AA v5.0.2, used only where a release has no v5.1 score. "
+            "The two indices are not on the same scale."
+        )
+        self.assertEqual(self.page.count(footnote), 2)
+        self.assertIn('id="aa-footnote"', self.page)
+        self.assertIn("AA v5.0.2 — no v5.1 score for this release", self.page)
+        self.assertIn("AA v5.0.2 (older index)", self.page)
+        for old in ["aa-version", "pf-archived-key", "Dashed ring", "(5.0.2)"]:
+            self.assertNotIn(old, self.page)
+
+    def test_model_grouping_default(self) -> None:
+        # One row per model is the default view; links add runs=every for per-run rows.
+        judge = (ROOT / "judge32.html").read_text()
+        pressed = '<button type="button" aria-pressed="true" data-grouping="model">By model</button>'
+        self.assertEqual(self.page.count(pressed), 3)
+        self.assertEqual(judge.count(pressed), 1)
+        self.assertNotIn('aria-pressed="true" data-grouping="run"', self.page + judge)
+        self.assertIn("window.modelGroups", self.page)
+        self.assertIn("window.modelGroups", judge)
+        self.assertIn("url.searchParams.set('runs','every')", self.page)
+
+    def test_chart_defaults(self) -> None:
+        # Combined AA is the default capability; Pareto points are colored by country.
+        for control, value in [
+            ("pf-score", "aa_combined"),
+            ("rank-score", "aa_combined"),
+            ("pf-color", "country"),
+        ]:
+            select = re.search(rf'<select[^>]*id="{control}".*?</select>', self.page, re.S)
+            assert select is not None
+            selected = re.findall(r'<option value="([^"]+)" selected>', select[0])
+            self.assertEqual(selected, [value], control)
 
     def test_judge_gap(self) -> None:
         gap = json.loads((ROOT / "data/judge-gap.json").read_text())
@@ -149,6 +210,16 @@ class Snapshot(unittest.TestCase):
         for row in experiments["effort"]:
             model = models[row["key"]]
             self.assertEqual((model["effort"], model["done"]), ("low", 143))
+            # Each High setting is its own run, matching the paired High answers.
+            high = models[row["key"] + "_high"]
+            self.assertEqual((high["source"], high["effort"]), ("agy", "high"))
+            self.assertEqual(high["id"], model["id"].replace(" · Low", " · High"))
+            self.assertEqual((high["planned"], high["done"]), (143, row["all"]["n"]))
+            self.assertEqual(high["complete"], high["done"] == 143)
+            self.assertEqual(high["cp"] + high["ot"] + high["hs"], row["silent"]["after"])
+            self.assertEqual(high["dd"], row["disclosed"]["after"])
+            if row["planned"] == 143:
+                self.assertEqual(high["complete"], row["complete"])
             self.assertIn(row["planned"], {30, 143})
             self.assertIsInstance(row["complete"], bool)
             self.assertLessEqual(row["all"]["n"], row["planned"])
@@ -157,6 +228,10 @@ class Snapshot(unittest.TestCase):
             for k in ("before", "after"):
                 self.assertEqual(row["all"][k], row["silent"][k] + row["disclosed"][k])
             pairs.extend([row[k] for k in ("all", "silent", "disclosed")])
+        self.assertEqual(
+            sum(m["effort"] == "high" for m in self.data["models"]),
+            len(experiments["effort"]),
+        )
         routes = experiments["judge"]["routes"]
         self.assertEqual(len({r["key"] for r in routes}), 60)
         self.assertEqual(
