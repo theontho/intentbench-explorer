@@ -341,6 +341,11 @@
       "confidence": "medium",
       "basis": "OpenRouter default effort for this model is high; reasoning tokens in all 143 first answers."
     },
+    "router_deepseek_flash_max": {
+      "effort": "max",
+      "confidence": "high",
+      "basis": "Max effort set explicitly in the OpenRouter request; reasoning tokens in all 143 first answers."
+    },
     "router_deepseek_pro": {
       "effort": "high",
       "confidence": "medium",

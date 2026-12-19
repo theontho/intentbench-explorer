@@ -13,6 +13,7 @@ from bench.model_reference import (
     effort_score,
     load_run_efforts,
     reference,
+    release_key,
 )
 
 
@@ -22,10 +23,21 @@ def capabilities(scores: dict[str, object]) -> dict[str, object]:
     return caps
 
 
+class ReleaseKeyTest(unittest.TestCase):
+    def test_route_and_setting_are_not_part_of_the_release(self) -> None:
+        self.assertEqual(release_key("router_deepseek_flash"), "deepseek_flash")
+        self.assertEqual(release_key("router_deepseek_flash_max"), "deepseek_flash")
+        self.assertEqual(release_key("agy_gemini_4_neon_high"), "gemini_4_neon")
+        self.assertEqual(release_key("gpt62_astra_live"), "gpt62_astra")
+        # Without a route prefix, Max is part of the release name.
+        self.assertEqual(release_key("qwen4_max"), "qwen4_max")
+        self.assertEqual(release_key("qwen3_8_max"), "qwen3_8_max")
+
+
 class EffortScoreTest(unittest.TestCase):
     def test_helium_uses_the_runs_effort(self) -> None:
         low = reference("Google", "gemini_helium", "low")
-        high = reference("Google", "gemini_helium_high", "high")
+        high = reference("Google", "agy_gemini_helium_high", "high")
         self.assertEqual((low["aa"], low["aaMode"]), (25, "Low"))
         self.assertEqual((high["aa"], high["aaMode"]), (50, "High"))
 
@@ -58,6 +70,9 @@ class EffortScoreTest(unittest.TestCase):
         flash = reference("DeepSeek", "deepseek_flash", "high")
         self.assertEqual((flash["aa"], flash["aaMode"]), (31, "Max; High not measured"))
         self.assertEqual((capabilities(flash)["aa502"], flash["aa502Mode"]), (29, "High"))
+        # The AA-matched Max run takes AA's measured Max score exactly.
+        flash_max = reference("DeepSeek", "router_deepseek_flash_max", "max")
+        self.assertEqual((flash_max["aa"], flash_max["aaMode"]), (31, "Max"))
         # Listed but unmeasured tiers still count as steps.
         self.assertIsNone(effort_score({"max": 31}, "medium", ["medium", "high", "max"]))
 
@@ -98,7 +113,7 @@ class EffortScoreTest(unittest.TestCase):
 
     def test_archive_and_combined_snap_within_their_version(self) -> None:
         self.assertEqual(
-            reference("Google", "gemini_4_hydrogen_high", "high")["aa502Mode"], "High"
+            reference("Google", "agy_gemini_4_hydrogen_high", "high")["aa502Mode"], "High"
         )
         self.assertEqual(
             capabilities(reference("Google", "gemini_4_hydrogen", "low"))["aa502"], 27
@@ -148,7 +163,7 @@ class RunEffortsTest(unittest.TestCase):
                 load_run_efforts(self.write({"a": run}))
 
     def test_recorded_efforts(self) -> None:
-        self.assertEqual(len(RUN_EFFORTS), 83)
+        self.assertEqual(len(RUN_EFFORTS), 84)
         off = {k for k, r in RUN_EFFORTS.items() if r["effort"] == "off"}
         self.assertEqual(len(off), 15)
         self.assertTrue(all(RUN_EFFORTS[k]["confidence"] == "high" for k in off))

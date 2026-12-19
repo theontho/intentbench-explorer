@@ -20,3 +20,7 @@ ROUTES = FREE_ROUTES | PAID_ROUTES
 RATES = {INKLING: (0.15, 0.5), MUSE: (0.1, 0.5), FLASH: (0.1, 0.4), PRO: (0.80, 2.31)}
 BUDGET = 2.0
 FOLDER = "router_paper"
+# AA-matched Flash run: same route and protocol, reasoning effort set to max (the setting AA
+# measured) and output limits 32,768/8,192. A separate run with its own folder.
+AA_FOLDER = "router_aa_flash"
+AA_RUN_KEY = "router_deepseek_flash_max"

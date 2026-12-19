@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19 19:50 UTC",
+  "generatedAt": "2026-12-19 20:04 UTC",
   "runs": {
     "opus": {
       "name": "Claude Opus 5.5",
@@ -327,6 +327,10 @@
     },
     "router_deepseek_pro": {
       "name": "DeepSeek v4 Pro (0813)",
+      "source": "router"
+    },
+    "router_deepseek_flash_max": {
+      "name": "DeepSeek v4.1 Flash (1017) · Max",
       "source": "router"
     },
     "direct_opus": {

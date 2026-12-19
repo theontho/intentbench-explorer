@@ -145,13 +145,12 @@ def export(site: Path, snapshot: Path | None = None) -> None:
     # Apply the pinned AA releases to both fresh builds and older sanitized snapshots.
     payload['aaDate'] = AA_DATE
     for model in payload['models']:
-        release = model['key'].removeprefix('router_').removeprefix('direct_').removeprefix('agy_').removeprefix('build_')
         # Every public run carries its recorded reasoning effort (data/run_efforts.json).
         run = RUN_EFFORTS.get(model['key'])
         if run is None:
             raise ValueError(f"No reasoning effort recorded for {model['key']}")
         model['effort'], model['effortConfidence'], model['effortBasis'] = run['effort'], run['confidence'], run['basis']
-        scores = reference(model['family'], release, model['effort'])
+        scores = reference(model['family'], model['key'], model['effort'])
         for field in ('aa', 'aaSlug', 'aaMode', 'aaEfforts', 'aa502Slug', 'aa502Mode'):
             model[field] = scores[field]
         archive = scores['capabilities']

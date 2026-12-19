@@ -244,10 +244,25 @@ def aa_score(row: dict[str, Any] | None, effort: str | None) -> tuple[str, int, 
     return None
 
 
-def reference(family: str, key: str, effort: str | None = None) -> dict[str, object]:
-    """External scores for a release at the run's reasoning effort (see aa_score). Combined
+# Run settings in a run key, not parts of the release name. Same rule as web/groups.js.
+ROUTE_PREFIXES = ("router_", "direct_", "agy_", "build_")
+EFFORT_SUFFIXES = ("_high", "_max")
+
+
+def release_key(run_key: str) -> str:
+    """Release a run measured: drop the route prefix and the Copilot "_live" suffix. An effort
+    suffix counts only after a route prefix, so qwen4_max and qwen3_8_max stay release names."""
+    prefix = next((p for p in ROUTE_PREFIXES if run_key.startswith(p)), "")
+    release = run_key.removeprefix(prefix).removesuffix("_live")
+    if prefix and release.endswith(EFFORT_SUFFIXES):
+        release = release.rsplit("_", 1)[0]
+    return release
+
+
+def reference(family: str, run_key: str, effort: str | None = None) -> dict[str, object]:
+    """External scores for a run's release at its reasoning effort (see aa_score). Combined
     AA falls back to v5.0.2, at the same effort rule, only where v5.1 has no score."""
-    release = key.removesuffix("_live").removesuffix("_high")
+    release = release_key(run_key)
     match = aa_score(AA_BOARD["models"].get(release), effort)
     archived = aa_score(AA_502_BOARD["models"].get(release), effort)
     bench = BENCHLEADER.get(release)

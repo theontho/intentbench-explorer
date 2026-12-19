@@ -1,13 +1,14 @@
 // Inlined into index.html and judge32.html. One row per underlying model, not per run.
 window.modelGroups = (() => {
-  // Same release rule as export_pages.py and bench/model_reference.reference(): a route
-  // prefix, the Copilot "_live" suffix and the High-effort "_high" suffix are run settings.
-  // Dated or versioned releases already have distinct keys, so they stay separate.
+  // Same release rule as bench/model_reference.release_key(): a route prefix and the
+  // Copilot "_live" suffix are run settings. An effort suffix ("_high", "_max") counts only
+  // after a route prefix, so qwen4_max stays a release name. Dated or versioned releases
+  // already have distinct keys, so they stay separate.
   const routePrefixes = ["router_", "direct_", "agy_", "build_"];
   function releaseKey(key) {
     const prefix = routePrefixes.find((p) => key.startsWith(p));
-    const release = prefix ? key.slice(prefix.length) : key;
-    return release.replace(/_live$/, "").replace(/_high$/, "");
+    const release = (prefix ? key.slice(prefix.length) : key).replace(/_live$/, "");
+    return prefix ? release.replace(/_(high|max)$/, "") : release;
   }
   // Published paper rows are a different measurement series and never join our runs.
   const groupKey = (run) =>

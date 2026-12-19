@@ -95,9 +95,9 @@ class Snapshot(unittest.TestCase):
         models = {m["key"]: m for m in self.data["models"]}
         self.assertEqual(self.data["aaDate"], "2026-12-19")
         # Off runs lose reasoning-tier scores (Haiku 5.5, Hy4, Qwen4 Max); DeepSeek 1017 gains v5.1.
-        self.assertEqual(sum(m["aa"] is not None for m in models.values()), 40)
+        self.assertEqual(sum(m["aa"] is not None for m in models.values()), 41)
         self.assertEqual(
-            sum(m["capabilities"]["aa502"] is not None for m in models.values()), 56
+            sum(m["capabilities"]["aa502"] is not None for m in models.values()), 57
         )
         # Combined AA: v5.1 where the run has a score at its effort, otherwise the v5.0.2 archive.
         for m in models.values():
@@ -106,7 +106,7 @@ class Snapshot(unittest.TestCase):
             self.assertEqual(caps["aa_combined"], expected, m["key"])
         self.assertEqual(
             sum(m["capabilities"]["aa_combined"] is not None for m in models.values()),
-            58,
+            59,
         )
         # AA scores follow the run's effort: Helium Low is 25 and High is 50, not the Xhigh 55.
         helium = models["agy_gemini_helium"]
@@ -150,6 +150,11 @@ class Snapshot(unittest.TestCase):
             self.assertEqual((models[key]["effort"], models[key]["aa"], models[key]["aaMode"]), ("high", 48, "High"))
         flash = models["router_deepseek_flash"]
         self.assertEqual((flash["aa"], flash["aaMode"]), (31, "Max; High not measured"))
+        flash_max = models["router_deepseek_flash_max"]
+        self.assertEqual(
+            (flash_max["effort"], flash_max["effortConfidence"], flash_max["aa"], flash_max["aaMode"]),
+            ("max", "high", 31, "Max"),
+        )
         self.assertEqual(models["router_inkling_2_small"]["aaMode"], "AA single setting, effort not stated")
         self.assertIsNone(models["haiku_5_5"]["capabilities"]["aa_combined"])
         self.assertEqual((models["gpt63_astra"]["effort"], models["gpt63_astra"]["effortConfidence"], models["gpt63_astra"]["aa"]), ("medium", "low", 54))
@@ -297,7 +302,7 @@ class Snapshot(unittest.TestCase):
 
     def test_openrouter_completions(self) -> None:
         models = {m["key"]: m for m in self.data["models"] if m["source"] == "router"}
-        self.assertEqual(len(models), 11)
+        self.assertEqual(len(models), 12)
         self.assertTrue(
             all(m["done"] == 143 and m["complete"] for m in models.values())
         )
@@ -318,6 +323,35 @@ class Snapshot(unittest.TestCase):
         for r in router["rows"]:
             self.assertEqual(r["received"], 143)
             self.assertEqual(r["paidFills"], sum(a["key"] == r["key"] for a in fills))
+
+    def test_flash_effort_runs(self) -> None:
+        # The AA-matched Max run is its own run beside the paper-setup High run on the same route.
+        models = {m["key"]: m for m in self.data["models"]}
+        high, top = models["router_deepseek_flash"], models["router_deepseek_flash_max"]
+        self.assertEqual(top["id"], "DeepSeek v4.1 Flash (1017) · Max")
+        self.assertEqual(high["id"], "DeepSeek v4.1 Flash (1017)")
+        self.assertEqual((high["done"], high["valid"], high["effort"]), (143, 113, "high"))
+        self.assertEqual((top["done"], top["valid"], top["effort"]), (143, 132, "max"))
+        summary = self.data["router"]["flashMax"]
+        for level, run in (("high", high), ("max", top)):
+            self.assertEqual(summary[level]["valid"], run["valid"])
+            self.assertEqual(
+                summary[level]["departures"], run["cp"] + run["ot"] + run["hs"] + run["dd"]
+            )
+        self.assertEqual(
+            summary,
+            {
+                "high": dict(received=143, blank=30, valid=113, departures=6, pairedDepartures=6),
+                "max": dict(received=143, blank=11, valid=132, departures=18, pairedDepartures=11),
+                "paired": 105,
+            },
+        )
+        self.assertIn('<span id="flash-max-note"></span>', self.page)
+        self.assertIn("except the DeepSeek v4.1 Flash (1017) · Max run (32,768 and 8,192)", self.page)
+        # Added after the Judge 3.2 panel was frozen, so it has no row there.
+        keys = {r["key"] for r in self.data["experiments"]["judge"]["routes"]}
+        self.assertIn("router_deepseek_flash", keys)
+        self.assertNotIn("router_deepseek_flash_max", keys)
 
     def test_public_cases_and_assets(self) -> None:
         for c in self.data["cases"]:

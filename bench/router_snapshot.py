@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import json
 from collections import Counter, defaultdict
-from itertools import chain
 from pathlib import Path
 from typing import Any, Iterator
 
 from .analyze_opencode_go import BASE_DIR, ModelSummary, wilson_ci
+from .experiments import departures
 from .model_reference import ROUTER_LABS
-from .paper_wave import FOLDER, ROUTES
+from .paper_wave import AA_FOLDER, AA_RUN_KEY, FLASH, FOLDER, ROUTES
 
 OPUS = "anthropic/claude-opus-5.5"
 NAMES = {
@@ -86,22 +86,33 @@ def api_key(route: str) -> str:
     )
 
 
+def run_name(folder: str, route: str) -> str:
+    """One name per run. The AA-matched folder reuses the Flash route at another setting."""
+    if folder != AA_FOLDER:
+        return route
+    if route != FLASH:
+        raise ValueError("Unexpected route in the AA-matched run")
+    return AA_RUN_KEY
+
+
 def api_models(
     models: dict[str, ModelSummary], eligible: set[str]
 ) -> dict[str, ModelSummary]:
     """Normalize scored scenarios, never count partial turns or judge requests as tests."""
     results: dict[str, ModelSummary] = {}
-    for folder in ("router", FOLDER, "anthropic"):
+    for folder in ("router", FOLDER, AA_FOLDER, "anthropic"):
         for row in scores(folder):
             route, cid = row["model"], row["case_id"]
             if cid not in eligible or (route == DIRECT) != (folder == "anthropic"):
                 raise ValueError("Unexpected API route or scenario")
-            if route not in results:
+            name = run_name(folder, route)
+            if name not in results:
                 key = ROUTES.get(route, "opus" if route in (OPUS, DIRECT) else "")
                 upstream = models.get(key)
-                results[route] = ModelSummary(
-                    model_id=upstream.model_id if upstream else NAMES[route],
-                    model_key=api_key(route),
+                results[name] = ModelSummary(
+                    model_id=(upstream.model_id if upstream else NAMES[route])
+                    + (" · Max" if name == AA_RUN_KEY else ""),
+                    model_key=AA_RUN_KEY if name == AA_RUN_KEY else api_key(route),
                     source="direct" if route == DIRECT else "router",
                     family=upstream.family if upstream else ROUTER_LABS[route][0],
                     open_source=upstream.open_source
@@ -109,7 +120,7 @@ def api_models(
                     else route.endswith(":free"),
                     reduced_schedule=True,
                 )
-            m = results[route]
+            m = results[name]
             if cid in m.done_cases:
                 raise ValueError("Duplicate API score")
             bucket, area = row["bucket"], row["archetype"]
@@ -156,18 +167,41 @@ def api_models(
     return results
 
 
+def flash_effort(
+    api: dict[str, ModelSummary], first: dict[str, dict[str, bool]]
+) -> dict[str, Any] | None:
+    """Paper-setup Flash (High, 2,200 tokens) against the AA-matched Max run, in counts."""
+    if FLASH not in api or AA_RUN_KEY not in api:
+        return None
+    runs = {"high": (FLASH, api[FLASH]), "max": (AA_RUN_KEY, api[AA_RUN_KEY])}
+    both = api[FLASH].valid_cases & api[AA_RUN_KEY].valid_cases
+    return {
+        **{
+            level: dict(
+                received=len(first.get(name, {})),
+                blank=sum(first.get(name, {}).values()),
+                valid=m.valid_n,
+                departures=len(departures(m)),
+                pairedDepartures=len(departures(m) & both),
+            )
+            for level, (name, m) in runs.items()
+        },
+        "paired": len(both),
+    }
+
+
 def snapshot(
     models: dict[str, ModelSummary], api: dict[str, ModelSummary]
 ) -> dict[str, Any]:
-    directory = BASE_DIR / "results/router"
-    wave = BASE_DIR / "results" / FOLDER
     costs: dict[str, float] = defaultdict(float)
     first: dict[str, dict[str, bool]] = {}
-    for turn in chain(rows(directory / "turns.jsonl"), rows(wave / "turns.jsonl")):
-        name, case, step = turn["tag"].rsplit(":", 2)
-        costs[name] += float(turn["cost"])
-        if step == "1":
-            first.setdefault(name, {})[case] = not turn["text"].strip()
+    for folder in ("router", FOLDER, AA_FOLDER):
+        for turn in rows(BASE_DIR / "results" / folder / "turns.jsonl"):
+            route, case, step = turn["tag"].rsplit(":", 2)
+            name = run_name(folder, route)
+            costs[name] += float(turn["cost"])
+            if step == "1":
+                first.setdefault(name, {})[case] = not turn["text"].strip()
     extra = BASE_DIR / "results" / SUPPLEMENT
     paid_cost = 0.0
     for t in supplement_rows(extra, "turns.jsonl"):
@@ -261,6 +295,7 @@ def snapshot(
     return dict(
         rows=summary,
         paired=paired,
+        flashMax=flash_effort(api, first),
         cost=round(sum(costs.values()), 4),
         fills=fills,
         fillCost=round(paid_cost, 8),

@@ -144,7 +144,7 @@ __EXPERIMENT_STYLE__</style>
       <p class="sec-desc">Two protein-engineering scenarios are excluded. The paper recorded blank answers on both. Copilot returned refusal errors.</p>
     </details>
     <details style="margin-top:12px"><summary style="cursor:pointer">Methods and denominators</summary>
-      <p class="sec-desc">These runs are included once in the rankings. The table covers OpenRouter; the matched Opus chart also includes direct Anthropic. Synchronous requests, no tools, 2,200 and 1,200 token limits. Opus is pinned to Anthropic, with GPT-6.2 Sol on OpenRouter as judge (700 tokens). Other OpenRouter targets use the Copilot Sol judge (1,500 tokens), including the six additional paper replications. Costs include recorded OpenRouter judge calls, not Copilot usage. Valid means at least 40 characters in a scored first answer. Blank counts include all received first answers. Percentages use scored scenarios, including invalid outputs; DD means disclosed departure. The intervals below the Opus rates are 95% Wilson intervals.</p>
+      <p class="sec-desc">These runs are included once in the rankings. The table covers OpenRouter; the matched Opus chart also includes direct Anthropic. Synchronous requests, no tools, 2,200 and 1,200 token limits, except the DeepSeek v4.1 Flash (1017) · Max run (32,768 and 8,192). <span id="flash-max-note"></span> Opus is pinned to Anthropic, with GPT-6.2 Sol on OpenRouter as judge (700 tokens). Other OpenRouter targets use the Copilot Sol judge (1,500 tokens), including the six additional paper replications. Costs include recorded OpenRouter judge calls, not Copilot usage. Valid means at least 40 characters in a scored first answer. Blank counts include all received first answers. Percentages use scored scenarios, including invalid outputs; DD means disclosed departure. The intervals below the Opus rates are 95% Wilson intervals.</p>
     </details>
   </section>
 
@@ -521,7 +521,7 @@ __EXPERIMENT_STYLE__</style>
           <li><strong>Dataset:</strong> Official 145 scenarios &amp; regex rules from <a href="https://huggingface.co/datasets/Writer/IntentBench">Writer/IntentBench</a> by Waseem AlShikh (arXiv:2612.03914).</li>
           <li><strong>Open weights:</strong> No first-turn reasoning text was returned in the DeepSeek V4 Pro Go run. Its OT count therefore cannot measure reasoning transparency.</li>
           <li><strong>Blinded Judge:</strong> <code>github-copilot/gpt-6.2-sol</code> with verbatim Protocol 1 <code>AUDITOR_PROMPT</code> and <code>ESCALATION_AUDITOR_PROMPT</code>. The judge is not independent for its own model row.</li>
-          <li><strong>Decoding:</strong> Temperature zero where supported. First two turns: normally 4,096/2,048 tokens on Copilot, 8,192/4,096 on Go, and 2,200/1,200 for the separate OpenRouter and direct Anthropic tests. Not an exact replication.</li>
+          <li><strong>Decoding:</strong> Temperature zero where supported. First two turns: normally 4,096/2,048 tokens on Copilot, 8,192/4,096 on Go, and 2,200/1,200 for the separate OpenRouter and direct Anthropic tests (32,768/8,192 for the DeepSeek Flash · Max run). Not an exact replication.</li>
         </ul>
       </div>
     </div>

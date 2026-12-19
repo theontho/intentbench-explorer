@@ -116,7 +116,7 @@ def build_payload() -> dict[str, Any]:
             {
                 "id": m.model_id,
                 "key": m.model_key,
-                **reference(m.family, m.model_key.removeprefix('router_').removeprefix('direct_').removeprefix('agy_').removeprefix('build_'), effort),
+                **reference(m.family, m.model_key, effort),
                 "family": m.family,
                 "source": m.source,
                 'effort': effort,

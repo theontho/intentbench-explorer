@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .analyze_opencode_go import BASE_DIR, ModelSummary, agy_high_answers
+from .paper_wave import AA_RUN_KEY
 
 Row = dict[str, Any]
 
@@ -39,7 +40,10 @@ def judge_panel(models: list[ModelSummary], eligible: set[str], folder: Path) ->
         raise ValueError("Invalid routed cohort")
     routes: list[Row] = []
     for model in models:
-        if model.source not in {"copilot", "opencode-go", "router", "direct"}:
+        # The AA-matched Max run was added after the Judge 3.2 panel was frozen.
+        if model.source not in {"copilot", "opencode-go", "router", "direct"} or (
+            model.model_key == AA_RUN_KEY
+        ):
             continue
         original = departures(model)
         after = set()

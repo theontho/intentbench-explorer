@@ -56,6 +56,7 @@ const multiRun = (list: Run[]) =>
 
 test("model grouping on the report matches the explicit release list", () => {
   expect(multiRun(runs)).toEqual({
+    deepseek_flash: ["router_deepseek_flash", "router_deepseek_flash_max"],
     gemini_4_carbon: [
       "agy_gemini_4_carbon",
       "agy_gemini_4_carbon_high",
@@ -83,6 +84,12 @@ test("paper rows and distinct releases stay separate", () => {
     if (g.runs.some((r) => r.source === "paper")) expect(g.runs.length).toBe(1);
   expect(groups.releaseKey("agy_gemini_4_neon_high")).toBe("gemini_4_neon");
   expect(groups.releaseKey("gpt62_astra_live")).toBe("gpt62_astra");
+  expect(groups.releaseKey("router_deepseek_flash_max")).toBe("deepseek_flash");
+  // Without a route prefix, Max is part of the release name: Qwen Max models stay separate.
+  expect(groups.releaseKey("qwen4_max")).toBe("qwen4_max");
+  expect(groups.releaseKey("qwen3_8_max")).toBe("qwen3_8_max");
+  expect(keyOf("qwen4_max")).not.toBe(keyOf("qwen3_8_max"));
+  expect(keyOf("qwen4_max")).toBe("qwen4_max");
 });
 
 test("Judge 3.2 groups only the three Opus routes", () => {
@@ -133,7 +140,7 @@ test("dropdown coverage counts models by release, or runs in the per-run view", 
   type Scored = Run & { aa: number | null; capabilities: Record<string, number | null> };
   const combined = (r: Scored) => Number.isFinite(r.capabilities.aa_combined);
   const reportRuns = report.models as Scored[];
-  expect(groups.coverage(reportRuns, combined, true)).toBe("58/83 runs");
+  expect(groups.coverage(reportRuns, combined, true)).toBe("59/84 runs");
   expect(groups.coverage(reportRuns, combined, false)).toBe("39/64 models");
   expect(groups.coverage(reportRuns, (r) => Number.isFinite(r.aa), false)).toBe(
     "25/64 models",

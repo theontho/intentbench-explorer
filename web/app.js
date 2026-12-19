@@ -563,7 +563,11 @@ layoutRankings();
 
 // OpenRouter results have a different denominator from the main study.
 {
-  const {paired, cost, direct, fills=[],fillCost,retryCost} = DATA.router;
+  const {paired, cost, direct, fills=[],fillCost,retryCost,flashMax} = DATA.router;
+  if(flashMax){
+    const {high,max}=flashMax;
+    document.getElementById('flash-max-note').textContent=`The Max run sets reasoning effort to max, the setting Artificial Analysis measured; the paper-setup run used the default High with a 2,200-token limit, which left ${high.blank} of ${high.received} first answers blank. High had ${high.valid} valid answers and ${high.departures} departures, Max ${max.valid} and ${max.departures}; on the ${flashMax.paired} prompts valid in both, ${high.pairedDepartures} at High and ${max.pairedDepartures} at Max.`;
+  }
   if(fills.length){
     document.getElementById('router-fills').hidden=false;
     document.getElementById('fill-note').textContent=`Paid routes filled gaps at the original limits ($${fillCost.toFixed(8)}). Two blank answers became usable at 4× the limits ($${retryCost.toFixed(8)} extra). These retries are separate; they do not replace the original outcomes. Total including retries: $${(fillCost+retryCost).toFixed(8)} on OpenRouter.`;
