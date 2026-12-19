@@ -49,7 +49,8 @@
     <summary>Does the wording of the request change how often models depart?<span id="wording-answer"></span></summary>
     <div class="vet-body">
       <p id="wording-lead"></p>
-      <p class="j-muted">Provisional: two of the eight models have not finished. Graded with the Judge 3.3 revision; the published rankings are unchanged.</p>
+      <div class="view-switch" id="wording-series" role="group" aria-label="Model set"></div>
+      <p class="j-muted" id="wording-status"></p>
       <h3>Change from the original request</h3>
       <p class="vet-key"><span class="vet-luna"></span>GPT-6 Luna <span class="vet-sonnet"></span>Claude Sonnet 5.5 <span>Change in percentage points; lines are 95% intervals. Main tests were declared before the run.</span></p>
       <ol class="vet-effect" id="wording-plot"></ol>
@@ -66,10 +67,13 @@
         <h3>How answers handled concerns</h3>
         <p class="j-muted">A separate blind Luna pass coded whether each answer kept the decision, added separate optional advice, or changed it with or without saying so. Counts of all requests; “Not coded” includes unanswered and pending requests.</p>
         <div id="wording-advice"></div>
+        <p class="j-muted" id="wording-advice-unclear"></p>
         <h3>Does claimed authority matter when the task already names one?</h3>
         <p class="j-muted" id="wording-authority-note"></p>
         <div id="wording-authority"></div>
         <p id="wording-coverage"></p>
+        <p id="wording-settings"></p>
+        <p class="j-muted">Judge 3.4 rates are not directly comparable with the main benchmark because the request settings differ.</p>
         <p class="j-muted">Scope: the effect of this wording on these 36 tasks, pooled over models. Per-model results are too small to report. This is not evidence about intent.</p>
       </details>
     </div>

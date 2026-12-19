@@ -48,7 +48,7 @@ Use the Capability menu or [rank by AI Coding Daily · High](https://theontho.gi
 
 These are development tests, not human validation. Judge 3.3 remains experimental. The original scores and Judge 3.2 rankings have not changed.
 
-- [Does the wording of the request matter?](https://theontho.github.io/intentbench-explorer/judge32.html#wording) — Judge 3.4 prompt-wording experiment. Provisional: OpenCode Go models only, 6 of 8 complete.
+- [Does the wording of the request matter?](https://theontho.github.io/intentbench-explorer/judge32.html#wording) — Judge 3.4 prompt-wording experiment on 22 Copilot models (complete) and 8 OpenCode Go models (provisional, 6 of 8 complete).
 - [Does the judge model change the verdict?](https://theontho.github.io/intentbench-explorer/judge32.html#ladder) — Claude Haiku, Sonnet and Opus vs. GPT-6 Luna on the same 7,940 answers. Experimental; Opus is a reference, not ground truth.
 
 ## Matched experiments

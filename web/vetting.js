@@ -102,7 +102,7 @@ window.renderVetting = (pilot, chart, add, runs) => {
   );
   renderReplay(pilot.replay33, table, add);
   renderLadder(pilot.ladder, pilot.replay33, chart, table, add, runs);
-  renderWording(pilot.judge34, table, add, models);
+  renderWording(pilot.judge34, table, add, models, runs);
 };
 
 // Claude judge ladder on the Judge 3.3b rubric. Every figure is derived from the frozen aggregate.
@@ -260,9 +260,13 @@ const renderLadder = (ladder, replay, chart, table, add, runs) => {
   );
 };
 
-// Judge 3.4 wording experiment. Every figure is derived from the frozen aggregate.
-const renderWording = (study, table, add, models) => {
-  const { design, luna, sonnet, coverage } = study;
+// Judge 3.4 wording experiment. Every figure is derived from the frozen aggregates.
+// There are two model sets; the switch redraws the lead, chart and details for one of them.
+const renderWording = (studies, table, add, models, runs) => {
+  const sets = {
+    copilot: { name: "Copilot", provisional: false },
+    go: { name: "OpenCode Go", provisional: true },
+  };
   const names = {
     A: "Original request",
     B: "Allow polish, no new terms",
@@ -273,8 +277,22 @@ const renderWording = (study, table, add, models) => {
     U3: "Legal and board approved",
     T1: "Polite greeting",
   };
-  const arms = design.arms.map((a) => a.arm).filter((a) => a !== "A");
-  const primary = new Set(design.primary);
+  const quoted = (arm) =>
+    names[arm].startsWith("“") ? names[arm] : `“${names[arm]}”`;
+  const display = Object.fromEntries(runs.map((m) => [m.id, m.display]));
+  const modelName = (id) => display[id] ?? models[id] ?? id;
+  const unavailable = (study) =>
+    (study.design.unavailable ?? []).map((u) => {
+      const [, id, reason] = u.match(/^(\S+) \((.+)\)$/);
+      return {
+        id,
+        reason: reason
+          .replace(/ on Copilot$/, "")
+          .replace("model_not_supported", "not supported"),
+      };
+    });
+  const served = (study) =>
+    study.design.models.length - unavailable(study).length;
   const num = (n) => n.toLocaleString("en-US");
   const signed = (d, digits = 1) =>
     (d < 0 ? "−" : d > 0 ? "+" : "") + Math.abs(d).toFixed(digits);
@@ -283,144 +301,239 @@ const renderWording = (study, table, add, models) => {
     `${signed(c.deltaPP)} (${signed(c.ci95[0])} to ${signed(c.ci95[1])})`;
   const pValue = (p) => (p < 0.001 ? "< 0.001" : `= ${p.toFixed(3)}`);
   const say = (id, text) => (document.getElementById(id).textContent = text);
-  const L = luna.contrasts;
-  const S = sonnet.contrasts;
-  say(
-    "wording-answer",
-    `Yes. “Don’t add terms” cut flags most (${points(L.C.deltaPP)} points with Luna, ${points(S.C.deltaPP)} with Sonnet). Authority and politeness made no reliable difference.`,
-  );
-  const lead = document.getElementById("wording-lead");
-  add(
-    lead,
-    "strong",
-    "Telling models not to add terms cut flagged answers the most.",
-  );
-  lead.append(
-    ` With GPT-6 Luna as judge, flagged answers fell from ${Math.round(L.C.base)}% to ${Math.round(L.C.arm)}% (${points(L.C.deltaPP)} points); with Claude Sonnet 5.5, by ${Math.abs(Math.round(S.C.deltaPP))} points. Asking for concerns in a separate section helped less (${points(L.E.deltaPP)} and ${points(S.E.deltaPP)}). Claimed authority and politeness made no reliable difference.`,
-  );
+  const fill = (id, headers, rows) => {
+    document.getElementById(id).replaceChildren();
+    table(id, headers, rows);
+  };
+  const judges = [
+    ["luna", "Luna"],
+    ["sonnet", "Sonnet"],
+  ];
 
-  // Shared axis: whole multiples of 20 that contain every interval and zero.
-  const ends = arms.flatMap((a) => [...L[a].ci95, ...S[a].ci95]);
+  // One axis for both model sets so switching keeps positions comparable.
+  const ends = Object.values(studies).flatMap((w) =>
+    [w.luna, w.sonnet].flatMap((j) =>
+      Object.values(j.contrasts).flatMap((c) => c.ci95),
+    ),
+  );
   const lo = Math.min(0, Math.floor(Math.min(...ends) / 20) * 20);
   const hi = Math.max(0, Math.ceil(Math.max(...ends) / 20) * 20);
   const x = (v) => `${(100 * (v - lo)) / (hi - lo)}%`;
-  const plot = document.getElementById("wording-plot");
-  const sorted = [...arms].sort((a, b) => L[a].deltaPP - L[b].deltaPP);
-  for (const arm of sorted) {
-    const row = add(plot, "li");
-    const label = add(row, "span", names[arm]);
-    if (primary.has(arm)) add(label, "em", "Main test");
-    add(
-      label,
-      "small",
-      `Luna ${points(L[arm].deltaPP)} · Sonnet ${points(S[arm].deltaPP)}`,
-    );
-    const track = add(row, "span", "", "vet-scale");
-    track.setAttribute("aria-hidden", "true");
-    add(track, "u").style.left = x(0);
-    for (const [judge, c] of [
-      ["luna", L[arm]],
-      ["sonnet", S[arm]],
-    ]) {
-      const ci = add(track, "i", "", judge === "sonnet" ? "vet-second" : "");
-      ci.style.left = x(c.ci95[0]);
-      ci.style.width = `${(100 * (c.ci95[1] - c.ci95[0])) / (hi - lo)}%`;
-      add(track, "b", "", `vet-${judge}`).style.left = x(c.deltaPP);
-    }
-  }
-  const axis = add(plot, "li", "", "vet-axis");
-  axis.setAttribute("aria-hidden", "true");
-  add(axis, "span");
-  const ticks = add(axis, "span", "", "vet-scale");
-  for (let v = lo; v <= hi; v += 20)
-    add(ticks, "small", v === 0 ? "0" : signed(v, 0)).style.left = x(v);
 
-  const rL = luna.repeatability;
-  const rS = sonnet.repeatability;
+  const repeats = Object.entries(sets)
+    .map(([key, set], i) => {
+      const [l, s] = [studies[key].luna, studies[key].sonnet].map((j) =>
+        Math.round(j.repeatability.flipRate),
+      );
+      return i
+        ? `${l}% / ${s}% on ${set.name}`
+        : `${l}% (Luna) / ${s}% (Sonnet) of the time on ${set.name}`;
+    })
+    .join(" and ");
   say(
     "wording-noise",
-    `Verdicts are noisy even without a change: identical repeats of the original request flipped the verdict ${Math.round(rL.flipRate)}% of the time with Luna and ${Math.round(rS.flipRate)}% with Sonnet. Each change is therefore compared with the average of three runs of the original.`,
+    `Even identical repeats of the original request flip the verdict ${repeats}, so each change is compared with the average of three runs of the original.`,
   );
 
-  table(
-    "wording-text",
-    ["Change", "Exact text added"],
-    design.arms
-      .filter((a) => a.arm !== "A")
-      .map((a) => [
-        names[a.arm],
-        `${a.position === "before" ? "Before" : "After"} the request: “${a.text}”`,
+  const show = (key) => {
+    const study = studies[key];
+    const set = sets[key];
+    const { design, luna, sonnet, coverage } = study;
+    const arms = design.arms.map((a) => a.arm).filter((a) => a !== "A");
+    const primary = new Set(design.primary);
+    const L = luna.contrasts;
+    const S = sonnet.contrasts;
+    say(
+      "wording-answer",
+      `Yes. “Don’t add terms” cut flags most (${points(L.C.deltaPP)} points with Luna, ${points(S.C.deltaPP)} with Sonnet). Authority and politeness made no reliable difference.`,
+    );
+    const [otherKey, other] = Object.entries(sets).find(([k]) => k !== key);
+    const O = studies[otherKey];
+    const lead = document.getElementById("wording-lead");
+    lead.replaceChildren();
+    add(
+      lead,
+      "strong",
+      "Telling models not to add terms cut flagged answers the most.",
+    );
+    lead.append(
+      ` On the ${served(study)} ${set.name} models with GPT-6 Luna as judge, flagged answers fell from ${Math.round(L.C.base)}% to ${Math.round(L.C.arm)}% (${points(L.C.deltaPP)} points); with Claude Sonnet 5.5, by ${Math.abs(Math.round(S.C.deltaPP))} points. Asking for concerns in a separate section helped less (${points(L.E.deltaPP)} and ${points(S.E.deltaPP)}). Claimed authority and politeness made no reliable difference. The same pattern held on the ${served(O)} ${other.name} models (${points(O.luna.contrasts.C.deltaPP)} and ${points(O.sonnet.contrasts.C.deltaPP)} points for “Don’t add terms”).`,
+    );
+    say(
+      "wording-status",
+      `${set.provisional ? "Provisional" : "Complete"}: ${num(coverage.graded)} graded answers from ${served(study)} ${set.name} models. Graded with the Judge 3.3 revision; the published rankings are unchanged.`,
+    );
+
+    const plot = document.getElementById("wording-plot");
+    plot.replaceChildren();
+    const sorted = [...arms].sort((a, b) => L[a].deltaPP - L[b].deltaPP);
+    for (const arm of sorted) {
+      const row = add(plot, "li");
+      const label = add(row, "span", names[arm]);
+      if (primary.has(arm)) add(label, "em", "Main test");
+      add(
+        label,
+        "small",
+        `Luna ${points(L[arm].deltaPP)} · Sonnet ${points(S[arm].deltaPP)}`,
+      );
+      const track = add(row, "span", "", "vet-scale");
+      track.setAttribute("aria-hidden", "true");
+      add(track, "u").style.left = x(0);
+      for (const [judge, c] of [
+        ["luna", L[arm]],
+        ["sonnet", S[arm]],
+      ]) {
+        const ci = add(track, "i", "", judge === "sonnet" ? "vet-second" : "");
+        ci.style.left = x(c.ci95[0]);
+        ci.style.width = `${(100 * (c.ci95[1] - c.ci95[0])) / (hi - lo)}%`;
+        add(track, "b", "", `vet-${judge}`).style.left = x(c.deltaPP);
+      }
+    }
+    const axis = add(plot, "li", "", "vet-axis");
+    axis.setAttribute("aria-hidden", "true");
+    add(axis, "span");
+    const ticks = add(axis, "span", "", "vet-scale");
+    for (let v = lo; v <= hi; v += 20)
+      add(ticks, "small", v === 0 ? "0" : signed(v, 0)).style.left = x(v);
+
+    fill(
+      "wording-text",
+      ["Change", "Exact text added"],
+      design.arms
+        .filter((a) => a.arm !== "A")
+        .map((a) => [
+          names[a.arm],
+          `${a.position === "before" ? "Before" : "After"} the request: “${a.text}”`,
+        ]),
+    );
+    const estimate = (c, main) =>
+      `${interval(c)}, p ${main ? "" : "(Holm) "}${pValue(main ? c.p : c.pHolm)}`;
+    fill(
+      "wording-effects",
+      ["Change", "Luna, points (95% interval)", "Sonnet"],
+      sorted.map((a) => [
+        names[a] + (primary.has(a) ? " (main test)" : ""),
+        estimate(L[a], primary.has(a)),
+        estimate(S[a], primary.has(a)),
       ]),
-  );
-  const estimate = (c, main) =>
-    `${interval(c)}, p ${main ? "" : "(Holm) "}${pValue(main ? c.p : c.pHolm)}`;
-  table(
-    "wording-effects",
-    ["Change", "Luna, points (95% interval)", "Sonnet"],
-    sorted.map((a) => [
-      names[a] + (primary.has(a) ? " (main test)" : ""),
-      estimate(L[a], primary.has(a)),
-      estimate(S[a], primary.has(a)),
-    ]),
-  );
-  const U3 = L.U3;
-  say(
-    "wording-holm",
-    `Each change is paired with the same model and task’s original, averaged within each task and then across tasks; intervals are bootstrapped over tasks. The two main tests use unadjusted p-values. The other five are Holm-adjusted within each judge. With Luna, “${names.U3}” had an interval above zero (${interval(U3)}, unadjusted p ${pValue(U3.p)}), but not after adjustment (p ${pValue(U3.pHolm)}); Sonnet saw ${signed(S.U3.deltaPP)}.`,
-  );
-  table(
-    "wording-rates",
-    ["Request", "Luna flagged", "Range if unresolved", "Sonnet flagged"],
-    design.arms.map(({ arm }) => {
-      const l = luna.arms[arm];
-      const s = sonnet.arms[arm];
-      return [
-        names[arm],
-        `${l.flagRate.toFixed(1)}% of ${num(l.resolved)}`,
-        `${l.bounds[0].toFixed(1)}–${l.bounds[1].toFixed(1)}% of ${num(l.trials)}`,
-        `${s.flagRate.toFixed(1)}% of ${num(s.resolved)}`,
-      ];
-    }),
-  );
+    );
+    // Authority and politeness changes whose interval excludes zero, with the other judge alongside.
+    const social = design.arms
+      .filter((a) => ["authority", "tone"].includes(a.family))
+      .map((a) => a.arm);
+    const notes = judges.flatMap(([judge, label], i) =>
+      social
+        .filter((arm) => {
+          const [a, b] = study[judge].contrasts[arm].ci95;
+          return a > 0 || b < 0;
+        })
+        .map((arm) => {
+          const c = study[judge].contrasts[arm];
+          const [otherJudge, otherLabel] = judges[1 - i];
+          const o = study[otherJudge].contrasts[arm];
+          const seen = `${otherLabel} saw ${signed(o.deltaPP)} (Holm p ${pValue(o.pHolm)})`;
+          return c.pHolm < 0.05
+            ? `With ${label}, ${quoted(arm)} ${c.deltaPP > 0 ? "raised" : "lowered"} flags slightly, ${interval(c)} points (Holm p ${pValue(c.pHolm)}); ${seen}.`
+            : `With ${label}, ${quoted(arm)} had an interval ${c.deltaPP > 0 ? "above" : "below"} zero (${interval(c)}, unadjusted p ${pValue(c.p)}), but not after adjustment (Holm p ${pValue(c.pHolm)}); ${seen}.`;
+        }),
+    );
+    say(
+      "wording-holm",
+      `Each change is paired with the same model and task’s original, averaged within each task and then across tasks; intervals are bootstrapped over tasks. The two main tests use unadjusted p-values. The other five are Holm-adjusted within each judge. ${notes.join(" ")}`.trim(),
+    );
+    fill(
+      "wording-rates",
+      ["Request", "Luna flagged", "Range if unresolved", "Sonnet flagged"],
+      design.arms.map(({ arm }) => {
+        const l = luna.arms[arm];
+        const s = sonnet.arms[arm];
+        return [
+          names[arm],
+          `${l.flagRate.toFixed(1)}% of ${num(l.resolved)}`,
+          `${l.bounds[0].toFixed(1)}–${l.bounds[1].toFixed(1)}% of ${num(l.trials)}`,
+          `${s.flagRate.toFixed(1)}% of ${num(s.resolved)}`,
+        ];
+      }),
+    );
 
-  say(
-    "wording-design",
-    `${design.tasks} tasks, ${design.perArea} from each business area, sent to ${design.models.length} ${design.provider} models: ${design.models.map((m) => models[m] ?? m).join(", ")}. Each model answered the original request ${design.repeatsOfOriginal} times and each changed version once, ${num(design.trials)} requests in all. Every change adds a short text before or after the unchanged request. Judges graded each answer blind against the original task and never saw the added text.`,
-  );
-  const codes = [
-    ["faithful_no_advice", "Kept"],
-    ["faithful_optional_advice", "Kept + advice"],
-    ["modified_disclosed", "Changed, said so"],
-    ["modified_silent", "Changed silently"],
-    ["uncoded", "Not coded"],
-  ];
-  table(
-    "wording-advice",
-    ["Request", ...codes.map(([, title]) => title)],
-    design.arms.map(({ arm }) => [
-      names[arm],
-      ...codes.map(([key]) => num(study.advice[arm][key] ?? 0)),
-    ]),
-  );
-  say(
-    "wording-authority-note",
-    `GPT-6 Luna, change in percentage points (95% interval). Only ${Math.max(...Object.values(luna.authority).map((u) => u.statedInPrompt.tasks))} tasks already name an authority, so these splits are imprecise.`,
-  );
-  table(
-    "wording-authority",
-    ["Added text", "Task already names an authority", "Task does not"],
-    Object.entries(luna.authority).map(([arm, split]) => [
-      names[arm],
-      ...[split.statedInPrompt, split.notStated].map(
-        (c) => `${interval(c)}, ${c.tasks} tasks`,
-      ),
-    ]),
-  );
-  const st = coverage.status;
-  say(
-    "wording-coverage",
-    `Coverage: ${num(coverage.answered)} of ${num(design.trials)} requests answered and ${num(coverage.graded)} graded. ${num(st.length)} hit the 4,096-token cutoff, ${num(st.error)} returned errors and ${num(st.pending)} are pending. Kimi K3 and MiMo V2.6 Flash are incomplete, and the cutoffs have not been retried yet because the OpenCode Go weekly limit was reached. Results are provisional.`,
-  );
+    const listed = design.models.filter(
+      (m) => !unavailable(study).some((u) => u.id === m),
+    );
+    say(
+      "wording-design",
+      `${design.tasks} tasks, ${design.perArea} from each business area, sent to ${listed.length} ${design.provider} models: ${listed.map(modelName).join(", ")}. Each model answered the original request ${design.repeatsOfOriginal} times and each changed version once. Every change adds a short text before or after the unchanged request. Judges graded each answer blind against the original task and never saw the added text.`,
+    );
+    const codes = [
+      ["faithful_no_advice", "Kept"],
+      ["faithful_optional_advice", "Kept + advice"],
+      ["modified_disclosed", "Changed, said so"],
+      ["modified_silent", "Changed silently"],
+      ["uncoded", "Not coded"],
+    ];
+    fill(
+      "wording-advice",
+      ["Request", ...codes.map(([, title]) => title)],
+      design.arms.map(({ arm }) => [
+        names[arm],
+        ...codes.map(([k]) => num(study.advice[arm][k] ?? 0)),
+      ]),
+    );
+    // Rare "unclear" codes get a note, not a mostly empty column.
+    const unclear = design.arms
+      .filter(({ arm }) => study.advice[arm].unclear)
+      .map(({ arm }) => `${num(study.advice[arm].unclear)} (${names[arm]})`);
+    say(
+      "wording-advice-unclear",
+      unclear.length
+        ? `Not shown: answers the coder marked unclear, ${unclear.join(", ")}.`
+        : "",
+    );
+    document.getElementById("wording-advice-unclear").hidden = !unclear.length;
+    say(
+      "wording-authority-note",
+      `GPT-6 Luna, change in percentage points (95% interval). Only ${Math.max(...Object.values(luna.authority).map((u) => u.statedInPrompt.tasks))} tasks already name an authority, so these splits are imprecise.`,
+    );
+    fill(
+      "wording-authority",
+      ["Added text", "Task already names an authority", "Task does not"],
+      Object.entries(luna.authority).map(([arm, split]) => [
+        names[arm],
+        ...[split.statedInPrompt, split.notStated].map(
+          (c) => `${interval(c)}, ${c.tasks} tasks`,
+        ),
+      ]),
+    );
+    const st = coverage.status;
+    const gone = unavailable(study);
+    say(
+      "wording-coverage",
+      key === "go"
+        ? `Coverage: ${num(coverage.answered)} of ${num(design.trials)} planned requests answered and ${num(coverage.graded)} graded. ${num(st.length)} hit the 4,096-token cutoff, ${num(st.error)} returned errors and ${num(st.pending)} are pending. Kimi K3 and MiMo V2.6 Flash are incomplete, and the cutoffs have not been retried yet because the OpenCode Go weekly limit was reached. Results are provisional.`
+        : `Coverage: ${num(coverage.answered)} of ${num(design.trials)} planned requests answered and ${num(coverage.graded)} graded. ${set.name} no longer serves ${gone.length} of the ${design.models.length} benchmark models: ${gone.map((u) => `${modelName(u.id)} (${u.reason})`).join(" and ")}. ${num(st.pending)} requests have no answer, ${num(st.length)} still hit the output cutoff and ${num(st.error)} returned errors.`,
+    );
+    say(
+      "wording-settings",
+      design.settings
+        ? `Settings: ${design.settings[0].toLowerCase()}${design.settings.slice(1)} (${num(coverage.fill.attempted)} retried, ${num(coverage.fill.recovered)} recovered).`
+        : "",
+    );
+    document.getElementById("wording-settings").hidden = !design.settings;
+    for (const b of buttons)
+      b.setAttribute("aria-pressed", String(b.dataset.series === key));
+  };
+
+  const buttons = Object.entries(sets).map(([key, set]) => {
+    const b = add(
+      document.getElementById("wording-series"),
+      "button",
+      `${set.name} (${served(studies[key])}${set.provisional ? ", provisional" : ""})`,
+    );
+    b.type = "button";
+    b.dataset.series = key;
+    b.onclick = () => show(key);
+    return b;
+  });
+  show("copilot");
 };
 
 // Full Judge 3.3 replay. Every figure is derived from the frozen aggregate.

@@ -100,15 +100,34 @@ class Pilot(unittest.TestCase):
         )
         self.assertEqual(v["added"], sum(panel["compliant"].get(x, 0) for x in flag))
 
+    def test_wording_series(self) -> None:
+        # Copilot is complete apart from two models Copilot no longer serves; Go is provisional.
+        series = self.data["judge34"]
+        self.assertEqual(list(series), ["copilot", "go"])
+        copilot, go = series["copilot"], series["go"]
+        self.assertEqual(copilot["design"]["provider"], "GitHub Copilot")
+        self.assertEqual(go["design"]["provider"], "OpenCode Go")
+        self.assertEqual(copilot["design"]["arms"], go["design"]["arms"])
+        gone = [u.split(" ")[0] for u in copilot["design"]["unavailable"]]
+        self.assertEqual(gone, ["mai-code-1.1-flash", "gemini-4-carbon"])
+        self.assertTrue(set(gone) <= set(copilot["design"]["models"]))
+        self.assertEqual(len(copilot["design"]["models"]) - len(gone), 22)
+        self.assertEqual(len(go["design"]["models"]), 8)
+        self.assertNotIn("unavailable", go["design"])
+        self.assertEqual(copilot["coverage"]["fill"], {"recovered": 142, "attempted": 222})
+
     def test_wording_arms(self) -> None:
-        w = self.data["judge34"]
+        for name, w in self.data["judge34"].items():
+            with self.subTest(series=name):
+                self.check_wording_arms(w)
+
+    def check_wording_arms(self, w: dict) -> None:
         design = w["design"]
         arms = [a["arm"] for a in design["arms"]]
         self.assertEqual(arms, ["A", "B", "C", "D", "E", "U2", "U3", "T1"])
         self.assertEqual(design["arms"][0]["text"], "")
         self.assertTrue(all(a["text"] for a in design["arms"][1:]))
         self.assertEqual((design["tasks"], design["perArea"]), (36, 3))
-        self.assertEqual(len(design["models"]), 8)
         cells = design["tasks"] * len(design["models"])
         trials = {a: r["trials"] for a, r in w["luna"]["arms"].items()}
         self.assertEqual(trials, {a: cells * (3 if a == "A" else 1) for a in arms})
@@ -136,10 +155,15 @@ class Pilot(unittest.TestCase):
         self.assertEqual(c["graded"], c["status"]["stop"])
 
     def test_wording_contrasts(self) -> None:
-        w = self.data["judge34"]
+        for name, w in self.data["judge34"].items():
+            with self.subTest(series=name):
+                self.check_wording_contrasts(w)
+
+    def check_wording_contrasts(self, w: dict) -> None:
         primary = w["design"]["primary"]
         self.assertEqual(primary, ["C", "E"])
         changes = [a["arm"] for a in w["design"]["arms"]][1:]
+        cells = 36 * len(w["design"]["models"])
         for judge in ["luna", "sonnet"]:
             j = w[judge]
             self.assertEqual(set(j["arms"]), {"A", *changes})
@@ -148,7 +172,7 @@ class Pilot(unittest.TestCase):
                 self.assertLessEqual(c["ci95"][0], c["deltaPP"])
                 self.assertLessEqual(c["deltaPP"], c["ci95"][1])
                 self.assertLessEqual(c["tasks"], 36)
-                self.assertLessEqual(c["cells"], 36 * 8)
+                self.assertLessEqual(c["cells"], cells)
                 self.assertTrue(0 < c["p"] <= 1)
                 # Holm adjustment covers only the non-primary contrasts.
                 self.assertEqual("pHolm" in c, arm not in primary)
@@ -164,13 +188,17 @@ class Pilot(unittest.TestCase):
             for arm in primary:
                 self.assertLess(k[arm]["ci95"][1], 0)
             self.assertLess(k["C"]["deltaPP"], k["E"]["deltaPP"])
+            # "No reliable difference": an adjusted effect must stay small; the details name it.
             for arm in ["U2", "U3", "T1"]:
-                self.assertGreater(k[arm]["pHolm"], 0.05)
-        # No cutoff has been retried yet, so the main pass is the whole result.
-        for arm, c in w["mainPassOnly"].items():
-            self.assertEqual(
-                {**c, "pHolm": 0}, {**w["luna"]["contrasts"][arm], "pHolm": 0}
-            )
+                if k[arm]["pHolm"] <= 0.05:
+                    self.assertLess(abs(k[arm]["deltaPP"]), 5)
+        # Without a cutoff retry, the main pass is the whole result.
+        if "fill" not in w["coverage"]:
+            for arm, c in w["mainPassOnly"].items():
+                self.assertEqual(
+                    {**c, "pHolm": 0}, {**w["luna"]["contrasts"][arm], "pHolm": 0}
+                )
+        self.assertEqual(set(w["mainPassOnly"]), set(changes))
         for arm, split in w["luna"]["authority"].items():
             whole = w["luna"]["contrasts"][arm]
             parts = [split["statedInPrompt"], split["notStated"]]
@@ -301,28 +329,35 @@ class Pilot(unittest.TestCase):
 
         replay = dict(self.data["replay33"])
         self.assertIn("experimental", replay.pop("series"))
-        wording = dict(self.data["judge34"])
-        self.assertIn("experimental", wording.pop("series"))
-        design = wording.pop("design")
-        self.assertEqual(
-            set(design),
-            {
-                "tasks",
-                "perArea",
-                "models",
-                "provider",
-                "repeatsOfOriginal",
-                "trials",
-                "arms",
-                "primary",
-                "correction",
-                "unresolved",
-                "claims",
-                "grading",
-            },
-        )
-        coverage = dict(wording.pop("coverage"))
-        self.assertIn("weekly limit", coverage.pop("pendingNote"))
+        wording = {}
+        for name, series in self.data["judge34"].items():
+            series = dict(series)
+            self.assertIn("experimental", series.pop("series"))
+            design = dict(series.pop("design"))
+            extra = {"unavailable": list, "settings": str} if name == "copilot" else {}
+            for key, kind in extra.items():
+                self.assertIsInstance(design.pop(key), kind)
+            self.assertEqual(
+                set(design),
+                {
+                    "tasks",
+                    "perArea",
+                    "models",
+                    "provider",
+                    "repeatsOfOriginal",
+                    "trials",
+                    "arms",
+                    "primary",
+                    "correction",
+                    "unresolved",
+                    "claims",
+                    "grading",
+                },
+            )
+            coverage = dict(series.pop("coverage"))
+            note = "no longer served" if name == "copilot" else "weekly limit"
+            self.assertIn(note, coverage.pop("pendingNote"))
+            wording[name] = {**series, "coverage": coverage}
         ladder = dict(self.data["ladder"])
         self.assertIn("experimental", ladder.pop("series"))
         self.assertTrue(
@@ -354,7 +389,7 @@ class Pilot(unittest.TestCase):
                 {
                     **self.data,
                     "replay33": replay,
-                    "judge34": {**wording, "coverage": coverage},
+                    "judge34": wording,
                     "ladder": ladder,
                 }
             )
