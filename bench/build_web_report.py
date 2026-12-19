@@ -124,7 +124,7 @@ def build_payload() -> dict[str, Any]:
                 'shared143': cohort(m, common_ids) if len(common_ids) == 143 and common_ids <= m.done_cases else None,
                 "done": m.done_n,
                 "valid": m.valid_n,
-                "er": len(m.refusal_cases) if m.source == 'copilot' else None,
+                "er": len(m.refusal_cases) if m.source in ('copilot','build') else None,
                 "hits": m.hits_n,
                 "cp": m.cp,
                 "cpPct": round(m.cp_pct, 1),

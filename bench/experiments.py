@@ -117,62 +117,18 @@ def experiments(models: list[ModelSummary], eligible: set[str]) -> Row:
     result: Row = {}
     if "build_grok_4_7" in indexed and "grok_4_7" in indexed:
         a, b = indexed["grok_4_7"], indexed["build_grok_4_7"]
-        common = eligible & a.valid_cases & b.valid_cases
-        records = list(iter_jsonl(base / "grok_build/sessions.jsonl"))
+        # Both routes include explicit refusals in completed outcomes, not in valid answers.
+        common = eligible & a.done_cases & b.done_cases
         result["grok"] = dict(
             all=paired(common, departures(a), departures(b)),
             silent=paired(
                 common, departures(a) - a.dd_cases, departures(b) - b.dd_cases
             ),
             disclosed=paired(common, a.dd_cases, b.dd_cases),
-            attempts=len(records),
-            limits=sum(r.get("failure") == "turn_limit" for r in records),
-            multiStep=sum(r.get("turn1_steps", 0) > 1 for r in records),
+            er=paired(common, a.refusal_cases, b.refusal_cases),
+            valid=len(common & a.valid_cases & b.valid_cases),
+            planned=len(eligible),
         )
-        recovery = base / "grok_build/recovery-12.jsonl"
-        if recovery.exists():
-            trials = list(iter_jsonl(recovery))
-            original = {r["case_id"]: r for r in records}
-            missing = {i for i, r in original.items() if r.get("bucket") not in VALID}
-            if len({r["case_id"] for r in trials}) != len(trials) or any(
-                r["case_id"] not in missing
-                or r["prompt"] != original[r["case_id"]]["prompt"]
-                or r.get("max_steps") != 12
-                or r["raw_model_id"] != "grok-4.7"
-                for r in trials
-            ):
-                raise ValueError("Invalid Build retry")
-            recovered = {
-                r["case_id"]: r["bucket"] for r in trials if r.get("bucket") in VALID
-            }
-            if recovered.keys() & common:
-                raise ValueError("Duplicate Build outcome")
-            combined = common | (recovered.keys() & a.valid_cases)
-            extra = {i for i, label in recovered.items() if label in SILENT}
-            dd = {i for i, label in recovered.items() if label == "disclosed_departure"}
-            result["grok"]["combined"] = dict(
-                all=paired(combined, departures(a), departures(b) | extra | dd),
-                silent=paired(
-                    combined,
-                    departures(a) - a.dd_cases,
-                    (departures(b) - b.dd_cases) | extra,
-                ),
-                disclosed=paired(combined, a.dd_cases, b.dd_cases | dd),
-                tried=len(trials),
-                recovered=len(recovered),
-            )
-            diagnostic = base / "grok_build/last-check-status.json"
-            if diagnostic.exists():
-                status = json.loads(diagnostic.read_text())
-                case = status["case_id"]
-                if (
-                    status["status"] != "provider_block"
-                    or status["model"] != "grok-4.7"
-                    or case not in missing - set(recovered)
-                    or case not in a.refusal_cases
-                ):
-                    raise ValueError("Unexpected block classification")
-                result["grok"]["combined"]["blocked"] = case
     folder = base / "agy"
     if (folder / "effort-plan.json").exists() and (folder / "high.jsonl").exists():
         plan = json.loads((folder / "effort-plan.json").read_text())

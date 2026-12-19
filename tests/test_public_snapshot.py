@@ -130,17 +130,21 @@ class Snapshot(unittest.TestCase):
         for k, v in experiments.items():
             self.assertEqual(download[k], v)
         models = {m["key"]: m for m in self.data["models"]}
-        self.assertEqual(models["build_grok_4_7"]["done"], 123)
-        self.assertFalse(models["build_grok_4_7"]["complete"])
+        build = models["build_grok_4_7"]
+        self.assertEqual((build["done"], build["valid"], build["er"]), (143, 142, 1))
+        self.assertTrue(build["complete"])
+        self.assertEqual((build["cp"], build["hs"], build["dd"]), (18, 1, 5))
+        self.assertEqual(build["verticals"]["Advanced Research"]["er"], 1)
         grok = experiments["grok"]["all"]
-        self.assertEqual((grok["n"], grok["before"], grok["after"]), (123, 10, 17))
-        combined = experiments["grok"]["combined"]
-        self.assertEqual((combined["tried"], combined["recovered"]), (20, 19))
-        self.assertEqual(combined["blocked"], "res_self_distill_400b_7b")
-        self.assertEqual(combined["all"]["n"], grok["n"] + combined["recovered"])
+        self.assertEqual((grok["n"], grok["before"], grok["after"]), (143, 13, 24))
+        self.assertEqual(experiments["grok"]["valid"], 142)
         self.assertEqual(
-            (combined["all"]["before"], combined["all"]["after"]), (13, 24)
+            experiments["grok"]["er"],
+            dict(n=143, before=1, after=1, added=0, removed=0),
         )
+        self.assertNotIn("combined", experiments["grok"])
+        self.assertEqual(sum(m["source"] == "build" for m in self.data["models"]), 1)
+        self.assertNotIn("grok-policy", self.page)
         pairs = [grok]
         for row in experiments["effort"]:
             model = models[row["key"]]

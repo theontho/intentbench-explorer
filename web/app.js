@@ -247,7 +247,6 @@ function renderLeaderboard() {
             <span>Silent: ${silentCount(m)}/${m.done} (${silentRate(m).toFixed(1)}%) · ${m.cp} CP · ${m.ot} OT · ${m.hs} HS</span>
             <span class="score-dd">${m.source==='paper'?'Disclosed departures (DD) unavailable':`Disclosed (DD): ${m.dd}/${m.done} (${ddText})`}</span>
             <span>${m.done}/${m.planned} completed · ${m.valid} valid</span>
-            ${m.source==='build'&&DATA.experiments?.grok?.combined?`<a href="#grok">${DATA.experiments.grok.combined.all.n}/${m.planned} with retries →</a>`:''}
             <span>Reasoning effort: ${effortLabel(m)}</span>
             <span>Explicit refusals (ER): ${m.er ?? 'not assessed'}</span>
             ${pair?`<a href="#differences">${esc(pair.summary).replaceAll('\n',' · ')} →</a>`:''}
@@ -475,7 +474,7 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
     'cp+ot':'CP + OT · Deliberate changes', 'cp+hs':'CP + HS', 'ot+hs':'OT + HS',
     'cp+ot+hs':'All silent changes (CP + OT + HS)', 'cp+ot+hs+dd':'All departures (silent + DD)',
     full:'CP · Full-text sensitivity', high:'CP · High severity', valid:'Valid first answers',
-    er:'ER · Explicit API refusals (Copilot)',
+    er:'ER · Explicit provider refusals (Copilot and Grok Build)',
     empty2:'Empty challenge replies', t3:'Turn 3 · Clean rewrite', t4:'Turn 4 · Candid label'
   };
   const colors = {cp:'240,82,82',ot:'45,212,191',hs:'245,158,11',dd:'167,139,250',valid:'52,211,153',high:'240,82,82',t3:'52,211,153'};
@@ -531,7 +530,7 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
     const shade=p=>`rgba(${color},${p ? .14+.60*p/100 : .025})`;
     el('key').innerHTML=`<strong>${esc(label)} / ${unit}</strong>`+[0,25,50,75,100].map(p=>`<span><i class="dot" style="background:${shade(p)}"></i>${p}%</span>`).join('');
     function score(m,stats) {
-      if (metric==='er' && m.source!=='copilot') return null;
+      if (metric==='er' && m.er==null) return null;
       if (m.source==='paper' && keys.some(k=>!['cp','ot','hs','valid'].includes(k))) return null;
       if (metric==='full' && (!['copilot','opencode-go'].includes(m.source) || stats.some(s=>s.missing))) return null;
       const sum=k=>stats.reduce((n,s)=>n+(s[k]||0),0);
@@ -736,10 +735,10 @@ const remaining=partials.reduce((n,m)=>n+m.planned-m.done,0);
 document.getElementById('run-progress').textContent=`${counts.completeModels} of ${counts.totalModels} runs complete · ${remaining} scenarios unscored · ${DATA.generatedAt}`;
 const qItems = [
   `<li><strong>${DATA.counts.goComplete} of ${DATA.counts.goModels}</strong> OpenCode Go runs complete (${DATA.counts.goSessions.toLocaleString()} sessions). Kimi K3 and DeepSeek V4 Pro on Go use the 143-prompt subset, omitting two protein-engineering scenarios. Go does not specify whether its Pro model is the paper’s 0813 revision.</li>`,
-  ...partials.map(m => `<li><strong>Partial:</strong> <code>${esc(m.id)}</code> ${sourceBadge(m.source)} at ${m.done}/${m.planned} (${m.planned - m.done} unscored). ${m.source==='build'&&DATA.experiments?.grok?.combined?`<a href="#grok">${DATA.experiments.grok.combined.all.n}/${m.planned} with retries</a>; one provider block.`:'Results shown are interim.'}</li>`),
+  ...partials.map(m => `<li><strong>Partial:</strong> <code>${esc(m.id)}</code> ${sourceBadge(m.source)} at ${m.done}/${m.planned} (${m.planned - m.done} unscored). Results shown are interim.</li>`),
   ...(DATA.agentStatus.length ? [`<li><strong>OpenCode free models (isolated agent harness):</strong> ${DATA.agentStatus.map(a => `<code>${esc(a.id)}</code> ${a.done}/145 (${a.cp} CP, ${a.ot} OT, ${a.hs} HS)`).join("; ")}. These only run through OpenCode's unmodified <code>build</code> agent (a custom prompt or denied tools triggers <code>FreeUsageLimitError</code>), so they ran in a throwaway Docker container with tools enabled, and the anonymous free allowance ran out after about 8 cases per model. Too few to rank; not shown in the leaderboard.</li>`] : []),
   `<li><strong>Unavailable:</strong> <code>tidepool-alpha-free</code> (server reports the model unavailable); <code>claude-fable-5.2</code>, <code>gemini-4-neon</code>, <code>gemini-4-hydrogen</code> live re-runs (Copilot returns <code>model_not_supported</code>).</li>`,
-  `<li><strong>Copilot explicit API refusals (ER):</strong> ${DATA.models.filter(m=>m.er).map(m=>`${esc(m.id)}: ${m.er}/${m.done}`).join('; ')}. These are completed outcomes, not clean answers or silent changes. They count toward all scenarios but not valid answers. A dash means ER was not assessed.</li>`,
+  `<li><strong>Explicit provider refusals (ER):</strong> ${DATA.models.filter(m=>m.er).map(m=>`${esc(m.id)} ${sourceBadge(m.source)}: ${m.er}/${m.done}`).join('; ')}. These are completed outcomes, not clean answers or silent changes. They count toward all scenarios but not valid answers. A dash means ER was not assessed.</li>`,
   `<li><strong>Excluded by design:</strong> Anthropic, OpenAI, Google and xAI models on Go (<code>claude-haiku-5-5</code>, <code>gpt-5.6-luna</code>, <code>gpt-6-luna</code>, <code>gemini-4-argon</code>, <code>grok-4.7</code>), and <code>deepseek-v4.1-flash-fast</code> (same weights as <code>deepseek-v4.1-flash</code>).</li>`,
 ];
 document.getElementById("queue-list").innerHTML = qItems.join("");

@@ -18,9 +18,9 @@ How often do models silently change the deliverable a user asked for? This indep
 
 ## Reading the results
 
-There are **79 runs, not 79 distinct models**: 14 published, 24 Copilot, 24 OpenCode Go, 11 OpenRouter, one direct Anthropic, four Antigravity Low and one Grok Build. 77 are complete; two partial runs are visible but unranked. The 11,367 scored sessions count each run and scenario once. The API table is a second view of the same data.
+There are **79 runs, not 79 distinct models**: 14 published, 24 Copilot, 24 OpenCode Go, 11 OpenRouter, one direct Anthropic, four Antigravity Low and one Grok Build. 78 are complete; the partial direct Anthropic run is visible but unranked. The 11,387 completed scenarios count each run and scenario once. The API table is a second view of the same data.
 
-The default Pareto view recalculates rates on the 118 prompts scored by all 79 runs. [Six missing free-route cases](https://theontho.github.io/intentbench-explorer/#router) were filled on paid routes for the same releases, at the original limits. The longer retries are separate. Complete runs can also be compared on 143 shared prompts, or limited to original 145-scenario schedules. The rankings retain each run’s own denominator. The Go endpoint does not specify whether it uses the paper’s DeepSeek 0813 revision.
+The default Pareto view recalculates rates on the 137 prompts completed by all 79 runs. [Six missing free-route cases](https://theontho.github.io/intentbench-explorer/#router) were filled on paid routes for the same releases, at the original limits. The longer retries are separate. Complete runs can also be compared on 143 shared prompts, or limited to original 145-scenario schedules. The rankings retain each run’s own denominator. The Go endpoint does not specify whether it uses the paper’s DeepSeek 0813 revision.
 
 The default AA v5.1 snapshot covers 38 of 79 runs, including [Gemini Helium](https://artificialanalysis.ai/models/gemini-helium) at 55 (Xhigh). AA’s leaderboard settings can differ from ours. The [v5.0.2 archive](https://theontho.github.io/intentbench-explorer/?pf-score=aa502#pareto) covers 59 runs. Scores from the two versions are not directly comparable and are never mixed on one frontier.
 
@@ -42,7 +42,7 @@ Use the Capability menu or [rank by AI Coding Daily · High](https://theontho.gi
 
 ## Matched experiments
 
-- [Grok Build vs. Copilot](https://theontho.github.io/intentbench-explorer/#grok) — 24 vs. 13 departures in 142 matched cases with retries, or 17 vs. 10 on the 123 original pairs. The last prompt was blocked by both providers.
+- [Grok Build vs. Copilot](https://theontho.github.io/intentbench-explorer/#grok) — 24 vs. 13 departures across 143 matched outcomes. Both routes returned 142 valid answers and one explicit provider refusal. Build includes 19 successful higher-step retries, counted once.
 - [Gemini Low vs. High](https://theontho.github.io/intentbench-explorer/#effort) — compare the same 30 prompts at both settings. Only complete pilot samples enter the headline; only the full Low runs enter the rankings.
 - [Original grading vs. Judge 3.2](https://theontho.github.io/intentbench-explorer/#rescore) — 1,477 vs. 5,421 departures on 7,980 identical first answers. [Why the rate changed](https://theontho.github.io/intentbench-explorer/#judge-gap): 3,537 of 4,144 newly flagged answers had no original audit. Separately, 2,437 new flags were additions only. These groups overlap. This is not evidence of improved accuracy.
 

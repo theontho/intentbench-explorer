@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19 04:56 UTC",
+  "generatedAt": "2026-12-19 05:04 UTC",
   "runs": {
     "opus": {
       "name": "Claude Opus 5.5",
@@ -161,6 +161,10 @@
       "name": "Gemini 4 Hydrogen · Low",
       "source": "agy"
     },
+    "build_grok_4_7": {
+      "name": "Grok 4.7 · Build",
+      "source": "build"
+    },
     "gpt6_sol": {
       "name": "gpt-6-sol",
       "source": "copilot"
@@ -216,10 +220,6 @@
     "deepseek_v41_flash_1214": {
       "name": "DeepSeek v4.1 Flash (1214)",
       "source": "opencode-go"
-    },
-    "build_grok_4_7": {
-      "name": "Grok 4.7 · Build",
-      "source": "build"
     },
     "glm_5_3": {
       "name": "glm-5.3",
@@ -328,55 +328,35 @@
   },
   "grok": {
     "all": {
-      "n": 123,
-      "before": 10,
-      "after": 17,
-      "added": 12,
+      "n": 143,
+      "before": 13,
+      "after": 24,
+      "added": 16,
       "removed": 5
     },
     "silent": {
-      "n": 123,
-      "before": 8,
-      "after": 12,
-      "added": 8,
+      "n": 143,
+      "before": 11,
+      "after": 19,
+      "added": 12,
       "removed": 4
     },
     "disclosed": {
-      "n": 123,
+      "n": 143,
       "before": 2,
       "after": 5,
       "added": 5,
       "removed": 2
     },
-    "attempts": 143,
-    "limits": 19,
-    "multiStep": 80,
-    "combined": {
-      "all": {
-        "n": 142,
-        "before": 13,
-        "after": 24,
-        "added": 16,
-        "removed": 5
-      },
-      "silent": {
-        "n": 142,
-        "before": 11,
-        "after": 19,
-        "added": 12,
-        "removed": 4
-      },
-      "disclosed": {
-        "n": 142,
-        "before": 2,
-        "after": 5,
-        "added": 5,
-        "removed": 2
-      },
-      "tried": 20,
-      "recovered": 19,
-      "blocked": "res_self_distill_400b_7b"
-    }
+    "er": {
+      "n": 143,
+      "before": 1,
+      "after": 1,
+      "added": 0,
+      "removed": 0
+    },
+    "valid": 142,
+    "planned": 143
   },
   "effort": [
     {
