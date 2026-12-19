@@ -15,7 +15,7 @@ __READING_CSS__</style></head>
 <div class="report-actions"><a class="github-link" href="https://github.com/theontho/intentbench-explorer" aria-label="GitHub"><span style="--github:url(data:image/svg+xml;base64,__GITHUB__)" aria-hidden="true"></span></a><select class="sel" id="theme" aria-label="Theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></header>
 <nav class="tabs" aria-label="Report sections"><a class="path-link" href="index.html#explore">Model explorer</a><a class="path-link" href="index.html#differences">Reproduction</a><a class="judge-link" aria-current="page" href="judge32.html">Judge 3.2</a><a class="zh-link" href="chinese.html" aria-label="English vs. Chinese"><span>English vs. Chinese</span><abbr aria-hidden="true">EN vs. ZH</abbr></a><a href="#methods" class="methods-link">Methods ↓</a></nav>
 <main>
-<div class="j-links"><a href="#rankings">Rankings</a><a href="#vetting">Reliability tests</a><select class="sel" id="jump" aria-label="Jump to more evidence"><option value="">Explore…</option><option value="dimensions">What changed</option><option value="motivation">Possible motives</option><option value="areas">Business areas</option><option value="requests">Individual requests</option><option value="review">Judge agreement</option><option value="methods">Methods</option></select><button id="share" type="button">Copy link</button></div>
+<div class="j-links"><select class="sel" id="jump" aria-label="Jump to section"><option value="">Explore…</option><option value="rankings">Rankings</option><option value="vetting">Reliability tests</option><option value="dimensions">What changed</option><option value="motivation">Possible motives</option><option value="areas">Business areas</option><option value="requests">Individual requests</option><option value="review">Judge agreement</option><option value="methods">Methods</option></select><button id="share" type="button">Copy link</button></div>
 <noscript>Enable JavaScript for interactive comparisons or <a href="data/judge32.json">download the scored labels</a>.</noscript>
 <section id="overview">
 <div class="j-overview">
@@ -30,7 +30,7 @@ __READING_CSS__</style></head>
 <p id="definition" class="j-muted"></p><p id="ranking-note" class="j-muted" aria-live="polite"></p>
 <div id="ranking-head" class="j-run j-header"><span>#</span><button type="button" data-by="name">Model / route</button><span id="track-key"></span><button type="button" data-by="n">Scored</button><button type="button" data-by="rate">Rate</button></div>
 <div id="rank-list"></div><button type="button" class="chip" id="expand">Show all runs</button>
-<p class="j-muted">Open a model for counts and uncertainty. By model, a model with several runs ranks by the median of its complete runs; the light band shows their range. Partial runs and samples under 10 are unranked. <a href="index.html#judge-gap">Why scores changed →</a></p>
+<p class="j-muted">Open a model for counts and uncertainty. By model, a model with several runs ranks by the median of its complete runs; its segments are each part’s median, scaled to that total. Partial runs and samples under 10 are unranked. <a href="index.html#judge-gap">Why scores changed →</a></p>
 </section>
 __VETTING__
 <section id="dimensions"><h2>What changed in the answer?</h2>

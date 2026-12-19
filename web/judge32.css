@@ -657,10 +657,6 @@
   .judge #checks .j-line {
     grid-template-columns: minmax(130px, 55%) 1fr 55px;
   }
-  .judge .j-links a:nth-child(4),
-  .judge .j-links a:nth-child(6) {
-    display: none;
-  }
 }
 @media (max-width: 420px) {
   .judge main {
@@ -694,20 +690,8 @@
     gap: 6px 12px;
   }
 }
-/* By model: the median of complete runs inside the light range of those runs. */
 .judge .run-grouping {
   margin: 0;
-}
-.j-median u {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--text) 16%, transparent);
-}
-.j-meter.j-median i {
-  top: 1px;
-  bottom: 1px;
 }
 .j-group-runs {
   background: color-mix(in srgb, var(--surface-2) 60%, transparent);

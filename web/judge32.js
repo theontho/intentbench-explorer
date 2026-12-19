@@ -690,18 +690,28 @@
         x.low === x.high
           ? pct(x.low, 1)
           : `${(100 * x.low).toFixed(1)}–${pct(x.high, 1)}`;
-      const track = add(row, "span", "", "j-meter j-median");
+      // Same bar as a run: each part's median across the counted runs, scaled to the median.
+      const track = add(row, "span", "", "j-meter");
+      const scaled = `median of ${x.counted.length} complete runs; segment shares scaled to the median total`;
       track.setAttribute("role", "img");
       track.setAttribute(
         "aria-label",
-        `${m.label}: median of ${x.counted.length} runs ${pct(x.rate, 1)}, range ${spread}`,
+        `${m.label}: ${pct(x.rate, 1)}, ${scaled}; range of runs ${spread}`,
       );
-      paint(track, m.ink);
-      const band = add(track, "u");
-      band.style.left = `${100 * x.low}%`;
-      band.style.width = `${100 * (x.high - x.low)}%`;
+      paint(track, m.id === "all" ? 1 : m.ink);
       add(track, "i").style.width = `${100 * x.rate}%`;
-      row.title = `Median of ${x.counted.length} runs · range ${spread}${x.members.length > x.counted.length ? " · partial runs are listed but not in the median" : ""}`;
+      if (m.id === "all") {
+        const onlyOf = (y) => (y.n ? count(y.rs, (r) => r.only) / y.n : 0);
+        const mix = window.modelGroups.medianParts(x.counted, [
+          onlyOf,
+          (y) => y.rate - onlyOf(y),
+        ]);
+        const section = add(track, "i");
+        paint(section, 3);
+        section.style.width = `${100 * mix.parts[0]}%`;
+        section.style.background = "var(--hs)";
+      }
+      row.title = `${m.label}: ${scaled} · range of runs ${spread}${x.members.length > x.counted.length ? " · partial runs are listed but not in the median" : ""}`;
       add(row, "span", fmt(x.n), "n");
       add(row, "strong", pct(x.rate, 1), "rate");
       const inner = add(details, "div", "", "j-group-runs");

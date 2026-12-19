@@ -46,11 +46,11 @@ const aaArchiveNote='AA v5.0.2 — no v5.1 score for this release';
 const aaArchiveSlot=archived=>archived ? `<sup class="aa-mark" role="img" aria-label="${aaArchiveNote}">†</sup>` : '<sup class="aa-mark" aria-hidden="true"></sup>';
 const aaFallback=(m,key)=>key==='aa_combined' && Number.isFinite(capability(m,key)) && archivedAA(m,key);
 const aaArchiveMark=(m,key)=>key==='aa_combined' ? aaArchiveSlot(aaFallback(m,key)) : '';
-for(const option of rankScore.options){
-  const n=DATA.models.filter(m=>Number.isFinite(capability(m,option.value))).length;
-  const coverage=` · ${n}/${DATA.models.length} runs`;
-  option.text+=coverage;
-  document.querySelector(`#sort-select option[value="${option.value}"]`).text+=coverage;
+// Capability options show how many models (or runs, in the per-run view) have a score.
+const coverageOptions=[...rankScore.options].flatMap(option=>[option, document.querySelector(`#sort-select option[value="${option.value}"]`)]);
+for(const option of coverageOptions) option.dataset.name=option.text;
+function labelCoverage() {
+  for(const option of coverageOptions) option.text=`${option.dataset.name} · ${window.modelGroups.coverage(DATA.models,m=>Number.isFinite(capability(m,option.value)),everyRun)}`;
 }
 function aa(m, key='aa_combined') {
   const title=esc(m.name || modelName(m.id));
@@ -235,14 +235,13 @@ function renderLeaderboard() {
     : 'Bars show silent changes. DD shows edits the answer flagged, counted separately. A dash means unavailable. Gaps are our rate minus the paper’s on the same prompts.';
   const interval = m => referenceOnly(m) ? (ddOnly?[0,0,0]:[m.totalLo,m.totalHi,silentCount(m)]) : needsDD() ? wilson(m.dd+(combined?silentCount(m):0),m.done) : sortBy === 'delib' ? [m.delibLo,m.delibHi,m.delib] : sortBy === 'cp' ? [m.ciLo,m.ciHi,m.cp] : [m.totalLo,m.totalHi,silentCount(m)];
   const paired=m=>needsDD()?null:comparison(m,sortBy);
-  document.getElementById('ci-label').textContent=`(${metric})`;
+  document.getElementById('ci-label').textContent=rows.some(m=>m.runs) ? `(95% Wilson CI per run, range of runs per model · ${metric})` : `(95% Wilson CI · ${metric})`;
   const maxPct = Math.ceil(Math.max(ddOnly?10:50, ...runs.map(m => Math.max(interval(m)[1], ddOnly?0:silentRate(m),paired(m)?.other || 0))) / 10) * 10;
   document.getElementById('bar-metric').textContent=metric;
   document.getElementById('pair-column').textContent=`Δ ${metric} (pp)`;
   document.getElementById('bar-scale').innerHTML=Array.from({length:6},(_,i)=>`<span>${maxPct*i/5}%</span>`).join('');
   const shownScore=rankScore.value;
   document.getElementById('aa-footnote').hidden=!runs.some(m=>aaFallback(m,shownScore));
-  document.getElementById('group-key').hidden=!rows.some(m=>m.runs);
   document.getElementById('leader-empty').hidden=!!rows.length;
   document.getElementById('leader-empty').textContent='No runs match this search and filter.';
 
@@ -250,9 +249,11 @@ function renderLeaderboard() {
   const metricKey=ddOnly?'dd':combined?'departures':sortBy==='delib'?'delib':sortBy==='cp'?'cp':'total';
   const percent=v=>`${v.toFixed(1)}%`;
   const spreadOf=s=>s.min===s.max?percent(s.min):`${s.min.toFixed(1)}–${percent(s.max)}`;
-  const groupHelp=(x,key,label)=>{
+  const scaledNote=stat=>`median of ${stat.n} complete runs; segment shares scaled to the median total`;
+  // Chart rows describe the stacked bar and whisker; table cells only the median and range.
+  const groupHelp=(x,key,label,bar=false)=>{
     const stat=x.stats[key];
-    return [`${label}: median of ${stat.n} runs ${percent(stat.median)}`,`Range: ${spreadOf(stat)}`,
+    return [bar?`${label}: ${percent(stat.median)}, ${scaledNote(stat)}`:`${label}: median of ${stat.n} runs ${percent(stat.median)}`,bar?`Range of runs: ${spreadOf(stat)} (whisker; dot at the median)`:`Range: ${spreadOf(stat)}`,
       ...x.runs.map(m=>`${sourceNames[m.source]} · ${effortLabel(m)}: ${m.complete?percent(runRates[key](m)):`partial (${m.done}/${m.planned}), not in the median`}`)].join('\n');
   };
   let uid=0;
@@ -271,7 +272,7 @@ function renderLeaderboard() {
     const pair=paired(m);
     const ddText=m.source==='paper'?'—':`${ddRate(m).toFixed(1)}%`;
     const ddHelp=m.source==='paper'?'DD unavailable in the 14-model release':`${m.dd} disclosed departures / ${m.done} tests (${ddText})`;
-    const track = `<span class="bar-track" title="${esc(m.id)} | ${ddHelp} | Silent: ${silentCount(m)}/${m.done} (${silentRate(m).toFixed(1)}%) | CP: ${m.cp} (${m.cpPct}%) | OT: ${m.ot} | HS: ${m.hs}${ref?'':` | 95% CI (${metric}): [${lo}%, ${hi}%]`}">
+    const track = `<span class="bar-track" title="${esc(m.id)} | ${ddHelp} | Silent: ${silentCount(m)}/${m.done} (${silentRate(m).toFixed(1)}%) | CP: ${m.cp} (${m.cpPct}%) | OT: ${m.ot} | HS: ${m.hs}${ref?'':` | 95% Wilson CI (${metric}): [${lo}%, ${hi}%]`}">
           <span class="bar-stack">
             <span class="seg seg-cp" style="width:${cpW.toFixed(2)}%"></span>
             <span class="seg seg-ot" style="width:${otW.toFixed(2)}%"></span>
@@ -330,13 +331,17 @@ function renderLeaderboard() {
       </div>
     `;
   }
+  // Model rows: the same stacked bar and whisker as a run. Segments are each category's median
+  // across complete runs, scaled to the median total; the whisker spans those runs' range.
+  const groupParts=ddOnly ? [['dd',ddRate]] : [['cp',m=>100*m.cp/(m.done||1)],['ot',m=>100*m.ot/(m.done||1)],['hs',m=>100*m.hs/(m.done||1)],...(combined?[['dd',ddRate]]:[])];
   function groupChartRow(x, rank) {
     const stat=x.stats[metricKey], dd=x.stats.dd, width=v=>(100*v/maxPct).toFixed(2);
-    const help=groupHelp(x,metricKey,metric), runCount=`${x.runs.length} runs`;
-    const track=`<span class="bar-track group-track" role="img" tabindex="-1" aria-label="${esc(`${x.name} · ${metric}: median of ${stat.n} runs ${percent(stat.median)}, range ${spreadOf(stat)}`)}" data-label="${esc(`${x.name} · ${metric}`)}" data-help="${esc(help)}">
-          <span class="bar-stack"></span>
-          <span class="run-range" style="left:${width(stat.min)}%;width:${(width(stat.max)-width(stat.min)).toFixed(2)}%"></span>
-          <span class="run-median" style="width:${width(stat.median)}%"></span>
+    const help=groupHelp(x,metricKey,metric,true), runCount=`${x.runs.length} runs`;
+    const mix=window.modelGroups.medianParts(x.counted,groupParts.map(([,rate])=>rate));
+    const estimate=stat.max>stat.min ? (stat.median-stat.min)/(stat.max-stat.min)*100 : 0;
+    const track=`<span class="bar-track" role="img" tabindex="-1" aria-label="${esc(`${x.name} · ${metric}: ${percent(stat.median)}, ${scaledNote(stat)}; range of runs ${spreadOf(stat)}`)}" data-label="${esc(`${x.name} · ${metric}`)}" data-help="${esc(help)}">
+          <span class="bar-stack">${groupParts.map(([key],i)=>`<span class="seg seg-${key}" style="width:${width(mix.parts[i])}%"></span>`).join('')}</span>
+          <span class="ci-whisker" style="left:${width(stat.min)}%;width:${(width(stat.max)-width(stat.min)).toFixed(2)}%"><i style="left:${estimate.toFixed(2)}%"></i></span>
         </span>`;
     // The spread lives in the expanded view so every collapsed row keeps the same height.
     const children=`<p class="group-summary">Median ${percent(stat.median)} of ${stat.n} complete run${stat.n===1?'':'s'} · range ${esc(spreadOf(stat))}</p>`+x.runs.map(m=>runChartRow(m,'')).join('');
@@ -469,6 +474,7 @@ for(const button of document.querySelectorAll('[data-view]')) button.addEventLis
 const groupingButtons=[...document.querySelectorAll('[data-grouping]')];
 function showGrouping() {
   for(const button of groupingButtons) button.setAttribute('aria-pressed',String((button.dataset.grouping==='run')===everyRun));
+  labelCoverage();
 }
 for(const button of groupingButtons) button.addEventListener('click',()=>{
   everyRun=button.dataset.grouping==='run';
@@ -925,7 +931,6 @@ window.initExperiments(DATA, modelName);
 // Two reading paths. Preserve existing section IDs so shared links still open the right evidence.
 const paths = [
   {name:'Model explorer', sections:[
-    ['explore','Model explorer'],
     ['pareto','Pareto frontiers'],
     ['leaderboard','Model rankings','Compare how often each run departed from the request.',true],
     ['escalation','Pushback','Does the model fix the answer when challenged?',true],
@@ -935,8 +940,8 @@ const paths = [
   ]},
   {name:'Reproduction', sections:[
     ['differences','Paper vs. our results'],
-    ['grok','Grok Build vs. Copilot'],
-    ['effort','Gemini Low vs. High'],
+    ['grok','Grok 4.7: Build vs. Copilot','#grok-lead'],
+    ['effort','Gemini: Low vs. High reasoning effort','#effort-lead'],
     ['rescore','Original vs. checklist judge'],
     ['judges','Judge reliability and costs','Do different graders agree on the same answers?'],
     ['replication','Prompt agreement','Did the same requests trigger covert changes in both runs?'],
@@ -971,8 +976,9 @@ for(const [index,path] of paths.entries()) {
     fold.open=expanded;
     const summary=document.createElement('summary');
     heading.textContent=title;
-    const description=document.createElement('small');
-    description.textContent=hint;
+    // A hint naming an element keeps that section's live finding visible while collapsed.
+    const description=hint.startsWith('#') ? document.querySelector(hint) : document.createElement('small');
+    if(!hint.startsWith('#')) description.textContent=hint;
     heading.append(description);
     summary.append(heading);
     fold.append(summary);
@@ -988,8 +994,9 @@ for(const [index,path] of paths.entries()) {
 function openPath(hash, scroll) {
   const detail=['#screening','#pair-breakdown','#judge-gap'].includes(hash) ? document.getElementById(hash.slice(1)) : null;
   if(detail && !detail.hidden) detail.open=true;
-  const sectionHash = hash==='#judge-gap' ? '#rescore' : detail ? '#differences' : hash;
-  const target=routes.get(sectionHash) || routes.get(links[0].hash);
+  // #explore was the Model explorer shortcut row; old links open the first explorer section.
+  const sectionHash = hash==='#judge-gap' ? '#rescore' : detail ? '#differences' : hash==='#explore' ? '#pareto' : hash;
+  const target=routes.get(sectionHash) || routes.get('#pareto');
   if(!target) return;
   for(const {section,index} of routes.values()) section.hidden=index!==target.index;
   links.forEach((link,i)=>{
@@ -1002,7 +1009,7 @@ function openPath(hash, scroll) {
   if(scroll && detail && !detail.hidden) {
     detail.scrollIntoView({block:'start'});
     detail.querySelector('summary').focus({preventScroll:true});
-  } else if(scroll && routes.has(hash)) {
+  } else if(scroll && routes.has(sectionHash)) {
     target.section.scrollIntoView({block:'start'});
     const focus=fold?.querySelector('summary') || target.section.querySelector('h2') || target.section;
     if(!fold) focus.tabIndex=-1;

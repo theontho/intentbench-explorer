@@ -145,6 +145,20 @@ class Snapshot(unittest.TestCase):
         for old in ["aa-version", "pf-archived-key", "Dashed ring", "(5.0.2)"]:
             self.assertNotIn(old, self.page)
 
+    def test_section_navigation(self) -> None:
+        # "Jump to…" is the only in-page section menu; the shortcut rows under the tabs are gone.
+        judge = (ROOT / "judge32.html").read_text()
+        self.assertNotIn('id="explore"', self.page)
+        self.assertIn("hash==='#explore' ? '#pareto'", self.page)
+        for section in ["pareto", "leaderboard", "escalation", "heatmap", "grok", "effort"]:
+            self.assertIn(f"['{section}',", self.page)
+        # Experiments start collapsed with their live finding as the summary line.
+        self.assertIn("['grok','Grok 4.7: Build vs. Copilot','#grok-lead']", self.page)
+        self.assertIn("['effort','Gemini: Low vs. High reasoning effort','#effort-lead']", self.page)
+        self.assertNotIn('<a href="#rankings">', judge)
+        self.assertIn('<option value="rankings">Rankings</option>', judge)
+        self.assertIn('<option value="vetting">Reliability tests</option>', judge)
+
     def test_model_grouping_default(self) -> None:
         # One row per model is the default view; links add runs=every for per-run rows.
         judge = (ROOT / "judge32.html").read_text()

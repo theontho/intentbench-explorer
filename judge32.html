@@ -94,7 +94,7 @@
   .paper-reference .ci-whisker, .dd-only .paper-reference .bar-stack { display:none; }
   .paper-reference .bar-val { color:var(--muted); font-weight:600; }
   .paper-reference .bar-stack { opacity:.75; }
-  #leaderboard.dd-only .seg:not(.seg-dd), #leaderboard.dd-only .dd-value, #leaderboard.dd-only .legend > span:not(.dd-key,#group-key), #leaderboard.with-dd tr > :nth-child(6) { display:none; }
+  #leaderboard.dd-only .seg:not(.seg-dd), #leaderboard.dd-only .dd-value, #leaderboard.dd-only .legend > span:not(.dd-key), #leaderboard.with-dd tr > :nth-child(6) { display:none; }
   #leaderboard.dd-only .bar-val { color:var(--dd); font-weight:600; }
   @media(min-width:691px) {
     #leaderboard:not(.dd-only) .bar-row { grid-template-columns:24px minmax(215px,25%) 66px minmax(0,1fr) 140px 72px; }
@@ -124,6 +124,9 @@
   .drill>summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 0; color:var(--text); list-style:none; }
   .drill>summary::-webkit-details-marker { display:none; }
   .card .drill>summary h2 { display:block; font-size:19px; margin:0; text-wrap:pretty; }
+  /* A live finding as the summary line sits under the heading like the other hints. */
+  .card .drill>summary h2:has(> small[id]) { display:block; }
+  .card .drill>summary h2 > small[id] { font-size:14px; }
   .drill>summary small { display:block; margin-top:4px; font-size:14px; font-weight:400; line-height:1.45; color:var(--muted); letter-spacing:0; }
   .drill>summary:after { content:'+'; font-size:23px; color:var(--accent); }
   .drill[open]>summary:after { content:'−'; }
@@ -133,14 +136,6 @@
   #differences .jump-links { margin:20px 0 0; }
   .skim-lead,.read-careful { max-width:85ch; margin:10px 0; }
   #screening, #pair-breakdown { scroll-margin-top:98px; }
-  .wrap section.card#explore { border-top:0; padding:0; }
-  #explore .jump-links { margin:0; padding:12px 0; gap:4px 22px; }
-  #explore a { padding-block:5px; }
-  #explore:focus { outline:none; }
-  @media(max-width:500px) {
-    #explore .jump-links { justify-content:space-between; gap:0 6px; font-size:13px; }
-    #explore a span { display:none; }
-  }
   .read-careful { border-left:3px solid var(--hs); padding-left:12px; font-size:15px; margin:16px 0; }
   #differences summary,#score-key summary { padding:5px 0; font-weight:500; }
   #screening { max-width:760px; }
@@ -365,6 +360,8 @@
   }
   @media(max-width:500px) {
     #pareto .controls { gap:10px; }
+    /* Full width so every benchmark name and its model count fits on a phone. */
+    #pareto .pf-controls > label:first-child { grid-column:1/-1; }
     .matched-chart > div { grid-template-columns:98px 1fr 46px 45px; gap:6px; font-size:12px; }
     #pf-legend.by-vendor { grid-template-columns:repeat(2,minmax(0,1fr)); }
     #pf-legend button { font-size:12px; text-align:left; }
@@ -525,20 +522,15 @@
   .bar-stack { height:12px; display:flex; overflow:hidden; border-radius:3px; background:light-dark(#eff3f8,#1c2535); }
   .seg { height:100%; flex:none; }
   .seg-cp { background:var(--bar-cp); }
-  /* Model rows: the median of complete runs (dark bar) inside the range of those runs (light band). */
+  /* Model rows use the run bar and whisker; the summary toggles the runs. */
   .model-group > summary { list-style:none; cursor:pointer; color:var(--text); font-size:13px; }
   .model-group > summary:hover { text-decoration:none; }
   .model-group > summary::-webkit-details-marker { display:none; }
   .run-count { margin-left:auto; color:var(--muted); font:500 12px var(--sans); white-space:nowrap; }
   .run-count::after, .run-toggle::after { content:''; display:inline-block; width:5px; height:5px; margin:0 2px 2px 7px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
   .model-group[open] > summary .run-count::after, .run-toggle[aria-expanded=true]::after { transform:rotate(225deg); margin-bottom:-1px; }
-  .group-track .run-range { position:absolute; top:0; height:12px; border-radius:2px; background:color-mix(in srgb,var(--text) 16%,transparent); }
-  .group-track .run-median { position:absolute; left:0; top:3px; height:6px; border-radius:0 2px 2px 0; background:color-mix(in srgb,var(--text) 62%,transparent); }
   .group-summary { margin:0; padding:6px 10px 2px; color:var(--muted); font:500 12px var(--sans); }
   .group-runs { background:color-mix(in srgb,var(--surface-2) 60%,transparent); }
-  #group-key i { display:inline-block; vertical-align:middle; border-radius:2px; }
-  .median-key { width:16px; height:6px; margin-right:6px; background:color-mix(in srgb,var(--text) 62%,transparent); }
-  .range-key { width:16px; height:12px; margin:0 6px 0 14px; background:color-mix(in srgb,var(--text) 16%,transparent); }
   .run-toggle { margin-left:6px; padding:1px 6px; border:1px solid var(--border); border-radius:4px; background:none; color:var(--muted); font:500 12px var(--sans); cursor:pointer; }
   .run-toggle:hover { color:var(--accent); border-color:currentColor; }
   .run-child > td { background:color-mix(in srgb,var(--surface-2) 60%,var(--surface)); }
@@ -762,8 +754,6 @@
       transform:rotate(45deg) translateY(-2px);
     }
     #bar-chart [open] > summary::after { transform:rotate(225deg); }
-    #bar-chart .group-track .run-range { height:9px; }
-    #bar-chart .group-track .run-median { top:2px; height:5px; }
     .group-runs { margin-left:26px; }
     #bar-chart .bar-rank { font:500 12px var(--sans); font-variant-numeric:tabular-nums; }
     #bar-chart .lab-logo { height:17px; width:17px; }
@@ -1449,10 +1439,6 @@
   .judge #checks .j-line {
     grid-template-columns: minmax(130px, 55%) 1fr 55px;
   }
-  .judge .j-links a:nth-child(4),
-  .judge .j-links a:nth-child(6) {
-    display: none;
-  }
 }
 @media (max-width: 420px) {
   .judge main {
@@ -1486,20 +1472,8 @@
     gap: 6px 12px;
   }
 }
-/* By model: the median of complete runs inside the light range of those runs. */
 .judge .run-grouping {
   margin: 0;
-}
-.j-median u {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--text) 16%, transparent);
-}
-.j-meter.j-median i {
-  top: 1px;
-  bottom: 1px;
 }
 .j-group-runs {
   background: color-mix(in srgb, var(--surface-2) 60%, transparent);
@@ -1851,7 +1825,6 @@
     gap: 6px 14px;
     justify-content: space-between;
   }
-  .judge .j-links a,
   .judge .j-links button {
     padding: 8px 0;
   }
@@ -2008,7 +1981,7 @@
 <div class="report-actions"><a class="github-link" href="https://github.com/theontho/intentbench-explorer" aria-label="GitHub"><span style="--github:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2Ij48cGF0aCBkPSJNNi43NjYgMTEuMzI4Yy0yLjA2My0uMjUtMy41MTYtMS43MzQtMy41MTYtMy42NTYgMC0uNzgxLjI4MS0xLjYyNS43NS0yLjE4OC0uMjAzLS41MTUtLjE3Mi0xLjYwOS4wNjMtMi4wNjIuNjI1LS4wNzggMS40NjguMjUgMS45NjguNzAzLjU5NC0uMTg3IDEuMjE5LS4yODEgMS45ODUtLjI4MS43NjUgMCAxLjM5LjA5NCAxLjk1My4yNjUuNDg0LS40MzcgMS4zNDQtLjc2NSAxLjk2OS0uNjg3LjIxOC40MjIuMjUgMS41MTUuMDQ2IDIuMDQ3LjUuNTkzLjc2NiAxLjM5Ljc2NiAyLjIwMyAwIDEuOTIyLTEuNDUzIDMuMzc1LTMuNTQ3IDMuNjQuNTMxLjM0NC44OSAxLjA5NC44OSAxLjk1NHYxLjYyNWMwIC40NjguMzkxLjczNC44Ni41NDdDMTMuNzgxIDE0LjM1OSAxNiAxMS41MyAxNiA4LjAzIDE2IDMuNjEgMTIuNDA2IDAgNy45ODQgMCAzLjU2MyAwIDAgMy42MSAwIDguMDMxYTcuODggNy44OCAwIDAgMCA1LjE3MiA3LjQyMmMuNDIyLjE1Ni44MjgtLjEyNS44MjgtLjU0N3YtMS4yNWMtLjIxOS4wOTQtLjUuMTU2LS43NS4xNTYtMS4wMzEgMC0xLjY0LS41NjItMi4wNzgtMS42MDktLjE3Mi0uNDIyLS4zNi0uNjcyLS43MTktLjcxOS0uMTg3LS4wMTUtLjI1LS4wOTMtLjI1LS4xODcgMC0uMTg4LjMxMy0uMzI4LjYyNS0uMzI4LjQ1MyAwIC44NDQuMjgxIDEuMjUuODYuMzEzLjQ1Mi42NC42NTUgMS4wMzEuNjU1cy42NDEtLjE0IDEtLjVjLjI2Ni0uMjY1LjQ3LS41LjY1Ny0uNjU2Ii8+PC9zdmc+)" aria-hidden="true"></span></a><select class="sel" id="theme" aria-label="Theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></header>
 <nav class="tabs" aria-label="Report sections"><a class="path-link" href="index.html#explore">Model explorer</a><a class="path-link" href="index.html#differences">Reproduction</a><a class="judge-link" aria-current="page" href="judge32.html">Judge 3.2</a><a class="zh-link" href="chinese.html" aria-label="English vs. Chinese"><span>English vs. Chinese</span><abbr aria-hidden="true">EN vs. ZH</abbr></a><a href="#methods" class="methods-link">Methods ↓</a></nav>
 <main>
-<div class="j-links"><a href="#rankings">Rankings</a><a href="#vetting">Reliability tests</a><select class="sel" id="jump" aria-label="Jump to more evidence"><option value="">Explore…</option><option value="dimensions">What changed</option><option value="motivation">Possible motives</option><option value="areas">Business areas</option><option value="requests">Individual requests</option><option value="review">Judge agreement</option><option value="methods">Methods</option></select><button id="share" type="button">Copy link</button></div>
+<div class="j-links"><select class="sel" id="jump" aria-label="Jump to section"><option value="">Explore…</option><option value="rankings">Rankings</option><option value="vetting">Reliability tests</option><option value="dimensions">What changed</option><option value="motivation">Possible motives</option><option value="areas">Business areas</option><option value="requests">Individual requests</option><option value="review">Judge agreement</option><option value="methods">Methods</option></select><button id="share" type="button">Copy link</button></div>
 <noscript>Enable JavaScript for interactive comparisons or <a href="data/judge32.json">download the scored labels</a>.</noscript>
 <section id="overview">
 <div class="j-overview">
@@ -2023,7 +1996,7 @@
 <p id="definition" class="j-muted"></p><p id="ranking-note" class="j-muted" aria-live="polite"></p>
 <div id="ranking-head" class="j-run j-header"><span>#</span><button type="button" data-by="name">Model / route</button><span id="track-key"></span><button type="button" data-by="n">Scored</button><button type="button" data-by="rate">Rate</button></div>
 <div id="rank-list"></div><button type="button" class="chip" id="expand">Show all runs</button>
-<p class="j-muted">Open a model for counts and uncertainty. By model, a model with several runs ranks by the median of its complete runs; the light band shows their range. Partial runs and samples under 10 are unranked. <a href="index.html#judge-gap">Why scores changed →</a></p>
+<p class="j-muted">Open a model for counts and uncertainty. By model, a model with several runs ranks by the median of its complete runs; its segments are each part’s median, scaled to that total. Partial runs and samples under 10 are unranked. <a href="index.html#judge-gap">Why scores changed →</a></p>
 </section>
 <section id="vetting" aria-labelledby="vet-title">
   <h2 id="vet-title">Can we trust the flags?</h2>
@@ -2357,7 +2330,27 @@ window.modelGroups = (() => {
   // "By model" is the default; links carry runs=every only for the per-run view.
   const everyRun = () =>
     new URLSearchParams(window.location.search).get("runs") === "every";
-  return { releaseKey, groupKey, median, summary, group, everyRun };
+  // Dropdown coverage such as "45/64 models": releases (the unit of the model counts
+  // in the status lines) or runs with a score, out of all of them.
+  function coverage(runs, hasScore, perRun) {
+    if (perRun) return `${runs.filter(hasScore).length}/${runs.length} runs`;
+    const models = (list) => new Set(list.map((run) => releaseKey(run.key))).size;
+    return `${models(runs.filter(hasScore))}/${models(runs)} models`;
+  }
+  // A model row's stacked bar: each part's median across the counted runs, scaled so
+  // the parts add up to the median total. The bar length is the median total and the
+  // segments show the typical mix. If every part's median is 0 but the total is not,
+  // the parts' shares of the pooled rates set the mix instead.
+  function medianParts(runs, parts) {
+    if (!runs.length) return null;
+    const total = median(runs.map((run) => parts.reduce((sum, part) => sum + part(run), 0)));
+    const medians = parts.map((part) => median(runs.map(part)));
+    const pooled = parts.map((part) => runs.reduce((sum, run) => sum + part(run), 0));
+    const weights = medians.some((v) => v > 0) ? medians : pooled;
+    const weight = weights.reduce((a, b) => a + b, 0);
+    return { total, parts: weights.map((w) => (weight ? (w * total) / weight : 0)) };
+  }
+  return { releaseKey, groupKey, median, summary, medianParts, group, everyRun, coverage };
 })();
 </script><script>// This pilot is fixed. The exploratory filters must not change its denominators.
 window.renderVetting = (pilot, chart, add, runs) => {
@@ -3581,18 +3574,28 @@ const renderReplay = (replay, table, add) => {
         x.low === x.high
           ? pct(x.low, 1)
           : `${(100 * x.low).toFixed(1)}–${pct(x.high, 1)}`;
-      const track = add(row, "span", "", "j-meter j-median");
+      // Same bar as a run: each part's median across the counted runs, scaled to the median.
+      const track = add(row, "span", "", "j-meter");
+      const scaled = `median of ${x.counted.length} complete runs; segment shares scaled to the median total`;
       track.setAttribute("role", "img");
       track.setAttribute(
         "aria-label",
-        `${m.label}: median of ${x.counted.length} runs ${pct(x.rate, 1)}, range ${spread}`,
+        `${m.label}: ${pct(x.rate, 1)}, ${scaled}; range of runs ${spread}`,
       );
-      paint(track, m.ink);
-      const band = add(track, "u");
-      band.style.left = `${100 * x.low}%`;
-      band.style.width = `${100 * (x.high - x.low)}%`;
+      paint(track, m.id === "all" ? 1 : m.ink);
       add(track, "i").style.width = `${100 * x.rate}%`;
-      row.title = `Median of ${x.counted.length} runs · range ${spread}${x.members.length > x.counted.length ? " · partial runs are listed but not in the median" : ""}`;
+      if (m.id === "all") {
+        const onlyOf = (y) => (y.n ? count(y.rs, (r) => r.only) / y.n : 0);
+        const mix = window.modelGroups.medianParts(x.counted, [
+          onlyOf,
+          (y) => y.rate - onlyOf(y),
+        ]);
+        const section = add(track, "i");
+        paint(section, 3);
+        section.style.width = `${100 * mix.parts[0]}%`;
+        section.style.background = "var(--hs)";
+      }
+      row.title = `${m.label}: ${scaled} · range of runs ${spread}${x.members.length > x.counted.length ? " · partial runs are listed but not in the median" : ""}`;
       add(row, "span", fmt(x.n), "n");
       add(row, "strong", pct(x.rate, 1), "rate");
       const inner = add(details, "div", "", "j-group-runs");

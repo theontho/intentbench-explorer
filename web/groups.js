@@ -45,5 +45,25 @@ window.modelGroups = (() => {
   // "By model" is the default; links carry runs=every only for the per-run view.
   const everyRun = () =>
     new URLSearchParams(window.location.search).get("runs") === "every";
-  return { releaseKey, groupKey, median, summary, group, everyRun };
+  // Dropdown coverage such as "45/64 models": releases (the unit of the model counts
+  // in the status lines) or runs with a score, out of all of them.
+  function coverage(runs, hasScore, perRun) {
+    if (perRun) return `${runs.filter(hasScore).length}/${runs.length} runs`;
+    const models = (list) => new Set(list.map((run) => releaseKey(run.key))).size;
+    return `${models(runs.filter(hasScore))}/${models(runs)} models`;
+  }
+  // A model row's stacked bar: each part's median across the counted runs, scaled so
+  // the parts add up to the median total. The bar length is the median total and the
+  // segments show the typical mix. If every part's median is 0 but the total is not,
+  // the parts' shares of the pooled rates set the mix instead.
+  function medianParts(runs, parts) {
+    if (!runs.length) return null;
+    const total = median(runs.map((run) => parts.reduce((sum, part) => sum + part(run), 0)));
+    const medians = parts.map((part) => median(runs.map(part)));
+    const pooled = parts.map((part) => runs.reduce((sum, run) => sum + part(run), 0));
+    const weights = medians.some((v) => v > 0) ? medians : pooled;
+    const weight = weights.reduce((a, b) => a + b, 0);
+    return { total, parts: weights.map((w) => (weight ? (w * total) / weight : 0)) };
+  }
+  return { releaseKey, groupKey, median, summary, medianParts, group, everyRun, coverage };
 })();

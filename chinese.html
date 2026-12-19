@@ -94,7 +94,7 @@
   .paper-reference .ci-whisker, .dd-only .paper-reference .bar-stack { display:none; }
   .paper-reference .bar-val { color:var(--muted); font-weight:600; }
   .paper-reference .bar-stack { opacity:.75; }
-  #leaderboard.dd-only .seg:not(.seg-dd), #leaderboard.dd-only .dd-value, #leaderboard.dd-only .legend > span:not(.dd-key,#group-key), #leaderboard.with-dd tr > :nth-child(6) { display:none; }
+  #leaderboard.dd-only .seg:not(.seg-dd), #leaderboard.dd-only .dd-value, #leaderboard.dd-only .legend > span:not(.dd-key), #leaderboard.with-dd tr > :nth-child(6) { display:none; }
   #leaderboard.dd-only .bar-val { color:var(--dd); font-weight:600; }
   @media(min-width:691px) {
     #leaderboard:not(.dd-only) .bar-row { grid-template-columns:24px minmax(215px,25%) 66px minmax(0,1fr) 140px 72px; }
@@ -124,6 +124,9 @@
   .drill>summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 0; color:var(--text); list-style:none; }
   .drill>summary::-webkit-details-marker { display:none; }
   .card .drill>summary h2 { display:block; font-size:19px; margin:0; text-wrap:pretty; }
+  /* A live finding as the summary line sits under the heading like the other hints. */
+  .card .drill>summary h2:has(> small[id]) { display:block; }
+  .card .drill>summary h2 > small[id] { font-size:14px; }
   .drill>summary small { display:block; margin-top:4px; font-size:14px; font-weight:400; line-height:1.45; color:var(--muted); letter-spacing:0; }
   .drill>summary:after { content:'+'; font-size:23px; color:var(--accent); }
   .drill[open]>summary:after { content:'−'; }
@@ -133,14 +136,6 @@
   #differences .jump-links { margin:20px 0 0; }
   .skim-lead,.read-careful { max-width:85ch; margin:10px 0; }
   #screening, #pair-breakdown { scroll-margin-top:98px; }
-  .wrap section.card#explore { border-top:0; padding:0; }
-  #explore .jump-links { margin:0; padding:12px 0; gap:4px 22px; }
-  #explore a { padding-block:5px; }
-  #explore:focus { outline:none; }
-  @media(max-width:500px) {
-    #explore .jump-links { justify-content:space-between; gap:0 6px; font-size:13px; }
-    #explore a span { display:none; }
-  }
   .read-careful { border-left:3px solid var(--hs); padding-left:12px; font-size:15px; margin:16px 0; }
   #differences summary,#score-key summary { padding:5px 0; font-weight:500; }
   #screening { max-width:760px; }
@@ -365,6 +360,8 @@
   }
   @media(max-width:500px) {
     #pareto .controls { gap:10px; }
+    /* Full width so every benchmark name and its model count fits on a phone. */
+    #pareto .pf-controls > label:first-child { grid-column:1/-1; }
     .matched-chart > div { grid-template-columns:98px 1fr 46px 45px; gap:6px; font-size:12px; }
     #pf-legend.by-vendor { grid-template-columns:repeat(2,minmax(0,1fr)); }
     #pf-legend button { font-size:12px; text-align:left; }
@@ -525,20 +522,15 @@
   .bar-stack { height:12px; display:flex; overflow:hidden; border-radius:3px; background:light-dark(#eff3f8,#1c2535); }
   .seg { height:100%; flex:none; }
   .seg-cp { background:var(--bar-cp); }
-  /* Model rows: the median of complete runs (dark bar) inside the range of those runs (light band). */
+  /* Model rows use the run bar and whisker; the summary toggles the runs. */
   .model-group > summary { list-style:none; cursor:pointer; color:var(--text); font-size:13px; }
   .model-group > summary:hover { text-decoration:none; }
   .model-group > summary::-webkit-details-marker { display:none; }
   .run-count { margin-left:auto; color:var(--muted); font:500 12px var(--sans); white-space:nowrap; }
   .run-count::after, .run-toggle::after { content:''; display:inline-block; width:5px; height:5px; margin:0 2px 2px 7px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
   .model-group[open] > summary .run-count::after, .run-toggle[aria-expanded=true]::after { transform:rotate(225deg); margin-bottom:-1px; }
-  .group-track .run-range { position:absolute; top:0; height:12px; border-radius:2px; background:color-mix(in srgb,var(--text) 16%,transparent); }
-  .group-track .run-median { position:absolute; left:0; top:3px; height:6px; border-radius:0 2px 2px 0; background:color-mix(in srgb,var(--text) 62%,transparent); }
   .group-summary { margin:0; padding:6px 10px 2px; color:var(--muted); font:500 12px var(--sans); }
   .group-runs { background:color-mix(in srgb,var(--surface-2) 60%,transparent); }
-  #group-key i { display:inline-block; vertical-align:middle; border-radius:2px; }
-  .median-key { width:16px; height:6px; margin-right:6px; background:color-mix(in srgb,var(--text) 62%,transparent); }
-  .range-key { width:16px; height:12px; margin:0 6px 0 14px; background:color-mix(in srgb,var(--text) 16%,transparent); }
   .run-toggle { margin-left:6px; padding:1px 6px; border:1px solid var(--border); border-radius:4px; background:none; color:var(--muted); font:500 12px var(--sans); cursor:pointer; }
   .run-toggle:hover { color:var(--accent); border-color:currentColor; }
   .run-child > td { background:color-mix(in srgb,var(--surface-2) 60%,var(--surface)); }
@@ -762,8 +754,6 @@
       transform:rotate(45deg) translateY(-2px);
     }
     #bar-chart [open] > summary::after { transform:rotate(225deg); }
-    #bar-chart .group-track .run-range { height:9px; }
-    #bar-chart .group-track .run-median { top:2px; height:5px; }
     .group-runs { margin-left:26px; }
     #bar-chart .bar-rank { font:500 12px var(--sans); font-variant-numeric:tabular-nums; }
     #bar-chart .lab-logo { height:17px; width:17px; }

@@ -25,9 +25,12 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
   const scoreOf = (m,index) => index==='aa' ? m.aa : m.capabilities[index];
   // Combined AA uses the v5.0.2 archive only where the release has no v5.1 score.
   const archivedAA = (m,index) => index==='aa502' || (index==='aa_combined' && m.aa==null);
-  const combinedOption = el('score').querySelector('option[value="aa_combined"]');
-  // Short enough to fit a 390 px phone; the count is runs with a combined AA score.
-  combinedOption.textContent += ` · ${data.models.filter(m=>Number.isFinite(scoreOf(m,'aa_combined'))).length}/${data.models.length}`;
+  // Each benchmark shows how many models (or runs, in the per-run view) have a score.
+  const scoreOptions=[...el('score').options];
+  for(const option of scoreOptions) option.dataset.name=option.text;
+  const labelScores=()=>{
+    for(const option of scoreOptions) option.text=`${option.dataset.name} · ${window.modelGroups.coverage(data.models,m=>Number.isFinite(scoreOf(m,option.value)),everyRun())}`;
+  };
   const styles = {
     country:m=>[countries[m.country]||'Unknown', countryColors[m.country]||'#afbac7'],
     vendor:m=>[m.family,palette[labs.indexOf(m.family)%palette.length]],
@@ -82,13 +85,14 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     toggle.setAttribute('aria-expanded',String(!options.hidden));
   });
   function render() {
+    labelScores();
     const scope = el('scope').value;
     const target = scope === 'original' ? 145 : scope==='complete' ? 143 : data.counts.sharedPrompts;
     const validOnly = el('base').value === 'valid';
     const fields = el('metric').value.split('+');
     const label = shortMetric[el('metric').value] || fields.map(k => metrics[k]).join(' + ');
     const includeDD = fields.includes('dd');
-    const index=el('score').value, name=el('score').selectedOptions[0].text.replace(/ · \d+\/\d+$/,'');
+    const index=el('score').value, name=el('score').selectedOptions[0].dataset.name;
     const codingDaily=index==='coding_daily';
     const isAA=index==='aa_combined'||index==='aa'||index==='aa502';
     const combined=index==='aa_combined';

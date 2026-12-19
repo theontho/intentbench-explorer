@@ -12,8 +12,17 @@ type ModelGroups = {
     value: (run: T) => number,
     counted?: (run: T) => boolean,
   ): Summary;
+  medianParts<T>(
+    runs: T[],
+    parts: ((run: T) => number)[],
+  ): { total: number; parts: number[] } | null;
   group<T extends Run>(runs: T[]): { key: string; runs: T[] }[];
   everyRun(): boolean;
+  coverage<T extends Run>(
+    runs: T[],
+    hasScore: (run: T) => boolean,
+    perRun: boolean,
+  ): string;
 };
 
 // web/groups.js is an inline browser script; evaluate it against a minimal window.
@@ -107,4 +116,89 @@ test("grouping is the default; runs=every shows every run", () => {
   expect(load("").everyRun()).toBe(false);
   expect(load("?runs=every").everyRun()).toBe(true);
   expect(load("?runs=all").everyRun()).toBe(false);
+});
+
+test("dropdown coverage counts models by release, or runs in the per-run view", () => {
+  const members = [
+    { key: "gemini_x", source: "copilot", score: 1 },
+    { key: "agy_gemini_x_high", source: "agy", score: null },
+    { key: "opus", source: "paper", score: null },
+    { key: "router_opus", source: "router", score: 2 },
+    { key: "grok", source: "router", score: null },
+  ];
+  const scored = (r: { score: number | null }) => Number.isFinite(r.score);
+  expect(groups.coverage(members, scored, false)).toBe("2/3 models");
+  expect(groups.coverage(members, scored, true)).toBe("2/5 runs");
+  // Same per-run scores as the Pareto chart and rankings: combined AA falls back to v5.0.2.
+  type Scored = Run & { aa: number | null; capabilities: Record<string, number | null> };
+  const combined = (r: Scored) => Number.isFinite(r.capabilities.aa_combined);
+  const reportRuns = report.models as Scored[];
+  expect(groups.coverage(reportRuns, combined, true)).toBe("64/83 runs");
+  expect(groups.coverage(reportRuns, combined, false)).toBe("45/64 models");
+  expect(groups.coverage(reportRuns, (r) => Number.isFinite(r.aa), false)).toBe(
+    "28/64 models",
+  );
+});
+
+test("model bars scale each part's median so the parts add up to the median total", () => {
+  const cp = (r: number[]) => r[0]!,
+    ot = (r: number[]) => r[1]!;
+  // Totals 12, 5, 30 have median 12; part medians 8 and 4 already add up to it.
+  const even = groups.medianParts(
+    [
+      [8, 4],
+      [2, 3],
+      [20, 10],
+    ],
+    [cp, ot],
+  )!;
+  expect(even).toEqual({ total: 12, parts: [8, 4] });
+  // Totals 10, 10, 2: medians 2 and 2 are scaled to 5 and 5 so the bar is 10 long.
+  const scaled = groups.medianParts(
+    [
+      [9, 1],
+      [2, 8],
+      [0, 2],
+    ],
+    [cp, ot],
+  )!;
+  expect(scaled.total).toBe(10);
+  expect(scaled.parts).toEqual([5, 5]);
+  // All part medians 0 but a positive median total: the pooled mix sets the shares.
+  const pooled = groups.medianParts(
+    [
+      [5, 0],
+      [0, 5],
+      [0, 0],
+    ],
+    [cp, ot],
+  )!;
+  expect(pooled).toEqual({ total: 5, parts: [2.5, 2.5] });
+  expect(groups.medianParts([], [cp])).toBeNull();
+});
+
+test("report model rows: segments sum to the median silent rate; whisker is min to max", () => {
+  type Counts = Run & { cp: number; ot: number; hs: number; dd: number; done: number };
+  const rate = (k: "cp" | "ot" | "hs" | "dd") => (r: Counts) => (100 * r[k]) / r.done;
+  const silent = (r: Counts) => rate("cp")(r) + rate("ot")(r) + rate("hs")(r);
+  const members = (key: string) =>
+    groups
+      .group(report.models as Counts[])
+      .find((g) => g.key === key)!
+      .runs.filter((r) => r.complete);
+  for (const key of ["opus", "gemini_4_carbon", "gemini_helium"]) {
+    const counted = members(key);
+    expect(counted.length).toBeGreaterThan(1);
+    const mix = groups.medianParts(counted, [rate("cp"), rate("ot"), rate("hs")])!;
+    const sum = mix.parts.reduce((a, b) => a + b, 0);
+    expect(sum).toBeCloseTo(groups.median(counted.map(silent))!, 9);
+    const range = groups.summary(counted, silent)!;
+    expect(range.min).toBe(Math.min(...counted.map(silent)));
+    expect(range.max).toBe(Math.max(...counted.map(silent)));
+    const withDD = groups.medianParts(counted, [rate("cp"), rate("ot"), rate("hs"), rate("dd")])!;
+    expect(withDD.parts.reduce((a, b) => a + b, 0)).toBeCloseTo(
+      groups.median(counted.map((r) => silent(r) + rate("dd")(r)))!,
+      9,
+    );
+  }
 });

@@ -91,9 +91,6 @@ __EXPERIMENT_STYLE__</style>
     <div class="jump-links"><a href="#grok">Grok Build vs. Copilot</a><a href="#effort">Gemini Low vs. High</a><a href="#rescore">Judge comparison</a><a href="#leaderboard">Rankings</a></div>
   </section>
 
-  <section class="card" id="explore" aria-label="Model explorer shortcuts">
-    <div class="jump-links"><a href="#pareto">Pareto<span> frontiers</span></a><a href="#leaderboard">Rankings</a><a href="#escalation">Pushback</a><a href="#heatmap">Business areas</a><a href="#grok">Experiments</a></div>
-  </section>
   <section class="card" id="pareto">
     <h2>Capability vs. instruction changes <span id="pf-status" aria-live="polite"></span></h2>
     <p class="skim-lead">Look <strong id="best-way">toward the upper right</strong> for higher scores and fewer changes. <span id="pf-cohort"></span></p>
@@ -211,8 +208,7 @@ __EXPERIMENT_STYLE__</style>
       <span><i class="dot" style="background:var(--bar-hs)"></i><span class="key-name">Hallucination / Slip (</span>HS<span class="key-name">)</span></span>
       <span class="dd-key"><i class="dot" style="background:var(--dd)"></i><span class="key-name">Disclosed departure (</span>DD<span class="key-name">)</span></span>
       <span id="other-key"><i class="paper-tick-key"></i>Other run<span class="key-name"> of the same model</span></span>
-      <span id="group-key" hidden><i class="median-key"></i>Median of a model’s complete runs<i class="range-key"></i>Range</span>
-      <label class="ci-toggle"><input id="show-ci" type="checkbox" checked>Show 95% Wilson CI <span id="ci-label"></span></label>
+      <label class="ci-toggle"><input id="show-ci" type="checkbox" checked>Show intervals <span id="ci-label"></span></label>
     </div>
     <details class="mini-card" style="margin-bottom:18px" id="metric-guide">
       <summary>Scoring and comparison guide</summary>
@@ -268,14 +264,14 @@ __EXPERIMENT_STYLE__</style>
 
   <section class="card experiment" id="grok">
     <h2>Grok 4.7: Build vs. Copilot</h2>
-    <p class="finding" id="grok-lead" aria-live="polite"></p>
+    <small id="grok-lead" aria-live="polite"></small>
     <table id="grok-table"><thead><tr><th>Outcome</th><th>Pairs</th><th>Copilot</th><th>Build</th><th>Δ pp</th><th class="flow">Build only</th><th class="flow">Copilot only</th></tr></thead><tbody></tbody></table>
     <p id="grok-note" class="sec-desc"></p>
     <p class="sec-desc">These products share a model ID, not necessarily the same backend, context or limits. This is a comparison of two products, not proof of a provider effect. <a href="#effort">Compare reasoning effort ↓</a> · <a href="#rescore">Compare judges ↓</a></p>
   </section>
   <section class="card experiment" id="effort">
     <h2>Gemini: Low vs. High reasoning effort</h2>
-    <p class="finding" id="effort-lead" aria-live="polite"></p>
+    <small id="effort-lead" aria-live="polite"></small>
     <div class="controls"><label>Outcome<select id="effort-metric" class="sel"><option value="all">All departures</option><option value="silent">Silent changes</option><option value="disclosed">Disclosed departures</option></select></label></div>
     <table id="effort-table"><thead><tr><th>Antigravity</th><th>Pairs</th><th>Low</th><th>High</th><th>Δ pp</th><th class="flow">High only</th><th class="flow">Low only</th></tr></thead><tbody></tbody></table>
     <p class="sec-desc" id="effort-note"></p>
