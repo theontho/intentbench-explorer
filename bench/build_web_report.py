@@ -22,7 +22,7 @@ from .analyze_opencode_go import (
     wilson_ci,
 )
 from .experiments import experiments
-from .model_reference import AA_DATE, LAB_ASSETS, lab_logos, reference
+from .model_reference import AA_DATE, LAB_ASSETS, RUN_EFFORTS, lab_logos, reference
 from .report_pairs import paper_pairs
 from .resume_opencode_go import latest, stage
 from .router_snapshot import api_models, rows, snapshot
@@ -94,6 +94,9 @@ def build_payload() -> dict[str, Any]:
         }
 
     for m in all_models:
+        # Recorded effort (data/run_efforts.json); unlisted private runs keep the requested setting.
+        run_effort: dict[str, str | None] = RUN_EFFORTS.get(m.model_key, {})
+        effort = run_effort.get('effort') or m.effort or ('unknown' if m.source == 'paper' else 'default')
         lo, hi = wilson_ci(m.cp, m.done_n)
         d_lo, d_hi = wilson_ci(m.delib_total, m.done_n)
         total_lo, total_hi = wilson_ci(m.raw_flagged, m.done_n)
@@ -113,10 +116,12 @@ def build_payload() -> dict[str, Any]:
             {
                 "id": m.model_id,
                 "key": m.model_key,
-                **reference(m.family, m.model_key.removeprefix('router_').removeprefix('direct_').removeprefix('agy_').removeprefix('build_'), m.effort),
+                **reference(m.family, m.model_key.removeprefix('router_').removeprefix('direct_').removeprefix('agy_').removeprefix('build_'), effort),
                 "family": m.family,
                 "source": m.source,
-                'effort': m.effort or ('unknown' if m.source == 'paper' else 'default'),
+                'effort': effort,
+                'effortConfidence': run_effort.get('confidence'),
+                'effortBasis': run_effort.get('basis'),
                 "oss": m.open_source,
                 "complete": m.is_complete,
                 "planned": m.planned_n,

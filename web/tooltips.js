@@ -102,7 +102,7 @@ const reportHelp = (() => {
     if(entries.some(m=>m.aa==null && Number.isFinite(m.capabilities?.aa_combined))) {
       const note=document.createElement('div');
       note.className='scorecard-note';
-      note.textContent='† AA v5.0.2 — no v5.1 score for this release';
+      note.textContent='† AA v5.0.2 — no v5.1 score for this run';
       pop.append(note);
     }
   }

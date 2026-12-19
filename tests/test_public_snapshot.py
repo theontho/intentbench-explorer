@@ -13,6 +13,7 @@ import unittest
 from pathlib import Path
 
 from bench.build_web_report import render_methods
+from bench.model_reference import RUN_EFFORTS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -93,19 +94,19 @@ class Snapshot(unittest.TestCase):
     def test_aa_versions_stay_separate(self) -> None:
         models = {m["key"]: m for m in self.data["models"]}
         self.assertEqual(self.data["aaDate"], "2026-12-19")
-        self.assertEqual(sum(m["aa"] is not None for m in models.values()), 42)
+        # Off runs lose reasoning-tier scores (Haiku 5.5, Hy4, Qwen4 Max); DeepSeek 1017 gains v5.1.
+        self.assertEqual(sum(m["aa"] is not None for m in models.values()), 40)
         self.assertEqual(
-            # Low Gemini runs lose the archive's Xhigh/High score; Hydrogen and Neon High gain Xhigh.
-            sum(m["capabilities"]["aa502"] is not None for m in models.values()), 59
+            sum(m["capabilities"]["aa502"] is not None for m in models.values()), 56
         )
-        # Combined AA: v5.1 where the release has it, otherwise the v5.0.2 archive.
+        # Combined AA: v5.1 where the run has a score at its effort, otherwise the v5.0.2 archive.
         for m in models.values():
             caps = m["capabilities"]
             expected = m["aa"] if m["aa"] is not None else caps["aa502"]
             self.assertEqual(caps["aa_combined"], expected, m["key"])
         self.assertEqual(
             sum(m["capabilities"]["aa_combined"] is not None for m in models.values()),
-            64,
+            58,
         )
         # AA scores follow the run's effort: Helium Low is 25 and High is 50, not the Xhigh 55.
         helium = models["agy_gemini_helium"]
@@ -121,29 +122,49 @@ class Snapshot(unittest.TestCase):
             ("gemini-helium", 50, "High"),
         )
         for m in models.values():
-            if m["effort"] in {"low", "medium", "high", "xhigh"} and m.get("aaEfforts"):
+            if m["effort"] in {"default", "unknown"}:
+                for mode in (m["aaMode"], m["aa502Mode"]):
+                    self.assertTrue(mode is None or mode.endswith("AA headline setting"), m["key"])
+            elif m["aa"] is not None and (m["aaEfforts"] or {}).get(m["effort"]) is not None:
                 self.assertEqual(m["aa"], m["aaEfforts"][m["effort"]], m["key"])
-            elif m["aaMode"]:
-                self.assertTrue(m["aaMode"].endswith("AA headline setting"), m["key"])
-        # The archive has one level per release: one step away is labelled, farther is missing.
+            # Off runs take only AA's Non-reasoning score or Minimal, never a reasoning tier.
+            if m["effort"] == "off":
+                for mode in (m["aaMode"], m["aa502Mode"]):
+                    self.assertIn(mode, {None, "Non-reasoning", "Minimal; Non-reasoning not measured"}, m["key"])
+        # Every public run carries its recorded effort, confidence and basis.
+        for m in models.values():
+            run = RUN_EFFORTS[m["key"]]
+            self.assertEqual(
+                (m["effort"], m["effortConfidence"], m["effortBasis"]),
+                (run["effort"], run["confidence"], run["basis"]),
+            )
+        # The archive now has per-effort scores too.
         self.assertEqual(
             (models["agy_gemini_4_hydrogen_high"]["capabilities"]["aa502"], models["agy_gemini_4_hydrogen_high"]["aa502Mode"]),
-            (54, "Xhigh; High not measured"),
+            (51, "High"),
         )
-        self.assertIsNone(models["agy_gemini_4_hydrogen"]["capabilities"]["aa502"])
+        self.assertEqual(models["agy_gemini_4_hydrogen"]["capabilities"]["aa502"], 27)
         self.assertEqual(models["agy_gemini_4_carbon_high"]["capabilities"]["aa502"], 60)
+        # Known efforts: High Opus uses AA High; 1017 High snaps to Max on its own ladder.
+        for key in ("opus_live", "router_opus", "direct_opus"):
+            self.assertEqual((models[key]["effort"], models[key]["aa"], models[key]["aaMode"]), ("high", 48, "High"))
+        flash = models["router_deepseek_flash"]
+        self.assertEqual((flash["aa"], flash["aaMode"]), (31, "Max; High not measured"))
+        self.assertEqual(models["router_inkling_2_small"]["aaMode"], "AA single setting, effort not stated")
+        self.assertIsNone(models["haiku_5_5"]["capabilities"]["aa_combined"])
+        self.assertEqual((models["gpt63_astra"]["effort"], models["gpt63_astra"]["effortConfidence"], models["gpt63_astra"]["aa"]), ("medium", "low", 54))
         self.assertIsNone(models["gpt62_astra"]["aa"])
         self.assertEqual(models["gpt62_astra"]["capabilities"]["aa502"], 62)
 
     def test_aa_fallback_marker(self) -> None:
         # v5.0.2 fallbacks use a muted † and hollow Pareto dots, not pills or dashed rings.
         footnote = (
-            "† AA v5.0.2, used only where a release has no v5.1 score. "
+            "† AA v5.0.2, used only where a run has no v5.1 score at its effort. "
             "The two indices are not on the same scale."
         )
         self.assertEqual(self.page.count(footnote), 2)
         self.assertIn('id="aa-footnote"', self.page)
-        self.assertIn("AA v5.0.2 — no v5.1 score for this release", self.page)
+        self.assertIn("AA v5.0.2 — no v5.1 score for this run", self.page)
         self.assertIn("AA v5.0.2 (older index)", self.page)
         for old in ["aa-version", "pf-archived-key", "Dashed ring", "(5.0.2)"]:
             self.assertNotIn(old, self.page)
@@ -251,7 +272,7 @@ class Snapshot(unittest.TestCase):
                 self.assertEqual(row["all"][k], row["silent"][k] + row["disclosed"][k])
             pairs.extend([row[k] for k in ("all", "silent", "disclosed")])
         self.assertEqual(
-            sum(m["effort"] == "high" for m in self.data["models"]),
+            sum(m["source"] == "agy" and m["effort"] == "high" for m in self.data["models"]),
             len(experiments["effort"]),
         )
         routes = experiments["judge"]["routes"]
@@ -351,7 +372,7 @@ class Snapshot(unittest.TestCase):
             self.assertEqual(csv_row["effort"], model["effort"])
             self.assertIn(
                 model["effort"],
-                {"default", "unknown", "low", "medium", "high", "xhigh"},
+                {"off", "minimal", "default", "unknown", "low", "medium", "high", "xhigh", "max"},
             )
             if model["source"] == "paper":
                 self.assertEqual(model["effort"], "unknown")

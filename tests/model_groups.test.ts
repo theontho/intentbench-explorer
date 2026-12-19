@@ -133,10 +133,10 @@ test("dropdown coverage counts models by release, or runs in the per-run view", 
   type Scored = Run & { aa: number | null; capabilities: Record<string, number | null> };
   const combined = (r: Scored) => Number.isFinite(r.capabilities.aa_combined);
   const reportRuns = report.models as Scored[];
-  expect(groups.coverage(reportRuns, combined, true)).toBe("64/83 runs");
-  expect(groups.coverage(reportRuns, combined, false)).toBe("45/64 models");
+  expect(groups.coverage(reportRuns, combined, true)).toBe("58/83 runs");
+  expect(groups.coverage(reportRuns, combined, false)).toBe("39/64 models");
   expect(groups.coverage(reportRuns, (r) => Number.isFinite(r.aa), false)).toBe(
-    "28/64 models",
+    "25/64 models",
   );
 });
 

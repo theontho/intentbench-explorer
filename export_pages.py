@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from bench.build_web_report import build_payload, render_html, render_methods
-from bench.model_reference import AA_DATE, reference
+from bench.model_reference import AA_DATE, RUN_EFFORTS, reference
 
 # Exclude full prompts, model responses, attributed quotes, and judge motive text.
 CASE_FIELDS = (
@@ -146,17 +146,18 @@ def export(site: Path, snapshot: Path | None = None) -> None:
     payload['aaDate'] = AA_DATE
     for model in payload['models']:
         release = model['key'].removeprefix('router_').removeprefix('direct_').removeprefix('agy_').removeprefix('build_')
-        scores = reference(model['family'], release, model.get('effort'))
+        # Every public run carries its recorded reasoning effort (data/run_efforts.json).
+        run = RUN_EFFORTS.get(model['key'])
+        if run is None:
+            raise ValueError(f"No reasoning effort recorded for {model['key']}")
+        model['effort'], model['effortConfidence'], model['effortBasis'] = run['effort'], run['confidence'], run['basis']
+        scores = reference(model['family'], release, model['effort'])
         for field in ('aa', 'aaSlug', 'aaMode', 'aaEfforts', 'aa502Slug', 'aa502Mode'):
             model[field] = scores[field]
         archive = scores['capabilities']
         assert isinstance(archive, dict)
         for field in ('aa502', 'aa_combined'):
             model['capabilities'][field] = archive[field]
-        # The capability index's aaMode describes a different benchmark.
-        default = "default" if model["source"] in {"copilot", "opencode-go", "router", "direct"} else "unknown"
-        if model.setdefault("effort", default) not in {"default", "unknown", "low", "medium", "high", "xhigh"}:
-            raise ValueError("Unexpected reasoning effort")
     html = render_html(payload)
     # Only self-contained data and script tags. External source links are user-initiated.
     html = html.replace(

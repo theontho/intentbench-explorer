@@ -39,9 +39,9 @@ const rankScore=document.getElementById('rank-score');
 const scoreLabels={aa_combined:'AA',aa:'AA',aa502:'5.0.2',benchleader:'BL',coding_daily:'ACD'};
 const isAA=key=>key==='aa_combined'||key==='aa'||key==='aa502';
 const capability=(m,key)=>key==='aa'?m.aa:m.capabilities?.[key];
-// Combined AA shows the archived v5.0.2 score only where the release has no v5.1 score.
+// Combined AA shows the archived v5.0.2 score only where the run has no v5.1 score at its effort.
 const archivedAA=(m,key)=>key==='aa502' || (key==='aa_combined' && m.aa==null);
-const aaArchiveNote='AA v5.0.2 — no v5.1 score for this release';
+const aaArchiveNote='AA v5.0.2 — no v5.1 score for this run';
 // Every combined-AA score keeps a marker slot so v5.1 and v5.0.2 numbers stay aligned.
 const aaArchiveSlot=archived=>archived ? `<sup class="aa-mark" role="img" aria-label="${aaArchiveNote}">†</sup>` : '<sup class="aa-mark" aria-hidden="true"></sup>';
 const aaFallback=(m,key)=>key==='aa_combined' && Number.isFinite(capability(m,key)) && archivedAA(m,key);
@@ -68,7 +68,7 @@ function aa(m, key='aa_combined') {
   const archived=archivedAA(m,key), score=capability(m,key);
   const version=key==='aa_combined'&&score==null?'v5.1 or v5.0.2':archived?'v5.0.2 · archive':'v5.1';
   // A run with a known effort is unscored when AA has no level within one step of it.
-  const effortGap=['low','medium','high','xhigh'].includes(m.effort) ? ` at ${m.effort[0].toUpperCase()+m.effort.slice(1)} effort or one level away` : '';
+  const effortGap=m.effort==='off' ? ' with reasoning off (Non-reasoning, or Minimal one level away)' : knownEfforts.includes(m.effort) ? ` at ${effortName(m)} effort or one level away` : '';
   if(score == null) return `<span class="aa missing" ${attrs} tabindex="0" data-help="No verified AA ${version} score${effortGap}. Missing values are not zero." aria-label="${title}: AA ${version} unavailable, see other scores">—${aaArchiveMark(m,key)}</span>`;
   const note=key==='aa_combined'&&archived ? `${aaArchiveNote} · ${m.aa502Mode} · 2026-12-18` : `Artificial Analysis ${version} · ${archived?m.aa502Mode:m.aaMode} · ${archived?'2026-12-18':DATA.aaDate}`;
   return `<a class="aa" ${attrs} href="https://artificialanalysis.ai/models/${esc(archived?m.aa502Slug:m.aaSlug)}" target="_blank" rel="noopener noreferrer" data-help="${esc(note)}" aria-label="${title} · ${esc(note)}: ${score}">${score}${aaArchiveMark(m,key)}</a>`;
@@ -114,11 +114,19 @@ document.getElementById('kpi-strip').innerHTML = [
   ...(!DATA.models.every(m=>m.complete) ? [[DATA.models.filter(m=>!m.complete).length,'partial']] : []),
 ].map(([number,label])=>`<span><strong>${number}</strong> ${label}</span>`).join('');
 
-// Keep provider IDs for lookup, search and tooltips rather than using them as labels.
-function effortLabel(m) {
-  const fallback = ['copilot','opencode-go','router','direct'].includes(m.source) ? 'default' : 'unknown';
-  return ({low:'Low',medium:'Medium',high:'High',xhigh:'XHigh',default:'Default',unknown:'Unknown'})[m.effort ?? fallback] ?? 'Unknown';
+// Reasoning effort each run used (data/run_efforts.json), with the confidence of that finding.
+const knownEfforts=['minimal','low','medium','high','xhigh','max'];
+function effortName(m) {
+  return ({off:'Off',minimal:'Minimal',low:'Low',medium:'Medium',high:'High',xhigh:'XHigh',max:'Max',default:'Default',unknown:'Unknown'})[m.effort] ?? 'Unknown';
 }
+// e.g. "Off · high confidence". Default means reasoning was on at a level the provider does not disclose.
+function effortLabel(m) {
+  const name=m.effort==='default' ? 'Default (reasoning on, level not disclosed)' : effortName(m);
+  return m.effortConfidence ? `${name} · ${m.effortConfidence} confidence` : name;
+}
+const effortHelp=m=>[effortLabel(m), m.effortBasis].filter(Boolean).join('\n');
+// Table cell: compact label, full label and basis on hover or focus.
+const effortCell=m=>`<td class="l" tabindex="0" data-label="Reasoning effort" data-help="${esc(effortHelp(m))}">${m.effort==='default'?'Default · reasoning on':esc(effortLabel(m))}</td>`;
 function modelName(id) {
   if (!/^[a-z]/.test(id)) return id;
   const named = {'subq-savant-1.4-free':'SubQ Savant 1.4', 'iceman-contributor-free':'Iceman Contributor', 'beam-contributor':'Beam 1.0'};
@@ -307,7 +315,7 @@ function renderLeaderboard() {
             <span>Silent: ${silentCount(m)}/${m.done} (${silentRate(m).toFixed(1)}%) · ${m.cp} CP · ${m.ot} OT · ${m.hs} HS</span>
             <span class="score-dd">${m.source==='paper'?'Disclosed departures (DD) unavailable':`Disclosed (DD): ${m.dd}/${m.done} (${ddText})`}</span>
             <span>${m.done}/${m.planned} completed · ${m.valid} valid</span>
-            <span>Reasoning effort: ${effortLabel(m)}</span>
+            <span>Reasoning effort: ${esc(effortLabel(m))}${m.effortBasis?`. ${esc(m.effortBasis)}`:''}</span>
             <span>Explicit refusals (ER): ${m.er ?? 'not assessed'}</span>
             ${pair?`<a href="#differences">${esc(pair.summary).replaceAll('\n',' · ')} →</a>`:''}
             <span>${esc(m.family)} · ${origins[m.country]?.[1] || 'Unknown origin'} · ${esc(m.id)}${m.oss?' · Open weights':''}</span>
@@ -324,7 +332,7 @@ function renderLeaderboard() {
           ${!m.complete ? `<span class="badge b-part">${m.done}/${m.planned}</span>` : ''}
           ${m.er ? `<span class="badge b-part">${m.er} ER</span>` : ''}
           ${sourceBadge(m.source)}
-          <span class="model-tip" role="tooltip" id="model-tip-${idx}">${esc(m.id)}<small>${esc(m.family)} · ${esc(m.source)} · ${m.done}/${m.planned}</small><small>Reasoning effort: ${effortLabel(m)}</small>${m.er ? `<small>${m.er} explicit API refusal${m.er===1?'':'s'} · counted as completed, not as clean answers</small>` : ''}${m.oss ? '<small>OSS: Open weights</small>' : ''}</span>
+          <span class="model-tip" role="tooltip" id="model-tip-${idx}">${esc(m.id)}<small>${esc(m.family)} · ${esc(m.source)} · ${m.done}/${m.planned}</small><small>Reasoning effort: ${esc(effortLabel(m))}</small>${m.er ? `<small>${m.er} explicit API refusal${m.er===1?'':'s'} · counted as completed, not as clean answers</small>` : ''}${m.oss ? '<small>OSS: Open weights</small>' : ''}</span>
         </div>
         ${aa(m,rankScore.value)}
         ${track}
@@ -394,7 +402,7 @@ function renderLeaderboard() {
         <td class="l" style="color:var(--muted)">${esc(m.family)}</td>
         <td class="l">${sourceBadge(m.source)}</td>
         <td class="num">${pair?`<a href="#differences" class="${pair.tone}" data-help="${esc(pair.summary)}" data-label="${metric}">${pair.delta}</a>`:'—'}</td>
-        <td class="l">${effortLabel(m)}</td>
+        ${effortCell(m)}
         <td>${m.oss ? '<span class="badge b-oss">OSS</span>' : '<span class="weight-label" style="color:var(--muted)">Cls</span>'}</td>
         <td class="num" data-value="${m.done}">${m.done}/${m.planned}</td>
         <td class="num">${m.valid}</td>
@@ -433,7 +441,7 @@ function renderLeaderboard() {
         <td class="l" style="color:var(--muted)">${esc(x.family)}</td>
         <td class="l">${sourcesShown}</td>
         ${dash}
-        <td class="l">${[...new Set(x.runs.map(effortLabel))].join(', ')}</td>
+        <td class="l" tabindex="0" data-label="Reasoning effort" data-help="${esc(x.runs.map(m=>`${sourceNames[m.source]} · ${effortLabel(m)}`).join('\n'))}">${[...new Set(x.runs.map(effortName))].join(', ')}</td>
         <td>${x.oss ? '<span class="badge b-oss">OSS</span>' : '<span class="weight-label" style="color:var(--muted)">Cls</span>'}</td>
         ${dash.repeat(4)}
         ${rate('cp','CP %',true)}
@@ -1027,7 +1035,7 @@ window.addEventListener('hashchange',()=>openPath(window.location.hash,true));
 openPath(window.location.hash,false);
 if(window.location.hash) window.requestAnimationFrame(()=>openPath(window.location.hash,true));
 document.getElementById('theme').addEventListener('change',e=>{document.documentElement.dataset.theme=e.target.value;});
-groupingListeners.push(window.initPareto(DATA, esc, developerMark, modelName, labLogo, ()=>everyRun));
+groupingListeners.push(window.initPareto(DATA, esc, developerMark, modelName, labLogo, ()=>everyRun, effortLabel, effortName));
 window.reportHelp.init(DATA);
 for(const table of document.querySelectorAll('#judges table, #gap-table')) window.reportSort.table(table);
 for(const body of document.querySelectorAll('#router-rows,#repl-tbody,#esc-tbody,#stats-tbody,#recovery-rows')) window.reportSort.table(body.closest('table'));

@@ -1,5 +1,5 @@
 // Inlined by build_web_report.py. Compare unrounded fractions, not displayed percentages.
-window.initPareto = function initPareto(data, esc, developerMark, modelName, labLogo, everyRun) {
+window.initPareto = function initPareto(data, esc, developerMark, modelName, labLogo, everyRun, effortLabel, effortName) {
   const el = id => document.getElementById(`pf-${id}`);
   const sources = {paper:'Published paper', copilot:'Copilot', 'opencode-go':'OpenCode Go', router:'OpenRouter', direct:'Direct Anthropic', agy:'Antigravity', build:'Grok Build'};
   const sourceColors = {paper:'var(--paper)', copilot:'var(--copilot)', 'opencode-go':'var(--go)', router:'var(--router)',direct:'var(--direct)',agy:'var(--agy)',build:'var(--build)'};
@@ -23,7 +23,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
   });
   const labs = [...new Set(data.models.map(m=>m.family))].sort();
   const scoreOf = (m,index) => index==='aa' ? m.aa : m.capabilities[index];
-  // Combined AA uses the v5.0.2 archive only where the release has no v5.1 score.
+  // Combined AA uses the v5.0.2 archive only where the run has no v5.1 score at its effort.
   const archivedAA = (m,index) => index==='aa502' || (index==='aa_combined' && m.aa==null);
   // Each benchmark shows how many models (or runs, in the per-run view) have a score.
   const scoreOptions=[...el('score').options];
@@ -164,11 +164,11 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
       ...(g.rank ? [] : [`Better on at least one axis, no worse on the other: ${front.find(f=>f.score>=g.score).id}`])
     ].join('\n');
     // A run's tooltip block; model points list each run under the median.
-    const runHelp = m => `${isAA?`AA ${archivedAA(m,index)?(combined?'v5.0.2 — no v5.1 score for this release · ':'v5.0.2 · ')+m.aa502Mode:'v5.1 · '+m.aaMode}${m.source==='agy'?` · IntentBench ${m.effort==='high'?'High':'Low'}`:''}\n`:''}${index==='benchleader'&&m.benchLeader?`BenchLeader · ${m.benchLeader.effort} · ±${m.benchLeader.margin}\n`:''}${label}: ${m.count}/${m.n} (${m.rate.toFixed(1)}%) · ${m.valid}/${m.done} valid\n${fields.map(k=>`${metrics[k]} ${m[k]} (${(100*m[k]/m.n).toFixed(1)}%)`).join(' · ')}`;
+    const runHelp = m => `${isAA?`AA ${archivedAA(m,index)?(combined?'v5.0.2 — no v5.1 score for this run · ':'v5.0.2 · ')+m.aa502Mode:'v5.1 · '+m.aaMode}\n`:''}Reasoning effort: ${effortLabel(m)}\n${index==='benchleader'&&m.benchLeader?`BenchLeader · ${m.benchLeader.effort} · ±${m.benchLeader.margin}\n`:''}${label}: ${m.count}/${m.n} (${m.rate.toFixed(1)}%) · ${m.valid}/${m.done} valid\n${fields.map(k=>`${metrics[k]} ${m[k]} (${(100*m[k]/m.n).toFixed(1)}%)`).join(' · ')}`;
     const modelHelp = m => {
       const scores=m.counted.map(r=>r.score), differ=Math.min(...scores)!==Math.max(...scores);
       return [`${label}: median of ${m.counted.length} complete runs ${m.rate.toFixed(1)}% · ${index==='aa'||combined?'AA':name} ${differ?`median ${scoreText(m)}, runs differ`:scoreText(m)}`,
-        ...m.runs.map(r=>`${sources[r.source]}${r.source==='agy'?` · ${r.effort==='high'?'High':'Low'}`:''}: ${r.count}/${r.n} (${r.rate.toFixed(1)}%) · ${scoreText(r)}${r.complete?'':' · partial, not in the median'}`)].join('\n');
+        ...m.runs.map(r=>`${sources[r.source]} · ${effortName(r)}: ${r.count}/${r.n} (${r.rate.toFixed(1)}%) · ${scoreText(r)}${r.complete?'':' · partial, not in the median'}`)].join('\n');
     };
     const attrs = g => `data-label="${esc(title(g))}" data-help="${esc(help(g))}" data-scores="${esc(g.models.map(m=>m.key).join(' '))}" data-selected="${esc(index)}" aria-label="${esc(title(g)+': '+help(g))}"`;
     const modelCount = new Set(runs.map(m=>window.modelGroups.releaseKey(m.key))).size;
@@ -214,7 +214,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
       <div class="pf-entry" ${attrs(g)} tabindex="0">
         <b${g.models.some(fallback)?' class="pf-archived"':''} style="--point:${fill(g)}">${g.rank}</b>
         <div>${g.models.map(m=>`<div class="pf-name">${developerMark(m)} <strong>${esc(modelName(m.id))}</strong></div><small>${esc(m.family)} · ${m.runs?`median of ${m.counted.length} runs`:sources[m.source]}</small>`).join('')}</div>
-        <span>${scoreValue(g)}${combined?`<sup class="aa-mark"${g.models.some(fallback)?' role="img" aria-label="AA v5.0.2 — no v5.1 score for this release">†':' aria-hidden="true">'}</sup>`:''}</span>
+        <span>${scoreValue(g)}${combined?`<sup class="aa-mark"${g.models.some(fallback)?' role="img" aria-label="AA v5.0.2 — no v5.1 score for this run">†':' aria-hidden="true">'}</sup>`:''}</span>
         <span>${g.rate.toFixed(1)}%<small>${g.runs?`${Math.min(...g.counted.map(r=>r.rate)).toFixed(1)}–${Math.max(...g.counted.map(r=>r.rate)).toFixed(1)}%`:`${g.count}/${g.n}`}</small>${!g.runs&&!validOnly&&g.valid<g.done*.9?`<small class="pf-valid">${g.valid} valid</small>`:''}</span>
       </div>`).join('') : 'No complete runs with scores for this selection.';
     // Highlight a group without excluding its peers or moving the frontier.

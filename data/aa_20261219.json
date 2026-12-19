@@ -1,22 +1,47 @@
 {
   "version": "5.1",
   "date": "2026-12-19",
+  "fetched": "2026-12-19",
   "source": "https://artificialanalysis.ai/leaderboards/models",
+  "note": "Rounded Intelligence Index per release. efforts: score per reasoning setting AA lists (off = Non-reasoning variant). tiers: every setting AA lists for the release, including those without a published score; the one-step rule counts steps over these. single: AA lists one reasoning variant without an effort level. source: model page used when the release is not in the leaderboard table.",
   "models": {
-    "gpt6_luna": {
-      "slug": "gpt-6-luna",
-      "score": 24,
-      "mode": "Max"
-    },
     "fable": {
       "slug": "claude-fable-5-2",
       "score": 62,
-      "mode": "Max, default fallback"
+      "mode": "Max, default fallback",
+      "efforts": {
+        "low": 51,
+        "medium": 54,
+        "high": 58,
+        "xhigh": 59,
+        "max": 62
+      },
+      "tiers": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
     },
     "gpt63_astra": {
       "slug": "gpt-6-3-astra",
       "score": 61,
-      "mode": "Max"
+      "mode": "Max",
+      "efforts": {
+        "low": 39,
+        "medium": 54,
+        "high": 58,
+        "xhigh": 59,
+        "max": 61
+      },
+      "tiers": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
     },
     "gemini_4_neon": {
       "slug": "gemini-4-neon",
@@ -25,34 +50,106 @@
       "efforts": {
         "low": 39,
         "medium": 51,
-        "xhigh": 59,
-        "high": 57
-      }
+        "high": 57,
+        "xhigh": 59
+      },
+      "tiers": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ]
     },
     "gemini_4_carbon": {
       "slug": "gemini-4-carbon",
       "score": 55,
       "mode": "High",
       "efforts": {
+        "low": 50,
         "medium": 53,
-        "high": 55,
-        "low": 50
-      }
+        "high": 55
+      },
+      "tiers": [
+        "low",
+        "medium",
+        "high"
+      ]
     },
     "opus": {
       "slug": "claude-opus-5-5",
       "score": 55,
-      "mode": "Max, default fallback"
+      "mode": "Max, default fallback",
+      "efforts": {
+        "low": 32,
+        "medium": 45,
+        "high": 48,
+        "xhigh": 54,
+        "max": 55
+      },
+      "tiers": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
+    },
+    "gemini_helium": {
+      "slug": "gemini-helium",
+      "score": 55,
+      "mode": "Xhigh",
+      "efforts": {
+        "minimal": 21,
+        "low": 25,
+        "medium": 40,
+        "high": 50,
+        "xhigh": 55
+      },
+      "tiers": [
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ]
     },
     "gpt62_sol": {
       "slug": "gpt-6-2-sol",
       "score": 54,
-      "mode": "Max"
+      "mode": "Max",
+      "efforts": {
+        "low": 36,
+        "medium": 48,
+        "high": 51,
+        "xhigh": 52,
+        "max": 54
+      },
+      "tiers": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
     },
     "sonnet_5_5": {
       "slug": "claude-sonnet-5-5",
       "score": 52,
-      "mode": "Max, default fallback"
+      "mode": "Max, default fallback",
+      "efforts": {
+        "low": 23,
+        "medium": 28,
+        "high": 38,
+        "xhigh": 46,
+        "max": 52
+      },
+      "tiers": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
     },
     "gemini_4_hydrogen": {
       "slug": "gemini-4-hydrogen",
@@ -60,112 +157,248 @@
       "mode": "Xhigh",
       "efforts": {
         "low": 22,
-        "xhigh": 50,
+        "medium": 36,
         "high": 47,
-        "medium": 36
-      }
+        "xhigh": 50
+      },
+      "tiers": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ]
     },
     "gpt61_terra": {
       "slug": "gpt-6-1-terra",
       "score": 47,
-      "mode": "Max"
+      "mode": "Max",
+      "efforts": {
+        "off": 28,
+        "low": 25,
+        "medium": 34,
+        "high": 38,
+        "xhigh": 41,
+        "max": 47
+      },
+      "tiers": [
+        "off",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
     },
     "minimax_m4": {
       "slug": "minimax-m4",
       "score": 43,
-      "mode": "Max"
+      "mode": "Max",
+      "efforts": {
+        "low": 37,
+        "max": 43
+      },
+      "tiers": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
     },
     "kimi_k31_pro": {
       "slug": "kimi-k3-1-pro",
       "score": 43,
-      "mode": "Leaderboard"
+      "mode": "Leaderboard",
+      "tiers": [
+        "high"
+      ]
     },
     "muse_wonder": {
       "slug": "muse-wonder",
       "score": 40,
-      "mode": "Max"
+      "mode": "Max",
+      "efforts": {
+        "high": 36,
+        "max": 40
+      },
+      "tiers": [
+        "high",
+        "max"
+      ]
     },
     "qwen4_max": {
       "slug": "qwen4-max",
       "score": 39,
-      "mode": "Leaderboard"
-    },
-    "glm_5_4": {
-      "slug": "glm-5-4",
-      "score": 37,
-      "mode": "Max"
-    },
-    "muse_ember_1_1": {
-      "slug": "muse-ember-1-1",
-      "score": 37,
-      "mode": "Max"
+      "mode": "Leaderboard",
+      "tiers": [],
+      "single": true
     },
     "deepseek_v41_flash_1214": {
       "slug": "deepseek-v4-1-flash",
       "score": 38,
-      "mode": "1214 · Max"
+      "mode": "1214 · Max",
+      "efforts": {
+        "high": 36,
+        "max": 38
+      },
+      "tiers": [
+        "high",
+        "max"
+      ]
+    },
+    "glm_5_4": {
+      "slug": "glm-5-4",
+      "score": 37,
+      "mode": "Max",
+      "efforts": {
+        "low": 27,
+        "max": 37
+      },
+      "tiers": [
+        "low",
+        "high",
+        "max"
+      ]
+    },
+    "muse_ember_1_1": {
+      "slug": "muse-ember-1-1",
+      "score": 37,
+      "mode": "Max",
+      "efforts": {
+        "max": 37
+      },
+      "tiers": [
+        "max"
+      ]
     },
     "step_5": {
       "slug": "step-5",
       "score": 36,
-      "mode": "Leaderboard"
+      "mode": "Leaderboard",
+      "tiers": [],
+      "single": true
     },
     "haiku_5_5": {
       "slug": "claude-haiku-5-5",
       "score": 34,
-      "mode": "Max"
+      "mode": "Max",
+      "efforts": {
+        "low": 17,
+        "medium": 22,
+        "high": 26,
+        "xhigh": 31,
+        "max": 34
+      },
+      "tiers": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
     },
     "grok_4_7": {
       "slug": "grok-4-7",
       "score": 34,
-      "mode": "Xhigh"
+      "mode": "Xhigh",
+      "efforts": {
+        "low": 28,
+        "high": 33,
+        "xhigh": 34
+      },
+      "tiers": [
+        "low",
+        "high",
+        "xhigh"
+      ]
     },
     "hy4": {
       "slug": "tencent-hy4",
       "score": 32,
-      "mode": "Leaderboard"
+      "mode": "Leaderboard",
+      "tiers": [],
+      "single": true
+    },
+    "deepseek_flash": {
+      "slug": "deepseek-v4-1-flash-1017",
+      "score": 31,
+      "mode": "1017 · Max",
+      "source": "https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017",
+      "efforts": {
+        "max": 31
+      },
+      "tiers": [
+        "off",
+        "high",
+        "max"
+      ]
     },
     "inkling_2_small": {
       "slug": "inkling-2-small",
       "score": 28,
-      "mode": "Leaderboard"
+      "mode": "Leaderboard",
+      "tiers": [],
+      "single": true
     },
     "mimo_v26_pro": {
       "slug": "mimo-v2-6-pro",
       "score": 27,
-      "mode": "Leaderboard"
+      "mode": "Leaderboard",
+      "tiers": [],
+      "single": true
     },
     "glm_5_3_flash": {
       "slug": "glm-5-3-flash",
       "score": 26,
-      "mode": "Max"
+      "mode": "Max",
+      "efforts": {
+        "max": 26
+      },
+      "tiers": [
+        "max"
+      ]
+    },
+    "gpt6_luna": {
+      "slug": "gpt-6-luna",
+      "score": 24,
+      "mode": "Max",
+      "efforts": {
+        "off": 9,
+        "low": 9,
+        "medium": 16,
+        "high": 19,
+        "xhigh": 21,
+        "max": 24
+      },
+      "tiers": [
+        "off",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
     },
     "hy4_flash": {
       "slug": "tencent-hy4-flash",
       "score": 22,
-      "mode": "Leaderboard"
+      "mode": "Leaderboard",
+      "tiers": [],
+      "single": true
     },
     "beam_1_0": {
       "slug": "reflection-beam",
       "score": 15,
-      "mode": "Beam 1.0"
+      "mode": "Beam 1.0",
+      "tiers": [],
+      "single": true
     },
     "nemotron_35": {
       "slug": "nemotron-3-5-super-vl",
       "score": 13,
-      "mode": "Leaderboard"
-    },
-    "gemini_helium": {
-      "slug": "gemini-helium",
-      "score": 55,
-      "mode": "Xhigh",
-      "efforts": {
-        "high": 50,
-        "low": 25,
-        "medium": 40,
-        "minimal": 21,
-        "xhigh": 55
-      }
+      "mode": "Leaderboard",
+      "tiers": [],
+      "single": true
     }
   }
 }

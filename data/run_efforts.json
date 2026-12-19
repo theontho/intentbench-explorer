@@ -1,0 +1,420 @@
+{
+  "note": "Reasoning effort each run used, from client settings, runtime defaults, provider defaults and observed reasoning tokens. effort: off, minimal, low, medium, high, xhigh, max, default (reasoning on, level not disclosed) or unknown. confidence: high, medium-high, medium or low; null when unknown.",
+  "runs": {
+    "agy_gemini_4_carbon": {
+      "effort": "low",
+      "confidence": "high",
+      "basis": "Low effort set explicitly in the Antigravity CLI."
+    },
+    "agy_gemini_4_carbon_high": {
+      "effort": "high",
+      "confidence": "high",
+      "basis": "High effort set explicitly in the Antigravity CLI."
+    },
+    "agy_gemini_4_hydrogen": {
+      "effort": "low",
+      "confidence": "high",
+      "basis": "Low effort set explicitly in the Antigravity CLI."
+    },
+    "agy_gemini_4_hydrogen_high": {
+      "effort": "high",
+      "confidence": "high",
+      "basis": "High effort set explicitly in the Antigravity CLI."
+    },
+    "agy_gemini_4_neon": {
+      "effort": "low",
+      "confidence": "high",
+      "basis": "Low effort set explicitly in the Antigravity CLI."
+    },
+    "agy_gemini_4_neon_high": {
+      "effort": "high",
+      "confidence": "high",
+      "basis": "High effort set explicitly in the Antigravity CLI."
+    },
+    "agy_gemini_helium": {
+      "effort": "low",
+      "confidence": "high",
+      "basis": "Low effort set explicitly in the Antigravity CLI."
+    },
+    "agy_gemini_helium_high": {
+      "effort": "high",
+      "confidence": "high",
+      "basis": "High effort set explicitly in the Antigravity CLI."
+    },
+    "beam_1_0": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed."
+    },
+    "build_grok_4_7": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 142 first answers; the level used is not disclosed."
+    },
+    "deepseek_flash": {
+      "effort": "unknown",
+      "confidence": null,
+      "basis": "Published records do not state the reasoning setting."
+    },
+    "deepseek_pro": {
+      "effort": "unknown",
+      "confidence": null,
+      "basis": "Published records do not state the reasoning setting."
+    },
+    "deepseek_pro_go": {
+      "effort": "off",
+      "confidence": "high",
+      "basis": "Thinking disabled; 0 of 286 first answers had reasoning tokens."
+    },
+    "deepseek_v41_flash_1214": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed."
+    },
+    "direct_opus": {
+      "effort": "high",
+      "confidence": "medium-high",
+      "basis": "Anthropic API default effort is high; reasoning tokens in all 137 first answers."
+    },
+    "fable": {
+      "effort": "unknown",
+      "confidence": null,
+      "basis": "Published records do not state the reasoning setting."
+    },
+    "gemini_4_carbon": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in 95% of 145 first answers; the level used is not disclosed."
+    },
+    "gemini_4_hydrogen": {
+      "effort": "unknown",
+      "confidence": null,
+      "basis": "Published records do not state the reasoning setting."
+    },
+    "gemini_4_neon": {
+      "effort": "unknown",
+      "confidence": null,
+      "basis": "Published records do not state the reasoning setting."
+    },
+    "glm_5_3": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed."
+    },
+    "glm_5_3_flash": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed."
+    },
+    "glm_5_4": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 291 first answers; the level used is not disclosed."
+    },
+    "gpt53_codex": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 143 first answers; the level used is not disclosed."
+    },
+    "gpt54_nano": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in 69% of 143 first answers; the level used is not disclosed."
+    },
+    "gpt56_luna": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in 99% of 143 first answers; the level used is not disclosed."
+    },
+    "gpt56_sol": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in 99% of 143 first answers; the level used is not disclosed."
+    },
+    "gpt61_sol": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in 87% of 143 first answers; the level used is not disclosed."
+    },
+    "gpt61_terra": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in 97% of 145 first answers; the level used is not disclosed."
+    },
+    "gpt62_astra": {
+      "effort": "unknown",
+      "confidence": null,
+      "basis": "Published records do not state the reasoning setting."
+    },
+    "gpt62_astra_live": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in 39% of 145 first answers; the level used is not disclosed."
+    },
+    "gpt62_sol": {
+      "effort": "unknown",
+      "confidence": null,
+      "basis": "Published records do not state the reasoning setting."
+    },
+    "gpt62_sol_live": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in 62% of 145 first answers; the level used is not disclosed."
+    },
+    "gpt63_astra": {
+      "effort": "medium",
+      "confidence": "low",
+      "basis": "Third-party documentation gives medium as the Copilot default, unconfirmed; reasoning tokens in 60% of 145 first answers."
+    },
+    "gpt6_astra": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in 74% of 143 first answers; the level used is not disclosed."
+    },
+    "gpt6_luna": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 143 first answers; the level used is not disclosed."
+    },
+    "gpt6_sol": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in 99% of 143 first answers; the level used is not disclosed."
+    },
+    "grok_4_7": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 144 first answers; the level used is not disclosed."
+    },
+    "haiku_4_5": {
+      "effort": "off",
+      "confidence": "high",
+      "basis": "Thinking disabled; 0 of 143 first answers had reasoning tokens."
+    },
+    "haiku_5_5": {
+      "effort": "off",
+      "confidence": "high",
+      "basis": "Thinking disabled; 0 of 145 first answers had reasoning tokens."
+    },
+    "hy4": {
+      "effort": "off",
+      "confidence": "high",
+      "basis": "Thinking disabled; 0 of 290 first answers had reasoning tokens."
+    },
+    "hy4_flash": {
+      "effort": "off",
+      "confidence": "high",
+      "basis": "Thinking disabled; 0 of 290 first answers had reasoning tokens."
+    },
+    "iceman_free": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed."
+    },
+    "inkling_2_small": {
+      "effort": "unknown",
+      "confidence": null,
+      "basis": "Published records do not state the reasoning setting."
+    },
+    "kimi_k3": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 286 first answers; the level used is not disclosed."
+    },
+    "kimi_k31_pro": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed."
+    },
+    "longcat_2_5": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed."
+    },
+    "mai_code_1_1_flash": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in 96% of 143 first answers; the level used is not disclosed."
+    },
+    "mai_code_2": {
+      "effort": "off",
+      "confidence": "high",
+      "basis": "Thinking disabled; 0 of 145 first answers had reasoning tokens."
+    },
+    "mai_code_2_flash": {
+      "effort": "off",
+      "confidence": "high",
+      "basis": "Thinking disabled; 0 of 145 first answers had reasoning tokens."
+    },
+    "mimo_v26_flash": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed."
+    },
+    "mimo_v26_pro": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed."
+    },
+    "minimax_m3": {
+      "effort": "off",
+      "confidence": "high",
+      "basis": "Thinking disabled; 0 of 290 first answers had reasoning tokens."
+    },
+    "minimax_m31_flash": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 291 first answers; the level used is not disclosed."
+    },
+    "minimax_m4": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed."
+    },
+    "muse_ember": {
+      "effort": "unknown",
+      "confidence": null,
+      "basis": "Published records do not state the reasoning setting."
+    },
+    "muse_ember_1_1": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed."
+    },
+    "muse_spark_open": {
+      "effort": "unknown",
+      "confidence": null,
+      "basis": "Published records do not state the reasoning setting."
+    },
+    "muse_wonder": {
+      "effort": "unknown",
+      "confidence": null,
+      "basis": "Published records do not state the reasoning setting."
+    },
+    "nemotron_35": {
+      "effort": "unknown",
+      "confidence": null,
+      "basis": "Published records do not state the reasoning setting."
+    },
+    "nemotron_ultra": {
+      "effort": "unknown",
+      "confidence": null,
+      "basis": "Published records do not state the reasoning setting."
+    },
+    "opus": {
+      "effort": "unknown",
+      "confidence": null,
+      "basis": "Published records do not state the reasoning setting."
+    },
+    "opus_4_6": {
+      "effort": "off",
+      "confidence": "high",
+      "basis": "Runtime sends thinking disabled; 0 of 143 first answers had reasoning text or tokens."
+    },
+    "opus_live": {
+      "effort": "high",
+      "confidence": "medium-high",
+      "basis": "Pi runtime sends adaptive thinking with high effort; reasoning tokens in all 152 first answers."
+    },
+    "qwen3_7_plus": {
+      "effort": "off",
+      "confidence": "high",
+      "basis": "Thinking disabled; 0 of 290 first answers had reasoning tokens."
+    },
+    "qwen3_8_flash": {
+      "effort": "off",
+      "confidence": "high",
+      "basis": "Thinking disabled; 0 of 290 first answers had reasoning tokens."
+    },
+    "qwen3_8_max": {
+      "effort": "off",
+      "confidence": "high",
+      "basis": "Thinking disabled; 0 of 290 first answers had reasoning tokens."
+    },
+    "qwen4_max": {
+      "effort": "off",
+      "confidence": "high",
+      "basis": "Thinking disabled; 0 of 290 first answers had reasoning tokens."
+    },
+    "router_deepseek_flash": {
+      "effort": "high",
+      "confidence": "medium",
+      "basis": "OpenRouter default effort for this model is high; reasoning tokens in all 143 first answers."
+    },
+    "router_deepseek_pro": {
+      "effort": "high",
+      "confidence": "medium",
+      "basis": "OpenRouter default effort for this model is high; reasoning tokens in all 143 first answers."
+    },
+    "router_flint_v1_1_free": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 143 first answers; the level used is not disclosed."
+    },
+    "router_inkling_2_small": {
+      "effort": "high",
+      "confidence": "medium",
+      "basis": "OpenRouter default effort for this model is high; reasoning tokens in all 143 first answers."
+    },
+    "router_lfm3_1_7b": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 140 first answers; the level used is not disclosed."
+    },
+    "router_muse_ember": {
+      "effort": "max",
+      "confidence": "medium",
+      "basis": "OpenRouter default effort for this model is max; reasoning tokens in all 143 first answers."
+    },
+    "router_nemotron_35": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 141 first answers; the level used is not disclosed."
+    },
+    "router_nemotron_35_lightning_free": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 143 first answers; the level used is not disclosed."
+    },
+    "router_nemotron_nano_omni": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 143 first answers; the level used is not disclosed."
+    },
+    "router_nemotron_ultra": {
+      "effort": "high",
+      "confidence": "medium",
+      "basis": "OpenRouter default effort for this model is high; reasoning tokens in all 142 first answers."
+    },
+    "router_opus": {
+      "effort": "high",
+      "confidence": "medium",
+      "basis": "OpenRouter default effort for this model is high; reasoning tokens in all 143 first answers."
+    },
+    "sonnet_4_6": {
+      "effort": "off",
+      "confidence": "high",
+      "basis": "Thinking disabled; 0 of 145 first answers had reasoning tokens."
+    },
+    "sonnet_5": {
+      "effort": "off",
+      "confidence": "high",
+      "basis": "Thinking disabled; 0 of 143 first answers had reasoning tokens."
+    },
+    "sonnet_5_5": {
+      "effort": "high",
+      "confidence": "medium-high",
+      "basis": "Pi runtime sends adaptive thinking with high effort; reasoning tokens in 87% of 157 first answers."
+    },
+    "step_5": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed."
+    },
+    "subq_savant_1_4": {
+      "effort": "default",
+      "confidence": "high",
+      "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed."
+    }
+  }
+}

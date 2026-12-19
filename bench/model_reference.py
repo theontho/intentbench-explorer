@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import json
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 LAB_ASSETS = ROOT / "assets/labs"
@@ -75,11 +76,10 @@ VALS = {
     "beam_1_0": 41.65,
     "nemotron_35": 29.68,
 }
+# AA v5.1 per release: slug, rounded headline score and mode, efforts (score per reasoning
+# setting AA lists), single (one reasoning variant without an effort level) and source.
 AA_BOARD = json.loads((ROOT / 'data/aa_20261219.json').read_text(encoding='utf-8'))
 AA_DATE: str = AA_BOARD['date']
-AA: dict[str, tuple[str, int, str]] = {
-    key: (row['slug'], row['score'], row['mode']) for key, row in AA_BOARD['models'].items()
-}
 # BenchLeader, All AI models, 18 Dec 2026, https://www.benchleader.com/models
 # Index v1.8 (CC BY 4.0). Highest indexed configuration for the named release.
 BENCHLEADER: dict[str, dict[str, str | float]] = json.loads(
@@ -119,56 +119,10 @@ LAB_COUNTRY = {
         "CN",
     ),
 }
-# Stable model key -> (AA model page slug, integer score shown, AA configuration/source).
-# Source: https://artificialanalysis.ai/leaderboards/models and linked release summaries.
-# Do not substitute similarly named versions (e.g. Qwen3.8 Flash Next or Max 0902).
-# Archived v5.0.2 points are not a fallback for missing v5.1 scores.
-AA_502: dict[str, tuple[str, int, str]] = {
-    'gpt6_astra': ('gpt-6-astra',57,'Max'),
-    'gpt61_sol': ('gpt-6-1-sol',55,'Max'),
-    'gpt6_sol': ('gpt-6-sol',44,'Max'),
-    'gpt6_luna': ('gpt-6-luna',28,'Max'),
-    'gpt56_luna': ('gpt-5-6-luna',24,'Max'),
-    'haiku_4_5': ('claude-4-5-haiku',7,'Reasoning'),
-    "fable": ("claude-fable-5-2", 65, "Max, default fallback"),
-    "gpt63_astra": ("gpt-6-3-astra", 64, "Max"),
-    "gpt62_astra": ("gpt-6-2-astra", 62, "Release summary"),
-    "gemini_4_neon": ("gemini-4-neon", 62, "Xhigh"),
-    "gemini_4_carbon": ("gemini-4-carbon", 60, "High"),
-    "opus": ("claude-opus-5-5", 59, "Max, default fallback"),
-    "gpt62_sol": ("gpt-6-2-sol", 57, "Max"),
-    "sonnet_5_5": ("claude-sonnet-5-5", 55, "Max, default fallback"),
-    "gemini_4_hydrogen": ("gemini-4-hydrogen", 54, "Xhigh"),
-    "gpt61_terra": ("gpt-6-1-terra", 51, "Max"),
-    "minimax_m4": ("minimax-m4", 47, "Max"),
-    "kimi_k31_pro": ("kimi-k3-1-pro", 47, "Leaderboard"),
-    "muse_wonder": ("muse-wonder", 44, "Max"),
-    "qwen4_max": ("qwen4-max", 43, "Leaderboard"),
-    "glm_5_4": ("glm-5-4", 42, "Max"),
-    "muse_ember_1_1": ("muse-ember-1-1", 41, "Max"),
-    "deepseek_v41_flash_1214": ("deepseek-v4-1-flash", 41, "1214 · Max"),
-    "step_5": ("step-5", 40, "Leaderboard"),
-    "haiku_5_5": ("claude-haiku-5-5", 37, "Max"),
-    "muse_ember": ("muse-ember", 36, "Release summary"),
-    "grok_4_7": ("grok-4-7", 35, "Xhigh"),
-    "hy4": ("tencent-hy4", 35, "Leaderboard"),
-    "deepseek_flash": ("deepseek-v4-1-flash-1017", 32, "1017 · Release summary"),
-    "glm_5_3": ("glm-5-3", 32, "Release summary"),
-    "inkling_2_small": ("inkling-2-small", 31, "Leaderboard"),
-    "mimo_v26_pro": ("mimo-v2-6-pro", 30, "Leaderboard"),
-    "minimax_m31_flash": ("minimax-m3-1-flash", 29, "Leaderboard"),
-    "glm_5_3_flash": ("glm-5-3-flash", 28, "Max"),
-    "mimo_v26_flash": ("mimo-v2-6-flash", 27, "Leaderboard"),
-    "muse_spark_open": ("muse-spark-open", 25, "Xhigh"),
-    "hy4_flash": ("tencent-hy4-flash", 24, "Leaderboard"),
-    "deepseek_pro": ("deepseek-v4-pro", 23, "0813 · Max"),
-    "minimax_m3": ("minimax-m3", 19, "Release summary"),
-    "beam_1_0": ("reflection-beam", 18, "Beam 1.0"),
-    "kimi_k3": ("kimi-k3", 17, "Release summary"),
-    "nemotron_35": ("nemotron-3-5-super-vl", 14, "Leaderboard"),
-    "nemotron_ultra": ("nemotron-3-ultra-550b-a55b", 12, "Reasoning"),
-    "nemotron_35_lightning_free": ("nemotron-3-5-lightning", 6, "Leaderboard"),
-}
+# Archived AA v5.0.2 board (Dec 18), kept separate from v5.1 and never mixed into its rows.
+# Same fields as data/aa_20261219.json. Do not substitute similarly named versions
+# (e.g. Qwen3.8 Flash Next or Max 0902).
+AA_502_BOARD = json.loads((ROOT / 'data/aa502_20261218.json').read_text(encoding='utf-8'))
 ROUTER_LABS = {
     "anthropic/claude-opus-5.5": ("Anthropic", "opus"),
     "recursive/flint-v1.1:free": ("Recursive", "flint_v1_1_free"),
@@ -214,48 +168,88 @@ CODING_DAILY_HIGH = {
 }
 
 
-# AA effort levels in order. A run with a known effort uses AA's score at that level, or at a
-# measured level one step away (the lower one on a tie). Farther levels leave the run unscored.
-AA_EFFORTS = ("low", "medium", "high", "xhigh")
+# Reasoning effort ladder shared by runs and AA variants; "off" is AA's Non-reasoning variant.
+# A run with a known effort uses AA's score at that level, or at a measured level one step
+# away (the lower one on a tie). Steps count over the tiers AA lists for the release, measured
+# or not, with the run's own level slotted in; this global ladder applies when they are unknown.
+# An Off run only takes Non-reasoning or Minimal; a reasoning run never takes Non-reasoning.
+AA_EFFORTS = ("off", "minimal", "low", "medium", "high", "xhigh", "max")
+AA_LEVEL_LABELS = {"off": "Non-reasoning", "minimal": "Minimal", "low": "Low", "medium": "Medium",
+                   "high": "High", "xhigh": "Xhigh", "max": "Max"}
+AA_SINGLE_SETTING = "AA single setting, effort not stated"
 
 
-def effort_score(levels: dict[str, int], effort: str) -> tuple[int, str] | None:
+RUN_EFFORT_LEVELS = (*AA_EFFORTS, "default", "unknown")
+EFFORT_CONFIDENCE = ("high", "medium-high", "medium", "low")
+
+
+def load_run_efforts(path: Path = ROOT / "data/run_efforts.json") -> dict[str, dict[str, str | None]]:
+    """Reasoning effort per run key: effort, confidence and a one-line basis. Default means
+    reasoning on at an undisclosed level; Unknown (published runs) has no confidence."""
+    runs = json.loads(path.read_text(encoding="utf-8"))["runs"]
+    for key, run in runs.items():
+        if set(run) != {"effort", "confidence", "basis"} or run["effort"] not in RUN_EFFORT_LEVELS:
+            raise ValueError(f"Invalid reasoning effort for {key}")
+        if (run["confidence"] is None) != (run["effort"] == "unknown") or (
+            run["confidence"] is not None and run["confidence"] not in EFFORT_CONFIDENCE
+        ):
+            raise ValueError(f"Invalid effort confidence for {key}")
+        if not isinstance(run["basis"], str) or not run["basis"].strip() or "\n" in run["basis"]:
+            raise ValueError(f"Effort basis must be one line for {key}")
+    return runs
+
+
+RUN_EFFORTS = load_run_efforts()
+
+
+def effort_score(
+    levels: dict[str, int], effort: str, tiers: list[str] | None = None
+) -> tuple[int, str] | None:
     """Score and label for a run's effort, e.g. (25, 'Low') or (54, 'Xhigh; High not measured')."""
-    want = AA_EFFORTS.index(effort)
+    listed = set(AA_EFFORTS if tiers is None else tiers) | set(levels) | {effort}
+    ladder = [level for level in AA_EFFORTS if level in listed]
+    allowed = {"off", "minimal"} if effort == "off" else set(AA_EFFORTS) - {"off"}
+    want = ladder.index(effort)
     near = sorted(
-        (abs(AA_EFFORTS.index(level) - want), AA_EFFORTS.index(level), level)
+        (abs(ladder.index(level) - want), ladder.index(level), level)
         for level in levels
-        if level in AA_EFFORTS
+        if level in allowed
     )
     if not near or near[0][0] > 1:
         return None
     distance, _, level = near[0]
-    label = level.capitalize()
+    label = AA_LEVEL_LABELS[level]
     if distance:
         tie = len(near) > 1 and near[1][0] == distance
-        label += f"; {effort.capitalize()} not measured" + (", tie, lower level used" if tie else "")
+        label += f"; {AA_LEVEL_LABELS[effort]} not measured" + (", tie, lower level used" if tie else "")
     return levels[level], label
 
 
-def aa_score(row: tuple[str, int, str] | None, efforts: dict[str, int] | None, effort: str | None) -> tuple[str, int, str] | None:
+def aa_score(row: dict[str, Any] | None, effort: str | None) -> tuple[str, int, str] | None:
     """One AA version's (slug, score, label) for a run. Default or unknown effort keeps the
-    headline score; a known effort snaps within this version only."""
+    headline score; a known effort snaps within this version only. An Off run never takes a
+    reasoning score other than Minimal. A reasoning run whose release has one AA reasoning
+    variant without an effort level keeps that score, labelled as such."""
     if row is None:
         return None
-    slug, score, mode = row
+    slug, score, mode = str(row["slug"]), int(row["score"]), str(row["mode"])
     if effort not in AA_EFFORTS:
         return slug, score, f"{mode} · AA headline setting"
-    found = effort_score(efforts or {mode.lower(): score}, effort)
-    return (slug, *found) if found else None
+    efforts, tiers = row.get("efforts") or {}, row.get("tiers")
+    found = effort_score(efforts, effort, tiers)
+    if found:
+        return slug, *found
+    if effort != "off" and row.get("single"):
+        return slug, score, AA_SINGLE_SETTING
+    return None
 
 
 def reference(family: str, key: str, effort: str | None = None) -> dict[str, object]:
     """External scores for a release at the run's reasoning effort (see aa_score). Combined
     AA falls back to v5.0.2, at the same effort rule, only where v5.1 has no score."""
     release = key.removesuffix("_live").removesuffix("_high")
-    board = AA_BOARD["models"].get(release)
-    match = aa_score(AA.get(release), board.get("efforts") if board else None, effort)
-    archived = aa_score(AA_502.get(release), None, effort)
+    match = aa_score(AA_BOARD["models"].get(release), effort)
+    archived = aa_score(AA_502_BOARD["models"].get(release), effort)
     bench = BENCHLEADER.get(release)
     return {
         'benchLeader': bench,
