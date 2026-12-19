@@ -491,6 +491,7 @@ def render_html(payload: dict[str, Any]) -> str:
         "__STYLE__": "style.css",
         "__EXPERIMENT_STYLE__": "experiments.css",
         "__JUDGE_TABLES__": "judges.html",
+        "__JUDGE_GAP__": "judge-gap.html",
         "__SORT_JS__": "sort.js",
         "__TOOLTIP_JS__": "tooltips.js",
         "__PARETO_JS__": "pareto.js",

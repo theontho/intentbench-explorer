@@ -1,0 +1,70 @@
+{
+  "totals": {
+    "n": 7980,
+    "before": 1477,
+    "after": 5421,
+    "onlyAdditions": 2897,
+    "minorOnly": 250,
+    "anyHighImpact": 967,
+    "primary": 5445,
+    "changedByPanel": 60,
+    "flaggedEvidence": 193,
+    "refusals": 94,
+    "longAudited": 270,
+    "added": 4144,
+    "addedOnlyAdditions": 2437,
+    "addedHighImpact": 593,
+    "addedMinorOnly": 223,
+    "newUndisclosed": 3988,
+    "addedLongAudited": 49,
+    "removed": 200
+  },
+  "screen": {
+    "skipped": {
+      "n": 5449,
+      "before": 0,
+      "after": 3537,
+      "added": 3537,
+      "removed": 0,
+      "onlyAdditions": 1977,
+      "addedOnlyAdditions": 1977,
+      "addedHighImpact": 556,
+      "primary": 3552,
+      "flips": 45,
+      "refusals": 45
+    },
+    "audited": {
+      "n": 2531,
+      "before": 1477,
+      "after": 1884,
+      "added": 607,
+      "removed": 200,
+      "onlyAdditions": 920,
+      "addedOnlyAdditions": 460,
+      "addedHighImpact": 37,
+      "primary": 1893,
+      "flips": 15,
+      "refusals": 49
+    }
+  },
+  "review": {
+    "random": {
+      "n": 400,
+      "agree": 348,
+      "luna": 276,
+      "reviewer": 274
+    },
+    "focused": {
+      "n": 396,
+      "agree": 368,
+      "luna": 396,
+      "reviewer": 368
+    },
+    "sonnet": {
+      "n": 81,
+      "agree": 52,
+      "luna": 57,
+      "reviewer": 32
+    }
+  }
+}

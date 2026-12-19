@@ -107,6 +107,23 @@ class Snapshot(unittest.TestCase):
             if m.get("aaEfforts"):
                 self.assertEqual(m["aa"], m["aaEfforts"][m["aaMode"].lower()])
 
+    def test_judge_gap(self) -> None:
+        gap = json.loads((ROOT / "data/judge-gap.json").read_text())
+        t = gap["totals"]
+        routes = self.data["experiments"]["judge"]["routes"]
+        for key in ("n", "before", "after", "added", "removed"):
+            self.assertEqual(t[key], sum(r[key] for r in routes))
+            self.assertEqual(t[key], sum(r[key] for r in gap["screen"].values()))
+        self.assertEqual(gap["screen"]["skipped"]["before"], 0)
+        self.assertEqual(gap["screen"]["skipped"]["added"], 3537)
+        self.assertEqual(gap["screen"]["audited"]["after"], 1884)
+        self.assertEqual(t["after"] - t["onlyAdditions"], 2524)
+        self.assertEqual(
+            t["addedOnlyAdditions"],
+            sum(r["addedOnlyAdditions"] for r in gap["screen"].values()),
+        )
+        self.assertIn('id="judge-gap"', self.page)
+
     def test_matched_experiments(self) -> None:
         experiments = self.data["experiments"]
         download = json.loads((ROOT / "experiments.json").read_text())

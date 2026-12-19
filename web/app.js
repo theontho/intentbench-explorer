@@ -801,9 +801,10 @@ for(const [index,path] of paths.entries()) {
   }
 }
 function openPath(hash, scroll) {
-  const detail=['#screening','#pair-breakdown'].includes(hash) ? document.getElementById(hash.slice(1)) : null;
+  const detail=['#screening','#pair-breakdown','#judge-gap'].includes(hash) ? document.getElementById(hash.slice(1)) : null;
   if(detail && !detail.hidden) detail.open=true;
-  const target=routes.get(detail ? '#differences' : hash) || routes.get(links[0].hash);
+  const sectionHash = hash==='#judge-gap' ? '#rescore' : detail ? '#differences' : hash;
+  const target=routes.get(sectionHash) || routes.get(links[0].hash);
   if(!target) return;
   for(const {section,index} of routes.values()) section.hidden=index!==target.index;
   links.forEach((link,i)=>{
@@ -834,5 +835,5 @@ if(window.location.hash) window.requestAnimationFrame(()=>openPath(window.locati
 document.getElementById('theme').addEventListener('change',e=>{document.documentElement.dataset.theme=e.target.value;});
 window.initPareto(DATA, esc, developerMark, modelName, labLogo);
 window.reportHelp.init(DATA);
-for(const table of document.querySelectorAll('#judges table')) window.reportSort.table(table);
+for(const table of document.querySelectorAll('#judges table, #gap-table')) window.reportSort.table(table);
 for(const body of document.querySelectorAll('#router-rows,#repl-tbody,#esc-tbody,#stats-tbody,#recovery-rows')) window.reportSort.table(body.closest('table'));

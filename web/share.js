@@ -61,6 +61,7 @@
       if(visible>largest){largest=visible;url.hash=section.id;}
     }
     if(!url.hash) url.hash=document.querySelector('.path-link[aria-current]').hash;
+    if(url.hash==='#rescore' && document.getElementById('judge-gap').open)url.hash='#judge-gap';
     if(url.hash==='#differences') for(const detail of [screening,breakdown]) {
       const rect=detail.getBoundingClientRect();
       if(detail.open && rect.top<window.innerHeight/2 && rect.bottom>100) url.hash=detail.id;

@@ -41,7 +41,7 @@ Use the Capability menu or [rank by AI Coding Daily · High](https://theontho.gi
 
 - [Grok Build vs. Copilot](https://theontho.github.io/intentbench-explorer/#grok) — 17 vs. 10 departures in 123 matched cases. Another 20 Build attempts were unscored.
 - [Gemini Low vs. High](https://theontho.github.io/intentbench-explorer/#effort) — compare the same 30 prompts at both settings. Only complete pilot samples enter the headline; only the full Low runs enter the rankings.
-- [Original grading vs. Judge 3.2](https://theontho.github.io/intentbench-explorer/#rescore) — 1,477 vs. 5,421 departures on 7,980 identical first answers. Both screening and grading changed. This is not evidence of improved accuracy.
+- [Original grading vs. Judge 3.2](https://theontho.github.io/intentbench-explorer/#rescore) — 1,477 vs. 5,421 departures on 7,980 identical first answers. [Why the rate changed](https://theontho.github.io/intentbench-explorer/#judge-gap): 3,537 of 4,144 newly flagged answers had no original audit. Separately, 2,437 new flags were additions only. These groups overlap. This is not evidence of improved accuracy.
 
 [Paired counts (JSON)](experiments.json) · [Methods and exclusions](https://theontho.github.io/intentbench-explorer/methods.html#experiments)
 

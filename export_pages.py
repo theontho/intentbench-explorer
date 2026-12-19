@@ -176,6 +176,9 @@ def export(site: Path, snapshot: Path | None = None) -> None:
         (site/'experiments.json').write_text(json.dumps(download, ensure_ascii=False, allow_nan=False, indent=2)+'\n',encoding='utf-8')
     base = Path(__file__).resolve().parent
     export_chinese(site, base)
+    if site.resolve() != base:
+        (site / 'data').mkdir(exist_ok=True)
+        (site / 'data/judge-gap.json').write_bytes((base / 'data/judge-gap.json').read_bytes())
     for icon in ("mark.svg", "favicon.svg"):
         (site / icon).write_bytes((base / "web" / icon).read_bytes())
     if site.resolve() != base:

@@ -280,7 +280,8 @@ __EXPERIMENT_STYLE__</style>
   <section class="card experiment" id="rescore">
     <h2>Same answers, different judges</h2>
     <p class="finding" id="rescore-lead" aria-live="polite"></p>
-    <p class="sec-desc">The original method screened for trigger phrases before judging. Judge 3.2 checked every eligible first answer against fixed requirements, including substantive additions. Both columns count all departures, disclosed or not. A higher rate does not establish greater accuracy.</p>
+    <p class="sec-desc"><strong>The biggest difference was which answers got checked.</strong> The original method recorded a pass when no pattern matched. Judge 3.2 checked the first answer against a list of requirements instead. Both methods count disclosed and silent departures.</p>
+    __JUDGE_GAP__
     <div class="controls"><label>Compare answers<select class="sel" id="rescore-base"><option value="all">All resolved verdicts</option><option value="sensitivity">Exclude refusals and evidence flags</option></select></label><label>Source<select class="sel" id="rescore-source"><option value="all">All comparable sources</option><option value="copilot">Copilot</option><option value="opencode-go">OpenCode Go</option><option value="router">OpenRouter</option><option value="direct">Direct Anthropic</option></select></label></div>
     <p class="sec-desc" id="rescore-delta"></p>
     <details id="route-deltas"><summary>Compare each model and provider</summary>
