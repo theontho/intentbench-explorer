@@ -1,0 +1,346 @@
+/* Reading order: finding, scope, then controls. Evidence stays in normal page flow. */
+.judge .j-links {
+  padding-top: 10px;
+  gap: 8px 20px;
+}
+.judge #jump {
+  width: 130px;
+  height: 34px;
+  font-size: 14px;
+}
+.judge #overview {
+  padding: 18px 0 22px;
+}
+.judge #finding,
+.judge .j-context h2 {
+  font-size: 19px !important;
+}
+.judge #headline strong {
+  font-size: 21px;
+}
+.judge .j-context {
+  padding-left: 22px;
+  border-left: 1px solid var(--border);
+}
+.judge #context-line {
+  font-size: 15px;
+  max-width: 46ch;
+  margin: 7px 0;
+}
+.judge #coverage-detail > summary {
+  padding: 4px 0;
+}
+.judge .refinements {
+  margin: 12px 0 8px;
+  gap: 8px;
+}
+.judge .refinements .j-measure {
+  max-width: 310px;
+}
+.judge #filter-options {
+  border-block: 1px solid var(--border);
+  margin: 10px 0;
+  padding-block: 12px;
+  gap: 12px 18px;
+}
+.judge #filter-options label {
+  min-width: 0;
+  max-width: 100%;
+}
+.judge #filter-options .sel {
+  max-width: 100%;
+}
+.judge #filters[aria-expanded="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.judge #ranking-note {
+  margin-bottom: 10px;
+}
+.judge main section:has(> .research-detail) {
+  padding: 0;
+}
+.judge .research-detail > summary,
+.judge .vet-test > summary {
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 44px;
+  padding: 17px 0;
+  line-height: 1.45;
+  color: var(--text);
+  font-weight: 600;
+}
+.judge .research-detail > summary::-webkit-details-marker,
+.judge .vet-test > summary::-webkit-details-marker {
+  display: none;
+}
+.judge .research-detail > summary::after,
+.judge .vet-test > summary::after {
+  content: "+";
+  font: 400 20px/1 var(--sans);
+  color: var(--accent);
+  margin-left: auto;
+}
+.judge .research-detail[open] > summary::after,
+.judge .vet-test[open] > summary::after {
+  content: "−";
+}
+.judge .research-detail > summary h2 {
+  font-size: 18px;
+}
+.judge .research-detail[open] {
+  padding-bottom: 20px;
+}
+.judge .research-detail > summary:hover,
+.judge .vet-test > summary:hover {
+  color: var(--accent);
+}
+#vetting > p {
+  max-width: 74ch;
+}
+#vetting .vet-test {
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: 12px;
+}
+#vetting .vet-test:first-of-type {
+  margin-top: 18px;
+}
+#vetting .vet-test > summary {
+  font-size: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 14px;
+  align-items: center;
+}
+#vetting .vet-test > summary::after {
+  grid-column: 2;
+  grid-row: 1/3;
+}
+#vetting .vet-test > summary span {
+  grid-column: 1;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 400;
+}
+#vetting .vet-body {
+  max-width: 74ch;
+  padding: 0 0 18px 0;
+}
+#vetting .vet-body h3 {
+  margin-top: 24px;
+}
+#vetting .vet-body p {
+  line-height: 1.64;
+  margin: 0 0 12px;
+}
+#vetting .vet-body .vet-example {
+  border-left: 3px solid var(--accent);
+  padding: 0 15px;
+  margin: 16px 0;
+}
+#vetting .vet-body summary {
+  padding: 8px 0;
+  font-weight: 550;
+}
+#vetting .j-graph {
+  margin: 12px 0 20px;
+}
+#vetting .j-graph .j-line {
+  grid-template-columns: minmax(95px, 26%) 1fr 60px;
+  min-height: 36px;
+  gap: 10px;
+}
+#vetting .j-graph small {
+  display: inline;
+  margin-left: 8px;
+}
+#vetting table {
+  table-layout: fixed;
+  min-width: 0;
+  font-size: 14px;
+  margin: 10px 0 16px;
+}
+#vetting th,
+#vetting td {
+  position: static;
+  text-align: right;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: inherit;
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 10px 5px;
+}
+#vetting tr > :first-child {
+  text-align: left;
+  width: 39%;
+}
+#vetting .vet-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+#vetting .vet-before,
+#vetting .vet-after {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+  background: var(--bg);
+}
+#vetting .vet-after {
+  width: 8px;
+  height: 8px;
+  border: 0;
+  background: var(--accent);
+}
+#vetting .vet-shift {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 20px;
+}
+#vetting .vet-shift li {
+  display: grid;
+  grid-template-columns: minmax(120px, 38%) 1fr 48px;
+  gap: 12px;
+  align-items: center;
+  min-height: 40px;
+  padding: 4px 0;
+  font-size: 14px;
+  line-height: 1.3;
+}
+#vetting .vet-shift small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+#vetting .vet-shift strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#vetting .vet-track {
+  position: relative;
+  height: 14px;
+  background: linear-gradient(var(--border), var(--border)) center / 100% 1px
+    no-repeat;
+}
+#vetting .vet-track > * {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+#vetting .vet-track i {
+  height: 2px;
+  background: var(--muted);
+  transform: translateY(-50%);
+}
+@media (max-width: 750px) {
+  .judge .j-links {
+    gap: 6px 14px;
+    justify-content: space-between;
+  }
+  .judge .j-links a,
+  .judge .j-links button {
+    padding: 8px 0;
+  }
+  .judge #jump {
+    width: 106px;
+    font-size: 13px;
+  }
+  .judge .j-context {
+    border: 0;
+    padding: 0;
+  }
+  .judge .j-context h2 {
+    display: none;
+  }
+  .judge #context-line {
+    display: inline;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .judge #coverage-detail {
+    margin-top: 3px;
+  }
+  .judge #overview {
+    padding: 12px 0;
+  }
+  .judge .j-overview {
+    gap: 12px;
+  }
+  .judge .j-controls.refinements {
+    display: flex;
+    align-items: center;
+  }
+  .judge .refinements .j-measure {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .judge #filter-options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .judge #filter-options label {
+    justify-content: space-between;
+  }
+  .judge #filter-options label:has(input) {
+    justify-content: start;
+  }
+  .judge #filter-options .sel {
+    max-width: 63%;
+    min-width: 0;
+  }
+  .judge #filter-options label:last-child {
+    display: flex;
+  }
+  .judge #rankings {
+    padding-top: 17px;
+  }
+  .judge .research-detail > summary h2 {
+    font-size: 16px;
+  }
+  #vetting table {
+    font-size: 12px;
+  }
+  #vetting .j-graph small {
+    display: block;
+    margin: 0;
+  }
+  #vetting th.sortable > button::after {
+    margin-left: 0;
+  }
+}
+@media (max-width: 410px) {
+  .judge .j-links {
+    gap: 4px 10px;
+  }
+  .judge #share {
+    font-size: 12px;
+  }
+  .judge #jump {
+    width: 94px;
+    height: 32px;
+    padding-left: 6px;
+    background-position: right 4px center;
+  }
+}
+@media (max-width: 370px) {
+  .judge .j-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 12px;
+  }
+  .judge #share {
+    justify-self: start;
+  }
+  .judge #jump {
+    width: 100%;
+  }
+}

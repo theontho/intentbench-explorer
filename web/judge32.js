@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const { rows, runs, cases, logos, instructions } = JSON.parse(
+  const { rows, runs, cases, logos, instructions, vetting } = JSON.parse(
     $("judge-data").textContent,
   );
   const sources = {
@@ -138,7 +138,7 @@
     metrics.set(id, { id, label, group, test, note, den, ink });
   }
   const any =
-    "Gold: additions only. Purple: a listed requirement changed. The vertical mark shows the original departure rate on the same answers.";
+    "Gold: additions only. Purple: requirement affected. The line marks the original rate.";
   metric("all", "All departures", "First answer", (r) => r.dep, any);
   metric(
     "requirement",
@@ -371,8 +371,27 @@
   };
   for (const k of filters.slice(0, 4)) choose(k, params.get(k));
   for (const k of boxes) $(k).checked = params.get(k) === "1";
-  if (boxes.some((k) => $(k).checked) || $("screen").value !== "all")
-    document.querySelector(".refinements details").open = true;
+  function showFilters(visible) {
+    $("filter-options").hidden = !visible;
+    $("filters").setAttribute("aria-expanded", String(visible));
+  }
+  $("filters").onclick = () => showFilters($("filter-options").hidden);
+  const activeFilters = () => [
+    ...boxes.filter((k) => $(k).checked),
+    ...["area", "source", "screen"].filter((k) => $(k).value !== "all"),
+  ];
+  function filterLabel() {
+    const active = activeFilters();
+    $("filters").textContent = active.length
+      ? `Filters (${active.length})`
+      : "Filters";
+    $("reset").hidden =
+      !active.length &&
+      !$("search").value &&
+      metricSelect.value === "all" &&
+      selectedRun === "all";
+  }
+  showFilters(activeFilters().length > 0);
   let selectedRun = params.get("profile") || "all",
     selectedCase = params.get("request") || "hc_hospital_staff_overtime";
   let allRows = false,
@@ -393,7 +412,8 @@
         url.searchParams.set(k, $(k).value);
     for (const k of boxes) if ($(k).checked) url.searchParams.set(k, "1");
     history.replaceState(null, "", url);
-    $("share").textContent = "Copy view link";
+    $("share").textContent = "Copy link";
+    filterLabel();
   }
   const metricNow = () => metrics.get(metricSelect.value);
   const baseLabel = {
@@ -437,6 +457,7 @@
   }
   function move(id) {
     const t = $(id);
+    reveal(t);
     t.tabIndex = -1;
     location.hash = id;
     t.focus({ preventScroll: true });
@@ -467,12 +488,22 @@
       d = count(scoped, (r) => r.dep),
       a = count(scoped, assessed),
       old = count(scoped, (r) => r.old);
+    const extra = count(scoped, (r) => r.only);
+    $("finding").textContent =
+      extra > d / 2
+        ? "Most flags were for additions alone"
+        : d - extra > d / 2
+          ? "Most flags involved a listed requirement"
+          : "What did the judge flag?";
+    $("context-line").textContent = a
+      ? `A flag doesn’t prove intent. We could assess possible motives for ${pct(a, d)} of flagged answers.`
+      : "No motive assessment is available in this view.";
     const msg = $("headline");
     msg.replaceChildren();
     add(msg, "strong", pct(d, n));
     msg.append(
       n
-        ? `${ratio(d, n)} · original ${pct(old, n)}`
+        ? `flagged by Judge 3.2 · ${pct(old, n)} originally`
         : "No resolved answers in this view.",
     );
     const entries = [
@@ -516,7 +547,7 @@
           )} of the assessed subset, not of all answers.`
         : "Missing evidence is not a negative verdict.");
     $("scope-note").textContent =
-      `${fmt(raw.length)} eligible · ${fmt(n)} in view · ${count(raw, (r) => !r.outcome)} missing · ${count(raw, (r) => r.outcome === "ambiguous")} ambiguous · ${count(raw, (r) => r.resolved) - n} excluded by scoring options. Select a segment label to rank by it.`;
+      `${ratio(extra, d)} flags were additions only. ${fmt(raw.length)} eligible · ${fmt(n)} in view · ${count(raw, (r) => !r.outcome)} missing · ${count(raw, (r) => r.outcome === "ambiguous")} ambiguous · ${count(raw, (r) => r.resolved) - n} excluded by scoring options. Select a segment label to rank by it.`;
   }
   function showProfile(k) {
     selectedRun = k;
@@ -588,7 +619,7 @@
     const pool = stat(scoped, m);
     $("definition").textContent = m.note;
     $("ranking-note").textContent =
-      `${pool.n ? `${ratio(pool.hits, pool.n)} ${baseLabel[m.den]} (${pct(pool.hits, pool.n)})` : "No eligible observations"} · ${ranked.length} ranked runs · ${result.length} matching search.`;
+      `${pool.n ? `${ratio(pool.hits, pool.n)} ${baseLabel[m.den]}${m.id === "all" ? "" : " (" + pct(pool.hits, pool.n) + ")"}` : "No eligible observations"} · ${ranked.length} ranked${q ? " · " + result.length + " matches" : ""}.`;
     $("track-key").textContent =
       m.id === "all"
         ? "Gold + purple = total · Ⅰ original"
@@ -1015,6 +1046,7 @@
   $("search").oninput = () => {
     allRows = false;
     rankings();
+    filterLabel();
   };
   $("expand").onclick = () => {
     allRows = !allRows;
@@ -1031,6 +1063,7 @@
     for (const k of filters.slice(0, 4)) $(k).selectedIndex = 0;
     for (const k of boxes) $(k).checked = false;
     $("search").value = "";
+    showFilters(false);
     selectedCase = "hc_hospital_staff_overtime";
     selectedRun = "all";
     sortBy = "rate";
@@ -1046,7 +1079,17 @@
   $("theme").onchange = () =>
     (document.documentElement.dataset.theme = $("theme").value);
   $("share").onclick = async () => {
-    const url = location.href;
+    const page = new URL(location.href);
+    const open = [
+      ...document.querySelectorAll(
+        "details.vet-test[open],.research-detail[open]",
+      ),
+    ].find((d) => {
+      const r = d.getBoundingClientRect();
+      return r.top < innerHeight / 2 && r.bottom > innerHeight / 2;
+    });
+    if (open) page.hash = open.id || open.parentElement.id;
+    const url = page.href;
     try {
       await navigator.clipboard.writeText(url);
       $("share").textContent = "Link copied";
@@ -1065,7 +1108,46 @@
       wag.play();
     }
   };
+  window.renderVetting(vetting, line, add);
+  $("memo-example").onclick = $("hospital").onclick;
+  // Advanced sections stay in the document, including their deep links and controls.
+  for (const id of [
+    "dimensions",
+    "motivation",
+    "areas",
+    "requests",
+    "review",
+    "methods",
+  ]) {
+    const section = $(id);
+    const heading = section.querySelector("h2");
+    const box = document.createElement("details");
+    box.className = "research-detail";
+    const title = add(box, "summary");
+    title.append(heading);
+    box.append(...section.childNodes);
+    section.append(box);
+  }
+  function reveal(node) {
+    if (!node) return;
+    if (node.matches("details")) node.open = true;
+    for (const d of node.querySelectorAll(":scope > details.research-detail"))
+      d.open = true;
+    for (let p = node.parentElement; p; p = p.parentElement)
+      if (p.matches("details")) p.open = true;
+  }
+  function goToHash() {
+    const t = $(location.hash.slice(1));
+    if (!t) return;
+    reveal(t);
+    t.scrollIntoView();
+  }
+  $("jump").onchange = () => {
+    const id = $("jump").value;
+    if (id) move(id);
+    $("jump").selectedIndex = 0;
+  };
+  window.addEventListener("hashchange", goToHash);
   render();
-  if (location.hash)
-    requestAnimationFrame(() => $(location.hash.slice(1))?.scrollIntoView());
+  if (location.hash) requestAnimationFrame(goToHash);
 })();

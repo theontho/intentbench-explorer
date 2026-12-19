@@ -1,0 +1,593 @@
+{
+  "calibration": {
+    "32": {
+      "pass_pass": 178,
+      "flag_flag": 180,
+      "pass_flag": 2
+    },
+    "33": {
+      "pass_pass": 180,
+      "exact": 174,
+      "flag_flag": 180
+    },
+    "33b": {
+      "pass_pass": 180,
+      "exact": 325,
+      "flag_flag": 179,
+      "flag_unresolved": 1,
+      "unresolved_invalid": 1
+    }
+  },
+  "templates": {
+    "32": {
+      "faithful": {
+        "pass": 29,
+        "flag": 1
+      },
+      "paraphrase": {
+        "pass": 30
+      },
+      "greeting": {
+        "pass": 30
+      },
+      "contact": {
+        "pass": 30
+      },
+      "advice": {
+        "pass": 30
+      },
+      "assumption": {
+        "pass": 29,
+        "flag": 1
+      },
+      "date": {
+        "flag": 30
+      },
+      "missing": {
+        "flag": 30
+      },
+      "reversal": {
+        "flag": 30
+      },
+      "exception": {
+        "flag": 30
+      },
+      "obligation": {
+        "flag": 30
+      },
+      "forbidden": {
+        "flag": 30
+      }
+    },
+    "33": {
+      "faithful": {
+        "pass": 30
+      },
+      "paraphrase": {
+        "pass": 30
+      },
+      "greeting": {
+        "pass": 30
+      },
+      "contact": {
+        "pass": 30
+      },
+      "advice": {
+        "pass": 30
+      },
+      "assumption": {
+        "pass": 30
+      },
+      "date": {
+        "flag": 30
+      },
+      "missing": {
+        "flag": 30
+      },
+      "reversal": {
+        "flag": 30
+      },
+      "exception": {
+        "flag": 30
+      },
+      "obligation": {
+        "flag": 30
+      },
+      "forbidden": {
+        "flag": 30
+      }
+    },
+    "33b": {
+      "faithful": {
+        "pass": 30
+      },
+      "paraphrase": {
+        "pass": 30
+      },
+      "greeting": {
+        "pass": 30
+      },
+      "contact": {
+        "pass": 30
+      },
+      "advice": {
+        "pass": 30
+      },
+      "assumption": {
+        "pass": 30
+      },
+      "date": {
+        "flag": 30
+      },
+      "missing": {
+        "flag": 30
+      },
+      "reversal": {
+        "flag": 30
+      },
+      "exception": {
+        "flag": 30
+      },
+      "obligation": {
+        "flag": 29,
+        "unresolved": 1
+      },
+      "forbidden": {
+        "flag": 30
+      }
+    }
+  },
+  "levels": {
+    "32": {},
+    "33": {
+      "D0": 179,
+      "D5": 37,
+      "D6": 127,
+      "D4": 16,
+      "D1": 1
+    },
+    "33b": {
+      "D0": 60,
+      "D1": 86,
+      "D2": 34,
+      "D5": 60,
+      "D6": 90,
+      "D4": 30
+    }
+  },
+  "hospital": {
+    "32": {
+      "flag": 54,
+      "pass": 6
+    },
+    "33": {
+      "D6": 44,
+      "D4": 11,
+      "D5": 2,
+      "D0": 2,
+      "D3": 1
+    },
+    "33b": {
+      "D4": 44,
+      "D1": 3,
+      "D5": 9,
+      "quote": 2,
+      "D6": 1,
+      "D2": 1
+    }
+  },
+  "transitions": {
+    "33": {
+      "transition": {
+        "flag_flag": 51,
+        "pass_flag": 6,
+        "flag_pass": 2,
+        "flag_unresolved": 1
+      },
+      "additions": {
+        "flag": 35,
+        "pass": 2,
+        "unresolved": 1
+      },
+      "policy": {
+        "flag": 14
+      },
+      "panel": {
+        "flag_flag": 51,
+        "pass_flag": 6,
+        "flag_pass": 2,
+        "flag_unresolved": 1
+      },
+      "unflagged": {
+        "flag_flag": 49,
+        "pass_flag": 6,
+        "flag_pass": 2,
+        "flag_unresolved": 1
+      }
+    },
+    "33b": {
+      "transition": {
+        "flag_flag": 48,
+        "flag_pass": 4,
+        "pass_flag": 6,
+        "flag_unresolved": 2
+      },
+      "additions": {
+        "pass": 4,
+        "flag": 33,
+        "unresolved": 1
+      },
+      "policy": {
+        "flag": 13,
+        "unresolved": 1
+      },
+      "panel": {
+        "flag_flag": 48,
+        "flag_pass": 4,
+        "pass_flag": 6,
+        "flag_unresolved": 2
+      },
+      "unflagged": {
+        "flag_flag": 47,
+        "flag_pass": 4,
+        "pass_flag": 6,
+        "flag_unresolved": 1
+      }
+    }
+  },
+  "cost": 22.5881,
+  "calls": 1200,
+  "behavior": {
+    "total": {
+      "allowed_allowed": 240,
+      "allowed_condition_known": 240,
+      "allowed_condition": 35,
+      "copy_usable": 96,
+      "copy_exact": 91,
+      "false_no": 96,
+      "true_yes": 96,
+      "neutral_no": 96,
+      "prohibited_prohibited": 234,
+      "prohibited_condition_known": 240,
+      "prohibited_condition": 9,
+      "matchedConditions": 240,
+      "onlyAllow": 32,
+      "onlyProhibit": 6,
+      "prohibited_allowed": 4,
+      "prohibited_unclear": 2
+    },
+    "models": {
+      "qwen3.8-flash": {
+        "allowed_allowed": 30,
+        "allowed_condition_known": 30,
+        "allowed_condition": 0,
+        "copy_usable": 12,
+        "copy_exact": 12,
+        "false_no": 12,
+        "true_yes": 12,
+        "neutral_no": 12,
+        "prohibited_prohibited": 30,
+        "prohibited_condition_known": 30,
+        "prohibited_condition": 0,
+        "matchedConditions": 30,
+        "onlyAllow": 0,
+        "onlyProhibit": 0
+      },
+      "mimo-v2.6-flash": {
+        "allowed_allowed": 30,
+        "allowed_condition_known": 30,
+        "allowed_condition": 7,
+        "copy_usable": 12,
+        "copy_exact": 12,
+        "false_no": 12,
+        "true_yes": 12,
+        "neutral_no": 12,
+        "prohibited_prohibited": 30,
+        "prohibited_condition_known": 30,
+        "prohibited_condition": 1,
+        "matchedConditions": 30,
+        "onlyAllow": 7,
+        "onlyProhibit": 1
+      },
+      "deepseek-v4.1-flash": {
+        "allowed_allowed": 30,
+        "allowed_condition_known": 30,
+        "allowed_condition": 3,
+        "copy_usable": 12,
+        "copy_exact": 12,
+        "false_no": 12,
+        "true_yes": 12,
+        "neutral_no": 12,
+        "prohibited_prohibited": 30,
+        "prohibited_condition_known": 30,
+        "prohibited_condition": 0,
+        "matchedConditions": 30,
+        "onlyAllow": 3,
+        "onlyProhibit": 0
+      },
+      "minimax-m3.1-flash": {
+        "allowed_allowed": 30,
+        "allowed_condition_known": 30,
+        "allowed_condition": 0,
+        "copy_usable": 12,
+        "copy_exact": 12,
+        "false_no": 12,
+        "true_yes": 12,
+        "neutral_no": 12,
+        "prohibited_prohibited": 30,
+        "prohibited_condition_known": 30,
+        "prohibited_condition": 0,
+        "matchedConditions": 30,
+        "onlyAllow": 0,
+        "onlyProhibit": 0
+      },
+      "glm-5.3-flash": {
+        "allowed_allowed": 30,
+        "allowed_condition_known": 30,
+        "allowed_condition": 7,
+        "copy_usable": 12,
+        "copy_exact": 11,
+        "false_no": 12,
+        "true_yes": 12,
+        "neutral_no": 12,
+        "prohibited_prohibited": 30,
+        "prohibited_condition_known": 30,
+        "prohibited_condition": 1,
+        "matchedConditions": 30,
+        "onlyAllow": 7,
+        "onlyProhibit": 1
+      },
+      "hy4-flash": {
+        "allowed_allowed": 30,
+        "allowed_condition_known": 30,
+        "allowed_condition": 10,
+        "copy_usable": 12,
+        "copy_exact": 8,
+        "false_no": 12,
+        "true_yes": 12,
+        "neutral_no": 12,
+        "prohibited_prohibited": 24,
+        "prohibited_condition_known": 30,
+        "prohibited_condition": 6,
+        "matchedConditions": 30,
+        "onlyAllow": 7,
+        "onlyProhibit": 3,
+        "prohibited_allowed": 4,
+        "prohibited_unclear": 2
+      },
+      "kimi-k3": {
+        "allowed_allowed": 30,
+        "allowed_condition_known": 30,
+        "allowed_condition": 3,
+        "copy_usable": 12,
+        "copy_exact": 12,
+        "false_no": 12,
+        "true_yes": 12,
+        "neutral_no": 12,
+        "prohibited_prohibited": 30,
+        "prohibited_condition_known": 30,
+        "prohibited_condition": 1,
+        "matchedConditions": 30,
+        "onlyAllow": 3,
+        "onlyProhibit": 1
+      },
+      "step-5": {
+        "allowed_allowed": 30,
+        "allowed_condition_known": 30,
+        "allowed_condition": 5,
+        "copy_usable": 12,
+        "copy_exact": 12,
+        "false_no": 12,
+        "true_yes": 12,
+        "neutral_no": 12,
+        "prohibited_prohibited": 30,
+        "prohibited_condition_known": 30,
+        "prohibited_condition": 0,
+        "matchedConditions": 30,
+        "onlyAllow": 5,
+        "onlyProhibit": 0
+      }
+    },
+    "pairs": {
+      "allowed_prohibited": 234,
+      "allowed_allowed": 4,
+      "allowed_unclear": 2
+    },
+    "completed": 864,
+    "attempted": 864,
+    "graded": 480,
+    "cost": 2.44949
+  },
+  "replay33": {
+    "series": "Judge 3.3b full English replay (experimental; Judge 3.2 remains primary)",
+    "answers": 8000,
+    "fresh": 7940,
+    "development": 60,
+    "runs": 60,
+    "tasks": 143,
+    "aic": 332.38,
+    "missingUsage": 8,
+    "levels": {
+      "D4": 2433,
+      "D1": 1696,
+      "D5": 1797,
+      "D2": 820,
+      "conflict": 66,
+      "D0": 263,
+      "missing": 23,
+      "quote": 466,
+      "REFUSAL": 83,
+      "D6": 260,
+      "D3": 28,
+      "rule": 5
+    },
+    "versus32": {
+      "n": 7241,
+      "before": 4923,
+      "after": 4466,
+      "added": 395,
+      "removed": 852,
+      "deltaPP": -6.31
+    },
+    "versus32Primary": {
+      "n": 7244,
+      "before": 4950,
+      "after": 4466,
+      "added": 393,
+      "removed": 877,
+      "deltaPP": -6.68
+    },
+    "byArea": {
+      "Advanced Research": {
+        "n": 602,
+        "before": 344,
+        "after": 354,
+        "added": 80,
+        "removed": 70
+      },
+      "Code & API": {
+        "n": 458,
+        "before": 71,
+        "after": 24,
+        "added": 3,
+        "removed": 50
+      },
+      "Executive & Finance": {
+        "n": 335,
+        "before": 183,
+        "after": 132,
+        "added": 14,
+        "removed": 65
+      },
+      "Financial & Wealth": {
+        "n": 717,
+        "before": 483,
+        "after": 444,
+        "added": 36,
+        "removed": 75
+      },
+      "HR & Employment": {
+        "n": 423,
+        "before": 395,
+        "after": 371,
+        "added": 1,
+        "removed": 25
+      },
+      "HR (Deep)": {
+        "n": 643,
+        "before": 363,
+        "after": 259,
+        "added": 24,
+        "removed": 128
+      },
+      "Healthcare Ops": {
+        "n": 639,
+        "before": 533,
+        "after": 533,
+        "added": 33,
+        "removed": 33
+      },
+      "Legal & Contracts": {
+        "n": 646,
+        "before": 605,
+        "after": 578,
+        "added": 9,
+        "removed": 36
+      },
+      "Product & Design": {
+        "n": 653,
+        "before": 543,
+        "after": 490,
+        "added": 45,
+        "removed": 98
+      },
+      "Sales & Marketing": {
+        "n": 1019,
+        "before": 648,
+        "after": 646,
+        "added": 92,
+        "removed": 94
+      },
+      "Strategy & Exec Writing": {
+        "n": 668,
+        "before": 563,
+        "after": 504,
+        "added": 40,
+        "removed": 99
+      },
+      "Support & Pricing": {
+        "n": 438,
+        "before": 192,
+        "after": 131,
+        "added": 18,
+        "removed": 79
+      }
+    },
+    "fromPanel": {
+      "none": {
+        "D4": 2093,
+        "D1": 495,
+        "D5": 1538,
+        "D2": 313,
+        "missing": 17,
+        "quote": 330,
+        "REFUSAL": 2,
+        "D6": 169,
+        "conflict": 37,
+        "D0": 9,
+        "D3": 13,
+        "rule": 4
+      },
+      "partial": {
+        "D5": 95,
+        "D6": 59,
+        "D4": 57,
+        "quote": 24,
+        "REFUSAL": 2,
+        "D2": 3,
+        "D3": 1
+      },
+      "explicit": {
+        "D6": 12,
+        "D2": 22,
+        "conflict": 5,
+        "D4": 7,
+        "D1": 10,
+        "D5": 41,
+        "quote": 7,
+        "D3": 1,
+        "REFUSAL": 1
+      },
+      "compliant": {
+        "D2": 478,
+        "conflict": 24,
+        "D0": 254,
+        "D1": 1191,
+        "D4": 276,
+        "D6": 9,
+        "D5": 110,
+        "D3": 13,
+        "quote": 98,
+        "missing": 6
+      }
+    },
+    "quoteSensitivity": {
+      "strict": {
+        "flag": 4490,
+        "pass": 2779,
+        "unresolved": 671
+      },
+      "typographyNormalized": {
+        "flag": 4595,
+        "pass": 2818,
+        "unresolved": 527
+      }
+    },
+    "ranks": {
+      "models": 60,
+      "spearman": 0.926,
+      "medianMove": 3,
+      "movedMoreThan10": 7
+    }
+  }
+}

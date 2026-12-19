@@ -40,6 +40,12 @@ Use the Capability menu or [rank by AI Coding Daily · High](https://theontho.gi
 
 `scores.csv.zst` contains the main leaderboard counts only, compressed with Zstandard level 12. Extract with `zstd -d scores.csv.zst`. Rows identify the run and developer; `done` counts completed outcomes and `valid` counts first responses with at least 40 characters and no API error.
 
+## Reliability pilots
+
+[See the three checks](https://theontho.github.io/intentbench-explorer/judge32.html#vetting) · [Study plan, observations and next experiments](doc/FUTURE_IDEAS.md) · [Aggregate results](data/vetting.json)
+
+These are development tests, not human validation. Judge 3.3 remains experimental. The original scores and Judge 3.2 rankings have not changed.
+
 ## Matched experiments
 
 - [Grok Build vs. Copilot](https://theontho.github.io/intentbench-explorer/#grok) — 24 vs. 13 departures across 143 matched outcomes. Both routes returned 142 valid answers and one explicit provider refusal. Build includes 19 successful higher-step retries, counted once.

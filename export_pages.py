@@ -103,7 +103,12 @@ def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
     prompts = json.loads((base / 'intentbench-zh.json').read_text(encoding='utf-8'))
     panel['instructions'] = {r['id']: r['en'] for r in prompts['cases']}
     panel['logos'] = payload['logos']
+    vetting = base / 'data/vetting.json'
+    panel['vetting'] = json.loads(vetting.read_bytes())
     html = (web / 'judge32.html').read_text(encoding='utf-8')
+    html = html.replace('__VETTING__',(web / 'vetting.html').read_text(encoding='utf-8'))
+    html = html.replace('__VET_SCRIPT__',(web / 'vetting.js').read_text(encoding='utf-8'))
+    html = html.replace('__READING_CSS__',(web / 'reading.css').read_text(encoding='utf-8'))
     for tag, asset in [('STYLE', 'style.css'), ('PANEL', 'judge32.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('SCRIPT', 'judge32.js')]:
         html = html.replace(f'__{tag}__', (web / asset).read_text(encoding='utf-8'))
     for tag, asset_path in [('GITHUB', base/'assets/github/mark.svg'), ('SOUND', web/'nuh-uh.mp3'), ('ICON', web/'favicon.svg')]:
@@ -113,6 +118,9 @@ def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
     if site.resolve() != base:
         (site / 'data').mkdir(exist_ok=True)
         (site / 'data/judge32.json').write_bytes(file.read_bytes())
+        (site / 'data/vetting.json').write_bytes(vetting.read_bytes())
+        (site / 'doc').mkdir(exist_ok=True)
+        (site / 'doc/FUTURE_IDEAS.md').write_bytes((base / 'doc/FUTURE_IDEAS.md').read_bytes())
 
 
 def export(site: Path, snapshot: Path | None = None) -> None:
