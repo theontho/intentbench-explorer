@@ -1,6 +1,3 @@
-.judge .wrap {
-  max-width: 1220px;
-}
 .judge .methods-link {
   margin-left: auto;
 }
@@ -11,7 +8,7 @@
   display: none !important;
 }
 .judge main {
-  font-size: 15px;
+  font-size: var(--fs-body);
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
 }
@@ -26,15 +23,8 @@
   line-height: 1.3;
   letter-spacing: -0.02em;
 }
-.judge main h2 {
-  font-size: clamp(21px, 2.1vw, 27px);
-}
-.judge main h3 {
-  font-size: 17px;
-}
 .judge main p {
-  margin: 8px 0;
-  max-width: 88ch;
+  margin: var(--space-2) 0;
 }
 .judge main button {
   font-family: inherit;
@@ -58,7 +48,7 @@
   font-weight: 600;
 }
 .j-muted {
-  font-size: 14px;
+  font-size: var(--fs-small);
   color: var(--muted);
 }
 .j-overview,
@@ -67,19 +57,16 @@
   grid-template-columns: 1.15fr 1fr;
   gap: 26px 46px;
 }
-.j-overview h3 {
-  font-size: 20px !important;
-}
 .j-overview strong {
-  font-size: 26px;
-  margin-right: 5px;
+  font-size: var(--fs-h2);
+  margin-right: var(--space-1);
   letter-spacing: -0.025em;
 }
 .j-stack {
   height: 14px;
   display: flex;
   gap: 2px;
-  margin: 12px 0;
+  margin: var(--space-3) 0;
 }
 .j-stack span {
   background: var(--ink);
@@ -91,7 +78,7 @@
   gap: 4px 14px;
 }
 .judge #legend .j-action {
-  font-size: 13px;
+  font-size: var(--fs-small);
   display: flex;
   align-items: center;
   text-align: left;
@@ -105,22 +92,21 @@
   background: var(--ink);
 }
 .judge #scope-note {
-  font-size: 13px;
-  margin-top: 16px;
+  font-size: var(--fs-small);
+  margin-top: var(--space-4);
   margin-bottom: 0;
-  max-width: none;
 }
 .j-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
   gap: 10px 15px;
-  margin: 14px 0 10px;
+  margin: var(--space-4) 0 var(--space-3);
 }
 .j-controls label {
   display: grid;
   gap: 4px;
-  font-size: 13px;
+  font-size: var(--fs-small);
   color: var(--muted);
   min-width: 0;
   flex: 1;
@@ -137,7 +123,7 @@
   min-height: 36px;
 }
 .refinements {
-  margin: 0 0 10px;
+  margin: 0 0 var(--space-3);
   align-items: center;
 }
 .refinements details {
@@ -154,7 +140,7 @@
   display: flex;
   align-items: center;
   flex: initial !important;
-  font-size: 13px;
+  font-size: var(--fs-small);
 }
 .j-options label:last-child {
   display: grid;
@@ -168,31 +154,27 @@
   width: 16px;
 }
 .judge #definition {
-  max-width: none;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
 }
 .judge #ranking-note {
-  font-size: 13px;
+  font-size: var(--fs-small);
   margin-top: 3px;
 }
 .j-run {
-  display: grid;
-  grid-template-columns: 36px minmax(200px, 31%) minmax(80px, 1fr) 87px 76px;
-  gap: 12px;
-  align-items: center;
+  grid-template-columns: var(--chart-rank) var(--rank-label) minmax(0, 1fr) 5rem var(--chart-num);
   min-height: 44px;
   font-weight: 500;
-  padding: 7px 8px;
+  padding: var(--space-2) 0;
 }
 .j-run > :nth-child(n + 4) {
   text-align: right;
 }
 .j-run > :first-child {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--fs-small);
 }
 .j-header {
-  font-size: 13px;
+  font-size: var(--fs-small);
   color: var(--muted);
   border-bottom: 1px solid var(--border);
   min-height: 36px;
@@ -205,7 +187,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 2px 12px;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   line-height: 1.35;
 }
 #track-key > span {
@@ -225,7 +207,7 @@
 }
 .j-header button::after {
   content: " ↕";
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 .j-header button[data-sort="up"]::after {
   content: " ↑";
@@ -241,7 +223,7 @@
 }
 .judge summary.j-run {
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--fs-small);
   list-style: none;
 }
 .judge summary.j-run::-webkit-details-marker {
@@ -263,22 +245,22 @@
   font-weight: 600;
 }
 .j-run .name small {
-  margin-left: 5px;
+  margin-left: var(--space-1);
   white-space: nowrap;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .j-run .name::after {
   content: "›";
   color: var(--muted);
   margin-left: auto;
-  font-size: 17px;
+  font-size: var(--fs-lead);
 }
 .judge details[open] .j-run .name::after {
   transform: rotate(90deg);
 }
 .j-run .n {
-  font-size: 13px;
+  font-size: var(--fs-small);
   color: var(--muted);
 }
 .j-meter {
@@ -304,11 +286,11 @@
   box-shadow: 0 0 0 1px var(--surface);
 }
 .j-info {
-  padding: 4px 12px 14px 56px;
-  font-size: 14px;
+  padding: var(--space-1) 0 var(--space-3) calc(var(--chart-rank) + var(--chart-gap));
+  font-size: var(--fs-small);
 }
 .j-info p {
-  margin: 3px 0 7px;
+  margin: 3px 0 var(--space-2);
 }
 .judge main details[open] > .j-run,
 .judge .j-run:hover,
@@ -316,11 +298,12 @@
   background: var(--surface-2);
 }
 .judge #expand {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
+/* Charts stack in one column so every chart's label column starts at the same x. */
 .j-grid {
-  grid-template-columns: 1fr 1fr;
-  margin: 18px 0 0;
+  grid-template-columns: minmax(0, 1fr);
+  margin: var(--space-4) 0 0;
   align-items: start;
 }
 .j-grid > div,
@@ -334,13 +317,9 @@
 }
 .j-graph .j-line {
   width: 100%;
-  display: grid;
-  grid-template-columns: minmax(100px, 39%) 1fr 54px;
-  gap: 10px;
-  align-items: center;
   border: 0;
   padding: 6px 0;
-  font-size: 14px;
+  font-size: var(--fs-small);
   background: none;
   color: var(--text);
   text-align: left;
@@ -352,10 +331,10 @@
 }
 .j-line > strong {
   text-align: right;
-  font-size: 14px;
+  font-size: var(--fs-small);
 }
 .j-line small {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--muted);
   font-weight: 400;
   display: block;
@@ -370,9 +349,8 @@
 .j-callout,
 .judge blockquote {
   border-left: 3px solid var(--dd);
-  margin: 16px 0 8px;
-  padding: 2px 0 2px 16px;
-  max-width: 90ch;
+  margin: var(--space-4) 0 var(--space-2);
+  padding: 2px 0 2px var(--space-4);
 }
 .judge blockquote {
   border-color: var(--accent);
@@ -383,7 +361,7 @@
   flex: 0 1 380px;
 }
 .judge #profile-note {
-  font-size: 14px;
+  font-size: var(--fs-small);
   color: var(--muted);
 }
 .judge .requests {
@@ -395,48 +373,37 @@
 .judge .requests .chip {
   flex: none;
 }
-#checks .j-line {
-  grid-template-columns: minmax(140px, 54%) 1fr 60px;
-}
 .judge #case-list summary {
   padding: 10px 0;
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--fs-small);
 }
 .judge #case-list summary strong {
   color: var(--accent);
 }
 .judge #case-details > summary {
-  font-size: 15px;
+  font-size: var(--fs-body);
   padding: 12px 0;
   font-weight: 600;
 }
 .judge #case-list p {
-  font-size: 14px;
-}
-.judge #methods p {
-  max-width: 92ch;
+  font-size: var(--fs-small);
 }
 .judge #methods {
   border-bottom: 0;
 }
-.judge #agreement .j-line,
-.judge #area-chart .j-line {
-  grid-template-columns: minmax(190px, 28%) 1fr 80px;
-}
 .judge .area-row {
-  font-size: 14px;
+  font-size: var(--fs-small);
 }
 .judge .j-flag {
-  font-size: 13px;
+  font-size: var(--fs-small);
 }
 .j-matrix {
-  margin-top: 24px;
+  margin-top: var(--space-5);
 }
 .j-matrix table {
   width: 100%;
   table-layout: fixed;
-  font-size: 14px;
 }
 .j-matrix th,
 .j-matrix td {
@@ -450,7 +417,6 @@
   font: inherit;
 }
 .j-matrix th {
-  font-size: 13px;
   font-weight: 600;
   color: var(--text);
 }
@@ -469,11 +435,9 @@
 @media (max-width: 650px) {
   .j-matrix th,
   .j-matrix td {
-    font-size: 12px;
     padding: 7px 2px;
   }
   .j-matrix thead th {
-    font-size: 11px;
     hyphens: auto;
   }
   .j-matrix th.sortable > button::after {
@@ -491,10 +455,6 @@
   .j-grid {
     gap: 24px;
   }
-  .j-run {
-    grid-template-columns: 26px minmax(176px, 35%) 1fr 65px 68px;
-    gap: 9px;
-  }
   .j-run .name small {
     display: block;
     margin: 3px 0 0;
@@ -505,10 +465,6 @@
   }
   .judge #legend {
     grid-template-columns: 1fr;
-  }
-  .j-graph .j-line {
-    gap: 6px;
-    font-size: 13px;
   }
 }
 @media (max-width: 750px) {
@@ -537,29 +493,22 @@
   .j-overview {
     gap: 16px;
   }
-  .j-overview h3 {
-    font-size: 18px !important;
-  }
   .j-overview strong {
-    font-size: 21px;
+    font-size: var(--fs-h2);
   }
   .j-stack {
-    margin: 8px 0;
+    margin: var(--space-2) 0;
     height: 10px;
   }
   .judge .j-muted,
   .judge #legend .j-action {
-    font-size: 13px;
+    font-size: var(--fs-small);
   }
   .j-graph .j-line {
     min-height: 40px;
   }
-  .judge #area-chart .j-line,
-  .judge #agreement .j-line {
-    grid-template-columns: minmax(118px, 42%) 1fr 55px;
-  }
   .judge main p {
-    margin: 6px 0;
+    margin: var(--space-2) 0;
   }
   .judge .profile label {
     flex: 1 1 100%;
@@ -568,16 +517,16 @@
     gap: 0;
   }
   .judge .refinements input.search {
-    flex: 1;
-    width: 130px;
+    flex: 1 1 100%;
+    width: auto;
   }
-  .j-info {
-    padding: 2px 8px 12px 26px;
-  }
+  /* Phones: rank, model and rate on one line, the bar below; the scored count is in the detail. */
   .judge .j-run {
-    grid-template-columns: 22px 1fr 68px 62px;
-    gap: 4px 6px;
-    padding: 8px 0;
+    padding: var(--space-2) 0;
+  }
+  .j-run .n,
+  .j-header [data-by="n"] {
+    display: none;
   }
   .j-run > :first-child {
     grid-row: 1;
@@ -586,19 +535,16 @@
     grid-column: 2;
     grid-row: 1;
   }
-  .j-run .n {
+  .j-run .rate,
+  .j-header [data-by="rate"] {
     grid-column: 3;
-    grid-row: 1;
-  }
-  .j-run .rate {
-    grid-column: 4;
     grid-row: 1;
   }
   .j-run .j-meter {
     grid-row: 2;
     grid-column: 2/-1;
     height: 6px;
-    margin: 4px 0;
+    margin: var(--space-1) 0;
   }
   .j-run .name::after {
     display: none;
@@ -613,33 +559,24 @@
     padding: 4px 0;
   }
   .judge .j-run .name {
-    font-size: 13px;
+    font-size: var(--fs-small);
   }
   .j-header button {
-    font-size: 12px;
+    font-size: var(--fs-xs);
   }
   .j-run .name small {
-    font-size: 11.5px;
+    font-size: var(--fs-xs);
   }
   .judge .j-controls .sel {
-    font-size: 13px;
-  }
-  .judge #checks .j-line {
-    grid-template-columns: minmax(130px, 55%) 1fr 55px;
+    font-size: var(--fs-small);
   }
 }
 @media (max-width: 420px) {
   .judge main {
-    font-size: 14px;
+    font-size: var(--fs-small);
   }
   .judge #legend .j-action {
-    font-size: 12px;
-  }
-  .judge .j-run {
-    grid-template-columns: 18px 1fr 54px 50px;
-  }
-  .j-run .n {
-    font-size: 12px;
+    font-size: var(--fs-xs);
   }
   .j-run .name {
     gap: 4px;

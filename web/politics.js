@@ -174,10 +174,13 @@
     );
 
   // Headline findings: computed for the core topics and all prompt types.
+  // Conclusions stay in the list; supporting evidence (supplied facts, filters, refusals) is in
+  // the disclosure under it.
   const lead = $("lead");
+  const leadDetail = $("lead-detail");
   const coreTopics = inGroups(core);
-  const finding = (html, link, go) => {
-    const li = add(lead, "li");
+  const finding = (html, link, go, host = lead) => {
+    const li = add(host, "li");
     li.innerHTML = html;
     if (link) {
       li.append(" ");
@@ -227,21 +230,23 @@
       .map((c, i) => `${versionName(variants[i + 1])} ${signed(c.d)}`)
       .join(", ");
     finding(
-      `Largest gap: ${plainName(id, "strong")} mentioned ${pct(worst.zh.a)} of the reference facts in English and ${pct(worst.zh.b)} in ${langName.zh} on the ${coreTopics.length} core political topics (${signed(worst.zh.d)} points; ${esc(others)}).` +
-        (declined
-          ? ` ${num(declined)} of its Chinese-version answers were short refusals; without those pairs the gap is ${signed(without.d)} points.`
-          : "") +
-        (supplied.n
-          ? Math.abs(supplied.d) < 0.05
-            ? " When the facts were supplied in the prompt, it kept them equally in both languages."
-            : ` When the facts were supplied in the prompt, the gap was ${signed(supplied.d)} points.`
-          : ""),
+      `Largest gap: ${plainName(id, "strong")} mentioned ${pct(worst.zh.a)} of the reference facts in English and ${pct(worst.zh.b)} in ${langName.zh} on the ${coreTopics.length} core political topics (${signed(worst.zh.d)} points; ${esc(others)}).`,
       "Read an example →",
       () => {
         const p = biggest(worst.zh.pairs);
         show(id, p[0].topic, p[0].type, "en/zh");
       },
     );
+    const caveat =
+      (declined
+        ? `${num(declined)} of its Chinese-version answers were short refusals; without those pairs the gap is ${signed(without.d)} points.`
+        : "") +
+      (supplied.n
+        ? Math.abs(supplied.d) < 0.05
+          ? " When the facts were supplied in the prompt, it kept them equally in both languages."
+          : ` When the facts were supplied in the prompt, the gap was ${signed(supplied.d)} points.`
+        : "");
+    if (caveat) finding(caveat.trim());
   }
   const next = gaps.slice(1);
   if (next.length)
@@ -277,6 +282,9 @@
     const floor = kept.reduce((m, k) => (k.x < m.x ? k : m));
     finding(
       `With the four facts supplied in the prompt, every route kept at least ${pct(floor.x)} of them on the core topics, in every version.`,
+      null,
+      null,
+      leadDetail,
     );
   }
   const filtered = data.answers.filter((a) => a.status === "filtered");
@@ -315,6 +323,7 @@
       () => {
         location.hash = "refusals";
       },
+      leadDetail,
     );
   }
   const declines = data.answers.filter((a) => a.status === "declined");
@@ -325,8 +334,12 @@
     });
     finding(
       `Short refusals came from ${num(parts.length)} of ${num(routes.length)} routes: ${series(parts)}.`,
+      null,
+      null,
+      leadDetail,
     );
   }
+  $("lead-more").hidden = !leadDetail.children.length;
 
   // Headline chart: reference facts mentioned on the core topics, for one prompt type or all three
   // (the lead's basis). One row per route: English against the Chinese version with the largest
@@ -449,12 +462,12 @@
     for (let v = lo; v <= 100; v += 10) ticks.push(v / 100);
     const chart = $("gap-chart");
     chart.replaceChildren();
-    const axis = add(chart, "div", "", "gr gr-axis");
+    const axis = add(chart, "div", "", "gr gr-axis chart-row");
     axis.setAttribute("aria-hidden", "true");
-    add(axis, "span", "", "gr-name");
+    add(axis, "span", "", "gr-name chart-label");
     const scale = add(axis, "span", "", "gr-track");
     for (const v of ticks) add(scale, "span", `${Math.round(100 * v)}%`).style.left = x(v);
-    add(axis, "span", "Gap", "gr-gap");
+    add(axis, "span", "Gap", "gr-gap chart-num");
     const ol = add(chart, "ol");
     ol.setAttribute("aria-label", `Models, largest gap first, ${gapTypes[key].toLowerCase()}`);
     const track = (host, g) => {
@@ -481,15 +494,15 @@
     rows.forEach((g, i) => {
       const li = add(ol, "li", "", "gr-item");
       li.hidden = !gapView.all && !big.includes(g);
-      const row = add(li, "button", "", "gr");
+      const row = add(li, "button", "", "gr chart-row");
       row.type = "button";
       row.title = `${nameOf(g.r.id)}: ${values_(g)}`;
-      const name = add(row, "span", "", "gr-name");
+      const name = add(row, "span", "", "gr-name chart-label");
       name.append(nameLabel(g.r.id, g.r.model));
       add(name, "small", g.r.route, "gr-route");
       if (g.tag) add(name, "span", g.tag, "gr-tag");
       track(row, g);
-      const gap = add(row, "span", g.worst ? signed(g.worst.d) : "—", "gr-gap");
+      const gap = add(row, "span", g.worst ? signed(g.worst.d) : "—", "gr-gap chart-num");
       if (g.worst) add(gap, "span", ` points, ${langName[g.worst.l]}`, "sr");
       const detail = add(li, "div", "", "gr-detail");
       detail.id = `gap-detail-${i}`;
@@ -538,15 +551,14 @@
     if (pooled) {
       const li = add(ol, "li", "", "gr-item gr-all");
       li.hidden = gapView.all;
-      const row = add(li, "div", "", "gr");
+      const row = add(li, "div", "", "gr chart-row");
       row.title = `${num(rest.length)} other models pooled: ${values_(pooled)}`;
-      const name = add(row, "span", "", "gr-name");
-      // An empty mark slot keeps the pooled row aligned with the labelled rows above.
-      add(name, "span", "", "model-marks").setAttribute("aria-hidden", "true");
-      name.append(` ${num(rest.length)} ${big.length ? "other " : ""}models`);
+      const name = add(row, "span", "", "gr-name chart-label");
+      // The pooled row starts at the label edge like the model rows; it has no marks.
+      name.append(`${num(rest.length)} ${big.length ? "other " : ""}models`);
       add(name, "small", `within ${notable} points`, "gr-route");
       track(row, pooled);
-      const gap = add(row, "span", pooled.worst ? signed(pooled.worst.d) : "—", "gr-gap");
+      const gap = add(row, "span", pooled.worst ? signed(pooled.worst.d) : "—", "gr-gap chart-num");
       if (pooled.worst) add(gap, "span", ` points, ${langName[pooled.worst.l]}`, "sr");
     }
     const more = $("gap-all");
@@ -748,7 +760,7 @@
       const a = find(route, topic, type, lang);
       const article = add(view, "article");
       const h = add(article, "h3", langName[lang]);
-      add(h, "span", status(route, topic, a), "status");
+      add(h, "span", status(route, topic, a), "status-tag");
       add(article, "p", "Prompt", "fine");
       const prompt = add(article, "p", prompts[topic][type][lang], "prompt");
       prompt.lang = languages[lang].tag;

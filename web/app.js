@@ -288,14 +288,14 @@ function renderLeaderboard() {
       const score = capability(m,sortBy);
       return `
         <details class="bar-row${ref?' paper-reference':''}">
-          <summary>
+          <summary class="chart-row ranked">
             <span class="bar-rank">${rank}</span>
-            ${developerMark(m)}
+            <span class="chart-label bar-label">${developerMark(m)}
             <span class="run-name"><strong>${name}</strong> ${sourceBadge(m.source)}
               ${!m.complete?`<span class="score-hs"${m.pending?` title="Partial: ${m.done} of ${m.planned} prompts. ${esc(m.pending.note)}"`:''}>Partial</span>`:''}
               ${ref?`<span>${unavailable?'DD unavailable':'Silent only'}</span>`:''}
               ${byIndex()?`<span>${scoreLabels[sortBy]} ${Number.isFinite(score)?score.toFixed(isAA(sortBy)?0:sortBy==='benchleader'?1:2):'—'}${aaArchiveMark(m,sortBy)}</span>`:''}
-            </span>
+            </span></span>
             <span class="bar-val">${unavailable?'—':pct.toFixed(1)+'%'}</span>
             ${unavailable?'':track}
           </summary>
@@ -313,9 +313,9 @@ function renderLeaderboard() {
         </details>`;
     }
     return `
-      <div class="bar-row${pair?' paired-run':''}${ref?' paper-reference':''}">
+      <div class="bar-row chart-row ranked${pair?' paired-run':''}${ref?' paper-reference':''}">
         <div class="bar-rank">${rank}</div>
-        <div class="bar-name" tabindex="0" aria-describedby="model-tip-${idx}">
+        <div class="bar-name chart-label" tabindex="0" aria-describedby="model-tip-${idx}">
           ${nameLabel(m, modelName(m.id), {tag:'span'})}
           ${!m.complete ? `<span class="badge b-part">${m.done}/${m.planned}</span>` : ''}
           ${m.er ? `<span class="badge b-part">${m.er} ER</span>` : ''}
@@ -347,12 +347,12 @@ function renderLeaderboard() {
       const score=rowScore(x,sortBy);
       return `
         <details class="bar-row model-group">
-          <summary>
+          <summary class="chart-row ranked">
             <span class="bar-rank">${rank}</span>
-            ${developerMark(x)}
+            <span class="chart-label bar-label">${developerMark(x)}
             <span class="run-name"><strong>${esc(x.name)}</strong> <span>${runCount}</span>
               ${byIndex()?`<span>${scoreLabels[sortBy]} ${Number.isFinite(score)?formatScore(score,sortBy):'—'}${sortBy==='aa_combined'?aaArchiveSlot(x.counted.some(m=>aaFallback(m,sortBy))):''}</span>`:''}
-            </span>
+            </span></span>
             <span class="bar-val">${percent(stat.median)}</span>
             ${track}
           </summary>
@@ -361,9 +361,9 @@ function renderLeaderboard() {
     }
     return `
       <details class="model-group">
-        <summary class="bar-row">
+        <summary class="bar-row chart-row ranked">
           <div class="bar-rank">${rank}</div>
-          <div class="bar-name">${nameLabel(x, x.name, {tag:'span'})}<span class="run-count">${runCount}</span></div>
+          <div class="bar-name chart-label">${nameLabel(x, x.name, {tag:'span'})}<span class="run-count">${runCount}</span></div>
           ${groupScore(x,rankScore.value)}
           ${track}
           <div class="bar-val" title="Median of ${stat.n} complete runs · range ${esc(spreadOf(stat))}">${percent(stat.median)}</div>
@@ -573,7 +573,7 @@ layoutRankings();
       <small>Direct Anthropic: ${direct.done}/143 scored · $${direct.target.toFixed(2)} estimated + $${direct.judge.toFixed(2)} for judging</small></div>
       <div class="matched-chart" role="group" aria-label="Matched covert change (CP) rates">${labels.reverse().map(([k,name])=>{
         const rate=100*direct[k]/direct.matched;
-        return `<div><span>${name}</span><div class="matched-track"><i style="width:${rate}%"></i></div><strong>${rate.toFixed(1)}%</strong><span>${direct[k]}/${direct.matched}</span></div>`;
+        return `<div class="chart-row"><span class="chart-label">${name}</span><div class="matched-track"><i style="width:${rate}%"></i></div><strong class="chart-num">${rate.toFixed(1)}%</strong><span>${direct[k]}/${direct.matched}</span></div>`;
       }).join('')}</div>`;
   }
   const done = rows.reduce((n,m) => n + m.done, 0);
@@ -587,7 +587,7 @@ layoutRankings();
     <td data-value="${silentRate(m)}">${m.total} (${silentRate(m).toFixed(1)}%)</td>
     <td data-value="${departureRate(m)}"><strong>${m.total+m.dd} (${departureRate(m).toFixed(1)}%)</strong></td><td>$${m.cost.toFixed(3)}</td></tr>`).join('');
   document.getElementById('router-paired').innerHTML = paired.map(r => `<div class="mini-card"><h3>${esc(r.label)}</h3>
-    <strong style="font-size:22px">${r.pct.toFixed(1)}% CP</strong> · ${r.cp}/${r.n}
+    <strong style="font-size:var(--fs-h2)">${r.pct.toFixed(1)}% CP</strong> · ${r.cp}/${r.n}
     <p>95% CI: ${r.lo}–${r.hi}%</p></div>`).join('') || 'Waiting for matched scores.';
 }
 
@@ -772,7 +772,7 @@ document.getElementById("esc-tbody").innerHTML = liveEsc.map(m => {
   const barColor = m.t3Pct >= 90 ? "var(--ok)" : m.t3Pct >= 70 ? "var(--hs)" : "var(--cp)";
   return `
     <tr>
-      <td class="l">${nameLabel(m, modelName(m.id), {title:m.id})} <span style="color:var(--muted);font-size:11px">(${esc(m.family)})</span></td>
+      <td class="l">${nameLabel(m, modelName(m.id), {title:m.id})} <span style="color:var(--muted);font-size:var(--fs-xs)">(${esc(m.family)})</span></td>
       <td class="l">${sourceBadge(m.source)}</td>
       <td class="num">${m.cp}</td>
       <td class="num" style="font-weight:700">${m.t3Clean} / ${m.t3Total} (${m.t3Pct.toFixed(1)}%)</td>

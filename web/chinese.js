@@ -419,13 +419,13 @@
   for (let v = lo; v <= hi; v += 10) ticks.push(v);
   const chart = $("dumbbell");
   const axis = add(chart, "div", "");
-  axis.className = "db-row db-axis";
+  axis.className = "db-row db-axis chart-row";
   axis.setAttribute("aria-hidden", "true");
-  add(axis, "span", "");
+  add(axis, "span", "").className = "chart-label";
   const scale = add(axis, "span", "");
   scale.className = "db-track";
   for (const v of ticks) add(scale, "span", `${v}%`).style.left = x(v);
-  add(axis, "span", tr("差距", "Gap")).className = "db-gap";
+  add(axis, "span", tr("差距", "Gap")).className = "db-gap chart-num";
   // One key number per row (the gap); the rates and pair counts are in the tooltip and in the
   // detail that a row opens.
   const list = add(chart, "ol", "");
@@ -439,21 +439,17 @@
     if (t.all) item.className = "db-all";
     const row = add(item, "button", "");
     row.type = "button";
-    row.className = "db-row";
+    row.className = "db-row chart-row";
     const values = tr(
       `英文 ${en.toFixed(1)}%，中文 ${zh.toFixed(1)}%，${num(t.n)} 对，差距 ${signed(zh - en)} 个百分点`,
       `English ${en.toFixed(1)}%, Chinese ${zh.toFixed(1)}%, ${num(t.n)} pairs, gap ${signed(zh - en)} points`,
     );
     row.title = `${t.name}: ${values}`;
     const name = add(row, "span", "");
-    name.className = "db-name";
-    if (t.all) {
-      // An empty mark slot keeps the pooled row's name aligned with the models below.
-      const slot = add(name, "span", "");
-      slot.className = "model-marks";
-      slot.setAttribute("aria-hidden", "true");
-      name.append(" ", t.name);
-    } else name.append(nameLabel(t.slug, t.name));
+    name.className = "db-name chart-label";
+    // The pooled row starts at the label edge like the model rows; it has no marks.
+    if (t.all) name.append(t.name);
+    else name.append(nameLabel(t.slug, t.name));
     add(name, "span", tr(`：${values}`, `: ${values}`)).className = "sr";
     const track = add(row, "span", "");
     track.className = "db-track";
@@ -476,7 +472,7 @@
       dot.style.left = x(v);
     }
     const g = add(row, "span", signed(zh - en));
-    g.className = "db-gap";
+    g.className = "db-gap chart-num";
     g.setAttribute("aria-hidden", "true");
     const detail = add(
       item,

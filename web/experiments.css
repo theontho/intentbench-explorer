@@ -3,26 +3,24 @@
   --build: light-dark(#715327, #efc270);
 }
 .experiment .finding {
-  font-size: clamp(16px, 1.5vw, 19px);
+  font-size: var(--fs-lead);
   line-height: 1.5;
-  max-width: 78ch;
-  margin: 10px 0 16px;
+  max-width: var(--measure);
+  margin: var(--space-3) 0 var(--space-4);
 }
 .experiment .sec-desc {
-  max-width: 96ch;
   line-height: 1.55;
-  margin: 12px 0;
+  margin: var(--space-3) 0;
 }
 .experiment table {
   font-variant-numeric: tabular-nums;
-  margin: 12px 0;
+  margin: var(--space-3) 0;
   table-layout: fixed;
   min-width: 0;
 }
 .experiment th,
 .experiment td {
   padding: 10px 8px;
-  font-size: 14px;
   white-space: normal;
   overflow-wrap: anywhere;
   text-align: right;
@@ -39,17 +37,16 @@
   color: var(--muted);
   font-weight: 400;
   display: block;
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 .experiment th {
   text-transform: none;
   letter-spacing: 0;
-  font-size: 13px;
 }
 .experiment .mini-track {
   display: block;
   height: 5px;
-  margin: 5px 0 0;
+  margin: var(--space-1) 0 0;
   background: var(--surface-2);
 }
 .experiment .mini-track i {
@@ -76,25 +73,17 @@
   background: var(--surface-2);
 }
 #aa-matched-table .aa-change {
-  font-size: 15px;
+  font-size: var(--fs-body);
   font-weight: 650;
 }
 .aa-tag {
-  display: inline-block;
-  margin-top: 4px;
-  padding: 0 8px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.6;
+  margin-top: var(--space-1);
 }
 .aa-track {
   position: relative;
   display: block;
   height: 18px;
-  margin: 0 8px;
+  margin: 0 var(--space-2);
   background: linear-gradient(var(--rule), var(--rule)) 0 50% / 100% 1px no-repeat;
 }
 .aa-track i {
@@ -149,7 +138,7 @@
   display: grid;
   gap: 4px;
   min-width: 0;
-  font-size: 13px;
+  font-size: var(--fs-small);
   color: var(--muted);
 }
 .experiment .controls select {
@@ -159,13 +148,9 @@
   .experiment th,
   .experiment td {
     padding: 9px 3px;
-    font-size: 12px;
-  }
-  .experiment th {
-    font-size: 11px;
   }
   .experiment td small {
-    font-size: 11px;
+    font-size: var(--fs-xs);
   }
   .experiment td:not(:first-child) small,
   .experiment .flow {
@@ -192,7 +177,7 @@
     width: 3.6rem;
   }
   #aa-matched-table .aa-change {
-    font-size: 13px;
+    font-size: var(--fs-small);
   }
   #aa-matched-table :is(th, td) {
     overflow-wrap: normal;

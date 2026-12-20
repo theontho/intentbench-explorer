@@ -54,8 +54,8 @@ window.initPairs = function initPairs(data, esc, byName) {
       const title=`${r.model} · ${r.source} · ${selector.selectedOptions[0].text}`;
       const dd=r.liveDD==null?'—':percent(100*r.liveDD/r.n);
       const help=r.summary+(r.liveDD==null?'':`\nSeparate disclosed departures: ${r.liveDD}/${r.n} (${dd})`);
-      return `<div class="pair-layout pair-row" tabindex="0" data-label="${esc(title)}" data-model="${esc(r.liveKey)}" data-help="${esc(help)}" aria-label="${esc(title+' '+help)}">
-        <div class="pair-name">${nameLabel(byName.get(r.model), r.model)}<small>${esc(r.source)}${r.partial?' · partial':''}</small></div>
+      return `<div class="pair-layout pair-row chart-row" tabindex="0" data-label="${esc(title)}" data-model="${esc(r.liveKey)}" data-help="${esc(help)}" aria-label="${esc(title+' '+help)}">
+        <div class="pair-name chart-label">${nameLabel(byName.get(r.model), r.model)}<small>${esc(r.source)}${r.partial?' · partial':''}</small></div>
         <div class="pair-n">${r.n}</div>
         <div class="pair-bars">${bar('published',r.paper)}${bar('measured',r.live)}</div>
         <strong class="pair-delta ${r.tone}">${signed(r.diff)} pp</strong>

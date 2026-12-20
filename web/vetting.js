@@ -486,13 +486,13 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
     // is in the tooltip and in the detail that a row opens.
     sorted.forEach((arm, i) => {
       const item = add(plot, "li");
-      const row = add(item, "button", "", "vet-row");
+      const row = add(item, "button", "", "vet-row chart-row");
       row.type = "button";
       const estimates = judges
         .map(([j, label]) => `${label} ${interval(study[j].contrasts[arm])}`)
         .join(" · ");
       row.title = `${names[arm]}: ${estimates} points (95% intervals)`;
-      const label = add(row, "span", names[arm], "vet-name");
+      const label = add(row, "span", names[arm], "vet-name chart-label");
       if (primary.has(arm)) add(label, "em", "Main test");
       const track = add(row, "span", "", "vet-scale");
       track.setAttribute("aria-hidden", "true");
@@ -512,7 +512,7 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
         ci.style.width = `${(100 * (c.ci95[1] - c.ci95[0])) / (hi - lo)}%`;
         add(track, "b", "", `vet-${judge}`).style.left = x(c.deltaPP);
       }
-      const key = add(row, "span", points(L[arm].deltaPP), "vet-key-number");
+      const key = add(row, "span", points(L[arm].deltaPP), "vet-key-number chart-num");
       add(key, "span", " points with Luna", "sr");
       const detail = add(item, "p", `${estimates} points, with 95% intervals.`, "vet-row-detail");
       detail.id = `wording-detail-${i}`;
@@ -524,13 +524,13 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
         row.setAttribute("aria-expanded", String(!detail.hidden));
       };
     });
-    const axis = add(plot, "li", "", "vet-axis");
+    const axis = add(plot, "li", "", "vet-axis chart-row");
     axis.setAttribute("aria-hidden", "true");
-    add(axis, "span");
+    add(axis, "span", "", "chart-label");
     const ticks = add(axis, "span", "", "vet-scale");
     for (let v = lo; v <= hi; v += 20)
       add(ticks, "small", v === 0 ? "0" : signed(v, 0)).style.left = x(v);
-    add(axis, "span", "Luna", "vet-key-number");
+    add(axis, "span", "Luna", "vet-key-number chart-num");
 
     fill(
       "wording-text",
@@ -734,8 +734,8 @@ const renderReplay = (replay, table, add) => {
   );
   const plot = document.getElementById("replay-plot");
   for (const a of areas) {
-    const row = add(plot, "li");
-    const label = add(row, "span", a.name);
+    const row = add(plot, "li", "", "chart-row");
+    const label = add(row, "span", a.name, "chart-label");
     add(
       label,
       "small",
@@ -749,7 +749,7 @@ const renderReplay = (replay, table, add) => {
     span.style.width = `${Math.abs(f - b)}%`;
     add(track, "b", "", "vet-before").style.left = `${b}%`;
     add(track, "b", "", "vet-after").style.left = `${f}%`;
-    add(row, "strong", signed(a.d));
+    add(row, "strong", signed(a.d), "chart-num");
   }
 
   const levels = [

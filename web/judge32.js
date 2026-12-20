@@ -579,7 +579,7 @@
     move("dimensions");
   }
   function runLabel(host, m) {
-    const box = add(host, "span", "", "name");
+    const box = add(host, "span", "", "name chart-label");
     box.insertAdjacentHTML("beforeend", window.modelLabel.marks(m));
     const text = add(box, "span");
     add(text, "strong", m.display, "model-name");
@@ -685,7 +685,7 @@
         continue;
       }
       const details = add(list, "details", "", "j-group");
-      const row = add(details, "summary", "", "j-run");
+      const row = add(details, "summary", "", "j-run chart-row ranked");
       add(row, "span", rankOf(x));
       runLabel(row, x.run);
       const spread =
@@ -715,14 +715,14 @@
       }
       row.title = `${m.label}: ${scaled} · range of runs ${spread}${x.members.length > x.counted.length ? " · partial runs are listed but not in the median" : ""}`;
       add(row, "span", fmt(x.n), "n");
-      add(row, "strong", pct(x.rate, 1), "rate");
+      add(row, "strong", pct(x.rate, 1), "rate chart-num");
       const inner = add(details, "div", "", "j-group-runs");
       for (const member of x.members) runRow(inner, member, "");
     }
     function runRow(host, x, rank) {
       const { run, rs, n, hits } = x;
       const details = add(host, "details");
-      const row = add(details, "summary", "", "j-run");
+      const row = add(details, "summary", "", "j-run chart-row ranked");
       add(row, "span", rank);
       runLabel(row, run);
       const track = meter(row, hits, n, m.ink, m.id === "all" ? x.old : null);
@@ -736,7 +736,7 @@
         row.title = `${only} additions only · ${hits - only} requirements affected · ${x.old} original departures`;
       }
       add(row, "span", n ? fmt(n) : "—", "n");
-      add(row, "strong", pct(hits, n), "rate");
+      add(row, "strong", pct(hits, n), "rate chart-num");
       const info = add(details, "div", "", "j-info");
       add(
         info,
@@ -767,12 +767,12 @@
   }
   function line(host, label, hits, n, ink, fn) {
     const row = fn
-      ? button(host, "", fn, "j-line")
-      : add(host, "div", "", "j-line");
-    const text = add(row, "span", label);
+      ? button(host, "", fn, "j-line chart-row")
+      : add(host, "div", "", "j-line chart-row");
+    const text = add(row, "span", label, "chart-label");
     add(text, "small", n ? `${fmt(hits)} / ${fmt(n)}` : "No observations");
     meter(row, hits, n, ink);
-    add(row, "strong", pct(hits, n));
+    add(row, "strong", pct(hits, n), "chart-num");
     return row;
   }
   function graph(host, title, desc, keys) {
