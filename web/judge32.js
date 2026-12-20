@@ -814,16 +814,7 @@
     window.reportSort.reset(table);
     window.reportSort.table(table);
   }
-  // Options show only the flag emoji; the full label sits beside the picker.
-  function showPicked() {
-    const run = runs.find((m) => m.key === selectedRun);
-    window.modelLabel.picked(
-      $("profile-picked"),
-      run ? { ...run, name: run.title } : null,
-    );
-  }
   function drawProfile() {
-    showPicked();
     profile =
       selectedRun === "all"
         ? scoped

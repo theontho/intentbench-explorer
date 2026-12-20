@@ -816,7 +816,6 @@ let caseLimit=0;
 function renderCases(extend=false) {
   caseLimit=extend===true ? caseLimit+12 : 12;
   const fm = document.getElementById("case-model").value;
-  window.modelLabel.picked(document.getElementById('case-picked'), fm ? {...byName.get(fm), name:modelName(fm)} : null);
   const source=document.getElementById('case-source').value;
   const fv = document.getElementById("case-vertical").value;
   const fb = document.getElementById("case-bucket").value;

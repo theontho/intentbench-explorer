@@ -60,6 +60,85 @@
 .experiment td:nth-child(4) i {
   background: var(--ot);
 }
+/* AA-matched vs. default: one key number (the change) per row, a two-marker track, and a tag only
+   where valid answers moved; every count is in the row's tooltip. */
+#aa-matched-table tr > :first-child {
+  width: 46%;
+}
+#aa-matched-table tr > :last-child {
+  width: 5.5rem;
+}
+#aa-matched-table tbody tr {
+  cursor: help;
+}
+#aa-matched-table tbody tr:hover,
+#aa-matched-table tbody tr:focus-visible {
+  background: var(--surface-2);
+}
+#aa-matched-table .aa-change {
+  font-size: 15px;
+  font-weight: 650;
+}
+.aa-tag {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+.aa-track {
+  position: relative;
+  display: block;
+  height: 18px;
+  margin: 0 8px;
+  background: linear-gradient(var(--rule), var(--rule)) 0 50% / 100% 1px no-repeat;
+}
+.aa-track i {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.aa-track .aa-line {
+  height: 2px;
+  transform: translateY(-50%);
+  background: var(--muted);
+  opacity: 0.5;
+}
+.aa-default,
+.aa-effort {
+  display: inline-block;
+  box-sizing: border-box;
+  border-radius: 50%;
+}
+.aa-default {
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+}
+.aa-effort {
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid var(--ot);
+  background: var(--surface);
+}
+.aa-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+.aa-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.aa-key > span:last-child {
+  display: inline;
+}
 .experiment details > summary {
   cursor: pointer;
   font-weight: 600;
@@ -106,9 +185,14 @@
   .experiment .controls select {
     width: 100%;
   }
-  /* Four value columns beside the name: keep words and rates whole, wrap only at spaces. */
   #aa-matched-table tr > :first-child {
-    width: 33%;
+    width: 50%;
+  }
+  #aa-matched-table tr > :last-child {
+    width: 3.6rem;
+  }
+  #aa-matched-table .aa-change {
+    font-size: 13px;
   }
   #aa-matched-table :is(th, td) {
     overflow-wrap: normal;

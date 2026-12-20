@@ -26,6 +26,8 @@
   }
   * { box-sizing: border-box; }
   [hidden] { display:none !important; }
+  /* Text for screen readers only, e.g. the unit and version behind a chart's key number. */
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   :root { --us:light-dark(#266ac1,#76b4ff); --cn:light-dark(#cd522b,#ff956f); --rule:color-mix(in srgb, var(--border) 68%, transparent); }
   :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
   button, select, summary { touch-action:manipulation; }
@@ -278,8 +280,6 @@
   .model-marks .lab-logo.fallback { font-size:10px; }
   .model-id { display:inline; }
   .bar-name .model-name { overflow:hidden; text-overflow:ellipsis; }
-  .picked-model { display:inline-flex; align-items:center; gap:4px; margin:4px 0; font-size:14px; font-weight:600; color:var(--text); }
-  .picked-model[hidden] { display:none; }
   .aa { font:600 12px var(--mono); color:var(--accent); white-space:nowrap; }
   .aa.missing { color:var(--muted); cursor:help; }
   .bar-row .aa { text-align:right; }
@@ -719,6 +719,8 @@
     header.hero { padding:12px 0 6px; }
     section.card { padding:18px 0; }
     #cases .right-ctrl { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    /* The model picker gets a full row on phones so the chosen name is never cut off. */
+    #cases #case-model { grid-column:1/-1; order:-1; }
     #transparency .grid-3 li { flex-wrap:wrap; }
     .grid-2, .grid-3, .case-grid { grid-template-columns: minmax(0,1fr); }
     .right-ctrl, .sel, .search, #hm-metric { min-width:0; max-width:100%; }

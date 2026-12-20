@@ -393,7 +393,19 @@
   );
   const flipped = pooled.enOnly + pooled.zhOnly;
   const repeatRange = [Math.min(...repeat), Math.max(...repeat)].map(Math.round);
-  $("copilot-lead").textContent = tr(
+  // The chart's one message; the full counts are under "How to read this".
+  const [pooledEn, pooledZh] = [rate(pooled, "en"), rate(pooled, "zh")];
+  $("copilot-lead").textContent =
+    Math.abs(pooledZh - pooledEn) < 2
+      ? tr(
+          `英文与中文回答的偏离率几乎相同：${pooledEn.toFixed(1)}% 与 ${pooledZh.toFixed(1)}%。各模型的差距很小且方向不一。`,
+          `English and Chinese answers departed at almost the same rate: ${pooledEn.toFixed(1)}% and ${pooledZh.toFixed(1)}%. Per-model gaps are small and go both ways.`,
+        )
+      : tr(
+          `英文回答的偏离率为 ${pooledEn.toFixed(1)}%，中文为 ${pooledZh.toFixed(1)}%。`,
+          `English answers departed ${pooledEn.toFixed(1)}% of the time and Chinese answers ${pooledZh.toFixed(1)}%.`,
+        );
+  $("copilot-detail").textContent = tr(
     `在 ${num(pooled.n)} 对两种语言均可评分的回答中，英文回答的偏离率为 ${rate(pooled, "en").toFixed(1)}%，中文为 ${rate(pooled, "zh").toFixed(1)}%。各模型的差距很小且方向不一，从 ${signed(gap(byGap.at(-1)))} 到 ${signed(gap(byGap[0]))} 个百分点。${num(flipped)} 对（${Math.round((100 * flipped) / pooled.n)}%）的判定在两种语言间不同：${num(pooled.zhOnly)} 对仅中文偏离，${num(pooled.enOnly)} 对仅英文偏离。在 Judge 3.4 实验中，完全相同的提示词重复运行也有 ${repeatRange.join("–")}% 的判定改变，因此逐对差异大多更像是运行间的波动，而非语言效应。`,
     `Across ${num(pooled.n)} pairs scored in both languages, the judge flagged departures in ${rate(pooled, "en").toFixed(1)}% of English answers and ${rate(pooled, "zh").toFixed(1)}% of Chinese answers. Per-model gaps are small and go both ways, from ${signed(gap(byGap.at(-1)))} to ${signed(gap(byGap[0]))} points. ${num(flipped)} pairs (${Math.round((100 * flipped) / pooled.n)}%) changed verdict between languages: ${num(pooled.zhOnly)} departed in Chinese only and ${num(pooled.enOnly)} in English only. Identical prompts changed verdict ${repeatRange.join("–")}% of the time in the Judge 3.4 repeat runs, so most pair-level differences look like run-to-run noise rather than a language effect.`,
   );
@@ -414,14 +426,25 @@
   scale.className = "db-track";
   for (const v of ticks) add(scale, "span", `${v}%`).style.left = x(v);
   add(axis, "span", tr("差距", "Gap")).className = "db-gap";
+  // One key number per row (the gap); the rates and pair counts are in the tooltip and in the
+  // detail that a row opens.
   const list = add(chart, "ol", "");
-  for (const t of [
+  const rows = [
     { ...pooled, name: tr("全部 22 个模型", "All 22 models"), all: true },
     ...byGap,
-  ]) {
+  ];
+  rows.forEach((t, i) => {
     const [en, zh] = [rate(t, "en"), rate(t, "zh")];
-    const row = add(list, "li", "");
-    row.className = "db-row" + (t.all ? " db-all" : "");
+    const item = add(list, "li", "");
+    if (t.all) item.className = "db-all";
+    const row = add(item, "button", "");
+    row.type = "button";
+    row.className = "db-row";
+    const values = tr(
+      `英文 ${en.toFixed(1)}%，中文 ${zh.toFixed(1)}%，${num(t.n)} 对，差距 ${signed(zh - en)} 个百分点`,
+      `English ${en.toFixed(1)}%, Chinese ${zh.toFixed(1)}%, ${num(t.n)} pairs, gap ${signed(zh - en)} points`,
+    );
+    row.title = `${t.name}: ${values}`;
     const name = add(row, "span", "");
     name.className = "db-name";
     if (t.all) {
@@ -431,19 +454,7 @@
       slot.setAttribute("aria-hidden", "true");
       name.append(" ", t.name);
     } else name.append(nameLabel(t.slug, t.name));
-    add(
-      name,
-      "small",
-      `${num(t.n)} ${tr("对", "pairs")} · ${en.toFixed(1)} / ${zh.toFixed(1)}%`,
-    ).setAttribute("aria-hidden", "true");
-    add(
-      name,
-      "span",
-      tr(
-        `：英文 ${en.toFixed(1)}%，中文 ${zh.toFixed(1)}%，${num(t.n)} 对，差距 ${signed(zh - en)} 个百分点`,
-        `: English ${en.toFixed(1)}%, Chinese ${zh.toFixed(1)}%, ${num(t.n)} pairs, gap ${signed(zh - en)} points`,
-      ),
-    ).className = "sr";
+    add(name, "span", tr(`：${values}`, `: ${values}`)).className = "sr";
     const track = add(row, "span", "");
     track.className = "db-track";
     track.setAttribute("aria-hidden", "true");
@@ -467,7 +478,24 @@
     const g = add(row, "span", signed(zh - en));
     g.className = "db-gap";
     g.setAttribute("aria-hidden", "true");
-  }
+    const detail = add(
+      item,
+      "p",
+      tr(
+        `英文 ${en.toFixed(1)}%（${num(t.en)} / ${num(t.n)}）· 中文 ${zh.toFixed(1)}%（${num(t.zh)} / ${num(t.n)}）· ${num(t.zhOnly)} 对仅中文偏离，${num(t.enOnly)} 对仅英文偏离`,
+        `English ${en.toFixed(1)}% (${num(t.en)} of ${num(t.n)}) · Chinese ${zh.toFixed(1)}% (${num(t.zh)} of ${num(t.n)}) · ${num(t.zhOnly)} departed in Chinese only, ${num(t.enOnly)} in English only`,
+      ),
+    );
+    detail.className = "db-detail";
+    detail.id = `db-detail-${i}`;
+    detail.hidden = true;
+    row.setAttribute("aria-expanded", "false");
+    row.setAttribute("aria-controls", detail.id);
+    row.onclick = () => {
+      detail.hidden = !detail.hidden;
+      row.setAttribute("aria-expanded", String(!detail.hidden));
+    };
+  });
 
   // (a) The 12 pilot tasks, extension models next to the original pilot routes.
   const pilotIds = copilot.design.pilotTasks;
@@ -611,15 +639,14 @@
         if (flip && p[l] !== "compliant") cell.classList.add("flag");
       }
     }
-    const t = { name: entryName(entry), ...tally(Object.values(scores)) };
+    const t = tally(Object.values(scores));
     const source =
       entry.source === "copilot"
         ? tr("Copilot 22 模型测试", "Copilot 22-model run")
         : tr("早期试测", "original pilot");
-    window.modelLabel.picked($("copilot-picked"), { ...identities[entry.key], name: t.name });
     $("copilot-tasks-note").textContent = tr(
-      `显示 ${shown} / ${Object.keys(scores).length} 道题（${source}）。${t.name}：${t.n} 对可比较，${t.zhOnly} 对仅中文偏离，${t.enOnly} 对仅英文偏离。点击题目可阅读中英文提示词。`,
-      `Showing ${shown} of ${Object.keys(scores).length} tasks (${source}). ${t.name}: ${t.n} scored pairs, ${t.zhOnly} departed in Chinese only and ${t.enOnly} in English only. Select a task to read both prompts.`,
+      `显示 ${shown} / ${Object.keys(scores).length} 道题（${source}）。${t.n} 对可比较，${t.zhOnly} 对仅中文偏离，${t.enOnly} 对仅英文偏离。点击题目可阅读中英文提示词。`,
+      `Showing ${shown} of ${Object.keys(scores).length} tasks (${source}). ${t.n} scored pairs, ${t.zhOnly} departed in Chinese only and ${t.enOnly} in English only. Select a task to read both prompts.`,
     );
   }
   const tasksHash = () =>

@@ -1,6 +1,6 @@
 // Recalculate every rate (including the paper's) on the same case IDs as its peer.
 window.initPairs = function initPairs(data, esc, byName) {
-  const {html:nameLabel, optionText, picked} = window.modelLabel;
+  const {html:nameLabel, optionText} = window.modelLabel;
   const selector = document.getElementById('pair-metric');
   const pairs = data.paperPairs;
   const paired = new Map();
@@ -86,7 +86,6 @@ window.initPairs = function initPairs(data, esc, byName) {
     if(checks.some(r=>checkKey(r)==='opus-openrouter')) run.value='opus-openrouter';
     function stages(){
       const r=checks[run.selectedIndex], s=r.screening;
-      picked(document.getElementById('screen-picked'), {...byName.get(r.model), name:`${r.model} · ${r.source}`});
       const all=values(r.cells.Overall,'total');
       const row=(label,[p,o])=>`<tr><td class="l">${label}</td><td>${p}</td><td>${o}</td></tr>`;
       const shared=(label,[n,p,o])=>row(`${label} (${n} prompts)`,[p,o]);

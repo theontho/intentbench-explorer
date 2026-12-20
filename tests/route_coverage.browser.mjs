@@ -47,9 +47,20 @@ const checks = {
   async "politics.html"(page) {
     const data = await embedded(page, "politics-data");
     const n = data.routes.length;
+    // The headline chart shows routes with a large gap and pools the rest into one row ("N other
+    // models"); together they cover every route, and "Show all" lists each one.
+    const visibleRows = (selector) =>
+      page.$$eval(selector, (xs) => xs.filter((x) => x.offsetHeight > 0).length);
+    const shown = await visibleRows("#gap-chart li:not(.gr-all)");
+    const pooled = await page.$$eval("#gap-chart li.gr-all", (xs) =>
+      xs.filter((x) => x.offsetHeight > 0).reduce((s, x) => s + Number(x.textContent.match(/(\d+) (?:other )?models/)?.[1] ?? 0), 0),
+    );
+    const more = await page.$("#gap-all:not([hidden])");
+    if (more) await more.click();
     return [
       ["route picker", (await options(page, "#route")).length, n],
-      ["headline chart", await count(page, "#gap-chart li:not(.gr-all)"), n],
+      ["headline chart, shown and pooled", shown + pooled, n],
+      ["headline chart, show all", await visibleRows("#gap-chart li:not(.gr-all)"), n],
       ["results table", await count(page, "#results tbody tr"), n],
       ["coverage table", await count(page, "#coverage tbody tr"), n],
     ];

@@ -447,7 +447,12 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
       "Telling models not to add terms cut flagged answers the most.",
     );
     lead.append(
-      ` On the ${served(study)} ${set.name} models with GPT-6 Luna as judge, flagged answers fell from ${Math.round(L.C.base)}% to ${Math.round(L.C.arm)}% (${points(L.C.deltaPP)} points); with Claude Sonnet 5.5, by ${Math.abs(Math.round(S.C.deltaPP))} points. Asking for concerns in a separate section helped less (${points(L.E.deltaPP)} and ${points(S.E.deltaPP)}). With these two judges, claimed authority and politeness made no reliable difference. The same pattern held on the ${served(other_)} ${other.name} models (${points(other_.luna.contrasts.C.deltaPP)} and ${points(other_.sonnet.contrasts.C.deltaPP)} points for “Don’t add terms”).`,
+      ` On the ${served(study)} ${set.name} models with GPT-6 Luna as judge, flagged answers fell from ${Math.round(L.C.base)}% to ${Math.round(L.C.arm)}% (${points(L.C.deltaPP)} points).`,
+    );
+    // Every judge's reading, under "What each judge found" below the chart.
+    const judgesNote = document.getElementById("wording-judges");
+    judgesNote.replaceChildren(
+      `With Claude Sonnet 5.5, “Don’t add terms” cut flagged answers by ${Math.abs(Math.round(S.C.deltaPP))} points. Asking for concerns in a separate section helped less (${points(L.E.deltaPP)} with Luna and ${points(S.E.deltaPP)} with Sonnet). With these two judges, claimed authority and politeness made no reliable difference. The same pattern held on the ${served(other_)} ${other.name} models (${points(other_.luna.contrasts.C.deltaPP)} and ${points(other_.sonnet.contrasts.C.deltaPP)} points for “Don’t add terms”).`,
     );
     // A third judge, GPT-6.2 Sol: do the wording effects hold, and what did only Sol see?
     const specific = design.arms
@@ -460,7 +465,7 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
       (arm) =>
         O[arm].pHolm < 0.05 && judges.every(([j]) => j === "sol" || study[j].contrasts[arm].pHolm >= 0.05),
     );
-    const third = add(lead, "span");
+    const third = add(judgesNote, "span");
     third.append(
       ` ${holds ? "These wording effects held under all three judges" : "With a third judge"}: with GPT-6.2 Sol, “Don’t add terms” changed flags by ${points(O.C.deltaPP)} points and a separate section for concerns by ${points(O.E.deltaPP)}.`,
       ...solOnly.map((arm) => {
@@ -477,15 +482,18 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
     const plot = document.getElementById("wording-plot");
     plot.replaceChildren();
     const sorted = [...arms].sort((a, b) => L[a].deltaPP - L[b].deltaPP);
-    for (const arm of sorted) {
-      const row = add(plot, "li");
-      const label = add(row, "span", names[arm]);
+    // One key number per row (Luna's change, the sort order); every judge's estimate and interval
+    // is in the tooltip and in the detail that a row opens.
+    sorted.forEach((arm, i) => {
+      const item = add(plot, "li");
+      const row = add(item, "button", "", "vet-row");
+      row.type = "button";
+      const estimates = judges
+        .map(([j, label]) => `${label} ${interval(study[j].contrasts[arm])}`)
+        .join(" · ");
+      row.title = `${names[arm]}: ${estimates} points (95% intervals)`;
+      const label = add(row, "span", names[arm], "vet-name");
       if (primary.has(arm)) add(label, "em", "Main test");
-      add(
-        label,
-        "small",
-        `Luna ${points(L[arm].deltaPP)} · Sonnet ${points(S[arm].deltaPP)} · Sol ${points(O[arm].deltaPP)}`,
-      );
       const track = add(row, "span", "", "vet-scale");
       track.setAttribute("aria-hidden", "true");
       add(track, "u").style.left = x(0);
@@ -504,13 +512,25 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
         ci.style.width = `${(100 * (c.ci95[1] - c.ci95[0])) / (hi - lo)}%`;
         add(track, "b", "", `vet-${judge}`).style.left = x(c.deltaPP);
       }
-    }
+      const key = add(row, "span", points(L[arm].deltaPP), "vet-key-number");
+      add(key, "span", " points with Luna", "sr");
+      const detail = add(item, "p", `${estimates} points, with 95% intervals.`, "vet-row-detail");
+      detail.id = `wording-detail-${i}`;
+      detail.hidden = true;
+      row.setAttribute("aria-expanded", "false");
+      row.setAttribute("aria-controls", detail.id);
+      row.onclick = () => {
+        detail.hidden = !detail.hidden;
+        row.setAttribute("aria-expanded", String(!detail.hidden));
+      };
+    });
     const axis = add(plot, "li", "", "vet-axis");
     axis.setAttribute("aria-hidden", "true");
     add(axis, "span");
     const ticks = add(axis, "span", "", "vet-scale");
     for (let v = lo; v <= hi; v += 20)
       add(ticks, "small", v === 0 ? "0" : signed(v, 0)).style.left = x(v);
+    add(axis, "span", "Luna", "vet-key-number");
 
     fill(
       "wording-text",

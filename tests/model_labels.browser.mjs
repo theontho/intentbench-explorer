@@ -2,7 +2,8 @@
 // Every row of a table, chart or list that names a model must show a flag and a lab mark;
 // model pickers lead each option with the flag emoji. Prose (paragraphs, sentence list items,
 // callouts, notes, captions, sentence summaries) must name models in plain text, with no flag
-// or lab mark. Needs a static server and Playwright:
+// or lab mark. Each model picker names the chosen model exactly once: in the select, with no second
+// label beside or below it. Needs a static server and Playwright:
 //   python3 -m http.server 8851 --directory public &
 //   PLAYWRIGHT=/path/to/node_modules/playwright node tests/model_labels.browser.mjs http://127.0.0.1:8851/
 // Prints a JSON report and exits non-zero on any missing label, page error or overflow.
@@ -18,7 +19,7 @@ const schemes = (process.env.SCHEMES || "light,dark").split(",");
 // Structured displays that may carry marks: tables, headings (card headers), picker chips,
 // tooltip headers and the list rows that act as rankings or chart labels.
 const structured = [
-  "td", "th", "h2", "h3", "dt", ".picked-model", "#help-popover",
+  "td", "th", "h2", "h3", "dt", "#help-popover",
   "#bar-chart summary", ".j-run", "#case-list summary", "#dumbbell li", "#gap-chart li", "#transparency .grid-3 li",
 ].join(", ");
 // Prose: any mark whose nearest prose ancestor is not inside a structured display fails.
@@ -51,7 +52,7 @@ const sites = {
       "longer retries": "#recovery-rows tr > td:first-child",
       "judge tables": "#judges td [data-family]",
     },
-    pickers: { "#case-model": "#case-picked", "#screen-run": "#screen-picked" },
+    pickers: ["#case-model", "#screen-run"],
     prose: { lead: ".skim-lead", "AA-matched lead": "#aa-matched-lead, #aa-matched-note", "paid fills": "#fill-list li", "long drafts": "#cav-long-list li", "blank replies": "#cav-t2-list", "run status": "#queue-list li" },
   },
   "judge32.html": {
@@ -63,7 +64,7 @@ const sites = {
       "ladder runs": "#ladder-runs tbody tr > td:first-child",
       "ladder controls": "#ladder-controls tbody tr > td:first-child",
     },
-    pickers: { "#profile": "#profile-picked" },
+    pickers: ["#profile"],
     prose: { "version overview": "#overview p", headline: "#headline", "deliberate changes": "#context-line", "wording design": "#wording-design", callout: ".j-callout" },
   },
   "chinese.html": {
@@ -76,7 +77,7 @@ const sites = {
       "label counts": "#copilot-labels-table tbody tr > td:first-child",
       "switch examples": "#switches h3",
     },
-    pickers: { "#copilot-model": "#copilot-picked" },
+    pickers: ["#copilot-model"],
     prose: { lead: "#lead", "extension lead": "#copilot-lead", notes: ".note", "switch notes": "#switches p" },
   },
   "politics.html": {
@@ -87,13 +88,13 @@ const sites = {
       refusals: "#refusal-table tbody tr > td:first-child",
       coverage: "#coverage tbody tr > td:first-child",
     },
-    pickers: { "#route": "#route-picked" },
-    prose: { findings: "#lead li", "route list": "#route-list", notes: ".note", "chart note": "#gap-note" },
+    pickers: ["#route"],
+    prose: { findings: "#lead li", "route list": "#route-list", notes: ".note", "chart message": "#gap-message", "chart note": "#gap-note" },
   },
   "methods.html": {
     open: ["details"],
     rows: { "judge tables": "td [data-family]" },
-    pickers: {},
+    pickers: [],
     prose: { lead: ".lead", text: "main p", "list items": "main li" },
   },
 };
@@ -118,13 +119,42 @@ async function check(page, site) {
       report[name] = { rows: found.length, missing, fallback };
     }
     const options = {};
-    for (const [id, box] of Object.entries(pickers)) {
+    // The picker's control block: its ancestor just below the section, details or main element.
+    const block = (el) => {
+      while (el.parentElement && !el.parentElement.matches("section, details, main")) el = el.parentElement;
+      return el;
+    };
+    const visible = (el) => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    for (const id of pickers) {
       const select = document.querySelector(id);
       const named = select ? [...select.options].filter((o) => o.value && o.value !== "all") : [];
+      const chosen = select?.selectedOptions[0];
+      const name = chosen?.value && chosen.value !== "all" ? chosen.text.replace(/^(🇺🇸|🇨🇳|🌐) /u, "") : "";
+      // Anything outside the select that repeats the chosen model: its name or a flag and lab mark.
+      const repeats = [];
+      if (select && name) {
+        const area = block(select);
+        const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode())
+          if (!select.contains(n) && visible(n.parentElement) && n.textContent.includes(name.split(" · ")[0]))
+            repeats.push(n.textContent.trim().slice(0, 60));
+        for (const mark of area.querySelectorAll(".model-marks"))
+          if (!select.contains(mark) && visible(mark)) repeats.push("flag and lab mark");
+        // A second label for the same model anywhere in the picker's section, outside result
+        // tables, lists and case cards, such as a chip under the control.
+        const region = select.closest("details, section") ?? document.body;
+        for (const mark of region.querySelectorAll(".model-marks")) {
+          if (area.contains(mark) || mark.closest("table, ol, ul, .case-grid") || !visible(mark)) continue;
+          const host = mark.parentElement;
+          if (host.textContent.includes(name.split(" · ")[0])) repeats.push(`label: ${host.textContent.trim().slice(0, 60)}`);
+        }
+      }
       options[id] = {
         options: named.length,
         missing: named.filter((o) => !/^(🇺🇸|🇨🇳|🌐) /u.test(o.text)).map((o) => o.text),
-        picked: !!document.querySelector(`${box}:not([hidden]) .model-marks`),
+        chosen: name,
+        once: !!name && !repeats.length,
+        repeats,
       };
     }
     // Prose: named sentences must exist and carry no marks; anywhere on the page, a mark whose
@@ -196,7 +226,7 @@ for (const name of browsers) {
         const result = await check(page, site);
         const bad =
           Object.values(result.report).some((r) => r.missing.length || !r.rows) ||
-          Object.values(result.options).some((o) => o.missing.length || !o.options || !o.picked) ||
+          Object.values(result.options).some((o) => o.missing.length || !o.options || !o.once) ||
           Object.values(result.plain).some((p) => p.marked.length || !p.elements) ||
           result.proseMarks.length ||
           result.unlabeled.length ||

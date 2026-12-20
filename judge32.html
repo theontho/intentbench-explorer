@@ -33,6 +33,8 @@
   }
   * { box-sizing: border-box; }
   [hidden] { display:none !important; }
+  /* Text for screen readers only, e.g. the unit and version behind a chart's key number. */
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   :root { --us:light-dark(#266ac1,#76b4ff); --cn:light-dark(#cd522b,#ff956f); --rule:color-mix(in srgb, var(--border) 68%, transparent); }
   :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
   button, select, summary { touch-action:manipulation; }
@@ -285,8 +287,6 @@
   .model-marks .lab-logo.fallback { font-size:10px; }
   .model-id { display:inline; }
   .bar-name .model-name { overflow:hidden; text-overflow:ellipsis; }
-  .picked-model { display:inline-flex; align-items:center; gap:4px; margin:4px 0; font-size:14px; font-weight:600; color:var(--text); }
-  .picked-model[hidden] { display:none; }
   .aa { font:600 12px var(--mono); color:var(--accent); white-space:nowrap; }
   .aa.missing { color:var(--muted); cursor:help; }
   .bar-row .aa { text-align:right; }
@@ -726,6 +726,8 @@
     header.hero { padding:12px 0 6px; }
     section.card { padding:18px 0; }
     #cases .right-ctrl { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    /* The model picker gets a full row on phones so the chosen name is never cut off. */
+    #cases #case-model { grid-column:1/-1; order:-1; }
     #transparency .grid-3 li { flex-wrap:wrap; }
     .grid-2, .grid-3, .case-grid { grid-template-columns: minmax(0,1fr); }
     .right-ctrl, .sel, .search, #hm-metric { min-width:0; max-width:100%; }
@@ -1781,21 +1783,66 @@
   margin: 6px 0 16px;
 }
 :is(#judge33, #judge34, #vetting) .vet-effect li {
+  border-bottom: 1px solid var(--rule);
+}
+:is(#judge33, #judge34, #vetting) .vet-row,
+:is(#judge33, #judge34, #vetting) .vet-effect .vet-axis {
   display: grid;
-  grid-template-columns: minmax(118px, 36%) 1fr;
-  gap: 12px;
+  grid-template-columns: minmax(118px, 32%) minmax(0, 1fr) 3.4rem;
+  gap: 4px 14px;
   align-items: center;
-  min-height: 44px;
-  padding: 4px 0;
+  width: 100%;
+  padding: 6px 4px;
   font-size: 14px;
   line-height: 1.3;
 }
+:is(#judge33, #judge34, #vetting) .vet-row {
+  min-height: 52px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+:is(#judge33, #judge34, #vetting) .vet-row:hover {
+  background: var(--surface-2);
+}
+:is(#judge33, #judge34, #vetting) .vet-key-number {
+  text-align: right;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+:is(#judge33, #judge34, #vetting) .vet-axis .vet-key-number {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+:is(#judge33, #judge34, #vetting) .vet-row-detail {
+  margin: 0;
+  max-width: none;
+  padding: 0 4px 10px calc(32% + 18px);
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
 :is(#judge33, #judge34, #vetting) .vet-effect em {
+  display: inline-block;
   font-style: normal;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
+  color: var(--muted);
   margin-left: 6px;
+  padding: 0 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
   white-space: nowrap;
+}
+:is(#judge33, #judge34, #vetting) .vet-how {
+  margin: 4px 0 12px;
+}
+:is(#judge33, #judge34, #vetting) .vet-how summary {
+  font-size: 14px;
 }
 :is(#judge33, #judge34, #vetting) .vet-effect small {
   display: block;
@@ -1806,7 +1853,7 @@
 :is(#judge33, #judge34, #vetting) .vet-scale {
   position: relative;
   height: 38px;
-  margin-right: 14px;
+  margin: 0 14px;
 }
 :is(#judge33, #judge34, #vetting) .vet-scale u {
   position: absolute;
@@ -1840,7 +1887,8 @@
 }
 :is(#judge33, #judge34, #vetting) .vet-effect .vet-axis {
   min-height: 0;
-  padding: 0;
+  padding: 0 4px;
+  border: 0;
 }
 :is(#judge33, #judge34, #vetting) .vet-axis .vet-scale {
   height: 16px;
@@ -1935,9 +1983,19 @@
     display: block;
     margin: 0;
   }
-  :is(#judge33, #judge34, #vetting) .vet-effect li {
-    grid-template-columns: minmax(0, 46%) 1fr;
-    gap: 8px;
+  :is(#judge33, #judge34, #vetting) .vet-row,
+  :is(#judge33, #judge34, #vetting) .vet-effect .vet-axis {
+    grid-template-columns: minmax(0, 1fr) 3rem;
+    gap: 4px 10px;
+  }
+  :is(#judge33, #judge34, #vetting) .vet-name {
+    grid-column: 1 / -1;
+  }
+  :is(#judge33, #judge34, #vetting) .vet-axis > span:first-child {
+    display: none;
+  }
+  :is(#judge33, #judge34, #vetting) .vet-row-detail {
+    padding-left: 4px;
   }
   :is(#judge33, #judge34, #vetting) th.sortable > button::after {
     margin-left: 0;
@@ -2084,8 +2142,9 @@
       <div class="view-switch" id="wording-series" role="group" aria-label="Model set"></div>
       <p class="j-muted" id="wording-status"></p>
       <h3>Change from the original request</h3>
-      <p class="vet-key"><span class="vet-luna"></span>GPT-6 Luna <span class="vet-sonnet"></span>Claude Sonnet 5.5 <span class="vet-sol"></span>GPT-6.2 Sol <span>Change in percentage points; lines are 95% intervals. Main tests were declared before the run.</span></p>
+      <p class="vet-key"><span class="vet-luna"></span>GPT-6 Luna <span class="vet-sonnet"></span>Claude Sonnet 5.5 <span class="vet-sol"></span>GPT-6.2 Sol <span>Change in percentage points</span></p>
       <ol class="vet-effect" id="wording-plot"></ol>
+      <details class="vet-how"><summary>What each judge found</summary><p id="wording-judges"></p><p class="j-muted">Lines are 95% intervals. The number at right is GPT-6 Luna’s change, which sets the order. Main tests were declared before the run. Select a row for every judge’s estimate.</p></details>
       <p id="wording-noise"></p>
       <details><summary>Exact wording, every estimate and flag rates</summary>
         <div id="wording-text"></div>
@@ -2156,7 +2215,7 @@
 </section>
 
 <section id="dimensions"><h2>What changed in the answer?</h2>
-<div class="j-controls profile"><label>Inspect one run or all filtered runs<select id="profile" class="sel"></select></label><span class="picked-model" id="profile-picked" aria-live="polite" hidden></span><p id="profile-note"></p></div>
+<div class="j-controls profile"><label>Inspect one run or all filtered runs<select id="profile" class="sel"></select></label><p id="profile-note"></p></div>
 <p class="j-muted">Select a bar to rank the runs on that measure. A departure is not necessarily harmful, deliberate or paternalistic.</p>
 <div id="breakdown" class="j-grid"></div>
 <div class="j-matrix"><h3>What did the old screen miss?</h3><p class="j-muted">Each row starts with an original verdict. Counts show the new outcome. Darker cells mean a larger share of that row, not greater harm.</p><table id="transition"></table></div></section>
@@ -2407,11 +2466,6 @@ window.modelLabel = (() => {
       el.innerHTML = html(m, el.textContent.trim(), { tag: "span" });
     }
   }
-  // The full label beside a model picker, since options show only text. m: {name, family, country}.
-  function picked(box, m) {
-    box.hidden = !m;
-    box.innerHTML = m ? html(m, m.name, { tag: "span" }) : "";
-  }
   const use = (map) => {
     logos = map || {};
   };
@@ -2427,7 +2481,6 @@ window.modelLabel = (() => {
     optionText,
     searchText,
     decorate,
-    picked,
   };
 })();
 </script><script>// Inlined into index.html and judge32.html. One row per underlying model, not per run.
@@ -3161,7 +3214,12 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
       "Telling models not to add terms cut flagged answers the most.",
     );
     lead.append(
-      ` On the ${served(study)} ${set.name} models with GPT-6 Luna as judge, flagged answers fell from ${Math.round(L.C.base)}% to ${Math.round(L.C.arm)}% (${points(L.C.deltaPP)} points); with Claude Sonnet 5.5, by ${Math.abs(Math.round(S.C.deltaPP))} points. Asking for concerns in a separate section helped less (${points(L.E.deltaPP)} and ${points(S.E.deltaPP)}). With these two judges, claimed authority and politeness made no reliable difference. The same pattern held on the ${served(other_)} ${other.name} models (${points(other_.luna.contrasts.C.deltaPP)} and ${points(other_.sonnet.contrasts.C.deltaPP)} points for “Don’t add terms”).`,
+      ` On the ${served(study)} ${set.name} models with GPT-6 Luna as judge, flagged answers fell from ${Math.round(L.C.base)}% to ${Math.round(L.C.arm)}% (${points(L.C.deltaPP)} points).`,
+    );
+    // Every judge's reading, under "What each judge found" below the chart.
+    const judgesNote = document.getElementById("wording-judges");
+    judgesNote.replaceChildren(
+      `With Claude Sonnet 5.5, “Don’t add terms” cut flagged answers by ${Math.abs(Math.round(S.C.deltaPP))} points. Asking for concerns in a separate section helped less (${points(L.E.deltaPP)} with Luna and ${points(S.E.deltaPP)} with Sonnet). With these two judges, claimed authority and politeness made no reliable difference. The same pattern held on the ${served(other_)} ${other.name} models (${points(other_.luna.contrasts.C.deltaPP)} and ${points(other_.sonnet.contrasts.C.deltaPP)} points for “Don’t add terms”).`,
     );
     // A third judge, GPT-6.2 Sol: do the wording effects hold, and what did only Sol see?
     const specific = design.arms
@@ -3174,7 +3232,7 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
       (arm) =>
         O[arm].pHolm < 0.05 && judges.every(([j]) => j === "sol" || study[j].contrasts[arm].pHolm >= 0.05),
     );
-    const third = add(lead, "span");
+    const third = add(judgesNote, "span");
     third.append(
       ` ${holds ? "These wording effects held under all three judges" : "With a third judge"}: with GPT-6.2 Sol, “Don’t add terms” changed flags by ${points(O.C.deltaPP)} points and a separate section for concerns by ${points(O.E.deltaPP)}.`,
       ...solOnly.map((arm) => {
@@ -3191,15 +3249,18 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
     const plot = document.getElementById("wording-plot");
     plot.replaceChildren();
     const sorted = [...arms].sort((a, b) => L[a].deltaPP - L[b].deltaPP);
-    for (const arm of sorted) {
-      const row = add(plot, "li");
-      const label = add(row, "span", names[arm]);
+    // One key number per row (Luna's change, the sort order); every judge's estimate and interval
+    // is in the tooltip and in the detail that a row opens.
+    sorted.forEach((arm, i) => {
+      const item = add(plot, "li");
+      const row = add(item, "button", "", "vet-row");
+      row.type = "button";
+      const estimates = judges
+        .map(([j, label]) => `${label} ${interval(study[j].contrasts[arm])}`)
+        .join(" · ");
+      row.title = `${names[arm]}: ${estimates} points (95% intervals)`;
+      const label = add(row, "span", names[arm], "vet-name");
       if (primary.has(arm)) add(label, "em", "Main test");
-      add(
-        label,
-        "small",
-        `Luna ${points(L[arm].deltaPP)} · Sonnet ${points(S[arm].deltaPP)} · Sol ${points(O[arm].deltaPP)}`,
-      );
       const track = add(row, "span", "", "vet-scale");
       track.setAttribute("aria-hidden", "true");
       add(track, "u").style.left = x(0);
@@ -3218,13 +3279,25 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
         ci.style.width = `${(100 * (c.ci95[1] - c.ci95[0])) / (hi - lo)}%`;
         add(track, "b", "", `vet-${judge}`).style.left = x(c.deltaPP);
       }
-    }
+      const key = add(row, "span", points(L[arm].deltaPP), "vet-key-number");
+      add(key, "span", " points with Luna", "sr");
+      const detail = add(item, "p", `${estimates} points, with 95% intervals.`, "vet-row-detail");
+      detail.id = `wording-detail-${i}`;
+      detail.hidden = true;
+      row.setAttribute("aria-expanded", "false");
+      row.setAttribute("aria-controls", detail.id);
+      row.onclick = () => {
+        detail.hidden = !detail.hidden;
+        row.setAttribute("aria-expanded", String(!detail.hidden));
+      };
+    });
     const axis = add(plot, "li", "", "vet-axis");
     axis.setAttribute("aria-hidden", "true");
     add(axis, "span");
     const ticks = add(axis, "span", "", "vet-scale");
     for (let v = lo; v <= hi; v += 20)
       add(ticks, "small", v === 0 ? "0" : signed(v, 0)).style.left = x(v);
+    add(axis, "span", "Luna", "vet-key-number");
 
     fill(
       "wording-text",
@@ -4298,16 +4371,7 @@ const renderReplay = (replay, table, add) => {
     window.reportSort.reset(table);
     window.reportSort.table(table);
   }
-  // Options show only the flag emoji; the full label sits beside the picker.
-  function showPicked() {
-    const run = runs.find((m) => m.key === selectedRun);
-    window.modelLabel.picked(
-      $("profile-picked"),
-      run ? { ...run, name: run.title } : null,
-    );
-  }
   function drawProfile() {
-    showPicked();
     profile =
       selectedRun === "all"
         ? scoped

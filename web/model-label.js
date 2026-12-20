@@ -78,11 +78,6 @@ window.modelLabel = (() => {
       el.innerHTML = html(m, el.textContent.trim(), { tag: "span" });
     }
   }
-  // The full label beside a model picker, since options show only text. m: {name, family, country}.
-  function picked(box, m) {
-    box.hidden = !m;
-    box.innerHTML = m ? html(m, m.name, { tag: "span" }) : "";
-  }
   const use = (map) => {
     logos = map || {};
   };
@@ -98,6 +93,5 @@ window.modelLabel = (() => {
     optionText,
     searchText,
     decorate,
-    picked,
   };
 })();

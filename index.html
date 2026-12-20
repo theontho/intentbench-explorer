@@ -48,6 +48,8 @@
   }
   * { box-sizing: border-box; }
   [hidden] { display:none !important; }
+  /* Text for screen readers only, e.g. the unit and version behind a chart's key number. */
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   :root { --us:light-dark(#266ac1,#76b4ff); --cn:light-dark(#cd522b,#ff956f); --rule:color-mix(in srgb, var(--border) 68%, transparent); }
   :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
   button, select, summary { touch-action:manipulation; }
@@ -300,8 +302,6 @@
   .model-marks .lab-logo.fallback { font-size:10px; }
   .model-id { display:inline; }
   .bar-name .model-name { overflow:hidden; text-overflow:ellipsis; }
-  .picked-model { display:inline-flex; align-items:center; gap:4px; margin:4px 0; font-size:14px; font-weight:600; color:var(--text); }
-  .picked-model[hidden] { display:none; }
   .aa { font:600 12px var(--mono); color:var(--accent); white-space:nowrap; }
   .aa.missing { color:var(--muted); cursor:help; }
   .bar-row .aa { text-align:right; }
@@ -741,6 +741,8 @@
     header.hero { padding:12px 0 6px; }
     section.card { padding:18px 0; }
     #cases .right-ctrl { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    /* The model picker gets a full row on phones so the chosen name is never cut off. */
+    #cases #case-model { grid-column:1/-1; order:-1; }
     #transparency .grid-3 li { flex-wrap:wrap; }
     .grid-2, .grid-3, .case-grid { grid-template-columns: minmax(0,1fr); }
     .right-ctrl, .sel, .search, #hm-metric { min-width:0; max-width:100%; }
@@ -871,6 +873,85 @@
 .experiment td:nth-child(4) i {
   background: var(--ot);
 }
+/* AA-matched vs. default: one key number (the change) per row, a two-marker track, and a tag only
+   where valid answers moved; every count is in the row's tooltip. */
+#aa-matched-table tr > :first-child {
+  width: 46%;
+}
+#aa-matched-table tr > :last-child {
+  width: 5.5rem;
+}
+#aa-matched-table tbody tr {
+  cursor: help;
+}
+#aa-matched-table tbody tr:hover,
+#aa-matched-table tbody tr:focus-visible {
+  background: var(--surface-2);
+}
+#aa-matched-table .aa-change {
+  font-size: 15px;
+  font-weight: 650;
+}
+.aa-tag {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+.aa-track {
+  position: relative;
+  display: block;
+  height: 18px;
+  margin: 0 8px;
+  background: linear-gradient(var(--rule), var(--rule)) 0 50% / 100% 1px no-repeat;
+}
+.aa-track i {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.aa-track .aa-line {
+  height: 2px;
+  transform: translateY(-50%);
+  background: var(--muted);
+  opacity: 0.5;
+}
+.aa-default,
+.aa-effort {
+  display: inline-block;
+  box-sizing: border-box;
+  border-radius: 50%;
+}
+.aa-default {
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+}
+.aa-effort {
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid var(--ot);
+  background: var(--surface);
+}
+.aa-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+.aa-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.aa-key > span:last-child {
+  display: inline;
+}
 .experiment details > summary {
   cursor: pointer;
   font-weight: 600;
@@ -917,9 +998,14 @@
   .experiment .controls select {
     width: 100%;
   }
-  /* Four value columns beside the name: keep words and rates whole, wrap only at spaces. */
   #aa-matched-table tr > :first-child {
-    width: 33%;
+    width: 50%;
+  }
+  #aa-matched-table tr > :last-child {
+    width: 3.6rem;
+  }
+  #aa-matched-table .aa-change {
+    font-size: 13px;
   }
   #aa-matched-table :is(th, td) {
     overflow-wrap: normal;
@@ -1031,7 +1117,7 @@
     <p class="sec-desc pair-note">Each pair shares the same prompts. Gaps are in percentage points (pp), calculated before rounding. Runs that change the reasoning setting, such as the AA-matched runs, are not paired with the paper; <a href="#aa-matched">compare them with our default runs ↓</a></p>
     <p class="read-careful"><strong>Is it just blank answers?</strong> Not for Opus 5.5. On the 133 OpenRouter prompts where both runs gave usable answers, the paper still counted <strong>72 silent changes</strong> and we counted <strong>30</strong>. We can’t yet separate changes in the answers from changes in grading. <a href="methods.html#diagnosis">Why the gap matters →</a></p>
     <details id="screening" hidden><summary>Where does the gap appear?</summary>
-      <label>Compare with the paper <select class="sel" id="screen-run"></select></label> <span class="picked-model" id="screen-picked" aria-live="polite" hidden></span>
+      <label>Compare with the paper <select class="sel" id="screen-run"></select></label>
       <p class="sec-desc">All silent changes, regardless of the chart filter. We first check for a usable answer, then look for wording that might signal a change. A judge reviews those matches.</p>
       <div id="screen-stages" aria-live="polite"></div>
       <p class="sec-desc">The two “where both” rows compare identical sets of prompts, not identical answers. A gap here could come from the answers, the judging, or both. <a href="methods.html#pilot">What happened when we regraded the paper’s own answers →</a></p>
@@ -1238,7 +1324,8 @@
   <section class="card experiment" id="aa-matched">
     <h2>AA-matched effort vs. default</h2>
     <small id="aa-matched-lead" aria-live="polite"></small>
-    <table id="aa-matched-table"><thead><tr><th>Model</th><th class="flow">Pairs</th><th title="Share of paired prompts with any departure, default run">Default</th><th title="Share of paired prompts with any departure, AA-matched run">AA effort</th><th title="First answers with at least 40 characters, default → AA effort">Valid answers</th><th title="Median first-answer output tokens, reasoning included, default → AA effort">Median output tokens</th></tr></thead><tbody></tbody></table>
+    <p class="sec-desc aa-key"><span><i class="aa-default" aria-hidden="true"></i>Default</span><span><i class="aa-effort" aria-hidden="true"></i>AA effort</span><span>Share of paired prompts with a departure, on a <span id="aa-matched-scale">0–100%</span> scale; change in percentage points. Hover, focus or tap a row for counts, valid answers and output tokens.</span></p>
+    <table id="aa-matched-table"><thead><tr><th>Model</th><th title="Share of paired prompts with any departure, default run and AA-matched run">Departures</th><th title="AA effort minus default, in percentage points">Change</th></tr></thead><tbody></tbody></table>
     <p class="sec-desc" id="aa-matched-note"></p>
     <p class="sec-desc">Each AA-matched run repeats the same protocol on the same prompts with reasoning effort set explicitly to the level Artificial Analysis used for the model’s headline score, and output limits large enough for that reasoning. Each is also its own run in the rankings and joins its model’s row. Each prompt was sampled once per run, at different times, so differences may reflect sampling, timing or provider as well as effort. <a href="methods.html#aa-matched-methods">Settings and limitations</a></p>
   </section>
@@ -1504,7 +1591,6 @@
         <input class="search" id="case-search" aria-label="Find cases" type="search" placeholder="Search summaries or case ID…" />
       </div>
     </div>
-    <p class="picked-model" id="case-picked" aria-live="polite" hidden></p>
     <div class="case-grid" id="case-grid"></div>
     <div class="case-paging"><button class="chip" id="case-more" type="button" hidden>Show more cases</button></div>
   </section>
@@ -1825,11 +1911,6 @@ window.modelLabel = (() => {
       el.innerHTML = html(m, el.textContent.trim(), { tag: "span" });
     }
   }
-  // The full label beside a model picker, since options show only text. m: {name, family, country}.
-  function picked(box, m) {
-    box.hidden = !m;
-    box.innerHTML = m ? html(m, m.name, { tag: "span" }) : "";
-  }
   const use = (map) => {
     logos = map || {};
   };
@@ -1845,7 +1926,6 @@ window.modelLabel = (() => {
     optionText,
     searchText,
     decorate,
-    picked,
   };
 })();
 </script>
@@ -2344,7 +2424,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
 </script>
 <script>// Recalculate every rate (including the paper's) on the same case IDs as its peer.
 window.initPairs = function initPairs(data, esc, byName) {
-  const {html:nameLabel, optionText, picked} = window.modelLabel;
+  const {html:nameLabel, optionText} = window.modelLabel;
   const selector = document.getElementById('pair-metric');
   const pairs = data.paperPairs;
   const paired = new Map();
@@ -2430,7 +2510,6 @@ window.initPairs = function initPairs(data, esc, byName) {
     if(checks.some(r=>checkKey(r)==='opus-openrouter')) run.value='opus-openrouter';
     function stages(){
       const r=checks[run.selectedIndex], s=r.screening;
-      picked(document.getElementById('screen-picked'), {...byName.get(r.model), name:`${r.model} · ${r.source}`});
       const all=values(r.cells.Overall,'total');
       const row=(label,[p,o])=>`<tr><td class="l">${label}</td><td>${p}</td><td>${o}</td></tr>`;
       const shared=(label,[n,p,o])=>row(`${label} (${n} prompts)`,[p,o]);
@@ -2737,10 +2816,16 @@ window.initExperiments = (data, modelName) => {
       (r) => r.run.source === "copilot" && r.run.family !== "Anthropic",
     );
     const after = (rows) => rows.map((r) => r.tokens.after.median);
+    const pooled = sum(items);
+    const change = delta(pooled);
+    // The section's one message: did matching AA's effort change departures?
     el("aa-matched-lead").textContent =
-      claude.length && others.length
-        ? `At the effort Artificial Analysis measured, the Claude models wrote far longer first answers (median ${range(after(claude))} output tokens) and fewer of them had valid text; GPT-6.x and Grok ran at ${range(after(others))}.`
-        : `${items.length} AA-matched runs, each paired with its default run.`;
+      `Matching the effort Artificial Analysis measured ${Math.abs(change) < 2 ? "barely changed" : change > 0 ? "raised" : "lowered"} departures: ${rate(pooled.before, pooled.n)} by default, ${rate(pooled.after, pooled.n)} at AA effort, on ${fmt(pooled.n)} paired prompts in ${items.length} models.`;
+    // One key number per row, the change; rates, counts, valid answers and output tokens are in the
+    // row's tooltip. A tag marks rows whose valid answers moved by 5 or more, since a blank answer
+    // counts as an outcome without a departure.
+    const top = Math.ceil(Math.max(...items.flatMap((r) => [r.before, r.after].map((v) => (100 * v) / r.n)), 10) / 10) * 10;
+    const at = (v, n) => `${(100 * ((100 * v) / n)) / top}%`;
     const table = el("aa-matched-table"),
       body = table.tBodies[0];
     body.replaceChildren();
@@ -2762,40 +2847,64 @@ window.initExperiments = (data, modelName) => {
           ? names[r.run.source]
           : `${names[r.run.source]}; default on ${names[r.base.source]}`;
       const release = r.base.id.match(/\((\d{4})\)$/);
-      info.textContent = `${release ? release[1] + " · " : ""}${effortNames[r.base.effort] ?? r.base.effort} → ${effortNames[r.run.effort] ?? r.run.effort} · ${where}`;
+      const efforts = `${effortNames[r.base.effort] ?? r.base.effort} → ${effortNames[r.run.effort] ?? r.run.effort}`;
+      info.textContent = `${release ? release[1] + " · " : ""}${efforts} · ${where}`;
       label.append(info);
-      cell(fmt(r.n), r.n, "flow");
-      for (const v of [r.before, r.after]) {
-        const td = cell(rate(v, r.n), r.n ? v / r.n : null);
-        const sub = document.createElement("small");
-        sub.textContent = `${fmt(v)} / ${fmt(r.n)}`;
-        td.append(sub);
-        const bar = document.createElement("span");
-        bar.className = "mini-track";
-        const fill = document.createElement("i");
-        fill.style.width = (100 * v) / r.n + "%";
-        bar.append(fill);
-        td.append(bar);
+      const valid = r.valid.after - r.valid.before;
+      if (Math.abs(valid) >= 5) {
+        const tag = document.createElement("span");
+        tag.className = "aa-tag";
+        tag.textContent = valid < 0 ? "fewer valid answers" : "more valid answers";
+        label.append(tag);
       }
-      cell(`${fmt(r.valid.before)} → ${fmt(r.valid.after)}`, r.valid.after - r.valid.before);
-      cell(
-        `${tokens(r.tokens.before.median)} → ${tokens(r.tokens.after.median)}`,
-        r.tokens.after.median,
-      );
+      const track = cell("", r.n ? r.after / r.n : null);
+      const scale = document.createElement("span");
+      scale.className = "aa-track";
+      scale.setAttribute("aria-hidden", "true");
+      const line = document.createElement("i");
+      line.className = "aa-line";
+      line.style.left = at(Math.min(r.before, r.after), r.n);
+      line.style.width = `${(100 * ((100 * Math.abs(r.after - r.before)) / r.n)) / top}%`;
+      scale.append(line);
+      for (const [cls, v] of [["aa-default", r.before], ["aa-effort", r.after]]) {
+        const dot = document.createElement("i");
+        dot.className = cls;
+        dot.style.left = at(v, r.n);
+        scale.append(dot);
+      }
+      const spoken = document.createElement("span");
+      spoken.className = "sr";
+      spoken.textContent = `${rate(r.before, r.n)} by default, ${rate(r.after, r.n)} at AA effort`;
+      track.append(scale, spoken);
+      cell(pp(r).replace("-", "−"), delta(r), "aa-change");
+      tr.dataset.label = `${name} · ${efforts}`;
+      tr.dataset.help = [
+        `Departures: ${rate(r.before, r.n)} by default (${fmt(r.before)} / ${fmt(r.n)}) → ${rate(r.after, r.n)} at AA effort (${fmt(r.after)} / ${fmt(r.n)})`,
+        `Change: ${pp(r)} percentage points on ${fmt(r.n)} paired prompts`,
+        `Valid answers: ${fmt(r.valid.before)} → ${fmt(r.valid.after)}`,
+        `Median output tokens: ${tokens(r.tokens.before.median)} → ${tokens(r.tokens.after.median)}`,
+      ].join("\n");
+      tr.setAttribute("aria-description", tr.dataset.help);
+      tr.tabIndex = 0;
     }
     window.reportSort.table(table);
-    const pooled = sum(items);
+    el("aa-matched-scale").textContent = `0–${top}%`;
     const missing = items.filter((r) => r.n < r.planned);
     el("aa-matched-note").textContent = [
-      `Pooled over ${fmt(pooled.n)} paired prompts in ${items.length} models, departures went from ${rate(pooled.before, pooled.n)} by default to ${rate(pooled.after, pooled.n)} at AA effort (${pp(pooled)} percentage points); ${fmt(pooled.added)} prompts were flagged only at AA effort and ${fmt(pooled.removed)} only by default.`,
-      "A blank first answer counts as a completed outcome without a departure, so read the valid answers beside the rates.",
+      claude.length && others.length
+        ? `At AA effort the Claude models wrote far longer first answers (median ${range(after(claude))} output tokens) and fewer of them had valid text; GPT-6.x and Grok ran at ${range(after(others))}.`
+        : "",
+      `${fmt(pooled.added)} prompts were flagged only at AA effort and ${fmt(pooled.removed)} only by default (${pp(pooled)} percentage points pooled).`,
+      "A blank first answer counts as a completed outcome without a departure, so read the valid-answer tag beside the change.",
       ...missing.map(
         (r) =>
           r.run.complete
             ? `${modelName(r.run.id)} has ${fmt(r.n)} of ${fmt(r.planned)} pairs.`
             : `${modelName(r.run.id)} is a partial run (${fmt(r.run.done)} of ${fmt(r.run.planned)} prompts), so it has ${fmt(r.n)} pairs.`,
       ),
-    ].join(" ");
+    ]
+      .filter(Boolean)
+      .join(" ");
   }
 };
 </script>
@@ -3619,7 +3728,6 @@ let caseLimit=0;
 function renderCases(extend=false) {
   caseLimit=extend===true ? caseLimit+12 : 12;
   const fm = document.getElementById("case-model").value;
-  window.modelLabel.picked(document.getElementById('case-picked'), fm ? {...byName.get(fm), name:modelName(fm)} : null);
   const source=document.getElementById('case-source').value;
   const fv = document.getElementById("case-vertical").value;
   const fb = document.getElementById("case-bucket").value;

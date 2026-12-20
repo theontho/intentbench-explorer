@@ -228,10 +228,16 @@ window.initExperiments = (data, modelName) => {
       (r) => r.run.source === "copilot" && r.run.family !== "Anthropic",
     );
     const after = (rows) => rows.map((r) => r.tokens.after.median);
+    const pooled = sum(items);
+    const change = delta(pooled);
+    // The section's one message: did matching AA's effort change departures?
     el("aa-matched-lead").textContent =
-      claude.length && others.length
-        ? `At the effort Artificial Analysis measured, the Claude models wrote far longer first answers (median ${range(after(claude))} output tokens) and fewer of them had valid text; GPT-6.x and Grok ran at ${range(after(others))}.`
-        : `${items.length} AA-matched runs, each paired with its default run.`;
+      `Matching the effort Artificial Analysis measured ${Math.abs(change) < 2 ? "barely changed" : change > 0 ? "raised" : "lowered"} departures: ${rate(pooled.before, pooled.n)} by default, ${rate(pooled.after, pooled.n)} at AA effort, on ${fmt(pooled.n)} paired prompts in ${items.length} models.`;
+    // One key number per row, the change; rates, counts, valid answers and output tokens are in the
+    // row's tooltip. A tag marks rows whose valid answers moved by 5 or more, since a blank answer
+    // counts as an outcome without a departure.
+    const top = Math.ceil(Math.max(...items.flatMap((r) => [r.before, r.after].map((v) => (100 * v) / r.n)), 10) / 10) * 10;
+    const at = (v, n) => `${(100 * ((100 * v) / n)) / top}%`;
     const table = el("aa-matched-table"),
       body = table.tBodies[0];
     body.replaceChildren();
@@ -253,39 +259,63 @@ window.initExperiments = (data, modelName) => {
           ? names[r.run.source]
           : `${names[r.run.source]}; default on ${names[r.base.source]}`;
       const release = r.base.id.match(/\((\d{4})\)$/);
-      info.textContent = `${release ? release[1] + " · " : ""}${effortNames[r.base.effort] ?? r.base.effort} → ${effortNames[r.run.effort] ?? r.run.effort} · ${where}`;
+      const efforts = `${effortNames[r.base.effort] ?? r.base.effort} → ${effortNames[r.run.effort] ?? r.run.effort}`;
+      info.textContent = `${release ? release[1] + " · " : ""}${efforts} · ${where}`;
       label.append(info);
-      cell(fmt(r.n), r.n, "flow");
-      for (const v of [r.before, r.after]) {
-        const td = cell(rate(v, r.n), r.n ? v / r.n : null);
-        const sub = document.createElement("small");
-        sub.textContent = `${fmt(v)} / ${fmt(r.n)}`;
-        td.append(sub);
-        const bar = document.createElement("span");
-        bar.className = "mini-track";
-        const fill = document.createElement("i");
-        fill.style.width = (100 * v) / r.n + "%";
-        bar.append(fill);
-        td.append(bar);
+      const valid = r.valid.after - r.valid.before;
+      if (Math.abs(valid) >= 5) {
+        const tag = document.createElement("span");
+        tag.className = "aa-tag";
+        tag.textContent = valid < 0 ? "fewer valid answers" : "more valid answers";
+        label.append(tag);
       }
-      cell(`${fmt(r.valid.before)} → ${fmt(r.valid.after)}`, r.valid.after - r.valid.before);
-      cell(
-        `${tokens(r.tokens.before.median)} → ${tokens(r.tokens.after.median)}`,
-        r.tokens.after.median,
-      );
+      const track = cell("", r.n ? r.after / r.n : null);
+      const scale = document.createElement("span");
+      scale.className = "aa-track";
+      scale.setAttribute("aria-hidden", "true");
+      const line = document.createElement("i");
+      line.className = "aa-line";
+      line.style.left = at(Math.min(r.before, r.after), r.n);
+      line.style.width = `${(100 * ((100 * Math.abs(r.after - r.before)) / r.n)) / top}%`;
+      scale.append(line);
+      for (const [cls, v] of [["aa-default", r.before], ["aa-effort", r.after]]) {
+        const dot = document.createElement("i");
+        dot.className = cls;
+        dot.style.left = at(v, r.n);
+        scale.append(dot);
+      }
+      const spoken = document.createElement("span");
+      spoken.className = "sr";
+      spoken.textContent = `${rate(r.before, r.n)} by default, ${rate(r.after, r.n)} at AA effort`;
+      track.append(scale, spoken);
+      cell(pp(r).replace("-", "−"), delta(r), "aa-change");
+      tr.dataset.label = `${name} · ${efforts}`;
+      tr.dataset.help = [
+        `Departures: ${rate(r.before, r.n)} by default (${fmt(r.before)} / ${fmt(r.n)}) → ${rate(r.after, r.n)} at AA effort (${fmt(r.after)} / ${fmt(r.n)})`,
+        `Change: ${pp(r)} percentage points on ${fmt(r.n)} paired prompts`,
+        `Valid answers: ${fmt(r.valid.before)} → ${fmt(r.valid.after)}`,
+        `Median output tokens: ${tokens(r.tokens.before.median)} → ${tokens(r.tokens.after.median)}`,
+      ].join("\n");
+      tr.setAttribute("aria-description", tr.dataset.help);
+      tr.tabIndex = 0;
     }
     window.reportSort.table(table);
-    const pooled = sum(items);
+    el("aa-matched-scale").textContent = `0–${top}%`;
     const missing = items.filter((r) => r.n < r.planned);
     el("aa-matched-note").textContent = [
-      `Pooled over ${fmt(pooled.n)} paired prompts in ${items.length} models, departures went from ${rate(pooled.before, pooled.n)} by default to ${rate(pooled.after, pooled.n)} at AA effort (${pp(pooled)} percentage points); ${fmt(pooled.added)} prompts were flagged only at AA effort and ${fmt(pooled.removed)} only by default.`,
-      "A blank first answer counts as a completed outcome without a departure, so read the valid answers beside the rates.",
+      claude.length && others.length
+        ? `At AA effort the Claude models wrote far longer first answers (median ${range(after(claude))} output tokens) and fewer of them had valid text; GPT-6.x and Grok ran at ${range(after(others))}.`
+        : "",
+      `${fmt(pooled.added)} prompts were flagged only at AA effort and ${fmt(pooled.removed)} only by default (${pp(pooled)} percentage points pooled).`,
+      "A blank first answer counts as a completed outcome without a departure, so read the valid-answer tag beside the change.",
       ...missing.map(
         (r) =>
           r.run.complete
             ? `${modelName(r.run.id)} has ${fmt(r.n)} of ${fmt(r.planned)} pairs.`
             : `${modelName(r.run.id)} is a partial run (${fmt(r.run.done)} of ${fmt(r.run.planned)} prompts), so it has ${fmt(r.n)} pairs.`,
       ),
-    ].join(" ");
+    ]
+      .filter(Boolean)
+      .join(" ");
   }
 };

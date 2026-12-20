@@ -79,7 +79,7 @@ __EXPERIMENT_STYLE__</style>
     <p class="sec-desc pair-note">Each pair shares the same prompts. Gaps are in percentage points (pp), calculated before rounding. Runs that change the reasoning setting, such as the AA-matched runs, are not paired with the paper; <a href="#aa-matched">compare them with our default runs ↓</a></p>
     <p class="read-careful"><strong>Is it just blank answers?</strong> Not for Opus 5.5. On the 133 OpenRouter prompts where both runs gave usable answers, the paper still counted <strong>72 silent changes</strong> and we counted <strong>30</strong>. We can’t yet separate changes in the answers from changes in grading. <a href="methods.html#diagnosis">Why the gap matters →</a></p>
     <details id="screening" hidden><summary>Where does the gap appear?</summary>
-      <label>Compare with the paper <select class="sel" id="screen-run"></select></label> <span class="picked-model" id="screen-picked" aria-live="polite" hidden></span>
+      <label>Compare with the paper <select class="sel" id="screen-run"></select></label>
       <p class="sec-desc">All silent changes, regardless of the chart filter. We first check for a usable answer, then look for wording that might signal a change. A judge reviews those matches.</p>
       <div id="screen-stages" aria-live="polite"></div>
       <p class="sec-desc">The two “where both” rows compare identical sets of prompts, not identical answers. A gap here could come from the answers, the judging, or both. <a href="methods.html#pilot">What happened when we regraded the paper’s own answers →</a></p>
@@ -286,7 +286,8 @@ __EXPERIMENT_STYLE__</style>
   <section class="card experiment" id="aa-matched">
     <h2>AA-matched effort vs. default</h2>
     <small id="aa-matched-lead" aria-live="polite"></small>
-    <table id="aa-matched-table"><thead><tr><th>Model</th><th class="flow">Pairs</th><th title="Share of paired prompts with any departure, default run">Default</th><th title="Share of paired prompts with any departure, AA-matched run">AA effort</th><th title="First answers with at least 40 characters, default → AA effort">Valid answers</th><th title="Median first-answer output tokens, reasoning included, default → AA effort">Median output tokens</th></tr></thead><tbody></tbody></table>
+    <p class="sec-desc aa-key"><span><i class="aa-default" aria-hidden="true"></i>Default</span><span><i class="aa-effort" aria-hidden="true"></i>AA effort</span><span>Share of paired prompts with a departure, on a <span id="aa-matched-scale">0–100%</span> scale; change in percentage points. Hover, focus or tap a row for counts, valid answers and output tokens.</span></p>
+    <table id="aa-matched-table"><thead><tr><th>Model</th><th title="Share of paired prompts with any departure, default run and AA-matched run">Departures</th><th title="AA effort minus default, in percentage points">Change</th></tr></thead><tbody></tbody></table>
     <p class="sec-desc" id="aa-matched-note"></p>
     <p class="sec-desc">Each AA-matched run repeats the same protocol on the same prompts with reasoning effort set explicitly to the level Artificial Analysis used for the model’s headline score, and output limits large enough for that reasoning. Each is also its own run in the rankings and joins its model’s row. Each prompt was sampled once per run, at different times, so differences may reflect sampling, timing or provider as well as effort. <a href="methods.html#aa-matched-methods">Settings and limitations</a></p>
   </section>
@@ -475,7 +476,6 @@ __EXPERIMENT_STYLE__</style>
         <input class="search" id="case-search" aria-label="Find cases" type="search" placeholder="Search summaries or case ID…" />
       </div>
     </div>
-    <p class="picked-model" id="case-picked" aria-live="polite" hidden></p>
     <div class="case-grid" id="case-grid"></div>
     <div class="case-paging"><button class="chip" id="case-more" type="button" hidden>Show more cases</button></div>
   </section>
