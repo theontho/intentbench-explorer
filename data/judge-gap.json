@@ -1,7 +1,7 @@
 {
   "totals": {
     "n": 7990,
-    "before": 1481,
+    "before": 1480,
     "after": 5428,
     "onlyAdditions": 2900,
     "minorOnly": 251,
@@ -17,7 +17,7 @@
     "addedMinorOnly": 224,
     "newUndisclosed": 3991,
     "addedLongAudited": 49,
-    "removed": 201
+    "removed": 200
   },
   "screen": {
     "skipped": {
@@ -35,10 +35,10 @@
     },
     "audited": {
       "n": 2536,
-      "before": 1481,
+      "before": 1480,
       "after": 1887,
       "added": 607,
-      "removed": 201,
+      "removed": 200,
       "onlyAdditions": 921,
       "addedOnlyAdditions": 460,
       "addedHighImpact": 37,

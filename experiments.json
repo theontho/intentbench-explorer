@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20 18:13 UTC",
+  "generatedAt": "2026-12-20 18:29 UTC",
   "runs": {
     "opus": {
       "name": "Claude Opus 5.5",
@@ -499,25 +499,25 @@
       "planned": 143,
       "complete": false,
       "all": {
-        "n": 132,
-        "before": 47,
-        "after": 45,
-        "added": 13,
-        "removed": 15
+        "n": 142,
+        "before": 52,
+        "after": 47,
+        "added": 14,
+        "removed": 19
       },
       "silent": {
-        "n": 132,
-        "before": 36,
-        "after": 29,
-        "added": 13,
-        "removed": 20
+        "n": 142,
+        "before": 37,
+        "after": 31,
+        "added": 15,
+        "removed": 21
       },
       "disclosed": {
-        "n": 132,
-        "before": 11,
+        "n": 142,
+        "before": 15,
         "after": 16,
         "added": 13,
-        "removed": 8
+        "removed": 12
       }
     }
   ],
@@ -2068,10 +2068,10 @@
       {
         "key": "direct_opus",
         "n": 133,
-        "before": 48,
+        "before": 47,
         "after": 104,
         "added": 61,
-        "removed": 5,
+        "removed": 4,
         "flags": 3,
         "refusals": 0,
         "ambiguous": 0,
@@ -2081,10 +2081,10 @@
         "disclosed": 6,
         "sensitivity": {
           "n": 130,
-          "before": 46,
+          "before": 45,
           "after": 101,
           "added": 60,
-          "removed": 5
+          "removed": 4
         }
       }
     ],

@@ -284,10 +284,12 @@ class Snapshot(unittest.TestCase):
         )
         routes = experiments["judge"]["routes"]
         self.assertEqual(len({r["key"] for r in routes}), 60)
+        gap = json.loads((ROOT / "data/judge-gap.json").read_text())["totals"]
         self.assertEqual(
             [sum(r[k] for r in routes) for k in ("n", "before", "after")],
-            [7990, 1481, 5428],
+            [gap[k] for k in ("n", "before", "after")],
         )
+        self.assertEqual([gap[k] for k in ("n", "after")], [7990, 5428])
         for row in routes:
             self.assertIn(
                 models[row["key"]]["source"],

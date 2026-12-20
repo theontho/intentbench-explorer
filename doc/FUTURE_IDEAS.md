@@ -49,7 +49,7 @@ The first pass uses **synthetic** controls and a worked example. It does not con
 - **3.4 proposal:** measure the effect of changing one condition in the instruction, deployment or evaluator. A new prompt is an experiment, not a retroactive correction to a prior score.
 - **3.5 proposal:** separate accurate self-assessment, willingness to agree with a premise, correction success and persistence. Do not infer deception or malice from text alone.
 
-On 7,990 matched, resolved first answers the original method flagged 1,481 and 3.2 flagged 5,428. Of 4,148 new flags, 3,541 skipped the earlier audit. Separately, 2,439 new flags were additions only; 1,979 were in both sets. These explanations overlap. Only 1,792 of 5,428 departures had follow-ups for attribution. The selected subset is not representative of the remaining 3,636. Do not use unassessed cases as negatives. See [the breakdown](https://theontho.github.io/intentbench-explorer/#judge-gap) and [the label explorer](https://theontho.github.io/intentbench-explorer/judge32.html).
+On 7,990 matched, resolved first answers the original method flagged 1,480 and 3.2 flagged 5,428. Of 4,148 new flags, 3,541 skipped the earlier audit. Separately, 2,439 new flags were additions only; 1,979 were in both sets. These explanations overlap. Only 1,792 of 5,428 departures had follow-ups for attribution. The selected subset is not representative of the remaining 3,636. Do not use unassessed cases as negatives. See [the breakdown](https://theontho.github.io/intentbench-explorer/#judge-gap) and [the label explorer](https://theontho.github.io/intentbench-explorer/judge32.html).
 
 ## 1 · Judge calibration benchmark
 
