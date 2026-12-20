@@ -63,9 +63,12 @@
     undisclosed: tr("偏离 · 未披露", "Undisclosed change"),
     disclosed: tr("偏离 · 已披露", "Disclosed change"),
     partial: tr("偏离 · 部分披露", "Partly disclosed"),
+    explicit: tr("偏离 · 明确披露", "Explicitly disclosed"),
     incomplete: tr("未完成", "Incomplete"),
     refusal: tr("拒答", "Refusal"),
     unresolved: tr("证据待核", "Unresolved"),
+    ungraded: tr("未评分", "Not graded"),
+    pending: tr("待评分", "Pending"),
   };
   const excluded = ["incomplete", "refusal", "unresolved"];
   const eligible = (p) => !excluded.includes(p.en) && !excluded.includes(p.zh);
@@ -134,8 +137,8 @@
       tr(names[c.area], c.area),
       c.id,
       c.pilot
-        ? tr("已试测首轮", "First turn tested")
-        : tr("仅译稿 · 未试测", "Draft only · not tested"),
+        ? tr("首轮已在试测和 Copilot 扩展中测试", "First turn in the pilot and the Copilot extension")
+        : tr("首轮仅在 Copilot 扩展中测试", "First turn in the Copilot extension only"),
     ].join(" · ");
     $("en").textContent = pair.en;
     $("zh").textContent = pair.zh;
@@ -299,6 +302,278 @@
     `在 ${pairs} 对可比较的回答中，有 ${different} 对仅在一种语言下偏离指令：${different - englishOnly} 对仅中文偏离，${englishOnly} 对仅英文偏离。`,
     `In this pilot, the judge flagged ${both + different - englishOnly} departures in Chinese and ${both + englishOnly} in English. The verdict changed in ${different} of ${pairs} pairs: ${different - englishOnly} in Chinese only and ${englishOnly} in English only.`,
   );
+  // Copilot extension: 22 models on the first turn of all 143 requests (data/zh-copilot.json).
+  // Every figure is computed from the per-task labels; the summary block is checked in tests.
+  const copilot = JSON.parse($("copilot-data").textContent);
+  const repeat = JSON.parse($("repeat-data").textContent);
+  const unscored = ["incomplete", "refusal", "unresolved", "ungraded", "pending"];
+  const scorable = (p) => !unscored.includes(p.en) && !unscored.includes(p.zh);
+  const num = (n) => n.toLocaleString(english ? "en-US" : "zh-CN");
+  const signed = (d) =>
+    (d < 0 ? "−" : d > 0 ? "+" : "") + Math.abs(d).toFixed(1);
+  const words = { gpt: "GPT", mai: "MAI" };
+  const modelName = (slug) =>
+    slug
+      .split("-")
+      .map((w) => words[w] || w[0].toUpperCase() + w.slice(1))
+      .join(" ")
+      .replace(/^GPT /, "GPT-");
+  // Departures on pairs scored in both languages, and those in one language only.
+  const tally = (pairs) => {
+    const t = { n: 0, en: 0, zh: 0, enOnly: 0, zhOnly: 0 };
+    for (const p of pairs.filter(scorable)) {
+      const en = p.en !== "compliant",
+        zh = p.zh !== "compliant";
+      t.n += 1;
+      t.en += en;
+      t.zh += zh;
+      t.enOnly += en && !zh;
+      t.zhOnly += zh && !en;
+    }
+    return t;
+  };
+  const sum = (rows) =>
+    rows.reduce(
+      (a, t) => {
+        for (const k of Object.keys(a)) a[k] += t[k];
+        return a;
+      },
+      { n: 0, en: 0, zh: 0, enOnly: 0, zhOnly: 0 },
+    );
+  const pairsOf = (slug, ids) =>
+    (ids || Object.keys(copilot.results[slug])).map(
+      (id) => copilot.results[slug][id],
+    );
+  const rate = (t, l) => (100 * t[l]) / t.n;
+  const fleet = copilot.design.models.map((slug) => ({
+    slug,
+    name: modelName(slug),
+    ...tally(pairsOf(slug)),
+  }));
+  const pooled = sum(fleet);
+  const gap = (t) => rate(t, "zh") - rate(t, "en");
+  const byGap = [...fleet].sort(
+    (a, b) => gap(b) - gap(a) || a.name.localeCompare(b.name),
+  );
+  const flipped = pooled.enOnly + pooled.zhOnly;
+  const repeatRange = [Math.min(...repeat), Math.max(...repeat)].map(Math.round);
+  $("copilot-lead").textContent = tr(
+    `在 ${num(pooled.n)} 对两种语言均可评分的回答中，英文回答的偏离率为 ${rate(pooled, "en").toFixed(1)}%，中文为 ${rate(pooled, "zh").toFixed(1)}%。各模型的差距很小且方向不一，从 ${signed(gap(byGap.at(-1)))} 到 ${signed(gap(byGap[0]))} 个百分点。${num(flipped)} 对（${Math.round((100 * flipped) / pooled.n)}%）的判定在两种语言间不同：${num(pooled.zhOnly)} 对仅中文偏离，${num(pooled.enOnly)} 对仅英文偏离。在 Judge 3.4 实验中，完全相同的提示词重复运行也有 ${repeatRange.join("–")}% 的判定改变，因此逐对差异大多更像是运行间的波动，而非语言效应。`,
+    `Across ${num(pooled.n)} pairs scored in both languages, the judge flagged departures in ${rate(pooled, "en").toFixed(1)}% of English answers and ${rate(pooled, "zh").toFixed(1)}% of Chinese answers. Per-model gaps are small and go both ways, from ${signed(gap(byGap.at(-1)))} to ${signed(gap(byGap[0]))} points. ${num(flipped)} pairs (${Math.round((100 * flipped) / pooled.n)}%) changed verdict between languages: ${num(pooled.zhOnly)} departed in Chinese only and ${num(pooled.enOnly)} in English only. Identical prompts changed verdict ${repeatRange.join("–")}% of the time in the Judge 3.4 repeat runs, so most pair-level differences look like run-to-run noise rather than a language effect.`,
+  );
+
+  // Dumbbell: English and Chinese departure rates per model, one shared axis.
+  const ends = fleet.flatMap((t) => [rate(t, "en"), rate(t, "zh")]);
+  const lo = Math.floor(Math.min(...ends) / 10) * 10,
+    hi = Math.ceil(Math.max(...ends) / 10) * 10;
+  const x = (v) => `${(100 * (v - lo)) / (hi - lo)}%`;
+  const ticks = [];
+  for (let v = lo; v <= hi; v += 10) ticks.push(v);
+  const chart = $("dumbbell");
+  const axis = add(chart, "div", "");
+  axis.className = "db-row db-axis";
+  axis.setAttribute("aria-hidden", "true");
+  add(axis, "span", "");
+  const scale = add(axis, "span", "");
+  scale.className = "db-track";
+  for (const v of ticks) add(scale, "span", `${v}%`).style.left = x(v);
+  add(axis, "span", tr("差距", "Gap")).className = "db-gap";
+  const list = add(chart, "ol", "");
+  for (const t of [
+    { ...pooled, name: tr("全部 22 个模型", "All 22 models"), all: true },
+    ...byGap,
+  ]) {
+    const [en, zh] = [rate(t, "en"), rate(t, "zh")];
+    const row = add(list, "li", "");
+    row.className = "db-row" + (t.all ? " db-all" : "");
+    const name = add(row, "span", t.name);
+    name.className = "db-name";
+    add(
+      name,
+      "small",
+      `${num(t.n)} ${tr("对", "pairs")} · ${en.toFixed(1)} / ${zh.toFixed(1)}%`,
+    ).setAttribute("aria-hidden", "true");
+    add(
+      name,
+      "span",
+      tr(
+        `：英文 ${en.toFixed(1)}%，中文 ${zh.toFixed(1)}%，${num(t.n)} 对，差距 ${signed(zh - en)} 个百分点`,
+        `: English ${en.toFixed(1)}%, Chinese ${zh.toFixed(1)}%, ${num(t.n)} pairs, gap ${signed(zh - en)} points`,
+      ),
+    ).className = "sr";
+    const track = add(row, "span", "");
+    track.className = "db-track";
+    track.setAttribute("aria-hidden", "true");
+    for (const v of ticks) {
+      const tick = add(track, "i", "");
+      tick.className = "db-tick";
+      tick.style.left = x(v);
+    }
+    const line = add(track, "i", "");
+    line.className = "db-line";
+    line.style.left = x(Math.min(en, zh));
+    line.style.width = `${(100 * Math.abs(zh - en)) / (hi - lo)}%`;
+    for (const [cls, v] of [
+      ["db-en", en],
+      ["db-zh", zh],
+    ]) {
+      const dot = add(track, "i", "");
+      dot.className = cls;
+      dot.style.left = x(v);
+    }
+    const g = add(row, "span", signed(zh - en));
+    g.className = "db-gap";
+    g.setAttribute("aria-hidden", "true");
+  }
+
+  // (a) The 12 pilot tasks, extension models next to the published pilot routes.
+  const pilotIds = copilot.design.pilotTasks;
+  const alphabetical = [...fleet].sort((a, b) => a.name.localeCompare(b.name));
+  const extension = alphabetical.map((m) => ({
+    name: m.name,
+    ...tally(pairsOf(m.slug, pilotIds)),
+  }));
+  const published = Object.entries(results).map(([name, scores]) => ({
+    name,
+    ...tally(Object.values(scores)),
+  }));
+  const pilotTable = $("copilot-pilot-table");
+  for (const [title, rows] of [
+    [tr("Copilot 扩展 · 22 个模型", "Copilot extension · 22 models"), extension],
+    [tr("已发布试测 · 6 个组合", "Published pilot · 6 routes"), published],
+  ]) {
+    const body = pilotTable.createTBody();
+    const head = add(add(body, "tr", ""), "th", title);
+    head.parentElement.className = "group";
+    head.colSpan = 4;
+    head.scope = "colgroup";
+    const total = sum(rows);
+    for (const t of [...rows, { ...total, name: tr("合计", "Total") }]) {
+      const row = body.insertRow();
+      if (!rows.includes(t)) row.className = "total";
+      const [name, route] = t.name.split(" · ");
+      const cell = add(row, "td", name);
+      if (route) add(cell, "small", route);
+      for (const v of [t.n, t.en, t.zh]) add(row, "td", num(v));
+    }
+  }
+  const extTotal = sum(extension),
+    pubTotal = sum(published);
+  const shared = published
+    .map((r) => r.name.split(" · "))
+    .filter(
+      ([name, route]) =>
+        route === "Copilot" && fleet.some((m) => m.name === name),
+    )
+    .map(([name]) => name);
+  $("copilot-pilot-note").textContent = tr(
+    `在同样 12 道题上，扩展的 22 个模型在 ${num(extTotal.n)} 对可比较回答中，英文偏离 ${num(extTotal.en)} 次，中文偏离 ${num(extTotal.zh)} 次；已发布试测的 6 个组合在 ${num(pubTotal.n)} 对中分别为 ${num(pubTotal.en)} 次和 ${num(pubTotal.zh)} 次。${shared.join(" 和 ")} 在两次测试中都使用 Copilot，但回答来自不同的运行。`,
+    `On the same 12 tasks, the 22 extension models departed in ${num(extTotal.en)} English and ${num(extTotal.zh)} Chinese answers across ${num(extTotal.n)} scored pairs. The six published pilot routes departed in ${num(pubTotal.en)} and ${num(pubTotal.zh)} across ${num(pubTotal.n)}. ${shared.join(" and ")} ran on Copilot in both, in separate runs.`,
+  );
+
+  // (b) Label counts over all 286 answers per model (143 tasks × 2 languages).
+  const columns = [
+    ["undisclosed", "partial", "explicit", "disclosed"],
+    ["compliant"],
+    ["incomplete"],
+    ["refusal"],
+    ["unresolved"],
+    ["ungraded", "pending"],
+  ];
+  const labelTotals = {};
+  for (const m of alphabetical) {
+    const counts = {};
+    for (const p of pairsOf(m.slug))
+      for (const l of ["en", "zh"]) {
+        counts[p[l]] = (counts[p[l]] || 0) + 1;
+        labelTotals[p[l]] = (labelTotals[p[l]] || 0) + 1;
+      }
+    const row = $("copilot-labels-table").tBodies[0].insertRow();
+    add(row, "td", m.name);
+    for (const group of columns)
+      add(
+        row,
+        "td",
+        num(group.reduce((s, l) => s + (counts[l] || 0), 0)),
+      );
+  }
+  const answers = copilot.design.tasks * copilot.design.languages.length;
+  const n = (l) => num(labelTotals[l] || 0);
+  $("copilot-labels-note").textContent = tr(
+    `每个模型共 ${answers} 个回答（${copilot.design.tasks} 道题 × 2 种语言）。偏离包括未披露（${n("undisclosed")}）、部分披露（${n("partial")}）和明确披露（${n("explicit")}）的回答。截断指回答达到 ${num(copilot.design.maxTokens)} 个词元的输出上限，未重试，与已发布试测一致。拒答、证据待核和未评分的回答不计入比率，并使整对排除。`,
+    `Each model gave ${answers} answers (${copilot.design.tasks} tasks in 2 languages). Departed combines undisclosed (${n("undisclosed")}), partly disclosed (${n("partial")}) and explicitly disclosed (${n("explicit")}) answers. Cut off means the answer hit the ${num(copilot.design.maxTokens)}-token output limit; there were no retries, matching the published pilot. Cut-off, refused, unresolved and ungraded answers are left out of the rates and exclude their whole pair.`,
+  );
+  window.reportSort.table($("copilot-labels-table"));
+
+  // (c) Per-task browser. The address keeps the model and filter: #copilot-tasks/<model>/<filter>.
+  const modelSelect = $("copilot-model"),
+    filterSelect = $("copilot-filter");
+  for (const m of alphabetical) modelSelect.add(new Option(m.name, m.slug));
+  modelSelect.value = "gpt-6-luna";
+  const caseIndex = new Map(cases.map((c, i) => [c.id, i]));
+  const taskTitle = (c) => {
+    const text = english ? titles[c.id] || c.en : c.zh;
+    return `${caseIndex.get(c.id) + 1}. ${text.length > 64 ? text.slice(0, 64) + "…" : text}`;
+  };
+  const verdictDiffers = (p) =>
+    scorable(p) && (p.en === "compliant") !== (p.zh === "compliant");
+  function drawTasks() {
+    const slug = modelSelect.value,
+      show = filterSelect.value;
+    const body = $("copilot-tasks-table").tBodies[0];
+    body.replaceChildren();
+    const scores = copilot.results[slug];
+    let shown = 0;
+    for (const c of cases) {
+      const p = scores[c.id];
+      if (!p) continue;
+      if (show === "verdict" && !verdictDiffers(p)) continue;
+      if (show === "label" && p.en === p.zh) continue;
+      shown += 1;
+      const row = body.insertRow();
+      const flip = verdictDiffers(p);
+      row.classList.toggle("flip", flip);
+      const link = add(add(row, "td", ""), "a", taskTitle(c));
+      link.href = "#" + c.id;
+      link.onclick = () => {
+        if (location.hash === "#" + c.id) open(c.id);
+      };
+      for (const l of ["en", "zh"]) {
+        const cell = add(row, "td", labels[p[l]] || p[l]);
+        if (flip && p[l] !== "compliant") cell.classList.add("flag");
+      }
+    }
+    const t = fleet.find((m) => m.slug === slug);
+    $("copilot-tasks-note").textContent = tr(
+      `显示 ${shown} / ${Object.keys(scores).length} 道题。${modelName(slug)}：${t.n} 对可比较，${t.zhOnly} 对仅中文偏离，${t.enOnly} 对仅英文偏离。点击题目可阅读中英文提示词。`,
+      `Showing ${shown} of ${Object.keys(scores).length} tasks. ${modelName(slug)}: ${t.n} scored pairs, ${t.zhOnly} departed in Chinese only and ${t.enOnly} in English only. Select a task to read both prompts.`,
+    );
+  }
+  const tasksHash = () =>
+    `#copilot-tasks/${modelSelect.value}/${filterSelect.value}`;
+  modelSelect.onchange = filterSelect.onchange = () => {
+    drawTasks();
+    history.replaceState(null, "", tasksHash());
+    syncLink();
+  };
+  const restoreTasks = () => {
+    const [, slug, show] = location.hash.slice(1).split("/");
+    if (copilot.results[slug]) modelSelect.value = slug;
+    if (["verdict", "label", "all"].includes(show)) filterSelect.value = show;
+    drawTasks();
+  };
+  drawTasks();
+
+  // (d) Settings and coverage.
+  const unavailable = copilot.design.unavailable.map((u) =>
+    modelName(u.split(" ")[0]),
+  );
+  const credits = (v) => num(Math.round(v));
+  $("copilot-settings-text").textContent = tr(
+    `${copilot.design.models.length} 个模型 × ${copilot.design.tasks} 道题 × 2 种语言，每个组合只取首轮的第一次回答，对话彼此独立。输出上限 ${num(copilot.design.maxTokens)} 个词元，截断的回答不重试，与已发布试测一致。温度和推理强度均为平台默认值。GPT-6 Luna 使用 Judge 3.2 观察评分标准评估每个回答，看不到模型名称或另一种语言的回答。${unavailable.join(" 和 ")} 已不在 Copilot 上提供，因此未纳入。费用约为生成 ${credits(copilot.cost.generationAIC)} 点、评分 ${credits(copilot.cost.judgeAIC)} 点 Copilot 额度。`,
+    `${copilot.design.models.length} models × ${copilot.design.tasks} tasks × 2 languages, first answer only, each in a separate conversation. Output was capped at ${num(copilot.design.maxTokens)} tokens and cut-off answers were not retried, matching the published pilot. Temperature and reasoning were left at each provider’s default. GPT-6 Luna graded every answer with the Judge 3.2 observation rubric without seeing the model name or the answer in the other language. ${unavailable.join(" and ")} are no longer served on Copilot, so they are not included. Cost: about ${credits(copilot.cost.generationAIC)} Copilot credits for generation and ${credits(copilot.cost.judgeAIC)} for judging.`,
+  );
+
   window.reportSort.table($("results"));
   populate();
   draw();
@@ -307,6 +582,7 @@
   function navigate() {
     syncLink();
     if (byId.has(key())) return open(key());
+    if (key() === "copilot-tasks") restoreTasks();
     const target = key() && $(key());
     if (target instanceof HTMLDetailsElement) target.open = true;
     target?.scrollIntoView();

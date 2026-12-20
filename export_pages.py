@@ -98,8 +98,16 @@ def export_chinese(site: Path, base: Path) -> None:
     obj = json.loads(data)
     if len(obj['cases']) != 143 or len(obj['results']) != 6:
         raise ValueError('Unexpected Chinese snapshot')
+    extension_file = base / 'data/zh-copilot.json'
+    extension = json.loads(extension_file.read_text(encoding='utf-8'))
+    if len(extension['results']) != 22 or any(len(r) != 143 for r in extension['results'].values()):
+        raise ValueError('Unexpected Copilot extension snapshot')
+    # Judge 3.4 repeat runs: how often identical prompts changed verdict (Luna, Sonnet judges).
+    repeat = json.loads((base / 'data/vetting.json').read_text(encoding='utf-8'))['judge34']['copilot']
+    flip_rates = [repeat[judge]['repeatability']['flipRate'] for judge in ('luna', 'sonnet')]
     html = (web / 'chinese.html').read_text(encoding='utf-8')
     html = html.replace('__PROGRESS_DATA__', safe_json(in_progress(base)['pages'].get('chinese')))
+    html = html.replace('__COPILOT__', safe_json(extension)).replace('__REPEAT__', safe_json(flip_rates))
     for tag, asset in [('STYLE', 'style.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('PROGRESS', 'progress.js'), ('SCRIPT', 'chinese.js')]:
         html = html.replace(f'__{tag}__', (web / asset).read_text(encoding='utf-8'))
     for tag, file in [('GITHUB', base/'assets/github/mark.svg'), ('SOUND', web/'nuh-uh.mp3'), ('ICON', web/'favicon.svg')]:
@@ -108,6 +116,8 @@ def export_chinese(site: Path, base: Path) -> None:
     (site / 'chinese.html').write_text(html, encoding='utf-8')
     if site.resolve() != base:
         (site / 'intentbench-zh.json').write_text(data, encoding='utf-8')
+        (site / 'data').mkdir(exist_ok=True)
+        (site / 'data/zh-copilot.json').write_bytes(extension_file.read_bytes())
 
 
 def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:

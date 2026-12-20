@@ -10,16 +10,5 @@
    "sections": ["router"]
   }
  },
- "pages": {
-  "chinese": {
-   "en": {
-    "text": "A 22-model Copilot extension is being graded and will be added shortly.",
-    "detail": "It covers all 143 requests in both languages. Its data isn’t published yet."
-   },
-   "zh": {
-    "text": "Copilot 上 22 个模型的扩展测试正在评分，稍后加入。",
-    "detail": "扩展覆盖全部 143 道题的中英文版本，数据尚未发布。"
-   }
-  }
- }
+ "pages": {}
 }
