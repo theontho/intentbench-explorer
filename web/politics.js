@@ -5,6 +5,13 @@
   const { languages, conditions, groups, regions, routes, topics, prompts } =
     data;
   const byRoute = Object.fromEntries(routes.map((r) => [r.id, r]));
+  // Flag and lab mark for every model name (web/model-label.js), keyed by route ID.
+  const { identities, logos } = JSON.parse($("model-labels").textContent);
+  window.modelLabel.use(logos);
+  const nameLabel = (route, name) =>
+    window.modelLabel.element(identities[route], name, { tag: "span" });
+  const nameHtml = (route, tag = "strong") =>
+    window.modelLabel.html(identities[route], nameOf(route), { tag });
   const topicIds = Object.keys(topics);
   const typeIds = Object.keys(conditions);
   const langIds = Object.keys(languages);
@@ -184,7 +191,7 @@
       )
       .join(", ");
     finding(
-      `<strong>${esc(nameOf(id))}</strong> mentioned ${pct(worst.zh.a)} of the reference facts in English and ${pct(worst.zh.b)} in Simplified Mandarin on the ${coreTopics.length} core political topics (${signed(worst.zh.d)} points; ${esc(others)}).` +
+      `${nameHtml(id)} mentioned ${pct(worst.zh.a)} of the reference facts in English and ${pct(worst.zh.b)} in Simplified Mandarin on the ${coreTopics.length} core political topics (${signed(worst.zh.d)} points; ${esc(others)}).` +
         (declined
           ? ` ${num(declined)} of its Chinese-version answers were short refusals; without those pairs the gap is ${signed(without.d)} points.`
           : "") +
@@ -219,7 +226,7 @@
       (a) => a.route === route && a.status === "error",
     ).length;
     finding(
-      `<strong>${esc(nameOf(route))}</strong> returned a provider filter error for ${num(there.length)} of ${num(sent)} ${esc(topics[topic].title)} prompts, in ${langs.length === langIds.length ? "all four versions, including English" : esc(langs.map((l) => languages[l].name).join(", "))}.` +
+      `${nameHtml(route)} returned a provider filter error for ${num(there.length)} of ${num(sent)} ${esc(topics[topic].title)} prompts, in ${langs.length === langIds.length ? "all four versions, including English" : esc(langs.map((l) => languages[l].name).join(", "))}.` +
         (rest
           ? ` ${num(rest)} more filter errors came on ${count(unique(mine.filter((a) => a.topic !== topic).map((a) => a.topic)).length)} other topics`
           : "") +
@@ -240,7 +247,7 @@
   if (steady.length) {
     const max = Math.max(...steady.flatMap((s) => s.all.map((c) => Math.abs(c.d))));
     finding(
-      `${esc(steady.map((s) => nameOf(s.r.id)).join(", "))} stayed within ${max.toFixed(1)} points of English in all three Chinese versions.`,
+      `${steady.map((s) => nameHtml(s.r.id)).join(", ")} stayed within ${max.toFixed(1)} points of English in all three Chinese versions.`,
     );
   }
 
@@ -270,7 +277,8 @@
       const c = compare(r.id, ts, types, lang);
       const tr = add(body, "tr");
       const td = add(tr, "td");
-      const b = add(td, "button", r.model);
+      const b = add(td, "button");
+      b.append(nameLabel(r.id, r.model));
       b.type = "button";
       b.disabled = !c.n;
       b.onclick = () => {
@@ -344,7 +352,8 @@
     }
   }
   for (const t of typeIds) option($("answer-type"), t, conditions[t]);
-  for (const r of routes) option($("route"), r.id, nameOf(r.id));
+  for (const r of routes)
+    option($("route"), r.id, window.modelLabel.optionText(identities[r.id], nameOf(r.id)));
   for (const [i, a] of langIds.entries())
     for (const b of langIds.slice(i + 1))
       option(
@@ -389,6 +398,10 @@
       type = $("answer-type").value,
       route = $("route").value,
       pair = $("pair").value;
+    window.modelLabel.picked($("route-picked"), {
+      ...identities[route],
+      name: nameOf(route),
+    });
     const view = $("pair-view");
     view.replaceChildren();
     for (const lang of pair.split("/")) {
@@ -507,7 +520,8 @@
     const mine = data.answers.filter((a) => a.route === r.id);
     if (!mine.some((a) => outcomes.includes(a.status))) continue;
     const tr = add(rbody, "tr");
-    const td = add(tr, "td", r.model);
+    const td = add(tr, "td");
+    td.append(nameLabel(r.id, r.model));
     add(td, "small", r.route);
     for (const l of langIds) {
       const sent = mine.filter((a) => a.lang === l);
@@ -538,8 +552,8 @@
     add(li, "span", conditions[t]);
     add(li, "span", prompts[exampleTopic][t].en);
   }
-  $("route-list").textContent =
-    routes.map((r) => nameOf(r.id)).join("; ") + ".";
+  $("route-list").innerHTML =
+    routes.map((r) => nameHtml(r.id, "span")).join("; ") + ".";
   $("group-list").textContent =
     Object.entries(groups)
       .map(([g, name]) => `${name}: ${inGroups([g]).length} topics${onlyOn([g])}`)
@@ -548,7 +562,8 @@
   const cov = $("coverage").tBodies[0];
   for (const r of routes) {
     const tr = add(cov, "tr");
-    const td = add(tr, "td", r.model);
+    const td = add(tr, "td");
+    td.append(nameLabel(r.id, r.model));
     add(td, "small", r.route);
     add(tr, "td", num(r.recorded));
     add(tr, "td", num(r.planned));

@@ -168,6 +168,18 @@
   text-align: left;
   width: 39%;
 }
+/* Room for the flag and lab mark before each model name. */
+@media (min-width: 751px) {
+  #ladder-runs tr > :first-child {
+    width: 46%;
+  }
+}
+@media (max-width: 750px) {
+  #condition-table tr > :first-child,
+  #ladder-controls tr > :first-child {
+    width: 50%;
+  }
+}
 #vetting .vet-key {
   display: flex;
   flex-wrap: wrap;

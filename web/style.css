@@ -262,6 +262,16 @@
   #icon-credits summary { cursor:pointer; text-align:center; }
   #icon-license,#github-license { white-space:pre-wrap; }
   .origin { font-size: 16px; line-height:1; cursor:help; flex-shrink:0; }
+  /* Shared model label (model-label.js): a fixed slot for the 16 px flag and lab mark so names
+     line up. Flag emoji advance up to 23 px in WebKit, so the flag cell is a little wider. */
+  .model-marks { display:inline-flex; align-items:center; gap:3px; width:39px; height:16px; margin-block:-2px; flex:none; vertical-align:middle; white-space:nowrap; }
+  .model-marks .origin { display:grid; place-items:center; width:20px; height:16px; font-size:16px; line-height:1; }
+  .model-marks .lab-logo { width:16px; height:16px; }
+  .model-marks .lab-logo.fallback { font-size:10px; }
+  .model-id { display:inline; }
+  .bar-name .model-name { overflow:hidden; text-overflow:ellipsis; }
+  .picked-model { display:inline-flex; align-items:center; gap:4px; margin:4px 0; font-size:14px; font-weight:600; color:var(--text); }
+  .picked-model[hidden] { display:none; }
   .aa { font:600 12px var(--mono); color:var(--accent); white-space:nowrap; }
   .aa.missing { color:var(--muted); cursor:help; }
   .bar-row .aa { text-align:right; }
@@ -363,8 +373,8 @@
   .live-key:before { background:var(--measured); }
   .pair-row { border-top:1px solid var(--rule); padding:10px 0; cursor:help; }
   .pair-row:hover,.pair-row:focus { background:var(--bg); }
-  .pair-name { display:grid; grid-template-columns:auto auto minmax(0,1fr); align-items:center; gap:1px 6px; }
-  .pair-name small { grid-column:3; font-size:13px; color:var(--muted); }
+  .pair-name { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:1px 6px; }
+  .pair-name small { grid-column:2; font-size:13px; color:var(--muted); }
   .pair-bar { display:grid; grid-template-columns:1fr 52px; align-items:center; text-align:right; font-size:13px; line-height:1.42; }
   .pair-bar>div { background:var(--bg); height:9px; }
   .pair-bar i { display:block; height:100%; background:var(--published); border-radius:0 2px 2px 0; }
@@ -398,14 +408,11 @@
     .pair-dd::before { content:'DD '; }
     .pair-head .score-dd { display:none; }
     .pair-row .pair-name { min-height:42px; }
-    .pair-name .origin { display:none; }
-    .pair-name { grid-template-columns:auto 1fr; }
-    .pair-name small { grid-column:2; }
     .pair-ref { font-size:11px; }
     .bar-val { min-width:0; }
     .paired-run .bar-val { width:132px; justify-self:end; }
     .paired-run .pair-ref { text-wrap:balance; }
-    #pair-map tr>:first-child { font-size:12px; white-space:normal; min-width:98px; }
+    #pair-map tr>:first-child { font-size:12px; white-space:normal; min-width:136px; }
   }
   /* Bar Chart */
   /* Foldable outer landscape, inner portrait and split windows: size to the usable window. */
@@ -468,7 +475,6 @@
     position: relative; display: flex; align-items: center; gap: 6px; min-width: 0;
     white-space: nowrap; font-weight: 600; cursor: help;
   }
-  .model-label { overflow:hidden; text-overflow:ellipsis; }
   .bar-name > .badge:not(.b-part) { margin-left:auto; }
   #cases .right-ctrl { width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
   #filter-chips { gap:5px; }
@@ -628,10 +634,8 @@
   #hm-table td { border-right: 1px solid var(--surface); }
   @media(max-width: 760px) {
     #hm-table tr > :first-child { width:145px; min-width:145px; max-width:145px; white-space:normal; overflow-wrap:break-word; }
-    #hm-table .origin { display:none; }
     #hm-table .badge { display:block; padding:0; }
     #hm-table .badge.b-part { display:inline; }
-    #hm-table .lab-logo { width:14px; height:14px; }
     #hm-table th,#hm-table td { padding:7px 6px; }
     #hm-key { gap:5px 13px; }
     #hm-key strong { flex-basis:100%; }
@@ -730,7 +734,7 @@
     #bar-chart { border-top:1px solid var(--rule); }
     #bar-chart .bar-row { display:block; padding:0; background:none; }
     #bar-chart summary {
-      display:grid; grid-template-columns:18px 17px minmax(0,1fr) auto 10px;
+      display:grid; grid-template-columns:18px 39px minmax(0,1fr) auto 10px;
       align-items:center; gap:8px; padding:13px 0; color:var(--text); list-style:none;
       line-height:1.35; text-decoration:none;
     }
@@ -742,7 +746,6 @@
     #bar-chart [open] > summary::after { transform:rotate(225deg); }
     .group-runs { margin-left:26px; }
     #bar-chart .bar-rank { font:500 12px var(--sans); font-variant-numeric:tabular-nums; }
-    #bar-chart .lab-logo { height:17px; width:17px; }
     .run-name { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 7px; color:var(--muted); font-size:12px; }
     .run-name strong { font-size:14px; color:var(--text); font-weight:600; overflow-wrap:anywhere; }
     .run-name .badge { padding:0; }

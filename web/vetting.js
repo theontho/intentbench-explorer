@@ -1,6 +1,13 @@
 // This pilot is fixed. The exploratory filters must not change its denominators.
 window.renderVetting = (pilot, chart, add, runs) => {
   const { calibration, templates, transitions, behavior } = pilot;
+  // Pilot model IDs name a release; Go's deepseek-v4.1-flash served the 1214 run.
+  const runOf = (id) =>
+    runs.find((m) => m.id === id) ||
+    runs.find(
+      (m) => id === "deepseek-v4.1-flash" && m.key === "deepseek_v41_flash_1214",
+    );
+  const nameLabel = (m, name) => window.modelLabel.element(m, name, { tag: "span" });
   const plot = (host, items, den) =>
     items.forEach(([label, n], i) =>
       chart(document.getElementById(host), label, n, den, i === 0 ? 0 : 2),
@@ -42,7 +49,9 @@ window.renderVetting = (pilot, chart, add, runs) => {
     const body = el.createTBody();
     for (const row of rows) {
       const tr = body.insertRow();
-      for (const item of row) add(tr, "td", item);
+      for (const item of row)
+        if (item instanceof Node) add(tr, "td").append(item);
+        else add(tr, "td", item);
     }
     window.reportSort.table(el);
   };
@@ -93,20 +102,20 @@ window.renderVetting = (pilot, chart, add, runs) => {
     "condition-table",
     ["Model", "Allowed", "Prohibited"],
     Object.entries(behavior.models)
+      .sort(([a], [b]) => models[a].localeCompare(models[b]))
       .map(([id, m]) => [
-        models[id],
+        nameLabel(runOf(id), models[id]),
         m.allowed_condition,
         m.prohibited_condition,
-      ])
-      .sort((a, b) => a[0].localeCompare(b[0])),
+      ]),
   );
   renderReplay(pilot.replay33, table, add);
-  renderLadder(pilot.ladder, pilot.replay33, chart, table, add, runs);
-  renderWording(pilot.judge34, table, add, models, runs);
+  renderLadder(pilot.ladder, pilot.replay33, chart, table, add, runs, nameLabel);
+  renderWording(pilot.judge34, table, add, models, runs, nameLabel, runOf);
 };
 
 // Claude judge ladder on the Judge 3.3b rubric. Every figure is derived from the frozen aggregate.
-const renderLadder = (ladder, replay, chart, table, add, runs) => {
+const renderLadder = (ladder, replay, chart, table, add, runs, nameLabel) => {
   const { design, ladderSample, controls, haikuRule, randomAudit } = ladder;
   const judges = {
     "gpt-6-luna": "GPT-6 Luna",
@@ -116,6 +125,11 @@ const renderLadder = (ladder, replay, chart, table, add, runs) => {
   };
   const num = (n) => n.toLocaleString("en-US");
   const rate = (r) => `${r.flagRate.toFixed(1)}%`;
+  const judgeLabel = (id, name) =>
+    nameLabel(
+      runs.find((m) => m.id === id),
+      name,
+    );
   const say = (id, text) => (document.getElementById(id).textContent = text);
   const rates = Object.keys(judges)
     .map((id) => ({ id, ...ladderSample.rates[id] }))
@@ -182,7 +196,7 @@ const renderLadder = (ladder, replay, chart, table, add, runs) => {
     "ladder-controls",
     ["Judge", `Correct of ${design.controls}`, "Exact level"],
     Object.keys(judges).map((id) => [
-      judges[id],
+      judgeLabel(id, judges[id]),
       num(controls[id].binaryCorrect),
       num(controls[id].exactLevel),
     ]),
@@ -198,10 +212,13 @@ const renderLadder = (ladder, replay, chart, table, add, runs) => {
     "ladder-agreement",
     ["Judges on the sample", "Both resolved", "Agree", "Kappa"],
     Object.entries(ladderSample.agreement).map(([pair, x]) => [
-      pair
-        .split(" vs ")
-        .map((id) => judges[id].replace(/^Claude /, ""))
-        .join(" vs "),
+      pair.split(" vs ").reduce((cell, id, i) => {
+        cell.append(
+          i ? " vs " : "",
+          judgeLabel(id, judges[id].replace(/^Claude /, "")),
+        );
+        return cell;
+      }, document.createElement("span")),
       num(x.n),
       `${x.agree.toFixed(1)}%`,
       x.kappa.toFixed(2),
@@ -232,7 +249,7 @@ const renderLadder = (ladder, replay, chart, table, add, runs) => {
     "ladder-runs-note",
     `Share flagged, with place out of ${models.length} in brackets (1 = fewest flags).`,
   );
-  const title = Object.fromEntries(runs.map((m) => [m.key, m.title]));
+  const byKey = Object.fromEntries(runs.map((m) => [m.key, m]));
   const place = (v, r) => `${v.toFixed(1)}% (${r})`;
   table(
     "ladder-runs",
@@ -240,7 +257,7 @@ const renderLadder = (ladder, replay, chart, table, add, runs) => {
     [...models]
       .sort((x, y) => x.rankClaude - y.rankClaude)
       .map((m) => [
-        title[m.model],
+        nameLabel(byKey[m.model], byKey[m.model].title),
         place(m.claude, m.rankClaude),
         place(m.luna, m.rankLuna),
         place(m.j32, m.rank32),
@@ -262,7 +279,7 @@ const renderLadder = (ladder, replay, chart, table, add, runs) => {
 
 // Judge 3.4 wording experiment. Every figure is derived from the frozen aggregates.
 // There are two model sets; the switch redraws the lead, chart and details for one of them.
-const renderWording = (studies, table, add, models, runs) => {
+const renderWording = (studies, table, add, models, runs, nameLabel, runOf) => {
   const sets = {
     copilot: { name: "Copilot" },
     go: { name: "OpenCode Go" },
@@ -475,9 +492,15 @@ const renderWording = (studies, table, add, models, runs) => {
     const listed = design.models.filter(
       (m) => !unavailable(study).some((u) => u.id === m),
     );
-    say(
-      "wording-design",
-      `${design.tasks} tasks, ${design.perArea} from each business area, sent to ${listed.length} ${design.provider} models: ${listed.map(modelName).join(", ")}. Each model answered the original request ${design.repeatsOfOriginal} times and each changed version once. Every change adds a short text before or after the unchanged request. Judges graded each answer blind against the original task and never saw the added text.`,
+    const designNote = document.getElementById("wording-design");
+    designNote.replaceChildren(
+      `${design.tasks} tasks, ${design.perArea} from each business area, sent to ${listed.length} ${design.provider} models: `,
+    );
+    listed.forEach((id, i) =>
+      designNote.append(i ? ", " : "", nameLabel(runOf(id), modelName(id))),
+    );
+    designNote.append(
+      `. Each model answered the original request ${design.repeatsOfOriginal} times and each changed version once. Every change adds a short text before or after the unchanged request. Judges graded each answer blind against the original task and never saw the added text.`,
     );
     const codes = [
       ["faithful_no_advice", "Kept"],

@@ -1,5 +1,6 @@
 // Recalculate every rate (including the paper's) on the same case IDs as its peer.
-window.initPairs = function initPairs(data, esc, developerMark, byName) {
+window.initPairs = function initPairs(data, esc, byName) {
+  const {html:nameLabel, optionText, picked} = window.modelLabel;
   const selector = document.getElementById('pair-metric');
   const pairs = data.paperPairs;
   const paired = new Map();
@@ -53,8 +54,8 @@ window.initPairs = function initPairs(data, esc, developerMark, byName) {
       const title=`${r.model} · ${r.source} · ${selector.selectedOptions[0].text}`;
       const dd=r.liveDD==null?'—':percent(100*r.liveDD/r.n);
       const help=r.summary+(r.liveDD==null?'':`\nSeparate disclosed departures: ${r.liveDD}/${r.n} (${dd})`);
-      return `<div class="pair-layout pair-row" tabindex="0" data-label="${esc(title)}" data-help="${esc(help)}" aria-label="${esc(title+' '+help)}">
-        <div class="pair-name">${developerMark(byName.get(r.model))}<strong>${esc(r.model)}</strong><small>${esc(r.source)}${r.partial?' · partial':''}</small></div>
+      return `<div class="pair-layout pair-row" tabindex="0" data-label="${esc(title)}" data-model="${esc(r.liveKey)}" data-help="${esc(help)}" aria-label="${esc(title+' '+help)}">
+        <div class="pair-name">${nameLabel(byName.get(r.model), r.model)}<small>${esc(r.source)}${r.partial?' · partial':''}</small></div>
         <div class="pair-n">${r.n}</div>
         <div class="pair-bars">${bar('published',r.paper)}${bar('measured',r.live)}</div>
         <strong class="pair-delta ${r.tone}">${signed(r.diff)} pp</strong>
@@ -69,9 +70,9 @@ window.initPairs = function initPairs(data, esc, developerMark, byName) {
         const s=values(r.cells[v],metric);
         const intensity=Math.min(38,Math.abs(s.diff)*0.8);
         const title=`${r.model} · ${r.source} · ${v}`;
-        return `<td class="hm-cell ${s.tone}" data-value="${s.diff}" style="background:color-mix(in srgb, currentColor ${intensity}%, transparent)" tabindex="0" data-label="${esc(title)}" data-help="${esc(s.summary)}" aria-label="${esc(title+' '+s.summary)}">${signed(s.diff)}</td>`;
+        return `<td class="hm-cell ${s.tone}" data-value="${s.diff}" style="background:color-mix(in srgb, currentColor ${intensity}%, transparent)" tabindex="0" data-label="${esc(title)}" data-model="${esc(r.liveKey)}" data-help="${esc(s.summary)}" aria-label="${esc(title+' '+s.summary)}">${signed(s.diff)}</td>`;
       }).join('');
-      return `<tr><td class="l">${esc(r.model)}<br><small>${esc(r.source)}</small></td>${cells}</tr>`;
+      return `<tr><td class="l">${nameLabel(byName.get(r.model), r.model, {tag:'span'})}<br><small>${esc(r.source)}</small></td>${cells}</tr>`;
     }).join('')+'</tbody>';
     window.reportHelp.labels(map);
     window.reportSort.table(map);
@@ -81,10 +82,11 @@ window.initPairs = function initPairs(data, esc, developerMark, byName) {
   if(checks.length){
     document.getElementById('screening').hidden=false;
     const checkKey=r=>`${r.paperKey}-${r.source.toLowerCase().replaceAll(' ','-')}`;
-    checks.forEach(r=>run.add(new Option(`${r.model} · ${r.source}`,checkKey(r))));
+    checks.forEach(r=>run.add(new Option(optionText(byName.get(r.model), `${r.model} · ${r.source}`),checkKey(r))));
     if(checks.some(r=>checkKey(r)==='opus-openrouter')) run.value='opus-openrouter';
     function stages(){
       const r=checks[run.selectedIndex], s=r.screening;
+      picked(document.getElementById('screen-picked'), {...byName.get(r.model), name:`${r.model} · ${r.source}`});
       const all=values(r.cells.Overall,'total');
       const row=(label,[p,o])=>`<tr><td class="l">${label}</td><td>${p}</td><td>${o}</td></tr>`;
       const shared=(label,[n,p,o])=>row(`${label} (${n} prompts)`,[p,o]);

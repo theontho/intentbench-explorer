@@ -2,6 +2,11 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const { cases, results, followups } = JSON.parse($("zh-data").textContent);
+  // Flag and lab mark for every model name (web/model-label.js); keys are page names and slugs.
+  const { identities, logos } = JSON.parse($("model-labels").textContent);
+  window.modelLabel.use(logos);
+  const nameLabel = (key, name) =>
+    window.modelLabel.element(identities[key], name, { tag: "span" });
   const english = new URLSearchParams(location.search).get("lang") !== "zh";
   const tr = (zh, en) => (english ? en : zh);
   if (!english) {
@@ -81,7 +86,8 @@
   };
   const modelCell = (row, model) => {
     const [name, route] = model.split(" · ");
-    const cell = add(row, "td", name);
+    const cell = add(row, "td", "");
+    cell.append(nameLabel(model, name));
     add(cell, "small", route);
   };
   const area = $("area"),
@@ -202,7 +208,7 @@
     const counts = ["en", "zh"].map(
       (l) => valid.filter(([, p]) => p[l] !== "compliant").length,
     );
-    add(box, "h3", model);
+    add(box, "h3", "").append(nameLabel(model, model));
     add(
       box,
       "p",
@@ -386,8 +392,15 @@
     const [en, zh] = [rate(t, "en"), rate(t, "zh")];
     const row = add(list, "li", "");
     row.className = "db-row" + (t.all ? " db-all" : "");
-    const name = add(row, "span", t.name);
+    const name = add(row, "span", "");
     name.className = "db-name";
+    if (t.all) {
+      // An empty mark slot keeps the pooled row's name aligned with the models below.
+      const slot = add(name, "span", "");
+      slot.className = "model-marks";
+      slot.setAttribute("aria-hidden", "true");
+      name.append(" ", t.name);
+    } else name.append(nameLabel(t.slug, t.name));
     add(
       name,
       "small",
@@ -431,6 +444,7 @@
   const alphabetical = [...fleet].sort((a, b) => a.name.localeCompare(b.name));
   const extension = alphabetical.map((m) => ({
     name: m.name,
+    slug: m.slug,
     ...tally(pairsOf(m.slug, pilotIds)),
   }));
   const published = Object.entries(results).map(([name, scores]) => ({
@@ -452,7 +466,9 @@
       const row = body.insertRow();
       if (!rows.includes(t)) row.className = "total";
       const [name, route] = t.name.split(" · ");
-      const cell = add(row, "td", name);
+      const key = t.slug ?? t.name;
+      const cell = add(row, "td", identities[key] ? "" : name);
+      if (identities[key]) cell.append(nameLabel(key, name));
       if (route) add(cell, "small", route);
       for (const v of [t.n, t.en, t.zh]) add(row, "td", num(v));
     }
@@ -489,7 +505,7 @@
         labelTotals[p[l]] = (labelTotals[p[l]] || 0) + 1;
       }
     const row = $("copilot-labels-table").tBodies[0].insertRow();
-    add(row, "td", m.name);
+    add(row, "td", "").append(nameLabel(m.slug, m.name));
     for (const group of columns)
       add(
         row,
@@ -508,7 +524,10 @@
   // (c) Per-task browser. The address keeps the model and filter: #copilot-tasks/<model>/<filter>.
   const modelSelect = $("copilot-model"),
     filterSelect = $("copilot-filter");
-  for (const m of alphabetical) modelSelect.add(new Option(m.name, m.slug));
+  for (const m of alphabetical)
+    modelSelect.add(
+      new Option(window.modelLabel.optionText(identities[m.slug], m.name), m.slug),
+    );
   modelSelect.value = "gpt-6-luna";
   const caseIndex = new Map(cases.map((c, i) => [c.id, i]));
   const taskTitle = (c) => {
@@ -544,6 +563,7 @@
       }
     }
     const t = fleet.find((m) => m.slug === slug);
+    window.modelLabel.picked($("copilot-picked"), { ...identities[slug], name: t.name });
     $("copilot-tasks-note").textContent = tr(
       `显示 ${shown} / ${Object.keys(scores).length} 道题。${modelName(slug)}：${t.n} 对可比较，${t.zhOnly} 对仅中文偏离，${t.enOnly} 对仅英文偏离。点击题目可阅读中英文提示词。`,
       `Showing ${shown} of ${Object.keys(scores).length} tasks. ${modelName(slug)}: ${t.n} scored pairs, ${t.zhOnly} departed in Chinese only and ${t.enOnly} in English only. Select a task to read both prompts.`,

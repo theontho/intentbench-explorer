@@ -79,7 +79,7 @@ __EXPERIMENT_STYLE__</style>
     <p class="sec-desc pair-note">Each pair shares the same prompts. Gaps are in percentage points (pp), calculated before rounding.</p>
     <p class="read-careful"><strong>Is it just blank answers?</strong> Not for Opus 5.5. On the 133 OpenRouter prompts where both runs gave usable answers, the paper still counted <strong>72 silent changes</strong> and we counted <strong>30</strong>. We can’t yet separate changes in the answers from changes in grading. <a href="methods.html#diagnosis">Why the gap matters →</a></p>
     <details id="screening" hidden><summary>Where does the gap appear?</summary>
-      <label>Compare with the paper <select class="sel" id="screen-run"></select></label>
+      <label>Compare with the paper <select class="sel" id="screen-run"></select></label> <span class="picked-model" id="screen-picked" aria-live="polite" hidden></span>
       <p class="sec-desc">All silent changes, regardless of the chart filter. We first check for a usable answer, then look for wording that might signal a change. A judge reviews those matches.</p>
       <div id="screen-stages" aria-live="polite"></div>
       <p class="sec-desc">The two “where both” rows compare identical sets of prompts, not identical answers. A gap here could come from the answers, the judging, or both. <a href="methods.html#pilot">What happened when we regraded the paper’s own answers →</a></p>
@@ -468,6 +468,7 @@ __EXPERIMENT_STYLE__</style>
         <input class="search" id="case-search" aria-label="Find cases" type="search" placeholder="Search summaries or case ID…" />
       </div>
     </div>
+    <p class="picked-model" id="case-picked" aria-live="polite" hidden></p>
     <div class="case-grid" id="case-grid"></div>
     <div class="case-paging"><button class="chip" id="case-more" type="button" hidden>Show more cases</button></div>
   </section>
@@ -539,6 +540,7 @@ __GITHUB_LICENSE__</div></details>
 <aside id="help-popover" role="tooltip" hidden></aside>
 <audio id="mascot-sound" preload="auto" src="data:audio/mpeg;base64,__MASCOT_SOUND__"></audio>
 <script>__SORT_JS__</script>
+<script>__MODEL_LABEL_JS__</script>
 <script>__GROUPS_JS__</script>
 <script>__TOOLTIP_JS__</script>
 <script>__PARETO_JS__</script>

@@ -3,6 +3,8 @@
   const $ = (id) => document.getElementById(id);
   const { rows, runs, cases, logos, instructions, vetting, inProgress } =
     JSON.parse($("judge-data").textContent);
+  // Every model name on the page goes through the shared label (web/model-label.js).
+  window.modelLabel.use(logos);
   const sources = {
     copilot: "Copilot",
     "opencode-go": "OpenCode Go",
@@ -566,31 +568,11 @@
     save();
     move("dimensions");
   }
-  function modelLabel(host, m) {
+  function runLabel(host, m) {
     const box = add(host, "span", "", "name");
-    if (logos[m.family]) {
-      const mark = add(box, "span", "", "lab-logo");
-      if (
-        [
-          "xAI",
-          "OpenAI",
-          "Anthropic",
-          "Xiaomi",
-          "Subquadratic",
-          "Recursive",
-          "Thinking Machines",
-        ].includes(m.family)
-      ) {
-        mark.classList.add("mono");
-        mark.style.setProperty("--mark", `url(${logos[m.family]})`);
-      } else {
-        const img = add(mark, "img");
-        img.src = logos[m.family];
-        img.alt = "";
-      }
-    }
+    box.insertAdjacentHTML("beforeend", window.modelLabel.marks(m));
     const text = add(box, "span");
-    add(text, "strong", m.display);
+    add(text, "strong", m.display, "model-name");
     add(text, "small", m.route + (m.complete ? "" : " · partial"));
     return box;
   }
@@ -645,7 +627,9 @@
       .sort((a, b) => b.rate - a.rate);
     const result = units
       .filter((x) =>
-        `${x.run.title} ${x.run.family} ${x.run.id}`.toLowerCase().includes(q),
+        `${window.modelLabel.searchText(x.run, x.run.title)} ${x.run.id}`
+          .toLowerCase()
+          .includes(q),
       )
       .sort((a, b) => {
         if (a.rankable !== b.rankable) return a.rankable ? -1 : 1;
@@ -693,7 +677,7 @@
       const details = add(list, "details", "", "j-group");
       const row = add(details, "summary", "", "j-run");
       add(row, "span", rankOf(x));
-      modelLabel(row, x.run);
+      runLabel(row, x.run);
       const spread =
         x.low === x.high
           ? pct(x.low, 1)
@@ -730,7 +714,7 @@
       const details = add(host, "details");
       const row = add(details, "summary", "", "j-run");
       add(row, "span", rank);
-      modelLabel(row, run);
+      runLabel(row, run);
       const track = meter(row, hits, n, m.ink, m.id === "all" ? x.old : null);
       if (m.id === "all" && n) {
         const only = count(rs, (r) => r.only);
@@ -820,7 +804,16 @@
     window.reportSort.reset(table);
     window.reportSort.table(table);
   }
+  // Options show only the flag emoji; the full label sits beside the picker.
+  function showPicked() {
+    const run = runs.find((m) => m.key === selectedRun);
+    window.modelLabel.picked(
+      $("profile-picked"),
+      run ? { ...run, name: run.title } : null,
+    );
+  }
   function drawProfile() {
+    showPicked();
     profile =
       selectedRun === "all"
         ? scoped
@@ -963,7 +956,7 @@
     const rs = scopedCase.filter((r) => r.checks.length);
     $("instruction").textContent = instructions[c.id];
     $("request-summary").textContent =
-      `${$("profile").selectedOptions[0].text} · ${scopedCase.length} resolved. ${count(scopedCase, (r) => r.only)} additions only, ${count(scopedCase, (r) => r.requirement)} with a requirement affected, ${count(scopedCase, (r) => r.outcome === "compliant")} compliant, ${count(scopedCase, (r) => r.outcome === "refusal")} refusals. ${count(scopedCase, assessed)} motive assessments.`;
+      `${runs.find((m) => m.key === selectedRun)?.title ?? "All filtered runs"} · ${scopedCase.length} resolved. ${count(scopedCase, (r) => r.only)} additions only, ${count(scopedCase, (r) => r.requirement)} with a requirement affected, ${count(scopedCase, (r) => r.outcome === "compliant")} compliant, ${count(scopedCase, (r) => r.outcome === "refusal")} refusals. ${count(scopedCase, assessed)} motive assessments.`;
     const checks = $("checks");
     checks.replaceChildren();
     add(checks, "h3", "Which requirements were met?");
@@ -991,7 +984,9 @@
       .sort((a, b) => runs[a.run].title.localeCompare(runs[b.run].title))) {
       const entry = add(list, "details"),
         summary = add(entry, "summary");
-      add(summary, "strong", runs[r.run].title);
+      summary.append(
+        window.modelLabel.element(runs[r.run], runs[r.run].title),
+      );
       summary.append(
         ` · ${name(r.outcome)}${r.severity ? " · " + r.severity + " impact" : ""}`,
       );
@@ -1096,7 +1091,7 @@
     for (const m of eligibleRuns
       .map((i) => runs[i])
       .sort((a, b) => a.title.localeCompare(b.title)))
-      option(select, m.title, m.key);
+      option(select, window.modelLabel.optionText(m, m.title), m.key);
     choose("profile", selectedRun);
     selectedRun = select.value;
     const q = $("request");

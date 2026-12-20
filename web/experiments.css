@@ -92,6 +92,10 @@
   .experiment .flow {
     display: none;
   }
+  /* Room for the flag and lab mark before each model name. */
+  .experiment tr > :first-child {
+    width: 40%;
+  }
   .experiment th.sortable > button::after {
     margin-left: 1px;
   }

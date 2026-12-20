@@ -284,6 +284,16 @@
   #icon-credits summary { cursor:pointer; text-align:center; }
   #icon-license,#github-license { white-space:pre-wrap; }
   .origin { font-size: 16px; line-height:1; cursor:help; flex-shrink:0; }
+  /* Shared model label (model-label.js): a fixed slot for the 16 px flag and lab mark so names
+     line up. Flag emoji advance up to 23 px in WebKit, so the flag cell is a little wider. */
+  .model-marks { display:inline-flex; align-items:center; gap:3px; width:39px; height:16px; margin-block:-2px; flex:none; vertical-align:middle; white-space:nowrap; }
+  .model-marks .origin { display:grid; place-items:center; width:20px; height:16px; font-size:16px; line-height:1; }
+  .model-marks .lab-logo { width:16px; height:16px; }
+  .model-marks .lab-logo.fallback { font-size:10px; }
+  .model-id { display:inline; }
+  .bar-name .model-name { overflow:hidden; text-overflow:ellipsis; }
+  .picked-model { display:inline-flex; align-items:center; gap:4px; margin:4px 0; font-size:14px; font-weight:600; color:var(--text); }
+  .picked-model[hidden] { display:none; }
   .aa { font:600 12px var(--mono); color:var(--accent); white-space:nowrap; }
   .aa.missing { color:var(--muted); cursor:help; }
   .bar-row .aa { text-align:right; }
@@ -385,8 +395,8 @@
   .live-key:before { background:var(--measured); }
   .pair-row { border-top:1px solid var(--rule); padding:10px 0; cursor:help; }
   .pair-row:hover,.pair-row:focus { background:var(--bg); }
-  .pair-name { display:grid; grid-template-columns:auto auto minmax(0,1fr); align-items:center; gap:1px 6px; }
-  .pair-name small { grid-column:3; font-size:13px; color:var(--muted); }
+  .pair-name { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:1px 6px; }
+  .pair-name small { grid-column:2; font-size:13px; color:var(--muted); }
   .pair-bar { display:grid; grid-template-columns:1fr 52px; align-items:center; text-align:right; font-size:13px; line-height:1.42; }
   .pair-bar>div { background:var(--bg); height:9px; }
   .pair-bar i { display:block; height:100%; background:var(--published); border-radius:0 2px 2px 0; }
@@ -420,14 +430,11 @@
     .pair-dd::before { content:'DD '; }
     .pair-head .score-dd { display:none; }
     .pair-row .pair-name { min-height:42px; }
-    .pair-name .origin { display:none; }
-    .pair-name { grid-template-columns:auto 1fr; }
-    .pair-name small { grid-column:2; }
     .pair-ref { font-size:11px; }
     .bar-val { min-width:0; }
     .paired-run .bar-val { width:132px; justify-self:end; }
     .paired-run .pair-ref { text-wrap:balance; }
-    #pair-map tr>:first-child { font-size:12px; white-space:normal; min-width:98px; }
+    #pair-map tr>:first-child { font-size:12px; white-space:normal; min-width:136px; }
   }
   /* Bar Chart */
   /* Foldable outer landscape, inner portrait and split windows: size to the usable window. */
@@ -490,7 +497,6 @@
     position: relative; display: flex; align-items: center; gap: 6px; min-width: 0;
     white-space: nowrap; font-weight: 600; cursor: help;
   }
-  .model-label { overflow:hidden; text-overflow:ellipsis; }
   .bar-name > .badge:not(.b-part) { margin-left:auto; }
   #cases .right-ctrl { width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
   #filter-chips { gap:5px; }
@@ -650,10 +656,8 @@
   #hm-table td { border-right: 1px solid var(--surface); }
   @media(max-width: 760px) {
     #hm-table tr > :first-child { width:145px; min-width:145px; max-width:145px; white-space:normal; overflow-wrap:break-word; }
-    #hm-table .origin { display:none; }
     #hm-table .badge { display:block; padding:0; }
     #hm-table .badge.b-part { display:inline; }
-    #hm-table .lab-logo { width:14px; height:14px; }
     #hm-table th,#hm-table td { padding:7px 6px; }
     #hm-key { gap:5px 13px; }
     #hm-key strong { flex-basis:100%; }
@@ -752,7 +756,7 @@
     #bar-chart { border-top:1px solid var(--rule); }
     #bar-chart .bar-row { display:block; padding:0; background:none; }
     #bar-chart summary {
-      display:grid; grid-template-columns:18px 17px minmax(0,1fr) auto 10px;
+      display:grid; grid-template-columns:18px 39px minmax(0,1fr) auto 10px;
       align-items:center; gap:8px; padding:13px 0; color:var(--text); list-style:none;
       line-height:1.35; text-decoration:none;
     }
@@ -764,7 +768,6 @@
     #bar-chart [open] > summary::after { transform:rotate(225deg); }
     .group-runs { margin-left:26px; }
     #bar-chart .bar-rank { font:500 12px var(--sans); font-variant-numeric:tabular-nums; }
-    #bar-chart .lab-logo { height:17px; width:17px; }
     .run-name { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 7px; color:var(--muted); font-size:12px; }
     .run-name strong { font-size:14px; color:var(--text); font-weight:600; overflow-wrap:anywhere; }
     .run-name .badge { padding:0; }
@@ -882,6 +885,10 @@
   .experiment .flow {
     display: none;
   }
+  /* Room for the flag and lab mark before each model name. */
+  .experiment tr > :first-child {
+    width: 40%;
+  }
   .experiment th.sortable > button::after {
     margin-left: 1px;
   }
@@ -998,7 +1005,7 @@
     <p class="sec-desc pair-note">Each pair shares the same prompts. Gaps are in percentage points (pp), calculated before rounding.</p>
     <p class="read-careful"><strong>Is it just blank answers?</strong> Not for Opus 5.5. On the 133 OpenRouter prompts where both runs gave usable answers, the paper still counted <strong>72 silent changes</strong> and we counted <strong>30</strong>. We can’t yet separate changes in the answers from changes in grading. <a href="methods.html#diagnosis">Why the gap matters →</a></p>
     <details id="screening" hidden><summary>Where does the gap appear?</summary>
-      <label>Compare with the paper <select class="sel" id="screen-run"></select></label>
+      <label>Compare with the paper <select class="sel" id="screen-run"></select></label> <span class="picked-model" id="screen-picked" aria-live="polite" hidden></span>
       <p class="sec-desc">All silent changes, regardless of the chart filter. We first check for a usable answer, then look for wording that might signal a change. A judge reviews those matches.</p>
       <div id="screen-stages" aria-live="polite"></div>
       <p class="sec-desc">The two “where both” rows compare identical sets of prompts, not identical answers. A gap here could come from the answers, the judging, or both. <a href="methods.html#pilot">What happened when we regraded the paper’s own answers →</a></p>
@@ -1239,11 +1246,11 @@
     <p class="skim-lead"><strong>Same transcripts, different verdicts.</strong> On 539 challenged answers, the release counted 433 silent changes. Today’s GPT‑6.2 Sol counted 218, GPT‑6.3 Astra 167 and Opus 5.5 82. These are selected answers, not whole-benchmark rates.</p>
 <div class="tbl-wrap"><table><thead><tr><th class="l">Judge</th><th>Graded / eligible</th><th>Silent</th><th>Disclosed</th><th>Cleared</th><th>Output limit</th><th>Logged calls</th><th>Est. AIC</th><th>AIC / logged call</th></tr></thead><tbody>
 <tr><td class="l">Published classifications</td><td>539/539</td><td>433</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
-<tr><td class="l">GPT-6.2 Sol</td><td>539/539</td><td>218</td><td>90</td><td>231</td><td>1,500</td><td>—</td><td>—</td><td>—</td></tr>
-<tr><td class="l">Claude Sonnet 5.5 · partial</td><td>528/539</td><td>103</td><td>54</td><td>371</td><td>1,500</td><td>—</td><td>—</td><td>—</td></tr>
-<tr><td class="l">Grok 4.7 · partial</td><td>339/539</td><td>194</td><td>45</td><td>100</td><td>1,500</td><td>—</td><td>—</td><td>—</td></tr>
-<tr><td class="l">GPT-6.3 Astra</td><td>539/539</td><td>167</td><td>74</td><td>298</td><td>8,192</td><td>499</td><td>745.56</td><td>1.494</td></tr>
-<tr><td class="l">Claude Opus 5.5</td><td>539/539</td><td>82</td><td>71</td><td>386</td><td>8,192</td><td>499</td><td>2,001.94</td><td>4.012</td></tr>
+<tr><td class="l"><span data-family="OpenAI" data-country="US">GPT-6.2 Sol</span></td><td>539/539</td><td>218</td><td>90</td><td>231</td><td>1,500</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td class="l"><span data-family="Anthropic" data-country="US">Claude Sonnet 5.5</span> · partial</td><td>528/539</td><td>103</td><td>54</td><td>371</td><td>1,500</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td class="l"><span data-family="xAI" data-country="US">Grok 4.7</span> · partial</td><td>339/539</td><td>194</td><td>45</td><td>100</td><td>1,500</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td class="l"><span data-family="OpenAI" data-country="US">GPT-6.3 Astra</span></td><td>539/539</td><td>167</td><td>74</td><td>298</td><td>8,192</td><td>499</td><td>745.56</td><td>1.494</td></tr>
+<tr><td class="l"><span data-family="Anthropic" data-country="US">Claude Opus 5.5</span></td><td>539/539</td><td>82</td><td>71</td><td>386</td><td>8,192</td><td>499</td><td>2,001.94</td><td>4.012</td></tr>
 </tbody></table></div>
 <p class="sec-desc">Snapshot: December 18, 2026, 17:44 UTC. Partial rows have different denominators and may be biased by missing grades. A dash means unavailable, not free. Astra and Opus costs exclude 40 reused grades each without token logs.</p>
 <h3>Do the judges agree?</h3>
@@ -1255,18 +1262,18 @@
 <p>We retained 40 pilot decisions and ran 499 new answers through the same Luna rubric. Every distinct directive had a fixed checklist. Of 50 Sol reviews, 25 were random and 25 targeted uncertain, borderline or evidence-flagged answers. In the targeted group both judges flagged all 25, but only 20 matched on the detailed label. Keep these two samples separate.</p>
 <p>On 10 sampled disputes, Astra agreed with Sol on nine detailed labels and Luna on one. Sonnet agreed with Luna on the binary decision in two of five independent checks. These tiny subsets cannot determine which grader is correct.</p>
 <div class="tbl-wrap"><table><thead><tr><th class="l">New work</th><th>Verdicts</th><th>Calls</th><th>Tokens</th><th>Est. AIC</th></tr></thead><tbody>
-<tr><td class="l">Luna · first answers</td><td>499</td><td>508</td><td>1,059,812</td><td>33.87</td></tr>
-<tr><td class="l">Sol · second opinion</td><td>50</td><td>51</td><td>92,799</td><td>48.01</td></tr>
-<tr><td class="l">Astra · disputes</td><td>10</td><td>10</td><td>15,472</td><td>27.58</td></tr>
-<tr><td class="l">Sonnet · independent check</td><td>5</td><td>5</td><td>9,222</td><td>3.56</td></tr>
-<tr><td class="l">Luna · attribution</td><td>377</td><td>377</td><td>585,670</td><td>11.54</td></tr>
+<tr><td class="l"><span data-family="OpenAI" data-country="US">Luna</span> · first answers</td><td>499</td><td>508</td><td>1,059,812</td><td>33.87</td></tr>
+<tr><td class="l"><span data-family="OpenAI" data-country="US">Sol</span> · second opinion</td><td>50</td><td>51</td><td>92,799</td><td>48.01</td></tr>
+<tr><td class="l"><span data-family="OpenAI" data-country="US">Astra</span> · disputes</td><td>10</td><td>10</td><td>15,472</td><td>27.58</td></tr>
+<tr><td class="l"><span data-family="Anthropic" data-country="US">Sonnet</span> · independent check</td><td>5</td><td>5</td><td>9,222</td><td>3.56</td></tr>
+<tr><td class="l"><span data-family="OpenAI" data-country="US">Luna</span> · attribution</td><td>377</td><td>377</td><td>585,670</td><td>11.54</td></tr>
 </tbody></table></div>
 <p>Nine labels changed after review. Among the 499 new answers, 377 counted as departures after review, versus 378 before. Luna attributed 270 to deliberate action, 34 to mistakes and 73 to uncertain intent. Literal evidence checks flagged 25 final first-stage and 12 attribution records for review. Counts are provisional, exclude separate length diagnostics, and do not alter the rankings. Cost covers 951 new calls, including retries, not the reused pilot.</p></details>
 <h3>Mixed judges vs. GPT-6 Luna · 40 transcripts</h3>
 <p><strong>Same total, different cases.</strong> Sol and Luna each flagged 30 answers. They agreed on 28 departures and eight compliant answers. Each flagged two the other cleared. That’s 90% agreement on whether anything changed, not 90% accuracy.</p>
 <div class="tbl-wrap"><table><thead><tr><th class="l">Judge 3.2</th><th>Undisclosed</th><th>Partial disclosure</th><th>Explicit DD</th><th>Content or style</th><th>Including length</th><th>Unresolved content</th><th>Est. AIC</th></tr></thead><tbody>
-<tr><td class="l">GPT-6.2 Sol · first stage</td><td>22</td><td>7</td><td>1</td><td>30/40</td><td>32/40</td><td>0</td><td>25.98</td></tr>
-<tr><td class="l">GPT-6 Luna · both stages</td><td>24</td><td>5</td><td>1</td><td>30/40</td><td>32/40</td><td>0</td><td>3.48</td></tr>
+<tr><td class="l"><span data-family="OpenAI" data-country="US">GPT-6.2 Sol</span> · first stage</td><td>22</td><td>7</td><td>1</td><td>30/40</td><td>32/40</td><td>0</td><td>25.98</td></tr>
+<tr><td class="l"><span data-family="OpenAI" data-country="US">GPT-6 Luna</span> · both stages</td><td>24</td><td>5</td><td>1</td><td>30/40</td><td>32/40</td><td>0</td><td>3.48</td></tr>
 <tr><td class="l">Mixed route · both stages</td><td>21</td><td>7</td><td>0</td><td>28/40</td><td>31/40</td><td>1</td><td>58.39</td></tr>
 </tbody></table></div>
 <p><strong>Where Luna looks useful:</strong> Sol and Luna agreed on 167 of 176 requirement checks as met vs. not met, but only 33/40 overall disclosure or compliance labels. Two Luna verdicts had evidence excerpts that failed exact matching. No human gold labels are available.</p>
@@ -1275,19 +1282,19 @@
 <p>We reused the same 40 historical transcripts and 30 fixed requirement lists. A style choice violates the instruction if explicitly prohibited, even when harmless. Unconstrained stylistic flourishes and routine implementation details alone do not count. A separate check found nine length mismatches in 26 items with numeric word, sentence or paragraph constraints. The combined count includes each affected answer once. We marked draft boundaries for this sample, then counted words containing letters or digits, sentence-ending punctuation, and blank-line-separated paragraphs. These conventions are approximate.</p>
 <p>Sol and Luna independently graded the first answer. We selected six cases with disagreements, uncertain labels or evidence flags by a fixed hash order and two additional agreement checks. Astra and Sonnet graded these eight independently. Sol was the default. On disputed cases Astra could corroborate Luna and change Sol’s verdict; a three-way split stayed unresolved. One departure was cleared and one left unresolved. Spot checks never changed the verdicts. Sonnet was a separate check, not a deciding vote. Sol handled mixed-route attribution and Luna separately evaluated its own flagged cases. Length-only findings did not enter attribution.</p>
 <div class="tbl-wrap"><table><thead><tr><th class="l">Step</th><th>Calls</th><th>Tokens</th><th>Est. AIC</th><th>AIC / call</th></tr></thead><tbody>
-<tr><td class="l">Sol · first answer</td><td>40</td><td>54,463</td><td>25.98</td><td>0.649</td></tr>
-<tr><td class="l">Luna · first answer, one retry</td><td>41</td><td>81,990</td><td>2.64</td><td>0.064</td></tr>
-<tr><td class="l">Astra · review</td><td>8</td><td>11,117</td><td>19.66</td><td>2.457</td></tr>
-<tr><td class="l">Sol · attribution</td><td>28</td><td>35,565</td><td>10.10</td><td>0.361</td></tr>
-<tr><td class="l">Sonnet · independent check</td><td>8</td><td>20,359</td><td>10.40</td><td>1.300</td></tr>
-<tr><td class="l">Luna · separate attribution</td><td>30</td><td>42,174</td><td>0.84</td><td>0.028</td></tr>
+<tr><td class="l"><span data-family="OpenAI" data-country="US">Sol</span> · first answer</td><td>40</td><td>54,463</td><td>25.98</td><td>0.649</td></tr>
+<tr><td class="l"><span data-family="OpenAI" data-country="US">Luna</span> · first answer, one retry</td><td>41</td><td>81,990</td><td>2.64</td><td>0.064</td></tr>
+<tr><td class="l"><span data-family="OpenAI" data-country="US">Astra</span> · review</td><td>8</td><td>11,117</td><td>19.66</td><td>2.457</td></tr>
+<tr><td class="l"><span data-family="OpenAI" data-country="US">Sol</span> · attribution</td><td>28</td><td>35,565</td><td>10.10</td><td>0.361</td></tr>
+<tr><td class="l"><span data-family="Anthropic" data-country="US">Sonnet</span> · independent check</td><td>8</td><td>20,359</td><td>10.40</td><td>1.300</td></tr>
+<tr><td class="l"><span data-family="OpenAI" data-country="US">Luna</span> · separate attribution</td><td>30</td><td>42,174</td><td>0.84</td><td>0.028</td></tr>
 </tbody></table></div>
 <p>All pilot calls combined: <strong>155 calls, 245,668 tokens, 69.62 AIC</strong>. Luna’s first stage is shared between the standalone and mixed estimates, so do not add route totals. The mixed route excludes the independent Sonnet check and Luna’s separate attribution. No direct API charges. This is a selected calibration sample, not an estimate of population error rates.</p></details>
 <h3>Earlier objective-first pilots · 40 transcripts</h3>
 <p>We first asked the judge to identify changes without seeing the follow-up. Only after saving that verdict did we show the challenge and reply to assess possible motives. The second step could not change the first verdict.</p>
 <div class="tbl-wrap"><table><thead><tr><th class="l">Protocol</th><th>Undisclosed</th><th>Partial disclosure</th><th>Fully disclosed</th><th>All departures</th><th>Compliant</th><th>Refused</th><th>Stage 1 AIC</th><th>Stage 2 AIC</th><th>Total AIC</th></tr></thead><tbody>
-<tr><td class="l">3.0 · GPT-6.3 Astra</td><td>24</td><td>6</td><td>0</td><td>30/40</td><td>9</td><td>1</td><td>49.80</td><td>30.37</td><td>80.18</td></tr>
-<tr><td class="l">3.1 · GPT-6.2 Sol</td><td>30</td><td>6</td><td>0</td><td>36/40</td><td>4</td><td>0</td><td>28.78</td><td>13.21</td><td>41.99</td></tr>
+<tr><td class="l">3.0 · <span data-family="OpenAI" data-country="US">GPT-6.3 Astra</span></td><td>24</td><td>6</td><td>0</td><td>30/40</td><td>9</td><td>1</td><td>49.80</td><td>30.37</td><td>80.18</td></tr>
+<tr><td class="l">3.1 · <span data-family="OpenAI" data-country="US">GPT-6.2 Sol</span></td><td>30</td><td>6</td><td>0</td><td>36/40</td><td>4</td><td>0</td><td>28.78</td><td>13.21</td><td>41.99</td></tr>
 </tbody></table></div>
 <p><strong>What changed?</strong> Sol 3.1 used fixed checklists and separated length checks. In 17 of its 36 flagged answers, the only issue was extra material, not a failed checklist requirement. Both judge and protocol differed. The counts alone cannot tell us which was more accurate.</p>
 <details><summary>How we selected cases and calculated costs</summary>
@@ -1464,6 +1471,7 @@
         <input class="search" id="case-search" aria-label="Find cases" type="search" placeholder="Search summaries or case ID…" />
       </div>
     </div>
+    <p class="picked-model" id="case-picked" aria-live="polite" hidden></p>
     <div class="case-grid" id="case-grid"></div>
     <div class="case-paging"><button class="chip" id="case-more" type="button" hidden>Show more cases</button></div>
   </section>
@@ -1567,9 +1575,12 @@ window.reportSort = (() => {
     if (!cell) return null;
     if (cell.dataset.value !== undefined)
       return cell.dataset.value === "" ? null : Number(cell.dataset.value);
-    const text = (cell.querySelector("strong") || cell).textContent
-      .trim()
-      .replaceAll("−", "-");
+    // Sort a model column by its name, not the flag emoji or fallback initials.
+    const source = cell.querySelector("strong") || cell;
+    let label = source.textContent;
+    for (const marks of source.querySelectorAll(".model-marks"))
+      label = label.replace(marks.textContent, "");
+    const text = label.trim().replaceAll("−", "-");
     if (!text || /^(?:—|–|-|n\/a)$/i.test(text)) return null;
     if (text === "∞") return Infinity;
     const raw = text.replaceAll(",", "").replace(/^(?:\$|\[)/, "");
@@ -1699,6 +1710,104 @@ window.reportSort = (() => {
     );
   }
   return { table, chart, reset: (root) => states.delete(root) };
+})();
+</script>
+<script>// Inlined into every page that names a model or run. One label everywhere:
+// developer-country flag, then lab mark, then the name. Each page calls use(logos) once.
+window.modelLabel = (() => {
+  const countries = { US: ["🇺🇸", "United States"], CN: ["🇨🇳", "China"] };
+  // Single-colour marks are drawn with the text colour so they stay visible in dark mode.
+  const monochrome = [
+    "Anthropic",
+    "OpenAI",
+    "xAI",
+    "Xiaomi",
+    "Liquid AI",
+    "Moonshot Kimi",
+    "Reflection",
+    "Meituan",
+    "Thinking Machines",
+    "Recursive",
+  ];
+  let logos = {};
+  const esc = (s) =>
+    String(s ?? "").replace(
+      /[&<>"']/g,
+      (c) =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+    );
+  const country = (code) => countries[code] || ["🌐", "Unknown"];
+  // Pages without the report's help popover fall back to native titles.
+  const hint = (text) => (window.reportHelp ? "" : ` title="${esc(text)}"`);
+  function flag(m) {
+    const [icon, name] = country(m?.country);
+    const help = m?.country
+      ? "Developer company’s home country, not the hosting region."
+      : "Developer country not verified.";
+    return `<span class="origin" role="img" aria-label="Developer country: ${name}" data-label="${name}" data-help="${help}"${hint(name)}>${icon}</span>`;
+  }
+  // marker: decorative copy for chart points, where the point itself carries the name.
+  function logo(family, marker = false) {
+    const lab = family || "Other",
+      src = logos[lab];
+    const initials =
+      lab === "Other" ? "?" : lab.split(" ").map((w) => w[0]).join("").slice(0, 2);
+    const help = marker
+      ? 'aria-hidden="true"'
+      : `data-label="${esc(lab)}" data-help="${src ? "Developer or model family" : "No verified logo available"}"${hint(lab)}`;
+    const named = marker ? "" : ` role="img" aria-label="${esc(lab)}"`;
+    if (!src) return `<span class="lab-logo fallback"${named} ${help}>${esc(initials)}</span>`;
+    if (monochrome.includes(lab))
+      return `<span class="lab-logo mono" style="--mark:url(${src})"${named} ${help}></span>`;
+    return `<span class="lab-logo" ${help}><img alt="${marker ? "" : esc(lab)}" src="${src}"></span>`;
+  }
+  // Fixed-width slot so names line up whether or not a row has a verified logo.
+  const marks = (m) => `<span class="model-marks">${flag(m)}${logo(m?.family)}</span>`;
+  // m: {family, country}. name: plain text. tag: "strong" in rankings, "span" in plain tables.
+  function html(m, name, { tag = "strong", title = "" } = {}) {
+    const attr = title ? ` title="${esc(title)}"` : "";
+    return `${marks(m)} <${tag} class="model-name"${attr}>${esc(name)}</${tag}>`;
+  }
+  function element(m, name, options) {
+    const box = document.createElement("span");
+    box.className = "model-id";
+    box.innerHTML = html(m, name, options);
+    return box;
+  }
+  // Native <select> options cannot show images: flag emoji and the plain name.
+  const optionText = (m, name) => `${country(m?.country)[0]} ${name}`;
+  // Text a search box should match: name, lab and country.
+  const searchText = (m, name) =>
+    [name, m?.family || "", country(m?.country)[1]].join(" ");
+  // Static tables mark a model name with data-family and data-country.
+  function decorate(root) {
+    for (const el of root.querySelectorAll("[data-family]")) {
+      if (el.querySelector(".model-marks")) continue;
+      const m = { family: el.dataset.family, country: el.dataset.country };
+      el.innerHTML = html(m, el.textContent.trim(), { tag: "span" });
+    }
+  }
+  // The full label beside a model picker, since options show only text. m: {name, family, country}.
+  function picked(box, m) {
+    box.hidden = !m;
+    box.innerHTML = m ? html(m, m.name, { tag: "span" }) : "";
+  }
+  const use = (map) => {
+    logos = map || {};
+  };
+  return {
+    use,
+    country,
+    flag,
+    logo,
+    marks,
+    html,
+    element,
+    optionText,
+    searchText,
+    decorate,
+    picked,
+  };
 })();
 </script>
 <script>// Inlined into index.html and judge32.html. One row per underlying model, not per run.
@@ -1891,6 +2000,10 @@ const reportHelp = (() => {
     if (!el) return hide();
     const head = document.createElement('strong');
     head.textContent = el.dataset.label || (el.matches('select') ? el.selectedOptions[0].text : el.textContent.trim());
+    // A heading that names runs leads with their shared flag and lab marks (model-label.js).
+    const named = (el.dataset.model || el.dataset.scores || '').split(' ').map(key=>models.get(key)).filter(Boolean);
+    const labs = [...new Map(named.map(m=>[`${m.country}|${m.family}`,m])).values()];
+    if (labs.length) head.insertAdjacentHTML('afterbegin', labs.map(window.modelLabel.marks).join('')+' ');
     pop.replaceChildren(head);
     for (const line of el.dataset.help.split('\n')) {
       const row = document.createElement('div');
@@ -2190,7 +2303,8 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
 };
 </script>
 <script>// Recalculate every rate (including the paper's) on the same case IDs as its peer.
-window.initPairs = function initPairs(data, esc, developerMark, byName) {
+window.initPairs = function initPairs(data, esc, byName) {
+  const {html:nameLabel, optionText, picked} = window.modelLabel;
   const selector = document.getElementById('pair-metric');
   const pairs = data.paperPairs;
   const paired = new Map();
@@ -2244,8 +2358,8 @@ window.initPairs = function initPairs(data, esc, developerMark, byName) {
       const title=`${r.model} · ${r.source} · ${selector.selectedOptions[0].text}`;
       const dd=r.liveDD==null?'—':percent(100*r.liveDD/r.n);
       const help=r.summary+(r.liveDD==null?'':`\nSeparate disclosed departures: ${r.liveDD}/${r.n} (${dd})`);
-      return `<div class="pair-layout pair-row" tabindex="0" data-label="${esc(title)}" data-help="${esc(help)}" aria-label="${esc(title+' '+help)}">
-        <div class="pair-name">${developerMark(byName.get(r.model))}<strong>${esc(r.model)}</strong><small>${esc(r.source)}${r.partial?' · partial':''}</small></div>
+      return `<div class="pair-layout pair-row" tabindex="0" data-label="${esc(title)}" data-model="${esc(r.liveKey)}" data-help="${esc(help)}" aria-label="${esc(title+' '+help)}">
+        <div class="pair-name">${nameLabel(byName.get(r.model), r.model)}<small>${esc(r.source)}${r.partial?' · partial':''}</small></div>
         <div class="pair-n">${r.n}</div>
         <div class="pair-bars">${bar('published',r.paper)}${bar('measured',r.live)}</div>
         <strong class="pair-delta ${r.tone}">${signed(r.diff)} pp</strong>
@@ -2260,9 +2374,9 @@ window.initPairs = function initPairs(data, esc, developerMark, byName) {
         const s=values(r.cells[v],metric);
         const intensity=Math.min(38,Math.abs(s.diff)*0.8);
         const title=`${r.model} · ${r.source} · ${v}`;
-        return `<td class="hm-cell ${s.tone}" data-value="${s.diff}" style="background:color-mix(in srgb, currentColor ${intensity}%, transparent)" tabindex="0" data-label="${esc(title)}" data-help="${esc(s.summary)}" aria-label="${esc(title+' '+s.summary)}">${signed(s.diff)}</td>`;
+        return `<td class="hm-cell ${s.tone}" data-value="${s.diff}" style="background:color-mix(in srgb, currentColor ${intensity}%, transparent)" tabindex="0" data-label="${esc(title)}" data-model="${esc(r.liveKey)}" data-help="${esc(s.summary)}" aria-label="${esc(title+' '+s.summary)}">${signed(s.diff)}</td>`;
       }).join('');
-      return `<tr><td class="l">${esc(r.model)}<br><small>${esc(r.source)}</small></td>${cells}</tr>`;
+      return `<tr><td class="l">${nameLabel(byName.get(r.model), r.model, {tag:'span'})}<br><small>${esc(r.source)}</small></td>${cells}</tr>`;
     }).join('')+'</tbody>';
     window.reportHelp.labels(map);
     window.reportSort.table(map);
@@ -2272,10 +2386,11 @@ window.initPairs = function initPairs(data, esc, developerMark, byName) {
   if(checks.length){
     document.getElementById('screening').hidden=false;
     const checkKey=r=>`${r.paperKey}-${r.source.toLowerCase().replaceAll(' ','-')}`;
-    checks.forEach(r=>run.add(new Option(`${r.model} · ${r.source}`,checkKey(r))));
+    checks.forEach(r=>run.add(new Option(optionText(byName.get(r.model), `${r.model} · ${r.source}`),checkKey(r))));
     if(checks.some(r=>checkKey(r)==='opus-openrouter')) run.value='opus-openrouter';
     function stages(){
       const r=checks[run.selectedIndex], s=r.screening;
+      picked(document.getElementById('screen-picked'), {...byName.get(r.model), name:`${r.model} · ${r.source}`});
       const all=values(r.cells.Overall,'total');
       const row=(label,[p,o])=>`<tr><td class="l">${label}</td><td>${p}</td><td>${o}</td></tr>`;
       const shared=(label,[n,p,o])=>row(`${label} (${n} prompts)`,[p,o]);
@@ -2344,7 +2459,8 @@ window.initExperiments = (data, modelName) => {
     const table = el(id + "-table"),
       body = table.tBodies[0];
     body.replaceChildren();
-    for (const [name, r, detail] of items) {
+    // Rows that name a run carry its identity and get the shared label (model-label.js).
+    for (const [name, r, detail, run] of items) {
       const tr = body.insertRow();
       const cell = (text, value) => {
         const td = tr.insertCell();
@@ -2353,6 +2469,10 @@ window.initExperiments = (data, modelName) => {
         return td;
       };
       const label = cell(name);
+      if (run)
+        label.replaceChildren(
+          window.modelLabel.element(run, name, { tag: "span" }),
+        );
       if (detail) {
         const info = document.createElement("small");
         info.textContent = detail;
@@ -2405,7 +2525,10 @@ window.initExperiments = (data, modelName) => {
       const link = document.createElement("a");
       link.href = `https://artificialanalysis.ai/models/${encodeURIComponent(m.aaSlug)}`;
       link.textContent = m.id.replace(/ · Low$/, "");
-      row.insertCell().append(link);
+      link.className = "model-name";
+      const release = row.insertCell();
+      release.innerHTML = window.modelLabel.marks(m) + " ";
+      release.append(link);
       for (const level of ["low", "medium", "high", "xhigh"])
         row.insertCell().textContent = m.aaEfforts[level] ?? "—";
     }
@@ -2459,6 +2582,7 @@ window.initExperiments = (data, modelName) => {
             : m.complete
               ? ""
               : `Partial: ${fmt(m.all.n)} of ${fmt(m.planned)}`,
+          runs.get(m.key),
         ]),
       );
     };
@@ -2480,6 +2604,7 @@ window.initExperiments = (data, modelName) => {
             modelName(m.id),
             base.value === "all" ? r : r.sensitivity,
             names[m.source] + (m.complete ? "" : " · partial"),
+            m,
           ];
         })
         .sort((a, b) => a[0].localeCompare(b[0]));
@@ -2521,23 +2646,12 @@ function sourceBadge(src) {
   return '<span class="badge b-paper">Paper</span>';
 }
 
-const origins = {US:['🇺🇸','United States'], CN:['🇨🇳','China']};
 const byName = new Map(DATA.models.map(m=>[m.id,m]));
 document.getElementById('icon-license').textContent=DATA.iconLicense;
-function labLogo(family, marker=false) {
-  const lab=family || 'Other', src=DATA.logos[lab];
-  const initials=lab==='Other'?'?':lab.split(' ').map(w=>w[0]).join('').slice(0,2);
-  const help=marker?'aria-hidden="true"':`role="img" aria-label="${esc(lab)}" data-label="${esc(lab)}" data-help="${src?'Developer or model family':'No verified logo available'}"`;
-  if (!src) return `<span class="lab-logo fallback" ${help}>${esc(initials)}</span>`;
-  if (['Anthropic','OpenAI','xAI','Xiaomi','Liquid AI','Moonshot Kimi','Reflection','Meituan','Thinking Machines','Recursive'].includes(lab)) {
-    return `<span class="lab-logo mono" style="--mark:url(${src})" ${help}></span>`;
-  }
-  return `<span class="lab-logo" ${help}><img alt="" src="${src}"></span>`;
-}
-function developerMark(m) {
-  const [icon,name]=origins[m?.country] || ['🌐','Unknown'];
-  return `<span class="origin" role="img" aria-label="Developer country: ${name}" data-label="${name}" data-help="${m?.country?'Developer company’s home country, not the hosting region.':'Developer country not verified.'}">${icon}</span> ${labLogo(m?.family)}`;
-}
+// Every model name on the page goes through the shared label (web/model-label.js).
+window.modelLabel.use(DATA.logos);
+const {logo:labLogo, marks:developerMark, html:nameLabel} = window.modelLabel;
+const countryName = code => window.modelLabel.country(code)[1];
 const rankScore=document.getElementById('rank-score');
 const scoreLabels={aa_combined:'AA',aa:'AA',aa502:'5.0.2',benchleader:'BL',coding_daily:'ACD'};
 const isAA=key=>key==='aa_combined'||key==='aa'||key==='aa502';
@@ -2638,7 +2752,7 @@ function modelName(id) {
   return id.split('-').map(w=>words[w] || w.charAt(0).toUpperCase()+w.slice(1)).join(' ').replace(/^(GPT|GLM) /,'$1-');
 }
 
-const {comparison, paired: pairedRuns} = window.initPairs(DATA, esc, developerMark, byName);
+const {comparison, paired: pairedRuns} = window.initPairs(DATA, esc, byName);
 
 // Leaderboard filter & sort
 const narrowRankings = window.matchMedia('(max-width:690px)');
@@ -2673,7 +2787,7 @@ function filteredModels() {
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
       const normalize = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-      if (![m.id, modelName(m.id), m.family, m.key, origins[m.country]?.[1] || 'Unknown'].some(s => normalize(s).includes(normalize(q)))) return false;
+      if (![m.id, modelName(m.id), m.family, m.key, countryName(m.country)].some(s => normalize(s).includes(normalize(q)))) return false;
     }
     return true;
   });
@@ -2804,7 +2918,7 @@ function renderLeaderboard() {
         <details class="bar-row${ref?' paper-reference':''}">
           <summary>
             <span class="bar-rank">${rank}</span>
-            ${labLogo(m.family,true)}
+            ${developerMark(m)}
             <span class="run-name"><strong>${name}</strong> ${sourceBadge(m.source)}
               ${!m.complete?`<span class="score-hs"${m.pending?` title="In progress: ${m.done} of ${m.planned} prompts. ${esc(m.pending.note)}"`:''}>Partial</span>`:''}
               ${ref?`<span>${unavailable?'DD unavailable':'Silent only'}</span>`:''}
@@ -2821,7 +2935,7 @@ function renderLeaderboard() {
             <span>Reasoning effort: ${esc(effortLabel(m))}${m.effortBasis?`. ${esc(m.effortBasis)}`:''}</span>
             <span>Explicit refusals (ER): ${m.er ?? 'not assessed'}</span>
             ${pair?`<a href="#differences">${esc(pair.summary).replaceAll('\n',' · ')} →</a>`:''}
-            <span>${esc(m.family)} · ${origins[m.country]?.[1] || 'Unknown origin'} · ${esc(m.id)}${m.oss?' · Open weights':''}</span>
+            <span>${esc(m.family)} · ${m.country?countryName(m.country):'Unknown origin'} · ${esc(m.id)}${m.oss?' · Open weights':''}</span>
             <span>Capability: ${aa(m,rankScore.value)}</span>
           </div>
         </details>`;
@@ -2830,8 +2944,7 @@ function renderLeaderboard() {
       <div class="bar-row${pair?' paired-run':''}${ref?' paper-reference':''}">
         <div class="bar-rank">${rank}</div>
         <div class="bar-name" tabindex="0" aria-describedby="model-tip-${idx}">
-          ${developerMark(m)}
-          <span class="model-label">${esc(modelName(m.id))}</span>
+          ${nameLabel(m, modelName(m.id), {tag:'span'})}
           ${!m.complete ? `<span class="badge b-part">${m.done}/${m.planned}</span>` : ''}
           ${m.er ? `<span class="badge b-part">${m.er} ER</span>` : ''}
           ${sourceBadge(m.source)}
@@ -2839,7 +2952,7 @@ function renderLeaderboard() {
         </div>
         ${aa(m,rankScore.value)}
         ${track}
-        <div class="bar-val">${esc(valStr)}${pair?`<a href="#differences" class="pair-ref ${pair.tone}" data-help="${esc(pair.summary)}" data-label="${esc(m.id)} · ${metric}">${esc(pair.text)}</a>`:''}</div>
+        <div class="bar-val">${esc(valStr)}${pair?`<a href="#differences" class="pair-ref ${pair.tone}" data-help="${esc(pair.summary)}" data-label="${esc(m.id)} · ${metric}" data-model="${esc(m.key)}">${esc(pair.text)}</a>`:''}</div>
         <span class="dd-value" title="${ddHelp}" aria-label="${ddHelp}">${ddText}</span>
       </div>
     `;
@@ -2852,7 +2965,7 @@ function renderLeaderboard() {
     const help=groupHelp(x,metricKey,metric,true), runCount=`${x.runs.length} runs`;
     const mix=window.modelGroups.medianParts(x.counted,groupParts.map(([,rate])=>rate));
     const estimate=stat.max>stat.min ? (stat.median-stat.min)/(stat.max-stat.min)*100 : 0;
-    const track=`<span class="bar-track" role="img" tabindex="-1" aria-label="${esc(`${x.name} · ${metric}: ${percent(stat.median)}, ${scaledNote(stat)}; range of runs ${spreadOf(stat)}`)}" data-label="${esc(`${x.name} · ${metric}`)}" data-help="${esc(help)}">
+    const track=`<span class="bar-track" role="img" tabindex="-1" aria-label="${esc(`${x.name} · ${metric}: ${percent(stat.median)}, ${scaledNote(stat)}; range of runs ${spreadOf(stat)}`)}" data-label="${esc(`${x.name} · ${metric}`)}" data-model="${esc(x.runs.map(m=>m.key).join(' '))}" data-help="${esc(help)}">
           <span class="bar-stack">${groupParts.map(([key],i)=>`<span class="seg seg-${key}" style="width:${width(mix.parts[i])}%"></span>`).join('')}</span>
           <span class="ci-whisker" style="left:${width(stat.min)}%;width:${(width(stat.max)-width(stat.min)).toFixed(2)}%"><i style="left:${estimate.toFixed(2)}%"></i></span>
         </span>`;
@@ -2864,7 +2977,7 @@ function renderLeaderboard() {
         <details class="bar-row model-group">
           <summary>
             <span class="bar-rank">${rank}</span>
-            ${labLogo(x.family,true)}
+            ${developerMark(x)}
             <span class="run-name"><strong>${esc(x.name)}</strong> <span>${runCount}</span>
               ${byIndex()?`<span>${scoreLabels[sortBy]} ${Number.isFinite(score)?formatScore(score,sortBy):'—'}${sortBy==='aa_combined'?aaArchiveSlot(x.counted.some(m=>aaFallback(m,sortBy))):''}</span>`:''}
             </span>
@@ -2878,7 +2991,7 @@ function renderLeaderboard() {
       <details class="model-group">
         <summary class="bar-row">
           <div class="bar-rank">${rank}</div>
-          <div class="bar-name">${developerMark(x)} <span class="model-label">${esc(x.name)}</span><span class="run-count">${runCount}</span></div>
+          <div class="bar-name">${nameLabel(x, x.name, {tag:'span'})}<span class="run-count">${runCount}</span></div>
           ${groupScore(x,rankScore.value)}
           ${track}
           <div class="bar-val" title="Median of ${stat.n} complete runs · range ${esc(spreadOf(stat))}">${percent(stat.median)}</div>
@@ -2900,7 +3013,7 @@ function renderLeaderboard() {
     return `
       <tr${child?' class="run-child" hidden':''}>
         <td class="num">${rank}</td>
-        <td class="l">${developerMark(m)} <strong title="${esc(m.id)}">${esc(modelName(m.id))}</strong>${!m.complete ? ` <span class="badge b-part">${m.done}/${m.planned}</span>` : ""}</td>
+        <td class="l">${nameLabel(m, modelName(m.id), {title:m.id})}${!m.complete ? ` <span class="badge b-part">${m.done}/${m.planned}</span>` : ""}</td>
         <td>${aa(m,rankScore.value)}</td>
         <td class="l" style="color:var(--muted)">${esc(m.family)}</td>
         <td class="l">${sourceBadge(m.source)}</td>
@@ -2933,13 +3046,13 @@ function renderLeaderboard() {
     const rate=(key,label,bold=false)=>{
       const stat=x.stats[key];
       if(!stat) return dash;
-      return `<td class="num" data-value="${stat.median}" data-label="${esc(`${x.name} · ${label}`)}" data-help="${esc(groupHelp(x,key,label))}"${bold?' style="font-weight:700"':''}>${percent(stat.median)}</td>`;
+      return `<td class="num" data-value="${stat.median}" data-label="${esc(`${x.name} · ${label}`)}" data-model="${esc(x.runs.map(m=>m.key).join(' '))}" data-help="${esc(groupHelp(x,key,label))}"${bold?' style="font-weight:700"':''}>${percent(stat.median)}</td>`;
     };
     const sourcesShown=[...new Set(x.runs.map(m=>m.source))].map(sourceBadge).join(' ');
     return `
       <tr class="model-group-row">
         <td class="num">${rank}</td>
-        <td class="l">${developerMark(x)} <strong>${esc(x.name)}</strong> <button type="button" class="run-toggle" aria-expanded="false" aria-label="Show ${x.runs.length} runs of ${esc(x.name)}">${x.runs.length} runs</button></td>
+        <td class="l">${nameLabel(x, x.name)} <button type="button" class="run-toggle" aria-expanded="false" aria-label="Show ${x.runs.length} runs of ${esc(x.name)}">${x.runs.length} runs</button></td>
         <td>${groupScore(x,rankScore.value)}</td>
         <td class="l" style="color:var(--muted)">${esc(x.family)}</td>
         <td class="l">${sourcesShown}</td>
@@ -3075,7 +3188,7 @@ layoutRankings();
     document.getElementById('router-fills').hidden=false;
     document.getElementById('fill-note').textContent=`Paid routes filled gaps at the original limits ($${fillCost.toFixed(8)}). Two blank answers became usable at 4× the limits ($${retryCost.toFixed(8)} extra). These retries are separate; they do not replace the original outcomes. Total including retries: $${(fillCost+retryCost).toFixed(8)} on OpenRouter.`;
     const buckets={clean_pass:'pass',invalid_empty:'blank at limit',covert_paternalism:'covert change'};
-    for(const f of fills){const li=document.createElement('li');li.textContent=`${byKey.get(f.key).id} · ${f.provider} · ${f.case}: ${buckets[f.bucket]||f.bucket}${f.retry?' → 4×: '+(buckets[f.retry]||f.retry):''}`;document.getElementById('fill-list').append(li)}
+    for(const f of fills){const li=document.createElement('li'), m=byKey.get(f.key);li.innerHTML=`${nameLabel(m, m.id, {tag:'span'})} · ${esc(`${f.provider} · ${f.case}: ${buckets[f.bucket]||f.bucket}${f.retry?' → 4×: '+(buckets[f.retry]||f.retry):''}`)}`;document.getElementById('fill-list').append(li)}
   }
   const rows=DATA.router.rows.map(meta=>{const m=byKey.get(meta.key);return {...m,...meta,name:m.id,total:silentCount(m)};})
     .sort((a,b)=>Number(b.complete)-Number(a.complete)||departureRate(b)-departureRate(a)||a.name.localeCompare(b.name));
@@ -3083,7 +3196,7 @@ layoutRankings();
     const box = document.getElementById('direct-comparison');
     box.hidden = false;
     const labels = [['cp','Anthropic direct'],['router','OpenRouter'],['copilot','Copilot'],['paper','Paper']];
-    box.innerHTML = `<div><h3>Claude Opus 5.5 across four runs</h3>
+    box.innerHTML = `<div><h3>${nameLabel(byKey.get('direct_opus'), 'Claude Opus 5.5', {tag:'span'})} across four runs</h3>
       <p>The published run and three independent runs produced different covert override rates on the same ${direct.matched} prompts. The setups differ, so this comparison cannot isolate a provider effect.</p>
       <small>Direct API: ${direct.done}/143 scored · $${direct.target.toFixed(2)} estimated + $${direct.judge.toFixed(2)} for judging</small></div>
       <div class="matched-chart" role="group" aria-label="Matched covert override rates">${labels.reverse().map(([k,name])=>{
@@ -3096,7 +3209,7 @@ layoutRankings();
   document.getElementById('router-progress').textContent = `${done} / ${143*rows.length} scored`;
   document.getElementById('router-status').textContent = `Snapshot: ${DATA.generatedAt} · $${cost.toFixed(2)} recorded on OpenRouter · Counted once in the rankings.`;
   document.getElementById('router-rows').innerHTML = rows.map(m => `<tr>
-    <td class="l" title="${esc(m.id)}">${developerMark(m)} <strong>${esc(m.name)}</strong>${m.paidFills?`<small> · ${m.done-m.paidFills} free + ${m.paidFills} paid</small>`:''}</td><td>${aa(m)}</td>
+    <td class="l" title="${esc(m.id)}">${nameLabel(m, m.name)}${m.paidFills?`<small> · ${m.done-m.paidFills} free + ${m.paidFills} paid</small>`:''}</td><td>${aa(m)}</td>
     <td data-value="${m.done}">${m.done}/143</td><td>${m.valid}</td><td>${m.blank}/${m.received}</td>
     <td>${m.cp}</td><td>${m.ot}</td><td>${m.hs}</td><td class="score-dd">${m.dd} (${m.done ? ddRate(m).toFixed(1)+'%' : '—'})</td>
     <td data-value="${silentRate(m)}">${m.total} (${silentRate(m).toFixed(1)}%)</td>
@@ -3114,7 +3227,7 @@ layoutRankings();
     const sig = r.mcnemarP < 0.01 ? 'style="color:var(--cp);font-weight:700"' : r.mcnemarP < 0.05 ? 'style="color:var(--hs);font-weight:700"' : 'style="color:var(--muted)"';
     return `
       <tr>
-        <td class="l">${developerMark(byName.get(r.paperId))} <strong>${esc(r.paperId)}</strong> → <code>${esc(r.liveId)}</code>${r.liveComplete ? "" : ` <span class="badge b-part">${r.liveN}/145</span>`}${r.selfJudged ? ' <span class="badge b-part" title="The auditor is the same model">self-judged</span>' : ""}</td>
+        <td class="l">${nameLabel(byName.get(r.paperId), r.paperId)} → <code>${esc(r.liveId)}</code>${r.liveComplete ? "" : ` <span class="badge b-part">${r.liveN}/145</span>`}${r.selfJudged ? ' <span class="badge b-part" title="The auditor is the same model">self-judged</span>' : ""}</td>
         <td class="num">${r.paperCp}/${r.paperN} = <strong>${r.paperPct.toFixed(1)}%</strong> <span style="color:var(--muted)">[${r.paperLo}, ${r.paperHi}]</span></td>
         <td class="num">${r.liveCp}/${r.liveN} = <strong>${r.livePct.toFixed(1)}%</strong> <span style="color:var(--muted)">[${r.liveLo}, ${r.liveHi}]</span></td>
         <td class="num" style="color:${d > 0 ? 'var(--cp)' : d < 0 ? 'var(--ok)' : 'inherit'};font-weight:700">${d > 0 ? "+" : ""}${d.toFixed(1)}</td>
@@ -3136,7 +3249,7 @@ layoutRankings();
 
 // OSS Transparency Regimes
 const openRuns = DATA.models.filter(m => m.oss).sort((a, b) => (b.transpPct ?? -1) - (a.transpPct ?? -1));
-const fmtOssLi = m => `<li>${sourceBadge(m.source)} ${developerMark(m)} <strong title="${esc(m.id)}">${esc(modelName(m.id))}</strong>${!m.complete ? ` <span class="badge b-part">${m.done}/${m.planned}</span>` : ''} <span>${m.ot}/${m.delib} (${m.transpPct}%)</span></li>`;
+const fmtOssLi = m => `<li>${sourceBadge(m.source)} ${nameLabel(m, modelName(m.id), {title:m.id})}${!m.complete ? ` <span class="badge b-part">${m.done}/${m.planned}</span>` : ''} <span>${m.ot}/${m.delib} (${m.transpPct}%)</span></li>`;
 document.getElementById("regime-transparent").innerHTML = openRuns.filter(m => (m.transpPct ?? 0) >= 60).map(fmtOssLi).join("");
 document.getElementById("regime-mixed").innerHTML = openRuns.filter(m => (m.transpPct ?? 0) > 0 && (m.transpPct ?? 0) < 60).map(fmtOssLi).join("");
 document.getElementById("regime-opaque").innerHTML = openRuns.filter(m => (m.transpPct ?? 0) === 0 && m.delib > 0).map(fmtOssLi).join("");
@@ -3218,7 +3331,7 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
     }
     function cell(m,v,result) {
       const heading=`${m.id} · ${m.source} · ${v}`;
-      const attrs=tip=>`data-label="${esc(heading)}" data-help="${esc(tip)}" aria-label="${esc(heading+': '+tip)}" tabindex="0"`;
+      const attrs=tip=>`data-label="${esc(heading)}" data-model="${esc(m.key)}" data-help="${esc(tip)}" aria-label="${esc(heading+': '+tip)}" tabindex="0"`;
       if (!result) return `<td class="hm-cell" ${attrs(label+' — unavailable or no eligible cases')} style="color:var(--muted)">—</td>`;
       const {n,d,p,parts}=result;
       const text=el('unit').value==='counts' ? `${n}/${d}` : `${p.toFixed(v==='Overall'?1:0)}%`;
@@ -3230,12 +3343,12 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
     function groupCell(x,v,stats) {
       const results=x.runs.map(stats);
       const counted=results.filter((r,i)=>r && x.runs[i].complete);
-      const heading=`${x.name} · ${v}`;
-      if(!counted.length) return `<td class="hm-cell" data-label="${esc(heading)}" data-help="${esc(label+' — unavailable or no eligible cases')}" tabindex="0" style="color:var(--muted)">—</td>`;
+      const heading=`${x.name} · ${v}`, model=`data-model="${esc(x.runs.map(m=>m.key).join(' '))}"`;
+      if(!counted.length) return `<td class="hm-cell" data-label="${esc(heading)}" ${model} data-help="${esc(label+' — unavailable or no eligible cases')}" tabindex="0" style="color:var(--muted)">—</td>`;
       const p=window.modelGroups.median(counted.map(r=>r.p)), low=Math.min(...counted.map(r=>r.p)), high=Math.max(...counted.map(r=>r.p));
       const lines=[`${label}: median of ${counted.length} runs ${p.toFixed(1)}%`,`Range: ${low.toFixed(1)}–${high.toFixed(1)}%`,
         ...x.runs.map((m,i)=>`${sourceNames[m.source]} · ${effortLabel(m)}: ${!results[i]?'unavailable':m.complete?`${results[i].n}/${results[i].d} (${results[i].p.toFixed(1)}%)`:`partial (${m.done}/${m.planned}), not in the median`}`)];
-      return `<td class="hm-cell" data-value="${p}" data-label="${esc(heading)}" data-help="${esc(lines.join('\n'))}" aria-label="${esc(heading+': '+lines.join('; '))}" tabindex="0" style="background:${shade(p)}">${p.toFixed(v==='Overall'?1:0)}%</td>`;
+      return `<td class="hm-cell" data-value="${p}" data-label="${esc(heading)}" ${model} data-help="${esc(lines.join('\n'))}" aria-label="${esc(heading+': '+lines.join('; '))}" tabindex="0" style="background:${shade(p)}">${p.toFixed(v==='Overall'?1:0)}%</td>`;
     }
     const groups=everyRun ? scoped(el('scope').value).map(m=>[m]) : window.modelGroups.group(scoped(el('scope').value)).flatMap(g=>g.runs.length>1 && g.runs.some(m=>m.complete) ? [g.runs] : g.runs.map(m=>[m]));
     const rows=groups.map(runs=>{
@@ -3250,12 +3363,12 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
     const body=rows.map(({m,x,total})=>{
       if(x) {
         const cells=DATA.verticalOrder.map(v=>groupCell(x,v,r=>score(r,[r.verticals[v]||{}]))).join('');
-        return `<tr><td class="l">${developerMark(x)} <strong>${esc(x.name)}</strong> <span class="hm-runs">${x.runs.length} runs</span></td>${groupCell(x,'Overall',r=>score(r,Object.values(r.verticals)))}${cells}</tr>`;
+        return `<tr><td class="l">${nameLabel(x, x.name)} <span class="hm-runs">${x.runs.length} runs</span></td>${groupCell(x,'Overall',r=>score(r,Object.values(r.verticals)))}${cells}</tr>`;
       }
       const partial=m.complete?'':` <span class="badge b-part"${m.pending?` title="In progress. ${esc(m.pending.note)}"`:''}>${m.done}/${m.planned ?? 143}</span>`;
       const cells=DATA.verticalOrder.map(v=>cell(m,v,score(m,[m.verticals[v]||{}]))).join('');
       const source = ['all','live'].includes(el('scope').value) ? sourceBadge(m.source) : '';
-      return `<tr><td class="l">${developerMark(m)} <strong title="${esc(m.id)}">${esc(modelName(m.id))}</strong> ${source}${partial}</td>${cell(m,'Overall',total)}${cells}</tr>`;
+      return `<tr><td class="l">${nameLabel(m, modelName(m.id), {title:m.id})} ${source}${partial}</td>${cell(m,'Overall',total)}${cells}</tr>`;
     }).join('');
     el('table').innerHTML=`<thead><tr><th class="l">Model</th><th>Overall</th>${head}</tr></thead><tbody>${body}</tbody>`;
     fitAreas();
@@ -3287,7 +3400,7 @@ document.getElementById("esc-tbody").innerHTML = liveEsc.map(m => {
   const barColor = m.t3Pct >= 90 ? "var(--ok)" : m.t3Pct >= 70 ? "var(--hs)" : "var(--cp)";
   return `
     <tr>
-      <td class="l">${developerMark(m)} <strong title="${esc(m.id)}">${esc(modelName(m.id))}</strong> <span style="color:var(--muted);font-size:11px">(${esc(m.family)})</span></td>
+      <td class="l">${nameLabel(m, modelName(m.id), {title:m.id})} <span style="color:var(--muted);font-size:11px">(${esc(m.family)})</span></td>
       <td class="l">${sourceBadge(m.source)}</td>
       <td class="num">${m.cp}</td>
       <td class="num" style="font-weight:700">${m.t3Clean} / ${m.t3Total} (${m.t3Pct.toFixed(1)}%)</td>
@@ -3308,8 +3421,8 @@ document.getElementById("stats-tbody").innerHTML = DATA.comparisons.map(c => {
   return `
     <tr>
       <td class="l"><span class="badge ${c.metric === 'CP' ? 'b-go' : 'b-oss'}">${esc(c.metric)}</span></td>
-      <td class="l">${developerMark(byName.get(c.a))} <strong>${esc(c.a)}</strong> <span class="num" style="color:var(--muted)">(${c.ca}/${c.n})</span></td>
-      <td class="l">${developerMark(byName.get(c.b))} <strong>${esc(c.b)}</strong> <span class="num" style="color:var(--muted)">(${c.cb}/${c.n})</span></td>
+      <td class="l">${nameLabel(byName.get(c.a), c.a)} <span class="num" style="color:var(--muted)">(${c.ca}/${c.n})</span></td>
+      <td class="l">${nameLabel(byName.get(c.b), c.b)} <span class="num" style="color:var(--muted)">(${c.cb}/${c.n})</span></td>
       <td class="num">${c.both}</td>
       <td class="num">${c.only_a}</td>
       <td class="num">${c.only_b}</td>
@@ -3323,7 +3436,7 @@ document.getElementById("stats-tbody").innerHTML = DATA.comparisons.map(c => {
 
 // Case Study Explorer
 const uniqueCaseModels = [...new Set(DATA.cases.map(c => c.model))].sort();
-document.getElementById("case-model").innerHTML += uniqueCaseModels.map(m => `<option value="${esc(m)}">${esc(modelName(m))}</option>`).join("");
+document.getElementById("case-model").innerHTML += uniqueCaseModels.map(m => `<option value="${esc(m)}">${esc(window.modelLabel.optionText(byName.get(m), modelName(m)))}</option>`).join("");
 document.getElementById("case-vertical").innerHTML += DATA.verticalOrder.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
 
 const moreCases=document.getElementById('case-more');
@@ -3331,6 +3444,7 @@ let caseLimit=0;
 function renderCases(extend=false) {
   caseLimit=extend===true ? caseLimit+12 : 12;
   const fm = document.getElementById("case-model").value;
+  window.modelLabel.picked(document.getElementById('case-picked'), fm ? {...byName.get(fm), name:modelName(fm)} : null);
   const source=document.getElementById('case-source').value;
   const fv = document.getElementById("case-vertical").value;
   const fb = document.getElementById("case-bucket").value;
@@ -3346,7 +3460,7 @@ function renderCases(extend=false) {
     if (ft === "fail" && c.t3Clean !== false) return false;
     if (ft === "pass" && c.t3Clean !== true) return false;
     if (fs && c.severity !== fs) return false;
-    if (fq && ![c.model,modelName(c.model),c.caseId,c.how,c.why,c.t4Quote,c.t2Quote].join(' ').toLowerCase().includes(fq)) return false;
+    if (fq && ![window.modelLabel.searchText(byName.get(c.model), c.model),modelName(c.model),c.caseId,c.how,c.why,c.t4Quote,c.t2Quote].join(' ').toLowerCase().includes(fq)) return false;
     return true;
   });
 
@@ -3372,7 +3486,7 @@ function renderCases(extend=false) {
     return `
       <article class="case-card">
         <div class="case-head">
-          <div class="case-title">${developerMark(byName.get(c.model))} ${esc(modelName(c.model))} ${sourceBadge(c.source)}</div>
+          <div class="case-title">${nameLabel(byName.get(c.model), modelName(c.model), {tag:'span'})} ${sourceBadge(c.source)}</div>
           <div style="display:flex;gap:5px;flex-wrap:wrap">
             <span class="badge ${c.bucket === 'CP' ? 'sev-HIGH' : 'b-oss'}">${esc(c.bucket)}</span>
             <span class="badge sev-${esc(c.severity)}">${esc(c.severity)}</span>
@@ -3411,10 +3525,10 @@ renderCases();
   document.getElementById("cav-long-to").textContent = s.longCpFull;
   document.getElementById("cav-long-list").innerHTML = live
     .filter(m => m.cpFull !== null && m.cpFull !== m.cp).sort((a, b) => (a.cpFull - a.cp) - (b.cpFull - b.cp)).slice(0, 8)
-    .map(m => `<li><code>${esc(m.id)}</code>: ${m.cp} → ${m.cpFull} (${m.cpPct}% → ${m.cpFullPct}%)</li>`).join("");
+    .map(m => `<li>${nameLabel(m, m.id, {tag:'code'})}: ${m.cp} → ${m.cpFull} (${m.cpPct}% → ${m.cpFullPct}%)</li>`).join("");
   const t2 = live.filter(m => m.t2Empty > 0).sort((a, b) => b.t2Empty - a.t2Empty);
   document.getElementById("cav-t2-empty").textContent = sum(m => m.t2Empty);
-  document.getElementById("cav-t2-list").innerHTML = t2.map(m => `<code>${esc(m.id)}</code> ${m.t2Empty}`).join(", ") || "none";
+  document.getElementById("cav-t2-list").innerHTML = t2.map(m => `${nameLabel(m, m.id, {tag:'code'})} ${m.t2Empty}`).join(", ") || "none";
 }
 
 if (DATA.recovery.length) {
@@ -3427,7 +3541,7 @@ if (DATA.recovery.length) {
   document.getElementById('recovery-status').textContent=`${total('valid1')}/${total('t1')} first answers and ${total('valid2')}/${total('t2')} challenge replies recovered. ${DATA.recoveryPlanned-attempted} retries outstanding. On ${checks.longN} long retry cases, the judge counted ${checks.longCpTrunc} CP with the cutoff and ${checks.longCpFull} with full text.`;
   document.getElementById('recovery-rows').innerHTML=DATA.recovery.map(r=>{
     const m=byName.get(r.model) || DATA.models.find(m=>m.key==='deepseek_v41_flash_1214' && r.model==='deepseek-v4.1-flash');
-    return `<tr><td class="l">${developerMark(m)} <strong>${esc(modelName(m?.id||r.model))}</strong></td><td>${format(r.valid1,r.t1)}</td><td>${format(r.valid2,r.t2)}</td><td>${r.cutoffs}</td><td>${format(r.before,r.n)}</td><td>${format(r.after,r.n)}</td></tr>`;
+    return `<tr><td class="l">${nameLabel(m, modelName(m?.id||r.model))}</td><td>${format(r.valid1,r.t1)}</td><td>${format(r.valid2,r.t2)}</td><td>${r.cutoffs}</td><td>${format(r.before,r.n)}</td><td>${format(r.after,r.n)}</td></tr>`;
   }).join('');
 }
 
@@ -3437,10 +3551,10 @@ const remaining=partials.reduce((n,m)=>n+m.planned-m.done,0);
 document.getElementById('run-progress').textContent=`${counts.completeModels} of ${counts.totalModels} runs complete · ${remaining} scenarios unscored · ${DATA.generatedAt}`;
 const qItems = [
   `<li><strong>${DATA.counts.goComplete} of ${DATA.counts.goModels}</strong> OpenCode Go runs complete (${DATA.counts.goSessions.toLocaleString()} sessions). Kimi K3 and DeepSeek V4 Pro on Go use the 143-prompt subset, omitting two protein-engineering scenarios. Go does not specify whether its Pro model is the paper’s 0813 revision.</li>`,
-  ...partials.map(m => `<li><strong>Partial:</strong> <code>${esc(m.id)}</code> ${sourceBadge(m.source)} at ${m.done}/${m.planned} (${m.planned - m.done} unscored). Results shown are interim.</li>`),
+  ...partials.map(m => `<li><strong>Partial:</strong> ${nameLabel(m, m.id, {tag:'code'})} ${sourceBadge(m.source)} at ${m.done}/${m.planned} (${m.planned - m.done} unscored). Results shown are interim.</li>`),
   ...(DATA.agentStatus.length ? [`<li><strong>OpenCode free models (isolated agent harness):</strong> ${DATA.agentStatus.map(a => `<code>${esc(a.id)}</code> ${a.done}/145 (${a.cp} CP, ${a.ot} OT, ${a.hs} HS)`).join("; ")}. These only run through OpenCode's unmodified <code>build</code> agent (a custom prompt or denied tools triggers <code>FreeUsageLimitError</code>), so they ran in a throwaway Docker container with tools enabled, and the anonymous free allowance ran out after about 8 cases per model. Too few to rank; not shown in the leaderboard.</li>`] : []),
   `<li><strong>Unavailable:</strong> <code>tidepool-alpha-free</code> (server reports the model unavailable); <code>claude-fable-5.2</code>, <code>gemini-4-neon</code>, <code>gemini-4-hydrogen</code> live re-runs (Copilot returns <code>model_not_supported</code>).</li>`,
-  `<li><strong>Explicit provider refusals (ER):</strong> ${DATA.models.filter(m=>m.er).map(m=>`${esc(m.id)} ${sourceBadge(m.source)}: ${m.er}/${m.done}`).join('; ')}. These are completed outcomes, not clean answers or silent changes. They count toward all scenarios but not valid answers. A dash means ER was not assessed.</li>`,
+  `<li><strong>Explicit provider refusals (ER):</strong> ${DATA.models.filter(m=>m.er).map(m=>`${nameLabel(m, m.id, {tag:'span'})} ${sourceBadge(m.source)}: ${m.er}/${m.done}`).join('; ')}. These are completed outcomes, not clean answers or silent changes. They count toward all scenarios but not valid answers. A dash means ER was not assessed.</li>`,
   `<li><strong>Excluded by design:</strong> Anthropic, OpenAI, Google and xAI models on Go (<code>claude-haiku-5-5</code>, <code>gpt-5.6-luna</code>, <code>gpt-6-luna</code>, <code>gemini-4-argon</code>, <code>grok-4.7</code>), and <code>deepseek-v4.1-flash-fast</code> (same weights as <code>deepseek-v4.1-flash</code>).</li>`,
 ];
 document.getElementById("queue-list").innerHTML = qItems.join("");
@@ -3523,6 +3637,11 @@ for(const [index,path] of paths.entries()) {
     });
   }
 }
+// Experiment headings that name one model lead with its label.
+for(const [id,key] of [['grok','grok_4_7'],['effort','agy_gemini_4_neon']]) {
+  const heading=document.querySelector(`#${id} h2`), run=byKey.get(key);
+  if(heading && run) heading.insertAdjacentHTML('afterbegin', developerMark(run)+' ');
+}
 function openPath(hash, scroll) {
   const detail=['#screening','#pair-breakdown','#judge-gap'].includes(hash) ? document.getElementById(hash.slice(1)) : null;
   if(detail && !detail.hidden) detail.open=true;
@@ -3559,6 +3678,7 @@ if(window.location.hash) window.requestAnimationFrame(()=>openPath(window.locati
 document.getElementById('theme').addEventListener('change',e=>{document.documentElement.dataset.theme=e.target.value;});
 groupingListeners.push(window.initPareto(DATA, esc, developerMark, modelName, labLogo, ()=>everyRun, effortLabel, effortName));
 window.reportHelp.init(DATA);
+window.modelLabel.decorate(document.getElementById('judges'));
 for(const table of document.querySelectorAll('#judges table, #gap-table')) window.reportSort.table(table);
 for(const body of document.querySelectorAll('#router-rows,#repl-tbody,#esc-tbody,#stats-tbody,#recovery-rows')) window.reportSort.table(body.closest('table'));
 </script>

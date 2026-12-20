@@ -117,6 +117,10 @@ const reportHelp = (() => {
     if (!el) return hide();
     const head = document.createElement('strong');
     head.textContent = el.dataset.label || (el.matches('select') ? el.selectedOptions[0].text : el.textContent.trim());
+    // A heading that names runs leads with their shared flag and lab marks (model-label.js).
+    const named = (el.dataset.model || el.dataset.scores || '').split(' ').map(key=>models.get(key)).filter(Boolean);
+    const labs = [...new Map(named.map(m=>[`${m.country}|${m.family}`,m])).values()];
+    if (labs.length) head.insertAdjacentHTML('afterbegin', labs.map(window.modelLabel.marks).join('')+' ');
     pop.replaceChildren(head);
     for (const line of el.dataset.help.split('\n')) {
       const row = document.createElement('div');

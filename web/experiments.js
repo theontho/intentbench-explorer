@@ -25,7 +25,8 @@ window.initExperiments = (data, modelName) => {
     const table = el(id + "-table"),
       body = table.tBodies[0];
     body.replaceChildren();
-    for (const [name, r, detail] of items) {
+    // Rows that name a run carry its identity and get the shared label (model-label.js).
+    for (const [name, r, detail, run] of items) {
       const tr = body.insertRow();
       const cell = (text, value) => {
         const td = tr.insertCell();
@@ -34,6 +35,10 @@ window.initExperiments = (data, modelName) => {
         return td;
       };
       const label = cell(name);
+      if (run)
+        label.replaceChildren(
+          window.modelLabel.element(run, name, { tag: "span" }),
+        );
       if (detail) {
         const info = document.createElement("small");
         info.textContent = detail;
@@ -86,7 +91,10 @@ window.initExperiments = (data, modelName) => {
       const link = document.createElement("a");
       link.href = `https://artificialanalysis.ai/models/${encodeURIComponent(m.aaSlug)}`;
       link.textContent = m.id.replace(/ · Low$/, "");
-      row.insertCell().append(link);
+      link.className = "model-name";
+      const release = row.insertCell();
+      release.innerHTML = window.modelLabel.marks(m) + " ";
+      release.append(link);
       for (const level of ["low", "medium", "high", "xhigh"])
         row.insertCell().textContent = m.aaEfforts[level] ?? "—";
     }
@@ -140,6 +148,7 @@ window.initExperiments = (data, modelName) => {
             : m.complete
               ? ""
               : `Partial: ${fmt(m.all.n)} of ${fmt(m.planned)}`,
+          runs.get(m.key),
         ]),
       );
     };
@@ -161,6 +170,7 @@ window.initExperiments = (data, modelName) => {
             modelName(m.id),
             base.value === "all" ? r : r.sensitivity,
             names[m.source] + (m.complete ? "" : " · partial"),
+            m,
           ];
         })
         .sort((a, b) => a[0].localeCompare(b[0]));

@@ -9,9 +9,12 @@ window.reportSort = (() => {
     if (!cell) return null;
     if (cell.dataset.value !== undefined)
       return cell.dataset.value === "" ? null : Number(cell.dataset.value);
-    const text = (cell.querySelector("strong") || cell).textContent
-      .trim()
-      .replaceAll("−", "-");
+    // Sort a model column by its name, not the flag emoji or fallback initials.
+    const source = cell.querySelector("strong") || cell;
+    let label = source.textContent;
+    for (const marks of source.querySelectorAll(".model-marks"))
+      label = label.replace(marks.textContent, "");
+    const text = label.trim().replaceAll("−", "-");
     if (!text || /^(?:—|–|-|n\/a)$/i.test(text)) return null;
     if (text === "∞") return Infinity;
     const raw = text.replaceAll(",", "").replace(/^(?:\$|\[)/, "");

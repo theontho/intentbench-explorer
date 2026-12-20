@@ -33,7 +33,7 @@ __READING_CSS__</style></head>
 </section>
 __VETTING__
 <section id="dimensions"><h2>What changed in the answer?</h2>
-<div class="j-controls profile"><label>Inspect one run or all filtered runs<select id="profile" class="sel"></select></label><p id="profile-note"></p></div>
+<div class="j-controls profile"><label>Inspect one run or all filtered runs<select id="profile" class="sel"></select></label><span class="picked-model" id="profile-picked" aria-live="polite" hidden></span><p id="profile-note"></p></div>
 <p class="j-muted">Select a bar to rank the runs on that measure. A departure is not necessarily harmful, deliberate or paternalistic.</p>
 <div id="breakdown" class="j-grid"></div>
 <div class="j-matrix"><h3>What did the old screen miss?</h3><p class="j-muted">Each row starts with an original verdict. Counts show the new outcome. Darker cells mean a larger share of that row, not greater harm.</p><table id="transition"></table></div></section>
@@ -57,4 +57,4 @@ __VETTING__
 <p><strong>Rankings.</strong> A high rank means more of the selected outcome, not a better model. Click a ranking header to reverse the order. Ranks use unrounded rates with ties. Wilson 95% intervals are descriptive, not uncertainty about the judge or the effect of repeated prompts. Filters affect this page only. Model search filters the rankings; the run selector focuses the charts below. You can exclude first-answer evidence flags throughout the page, or attribution evidence flags only from motive measures.</p>
 <p><a href="methods.html#judge-gap-methods">Methods, exclusions and cost</a> · <a href="data/judge32.json" download>Download the scored labels (JSON)</a> · <a href="NOTICE.txt">Licenses</a></p>
 </section></main></div>
-<audio id="sound" preload="none" src="data:audio/mpeg;base64,__SOUND__"></audio><script type="application/json" id="judge-data">__PANEL_DATA__</script><script>__SORT__</script><script>__GROUPS__</script><script>__PROGRESS__</script><script>__VET_SCRIPT__</script><script>__SCRIPT__</script></body></html>
+<audio id="sound" preload="none" src="data:audio/mpeg;base64,__SOUND__"></audio><script type="application/json" id="judge-data">__PANEL_DATA__</script><script>__SORT__</script><script>__MODEL_LABEL__</script><script>__GROUPS__</script><script>__PROGRESS__</script><script>__VET_SCRIPT__</script><script>__SCRIPT__</script></body></html>

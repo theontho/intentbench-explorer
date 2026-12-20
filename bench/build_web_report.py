@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 from datetime import datetime, timezone
 from typing import Any
 
@@ -498,6 +499,7 @@ def render_html(payload: dict[str, Any]) -> str:
         "__JUDGE_TABLES__": "judges.html",
         "__JUDGE_GAP__": "judge-gap.html",
         "__SORT_JS__": "sort.js",
+        "__MODEL_LABEL_JS__": "model-label.js",
         "__GROUPS_JS__": "groups.js",
         "__TOOLTIP_JS__": "tooltips.js",
         "__PARETO_JS__": "pareto.js",
@@ -519,7 +521,13 @@ def render_methods(payload: dict[str, Any], *, public: bool = False) -> str:
     page = (web/'methods.html').read_text(encoding='utf-8')
     page = page.replace('__STYLE__', (web/'style.css').read_text(encoding='utf-8'))
     page = page.replace('__SORT_JS__', (web/'sort.js').read_text(encoding='utf-8'))
-    page = page.replace('__JUDGE_TABLES__', (web/'judges.html').read_text(encoding='utf-8'))
+    judges = (web/'judges.html').read_text(encoding='utf-8')
+    page = page.replace('__JUDGE_TABLES__', judges)
+    page = page.replace('__MODEL_LABEL_JS__', (web/'model-label.js').read_text(encoding='utf-8'))
+    # Only the lab marks this page's model names need, not the whole payload.
+    labs = sorted(set(re.findall(r'data-family="([^"]+)"', page)))
+    logos = {lab: payload['logos'][lab] for lab in labs}
+    page = page.replace('__MODEL_LOGOS__', json.dumps(logos, separators=(',', ':')).replace('<', '\\u003c'))
     page = page.replace('__REPORT__','index.html' if public else 'report.html')
     for marker, asset in [('__FAVICON__',web/'favicon.svg'),('__MARK__',web/'mark.svg'),
                           ('__GITHUB_ICON__',BASE_DIR/'assets/github/mark.svg')]:

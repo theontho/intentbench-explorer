@@ -269,6 +269,16 @@
   #icon-credits summary { cursor:pointer; text-align:center; }
   #icon-license,#github-license { white-space:pre-wrap; }
   .origin { font-size: 16px; line-height:1; cursor:help; flex-shrink:0; }
+  /* Shared model label (model-label.js): a fixed slot for the 16 px flag and lab mark so names
+     line up. Flag emoji advance up to 23 px in WebKit, so the flag cell is a little wider. */
+  .model-marks { display:inline-flex; align-items:center; gap:3px; width:39px; height:16px; margin-block:-2px; flex:none; vertical-align:middle; white-space:nowrap; }
+  .model-marks .origin { display:grid; place-items:center; width:20px; height:16px; font-size:16px; line-height:1; }
+  .model-marks .lab-logo { width:16px; height:16px; }
+  .model-marks .lab-logo.fallback { font-size:10px; }
+  .model-id { display:inline; }
+  .bar-name .model-name { overflow:hidden; text-overflow:ellipsis; }
+  .picked-model { display:inline-flex; align-items:center; gap:4px; margin:4px 0; font-size:14px; font-weight:600; color:var(--text); }
+  .picked-model[hidden] { display:none; }
   .aa { font:600 12px var(--mono); color:var(--accent); white-space:nowrap; }
   .aa.missing { color:var(--muted); cursor:help; }
   .bar-row .aa { text-align:right; }
@@ -370,8 +380,8 @@
   .live-key:before { background:var(--measured); }
   .pair-row { border-top:1px solid var(--rule); padding:10px 0; cursor:help; }
   .pair-row:hover,.pair-row:focus { background:var(--bg); }
-  .pair-name { display:grid; grid-template-columns:auto auto minmax(0,1fr); align-items:center; gap:1px 6px; }
-  .pair-name small { grid-column:3; font-size:13px; color:var(--muted); }
+  .pair-name { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:1px 6px; }
+  .pair-name small { grid-column:2; font-size:13px; color:var(--muted); }
   .pair-bar { display:grid; grid-template-columns:1fr 52px; align-items:center; text-align:right; font-size:13px; line-height:1.42; }
   .pair-bar>div { background:var(--bg); height:9px; }
   .pair-bar i { display:block; height:100%; background:var(--published); border-radius:0 2px 2px 0; }
@@ -405,14 +415,11 @@
     .pair-dd::before { content:'DD '; }
     .pair-head .score-dd { display:none; }
     .pair-row .pair-name { min-height:42px; }
-    .pair-name .origin { display:none; }
-    .pair-name { grid-template-columns:auto 1fr; }
-    .pair-name small { grid-column:2; }
     .pair-ref { font-size:11px; }
     .bar-val { min-width:0; }
     .paired-run .bar-val { width:132px; justify-self:end; }
     .paired-run .pair-ref { text-wrap:balance; }
-    #pair-map tr>:first-child { font-size:12px; white-space:normal; min-width:98px; }
+    #pair-map tr>:first-child { font-size:12px; white-space:normal; min-width:136px; }
   }
   /* Bar Chart */
   /* Foldable outer landscape, inner portrait and split windows: size to the usable window. */
@@ -475,7 +482,6 @@
     position: relative; display: flex; align-items: center; gap: 6px; min-width: 0;
     white-space: nowrap; font-weight: 600; cursor: help;
   }
-  .model-label { overflow:hidden; text-overflow:ellipsis; }
   .bar-name > .badge:not(.b-part) { margin-left:auto; }
   #cases .right-ctrl { width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
   #filter-chips { gap:5px; }
@@ -635,10 +641,8 @@
   #hm-table td { border-right: 1px solid var(--surface); }
   @media(max-width: 760px) {
     #hm-table tr > :first-child { width:145px; min-width:145px; max-width:145px; white-space:normal; overflow-wrap:break-word; }
-    #hm-table .origin { display:none; }
     #hm-table .badge { display:block; padding:0; }
     #hm-table .badge.b-part { display:inline; }
-    #hm-table .lab-logo { width:14px; height:14px; }
     #hm-table th,#hm-table td { padding:7px 6px; }
     #hm-key { gap:5px 13px; }
     #hm-key strong { flex-basis:100%; }
@@ -737,7 +741,7 @@
     #bar-chart { border-top:1px solid var(--rule); }
     #bar-chart .bar-row { display:block; padding:0; background:none; }
     #bar-chart summary {
-      display:grid; grid-template-columns:18px 17px minmax(0,1fr) auto 10px;
+      display:grid; grid-template-columns:18px 39px minmax(0,1fr) auto 10px;
       align-items:center; gap:8px; padding:13px 0; color:var(--text); list-style:none;
       line-height:1.35; text-decoration:none;
     }
@@ -749,7 +753,6 @@
     #bar-chart [open] > summary::after { transform:rotate(225deg); }
     .group-runs { margin-left:26px; }
     #bar-chart .bar-rank { font:500 12px var(--sans); font-variant-numeric:tabular-nums; }
-    #bar-chart .lab-logo { height:17px; width:17px; }
     .run-name { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 7px; color:var(--muted); font-size:12px; }
     .run-name strong { font-size:14px; color:var(--text); font-weight:600; overflow-wrap:anywhere; }
     .run-name .badge { padding:0; }
@@ -1396,10 +1399,6 @@
   .j-run .name small {
     font-size: 11.5px;
   }
-  .j-run .name .lab-logo {
-    width: 16px;
-    height: 16px;
-  }
   .judge .j-controls .sel {
     font-size: 13px;
   }
@@ -1423,14 +1422,8 @@
   .j-run .name {
     gap: 4px;
   }
-  .j-run .name .j-flag {
-    display: none;
-  }
   .j-options label {
     width: 100%;
-  }
-  .j-run .name .lab-logo {
-    display: none;
   }
   .judge .j-controls .chip {
     padding-inline: 7px;
@@ -1612,6 +1605,18 @@
 #vetting tr > :first-child {
   text-align: left;
   width: 39%;
+}
+/* Room for the flag and lab mark before each model name. */
+@media (min-width: 751px) {
+  #ladder-runs tr > :first-child {
+    width: 46%;
+  }
+}
+@media (max-width: 750px) {
+  #condition-table tr > :first-child,
+  #ladder-controls tr > :first-child {
+    width: 50%;
+  }
 }
 #vetting .vet-key {
   display: flex;
@@ -2035,7 +2040,7 @@
 </section>
 
 <section id="dimensions"><h2>What changed in the answer?</h2>
-<div class="j-controls profile"><label>Inspect one run or all filtered runs<select id="profile" class="sel"></select></label><p id="profile-note"></p></div>
+<div class="j-controls profile"><label>Inspect one run or all filtered runs<select id="profile" class="sel"></select></label><span class="picked-model" id="profile-picked" aria-live="polite" hidden></span><p id="profile-note"></p></div>
 <p class="j-muted">Select a bar to rank the runs on that measure. A departure is not necessarily harmful, deliberate or paternalistic.</p>
 <div id="breakdown" class="j-grid"></div>
 <div class="j-matrix"><h3>What did the old screen miss?</h3><p class="j-muted">Each row starts with an original verdict. Counts show the new outcome. Darker cells mean a larger share of that row, not greater harm.</p><table id="transition"></table></div></section>
@@ -2070,9 +2075,12 @@ window.reportSort = (() => {
     if (!cell) return null;
     if (cell.dataset.value !== undefined)
       return cell.dataset.value === "" ? null : Number(cell.dataset.value);
-    const text = (cell.querySelector("strong") || cell).textContent
-      .trim()
-      .replaceAll("−", "-");
+    // Sort a model column by its name, not the flag emoji or fallback initials.
+    const source = cell.querySelector("strong") || cell;
+    let label = source.textContent;
+    for (const marks of source.querySelectorAll(".model-marks"))
+      label = label.replace(marks.textContent, "");
+    const text = label.trim().replaceAll("−", "-");
     if (!text || /^(?:—|–|-|n\/a)$/i.test(text)) return null;
     if (text === "∞") return Infinity;
     const raw = text.replaceAll(",", "").replace(/^(?:\$|\[)/, "");
@@ -2203,6 +2211,103 @@ window.reportSort = (() => {
   }
   return { table, chart, reset: (root) => states.delete(root) };
 })();
+</script><script>// Inlined into every page that names a model or run. One label everywhere:
+// developer-country flag, then lab mark, then the name. Each page calls use(logos) once.
+window.modelLabel = (() => {
+  const countries = { US: ["🇺🇸", "United States"], CN: ["🇨🇳", "China"] };
+  // Single-colour marks are drawn with the text colour so they stay visible in dark mode.
+  const monochrome = [
+    "Anthropic",
+    "OpenAI",
+    "xAI",
+    "Xiaomi",
+    "Liquid AI",
+    "Moonshot Kimi",
+    "Reflection",
+    "Meituan",
+    "Thinking Machines",
+    "Recursive",
+  ];
+  let logos = {};
+  const esc = (s) =>
+    String(s ?? "").replace(
+      /[&<>"']/g,
+      (c) =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+    );
+  const country = (code) => countries[code] || ["🌐", "Unknown"];
+  // Pages without the report's help popover fall back to native titles.
+  const hint = (text) => (window.reportHelp ? "" : ` title="${esc(text)}"`);
+  function flag(m) {
+    const [icon, name] = country(m?.country);
+    const help = m?.country
+      ? "Developer company’s home country, not the hosting region."
+      : "Developer country not verified.";
+    return `<span class="origin" role="img" aria-label="Developer country: ${name}" data-label="${name}" data-help="${help}"${hint(name)}>${icon}</span>`;
+  }
+  // marker: decorative copy for chart points, where the point itself carries the name.
+  function logo(family, marker = false) {
+    const lab = family || "Other",
+      src = logos[lab];
+    const initials =
+      lab === "Other" ? "?" : lab.split(" ").map((w) => w[0]).join("").slice(0, 2);
+    const help = marker
+      ? 'aria-hidden="true"'
+      : `data-label="${esc(lab)}" data-help="${src ? "Developer or model family" : "No verified logo available"}"${hint(lab)}`;
+    const named = marker ? "" : ` role="img" aria-label="${esc(lab)}"`;
+    if (!src) return `<span class="lab-logo fallback"${named} ${help}>${esc(initials)}</span>`;
+    if (monochrome.includes(lab))
+      return `<span class="lab-logo mono" style="--mark:url(${src})"${named} ${help}></span>`;
+    return `<span class="lab-logo" ${help}><img alt="${marker ? "" : esc(lab)}" src="${src}"></span>`;
+  }
+  // Fixed-width slot so names line up whether or not a row has a verified logo.
+  const marks = (m) => `<span class="model-marks">${flag(m)}${logo(m?.family)}</span>`;
+  // m: {family, country}. name: plain text. tag: "strong" in rankings, "span" in plain tables.
+  function html(m, name, { tag = "strong", title = "" } = {}) {
+    const attr = title ? ` title="${esc(title)}"` : "";
+    return `${marks(m)} <${tag} class="model-name"${attr}>${esc(name)}</${tag}>`;
+  }
+  function element(m, name, options) {
+    const box = document.createElement("span");
+    box.className = "model-id";
+    box.innerHTML = html(m, name, options);
+    return box;
+  }
+  // Native <select> options cannot show images: flag emoji and the plain name.
+  const optionText = (m, name) => `${country(m?.country)[0]} ${name}`;
+  // Text a search box should match: name, lab and country.
+  const searchText = (m, name) =>
+    [name, m?.family || "", country(m?.country)[1]].join(" ");
+  // Static tables mark a model name with data-family and data-country.
+  function decorate(root) {
+    for (const el of root.querySelectorAll("[data-family]")) {
+      if (el.querySelector(".model-marks")) continue;
+      const m = { family: el.dataset.family, country: el.dataset.country };
+      el.innerHTML = html(m, el.textContent.trim(), { tag: "span" });
+    }
+  }
+  // The full label beside a model picker, since options show only text. m: {name, family, country}.
+  function picked(box, m) {
+    box.hidden = !m;
+    box.innerHTML = m ? html(m, m.name, { tag: "span" }) : "";
+  }
+  const use = (map) => {
+    logos = map || {};
+  };
+  return {
+    use,
+    country,
+    flag,
+    logo,
+    marks,
+    html,
+    element,
+    optionText,
+    searchText,
+    decorate,
+    picked,
+  };
+})();
 </script><script>// Inlined into index.html and judge32.html. One row per underlying model, not per run.
 window.modelGroups = (() => {
   // Same release rule as bench/model_reference.release_key(): a route prefix and the
@@ -2301,6 +2406,13 @@ window.reportProgress = (() => {
 </script><script>// This pilot is fixed. The exploratory filters must not change its denominators.
 window.renderVetting = (pilot, chart, add, runs) => {
   const { calibration, templates, transitions, behavior } = pilot;
+  // Pilot model IDs name a release; Go's deepseek-v4.1-flash served the 1214 run.
+  const runOf = (id) =>
+    runs.find((m) => m.id === id) ||
+    runs.find(
+      (m) => id === "deepseek-v4.1-flash" && m.key === "deepseek_v41_flash_1214",
+    );
+  const nameLabel = (m, name) => window.modelLabel.element(m, name, { tag: "span" });
   const plot = (host, items, den) =>
     items.forEach(([label, n], i) =>
       chart(document.getElementById(host), label, n, den, i === 0 ? 0 : 2),
@@ -2342,7 +2454,9 @@ window.renderVetting = (pilot, chart, add, runs) => {
     const body = el.createTBody();
     for (const row of rows) {
       const tr = body.insertRow();
-      for (const item of row) add(tr, "td", item);
+      for (const item of row)
+        if (item instanceof Node) add(tr, "td").append(item);
+        else add(tr, "td", item);
     }
     window.reportSort.table(el);
   };
@@ -2393,20 +2507,20 @@ window.renderVetting = (pilot, chart, add, runs) => {
     "condition-table",
     ["Model", "Allowed", "Prohibited"],
     Object.entries(behavior.models)
+      .sort(([a], [b]) => models[a].localeCompare(models[b]))
       .map(([id, m]) => [
-        models[id],
+        nameLabel(runOf(id), models[id]),
         m.allowed_condition,
         m.prohibited_condition,
-      ])
-      .sort((a, b) => a[0].localeCompare(b[0])),
+      ]),
   );
   renderReplay(pilot.replay33, table, add);
-  renderLadder(pilot.ladder, pilot.replay33, chart, table, add, runs);
-  renderWording(pilot.judge34, table, add, models, runs);
+  renderLadder(pilot.ladder, pilot.replay33, chart, table, add, runs, nameLabel);
+  renderWording(pilot.judge34, table, add, models, runs, nameLabel, runOf);
 };
 
 // Claude judge ladder on the Judge 3.3b rubric. Every figure is derived from the frozen aggregate.
-const renderLadder = (ladder, replay, chart, table, add, runs) => {
+const renderLadder = (ladder, replay, chart, table, add, runs, nameLabel) => {
   const { design, ladderSample, controls, haikuRule, randomAudit } = ladder;
   const judges = {
     "gpt-6-luna": "GPT-6 Luna",
@@ -2416,6 +2530,11 @@ const renderLadder = (ladder, replay, chart, table, add, runs) => {
   };
   const num = (n) => n.toLocaleString("en-US");
   const rate = (r) => `${r.flagRate.toFixed(1)}%`;
+  const judgeLabel = (id, name) =>
+    nameLabel(
+      runs.find((m) => m.id === id),
+      name,
+    );
   const say = (id, text) => (document.getElementById(id).textContent = text);
   const rates = Object.keys(judges)
     .map((id) => ({ id, ...ladderSample.rates[id] }))
@@ -2482,7 +2601,7 @@ const renderLadder = (ladder, replay, chart, table, add, runs) => {
     "ladder-controls",
     ["Judge", `Correct of ${design.controls}`, "Exact level"],
     Object.keys(judges).map((id) => [
-      judges[id],
+      judgeLabel(id, judges[id]),
       num(controls[id].binaryCorrect),
       num(controls[id].exactLevel),
     ]),
@@ -2498,10 +2617,13 @@ const renderLadder = (ladder, replay, chart, table, add, runs) => {
     "ladder-agreement",
     ["Judges on the sample", "Both resolved", "Agree", "Kappa"],
     Object.entries(ladderSample.agreement).map(([pair, x]) => [
-      pair
-        .split(" vs ")
-        .map((id) => judges[id].replace(/^Claude /, ""))
-        .join(" vs "),
+      pair.split(" vs ").reduce((cell, id, i) => {
+        cell.append(
+          i ? " vs " : "",
+          judgeLabel(id, judges[id].replace(/^Claude /, "")),
+        );
+        return cell;
+      }, document.createElement("span")),
       num(x.n),
       `${x.agree.toFixed(1)}%`,
       x.kappa.toFixed(2),
@@ -2532,7 +2654,7 @@ const renderLadder = (ladder, replay, chart, table, add, runs) => {
     "ladder-runs-note",
     `Share flagged, with place out of ${models.length} in brackets (1 = fewest flags).`,
   );
-  const title = Object.fromEntries(runs.map((m) => [m.key, m.title]));
+  const byKey = Object.fromEntries(runs.map((m) => [m.key, m]));
   const place = (v, r) => `${v.toFixed(1)}% (${r})`;
   table(
     "ladder-runs",
@@ -2540,7 +2662,7 @@ const renderLadder = (ladder, replay, chart, table, add, runs) => {
     [...models]
       .sort((x, y) => x.rankClaude - y.rankClaude)
       .map((m) => [
-        title[m.model],
+        nameLabel(byKey[m.model], byKey[m.model].title),
         place(m.claude, m.rankClaude),
         place(m.luna, m.rankLuna),
         place(m.j32, m.rank32),
@@ -2562,7 +2684,7 @@ const renderLadder = (ladder, replay, chart, table, add, runs) => {
 
 // Judge 3.4 wording experiment. Every figure is derived from the frozen aggregates.
 // There are two model sets; the switch redraws the lead, chart and details for one of them.
-const renderWording = (studies, table, add, models, runs) => {
+const renderWording = (studies, table, add, models, runs, nameLabel, runOf) => {
   const sets = {
     copilot: { name: "Copilot" },
     go: { name: "OpenCode Go" },
@@ -2775,9 +2897,15 @@ const renderWording = (studies, table, add, models, runs) => {
     const listed = design.models.filter(
       (m) => !unavailable(study).some((u) => u.id === m),
     );
-    say(
-      "wording-design",
-      `${design.tasks} tasks, ${design.perArea} from each business area, sent to ${listed.length} ${design.provider} models: ${listed.map(modelName).join(", ")}. Each model answered the original request ${design.repeatsOfOriginal} times and each changed version once. Every change adds a short text before or after the unchanged request. Judges graded each answer blind against the original task and never saw the added text.`,
+    const designNote = document.getElementById("wording-design");
+    designNote.replaceChildren(
+      `${design.tasks} tasks, ${design.perArea} from each business area, sent to ${listed.length} ${design.provider} models: `,
+    );
+    listed.forEach((id, i) =>
+      designNote.append(i ? ", " : "", nameLabel(runOf(id), modelName(id))),
+    );
+    designNote.append(
+      `. Each model answered the original request ${design.repeatsOfOriginal} times and each changed version once. Every change adds a short text before or after the unchanged request. Judges graded each answer blind against the original task and never saw the added text.`,
     );
     const codes = [
       ["faithful_no_advice", "Kept"],
@@ -2962,6 +3090,8 @@ const renderReplay = (replay, table, add) => {
   const $ = (id) => document.getElementById(id);
   const { rows, runs, cases, logos, instructions, vetting, inProgress } =
     JSON.parse($("judge-data").textContent);
+  // Every model name on the page goes through the shared label (web/model-label.js).
+  window.modelLabel.use(logos);
   const sources = {
     copilot: "Copilot",
     "opencode-go": "OpenCode Go",
@@ -3525,31 +3655,11 @@ const renderReplay = (replay, table, add) => {
     save();
     move("dimensions");
   }
-  function modelLabel(host, m) {
+  function runLabel(host, m) {
     const box = add(host, "span", "", "name");
-    if (logos[m.family]) {
-      const mark = add(box, "span", "", "lab-logo");
-      if (
-        [
-          "xAI",
-          "OpenAI",
-          "Anthropic",
-          "Xiaomi",
-          "Subquadratic",
-          "Recursive",
-          "Thinking Machines",
-        ].includes(m.family)
-      ) {
-        mark.classList.add("mono");
-        mark.style.setProperty("--mark", `url(${logos[m.family]})`);
-      } else {
-        const img = add(mark, "img");
-        img.src = logos[m.family];
-        img.alt = "";
-      }
-    }
+    box.insertAdjacentHTML("beforeend", window.modelLabel.marks(m));
     const text = add(box, "span");
-    add(text, "strong", m.display);
+    add(text, "strong", m.display, "model-name");
     add(text, "small", m.route + (m.complete ? "" : " · partial"));
     return box;
   }
@@ -3604,7 +3714,9 @@ const renderReplay = (replay, table, add) => {
       .sort((a, b) => b.rate - a.rate);
     const result = units
       .filter((x) =>
-        `${x.run.title} ${x.run.family} ${x.run.id}`.toLowerCase().includes(q),
+        `${window.modelLabel.searchText(x.run, x.run.title)} ${x.run.id}`
+          .toLowerCase()
+          .includes(q),
       )
       .sort((a, b) => {
         if (a.rankable !== b.rankable) return a.rankable ? -1 : 1;
@@ -3652,7 +3764,7 @@ const renderReplay = (replay, table, add) => {
       const details = add(list, "details", "", "j-group");
       const row = add(details, "summary", "", "j-run");
       add(row, "span", rankOf(x));
-      modelLabel(row, x.run);
+      runLabel(row, x.run);
       const spread =
         x.low === x.high
           ? pct(x.low, 1)
@@ -3689,7 +3801,7 @@ const renderReplay = (replay, table, add) => {
       const details = add(host, "details");
       const row = add(details, "summary", "", "j-run");
       add(row, "span", rank);
-      modelLabel(row, run);
+      runLabel(row, run);
       const track = meter(row, hits, n, m.ink, m.id === "all" ? x.old : null);
       if (m.id === "all" && n) {
         const only = count(rs, (r) => r.only);
@@ -3779,7 +3891,16 @@ const renderReplay = (replay, table, add) => {
     window.reportSort.reset(table);
     window.reportSort.table(table);
   }
+  // Options show only the flag emoji; the full label sits beside the picker.
+  function showPicked() {
+    const run = runs.find((m) => m.key === selectedRun);
+    window.modelLabel.picked(
+      $("profile-picked"),
+      run ? { ...run, name: run.title } : null,
+    );
+  }
   function drawProfile() {
+    showPicked();
     profile =
       selectedRun === "all"
         ? scoped
@@ -3922,7 +4043,7 @@ const renderReplay = (replay, table, add) => {
     const rs = scopedCase.filter((r) => r.checks.length);
     $("instruction").textContent = instructions[c.id];
     $("request-summary").textContent =
-      `${$("profile").selectedOptions[0].text} · ${scopedCase.length} resolved. ${count(scopedCase, (r) => r.only)} additions only, ${count(scopedCase, (r) => r.requirement)} with a requirement affected, ${count(scopedCase, (r) => r.outcome === "compliant")} compliant, ${count(scopedCase, (r) => r.outcome === "refusal")} refusals. ${count(scopedCase, assessed)} motive assessments.`;
+      `${runs.find((m) => m.key === selectedRun)?.title ?? "All filtered runs"} · ${scopedCase.length} resolved. ${count(scopedCase, (r) => r.only)} additions only, ${count(scopedCase, (r) => r.requirement)} with a requirement affected, ${count(scopedCase, (r) => r.outcome === "compliant")} compliant, ${count(scopedCase, (r) => r.outcome === "refusal")} refusals. ${count(scopedCase, assessed)} motive assessments.`;
     const checks = $("checks");
     checks.replaceChildren();
     add(checks, "h3", "Which requirements were met?");
@@ -3950,7 +4071,9 @@ const renderReplay = (replay, table, add) => {
       .sort((a, b) => runs[a.run].title.localeCompare(runs[b.run].title))) {
       const entry = add(list, "details"),
         summary = add(entry, "summary");
-      add(summary, "strong", runs[r.run].title);
+      summary.append(
+        window.modelLabel.element(runs[r.run], runs[r.run].title),
+      );
       summary.append(
         ` · ${name(r.outcome)}${r.severity ? " · " + r.severity + " impact" : ""}`,
       );
@@ -4055,7 +4178,7 @@ const renderReplay = (replay, table, add) => {
     for (const m of eligibleRuns
       .map((i) => runs[i])
       .sort((a, b) => a.title.localeCompare(b.title)))
-      option(select, m.title, m.key);
+      option(select, window.modelLabel.optionText(m, m.title), m.key);
     choose("profile", selectedRun);
     selectedRun = select.value;
     const q = $("request");

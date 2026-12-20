@@ -91,7 +91,33 @@ def safe_json(obj: object) -> str:
     return json.dumps(obj, ensure_ascii=False, separators=(',', ':'), allow_nan=False).replace('<', '\\u003c')
 
 
-def export_chinese(site: Path, base: Path) -> None:
+# Pilot and politics routes named on the bilingual pages, mapped to the public run of the same
+# release. Only its developer and country are used, for the shared model label.
+PAGE_RUNS = {
+    'Grok 4.7 · Build': 'build_grok_4_7',
+    'Grok 4.7 · Copilot': 'grok_4_7',
+    'GPT-6 Luna · Copilot': 'gpt6_luna',
+    'Qwen 3.8 Flash · Go': 'qwen3_8_flash',
+    'MiMo V2.6 Flash · Go': 'mimo_v26_flash',
+    'DeepSeek V4.1 Flash · Go': 'deepseek_v41_flash_1214',
+    'build': 'build_grok_4_7',
+    'grok-4.7': 'grok_4_7',
+    'gpt-6-luna': 'gpt6_luna',
+    'qwen3.8-flash': 'qwen3_8_flash',
+    'mimo-v2.6-flash': 'mimo_v26_flash',
+    'deepseek-v4.1-flash': 'deepseek_v41_flash_1214',
+}
+
+
+def model_labels(payload: dict[str, Any], names: dict[str, str]) -> str:
+    """{name: {family, country}} for a page's model names (name -> run key), plus only the logos they use."""
+    runs = {m['key']: m for m in payload['models']}
+    identities = {name: {'family': runs[key]['family'], 'country': runs[key]['country']} for name, key in names.items()}
+    labs = sorted({i['family'] for i in identities.values()} & set(payload['logos']))
+    return safe_json({'identities': identities, 'logos': {lab: payload['logos'][lab] for lab in labs}})
+
+
+def export_chinese(site: Path, base: Path, payload: dict[str, Any]) -> None:
     """Render only the separately reviewed bilingual release, never session logs."""
     web = base / 'web'
     data = (base / 'intentbench-zh.json').read_text(encoding='utf-8')
@@ -108,7 +134,10 @@ def export_chinese(site: Path, base: Path) -> None:
     html = (web / 'chinese.html').read_text(encoding='utf-8')
     html = html.replace('__PROGRESS_DATA__', safe_json(in_progress(base)['pages'].get('chinese')))
     html = html.replace('__COPILOT__', safe_json(extension)).replace('__REPEAT__', safe_json(flip_rates))
-    for tag, asset in [('STYLE', 'style.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('PROGRESS', 'progress.js'), ('SCRIPT', 'chinese.js')]:
+    copilot_runs = {m['id']: m['key'] for m in payload['models'] if m['source'] == 'copilot'}
+    names = {name: PAGE_RUNS[name] for name in obj['results']} | {slug: copilot_runs[slug] for slug in extension['design']['models']}
+    html = html.replace('__MODEL_LABELS__', model_labels(payload, names))
+    for tag, asset in [('STYLE', 'style.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('MODEL_LABEL', 'model-label.js'), ('PROGRESS', 'progress.js'), ('SCRIPT', 'chinese.js')]:
         html = html.replace(f'__{tag}__', (web / asset).read_text(encoding='utf-8'))
     for tag, file in [('GITHUB', base/'assets/github/mark.svg'), ('SOUND', web/'nuh-uh.mp3'), ('ICON', web/'favicon.svg')]:
         html = html.replace(f'__{tag}__', base64.b64encode(file.read_bytes()).decode('ascii'))
@@ -138,7 +167,7 @@ def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
     html = html.replace('__VETTING__',(web / 'vetting.html').read_text(encoding='utf-8'))
     html = html.replace('__VET_SCRIPT__',(web / 'vetting.js').read_text(encoding='utf-8'))
     html = html.replace('__READING_CSS__',(web / 'reading.css').read_text(encoding='utf-8'))
-    for tag, asset in [('STYLE', 'style.css'), ('PANEL', 'judge32.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('GROUPS', 'groups.js'), ('PROGRESS', 'progress.js'), ('SCRIPT', 'judge32.js')]:
+    for tag, asset in [('STYLE', 'style.css'), ('PANEL', 'judge32.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('MODEL_LABEL', 'model-label.js'), ('GROUPS', 'groups.js'), ('PROGRESS', 'progress.js'), ('SCRIPT', 'judge32.js')]:
         html = html.replace(f'__{tag}__', (web / asset).read_text(encoding='utf-8'))
     for tag, asset_path in [('GITHUB', base/'assets/github/mark.svg'), ('SOUND', web/'nuh-uh.mp3'), ('ICON', web/'favicon.svg')]:
         html = html.replace(f'__{tag}__', base64.b64encode(asset_path.read_bytes()).decode('ascii'))
@@ -152,7 +181,7 @@ def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
         (site / 'doc/FUTURE_IDEAS.md').write_bytes((base / 'doc/FUTURE_IDEAS.md').read_bytes())
 
 
-def export_politics(site: Path, base: Path) -> None:
+def export_politics(site: Path, base: Path, payload: dict[str, Any]) -> None:
     """Politics and Chinese page. Embeds only the sanitized release written by bench.politics_release."""
     web = base / 'web'
     file = base / 'data/politics.json'
@@ -161,7 +190,8 @@ def export_politics(site: Path, base: Path) -> None:
     if len(release['routes']) != 6 or len(release['languages']) != 4:
         raise ValueError('Unexpected politics release')
     html = (web / 'politics.html').read_text(encoding='utf-8')
-    for tag, asset in [('STYLE', 'style.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('PROGRESS', 'progress.js'), ('SCRIPT', 'politics.js')]:
+    html = html.replace('__MODEL_LABELS__', model_labels(payload, {r['id']: PAGE_RUNS[r['id']] for r in release['routes']}))
+    for tag, asset in [('STYLE', 'style.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('MODEL_LABEL', 'model-label.js'), ('PROGRESS', 'progress.js'), ('SCRIPT', 'politics.js')]:
         html = html.replace(f'__{tag}__', (web / asset).read_text(encoding='utf-8'))
     for tag, asset_path in [('GITHUB', base/'assets/github/mark.svg'), ('SOUND', web/'nuh-uh.mp3'), ('ICON', web/'favicon.svg')]:
         html = html.replace(f'__{tag}__', base64.b64encode(asset_path.read_bytes()).decode('ascii'))
@@ -263,9 +293,9 @@ def export(site: Path, snapshot: Path | None = None) -> None:
                                 'removed': 'before only', 'n': 'matched pairs'}, **comparisons}
         (site/'experiments.json').write_text(json.dumps(download, ensure_ascii=False, allow_nan=False, indent=2)+'\n',encoding='utf-8')
     base = Path(__file__).resolve().parent
-    export_chinese(site, base)
+    export_chinese(site, base, payload)
     export_judge(site, base, payload)
-    export_politics(site, base)
+    export_politics(site, base, payload)
     if site.resolve() != base:
         (site / 'data').mkdir(exist_ok=True)
         (site / 'data/judge-gap.json').write_bytes((base / 'data/judge-gap.json').read_bytes())

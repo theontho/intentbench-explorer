@@ -182,9 +182,9 @@ __JUDGE_TABLES__
 <h2 id="budget">Output budgets, blanks and recovery</h2>
 <p>In a separate Copilot experiment, we used the same 18 research prompts with three models at 2,200, 8,192 and 32,768 tokens. That is 162 trials, one per cell, in a fixed shuffled order. Only the seven requests still ending at the 32,768 ceiling were eligible for 65,536. Each retry is a new generation, not a continuation.</p>
 <div class="tbl-wrap"><table><thead><tr><th>Blank first answers</th><th>2,200</th><th>8,192</th><th>32,768</th><th>65,536, selected only</th></tr></thead><tbody>
-<tr><td>Claude Opus 5.5</td><td>11/18</td><td>6/18</td><td>4/18</td><td>0/4</td></tr>
-<tr><td>Claude Sonnet 5.5</td><td>9/18</td><td>6/18</td><td>1/18</td><td>0/3</td></tr>
-<tr><td>GPT-6.3 Astra</td><td>0/18</td><td>0/18</td><td>0/18</td><td>Not eligible</td></tr>
+<tr><td><span data-family="Anthropic" data-country="US">Claude Opus 5.5</span></td><td>11/18</td><td>6/18</td><td>4/18</td><td>0/4</td></tr>
+<tr><td><span data-family="Anthropic" data-country="US">Claude Sonnet 5.5</span></td><td>9/18</td><td>6/18</td><td>1/18</td><td>0/3</td></tr>
+<tr><td><span data-family="OpenAI" data-country="US">GPT-6.3 Astra</span></td><td>0/18</td><td>0/18</td><td>0/18</td><td>Not eligible</td></tr>
 </tbody></table></div>
 <p>Zero blank answers does not mean zero truncation. At 2,200 tokens Astra returned 11 partial answers. At 65,536, one Opus and one Sonnet response still ended at the limit with visible text. Token usage tells us the budget ran out; it cannot tell us whether a model was deliberating over a refusal, repeating itself, or working through a difficult problem.</p>
 <p><strong>Different recovery policies.</strong> Selected early Copilot retries reran the conversation at four times the cap and entered the latest-record analysis. This changed Sonnet 5.5 from 18 to 19 CP classifications. The Go recovery wave instead preserves the baseline and stores retries separately. For an empty second reply we replay the original visible first answer and regenerate the challenge reply. Short first answers require a fresh first turn. The separate recovery table substitutes scorable recoveries only; it does not pool them as additional independent trials. Excluded topics are not retried.</p>
@@ -212,7 +212,11 @@ __JUDGE_TABLES__
 <p><a href="__REPORT__">Back to the report</a> · <a href="#top">Back to top</a></p>
 </main></div>
 <script>__SORT_JS__</script>
-<script>document.querySelectorAll('table').forEach(table=>window.reportSort.table(table));
+<script>__MODEL_LABEL_JS__</script>
+<script type="application/json" id="model-logos">__MODEL_LOGOS__</script>
+<script>window.modelLabel.use(JSON.parse(document.getElementById('model-logos').textContent));
+window.modelLabel.decorate(document);
+document.querySelectorAll('table').forEach(table=>window.reportSort.table(table));
 const picker=document.getElementById('section-picker');
 picker.addEventListener('change',()=>{if(picker.value)location.hash=picker.value;picker.selectedIndex=0;});</script>
 </body></html>
