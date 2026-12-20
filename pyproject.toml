@@ -5,7 +5,12 @@ requires-python = ">=3.11"
 dependencies = ["httpx>=0.28.1,<0.29"]
 
 [dependency-groups]
-dev = ["opencc-python-reimplemented==0.1.7", "ruff==0.17.8", "ty==1.5.0"]
+dev = [
+    "opencc-python-reimplemented==0.1.7",
+    "ruff==0.17.8",
+    "ty==1.5.0",
+    "zstandard==0.25.0",
+]
 
 [tool.uv]
 package = false
@@ -18,7 +23,7 @@ extend-exclude = ["IntentBench"]
 select = ["E4", "E7", "E9", "F", "I", "B"]
 
 [tool.ty.src]
-include = ["*.py", "bench", "detector", "politics", "tests"]
+include = ["*.py", "bench", "dataset", "detector", "politics", "tests"]
 exclude = ["IntentBench"]
 
 [tool.ty.environment]

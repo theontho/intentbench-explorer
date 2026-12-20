@@ -139,6 +139,7 @@ def api_models(
                 raise ValueError("Duplicate API score")
             bucket, area = row["bucket"], row["archetype"]
             m.done_cases.add(cid)
+            m.records[cid] = dict(row, folder=folder)
             if cid in tokens.get(name, {}):
                 m.first_output_tokens[cid] = tokens[name][cid]
             if row.get("paid_route"):

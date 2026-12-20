@@ -13,6 +13,7 @@ uv run --locked ty check
 npm run check
 uv run --locked python -m unittest discover -s tests -v
 bun test tests/
+uv run --locked python dataset/verify.py
 ```
 
 The CLI tests run the entry points with a mocked Pi runtime and local, simulated
@@ -50,9 +51,29 @@ checks themselves are offline. Do not copy `.venv/`, `node_modules/`, or caches.
   `.even-rows` list or table, tap targets under 44 × 44 px, text under 12 px, cut-off model names,
   nested or unlabelled scrollers, sticky chrome on small screens and header overlaps. Usage is at
   the top of each file.
+- `dataset/verify.py` (standard library plus Zstandard: `compression.zstd` on Python 3.14+, otherwise the
+  `zstandard` package that `uv sync` installs) checks `dataset/SHA256SUMS` and recomputes the published
+  numbers from the dataset alone. `tests/test_dataset_release.py` runs it and compares its output with the
+  site: every run's counts and rates in `index.html`, the Judge 3.2 totals in `data/judge-gap.json`, the
+  English vs. Chinese summaries in `data/zh-*.json` and the README, the Judge 3.4 contrasts and ladder rates
+  in `data/vetting.json` and the matched comparisons in `experiments.json`. It also re-runs the dataset
+  privacy gate on every decompressed file and unit-tests the gate (UUID/ULID-like IDs, `gen-`/`msg_`/`req_`/
+  `resp_` IDs, key-like strings, emails, `/Users/` and `/home/` paths, private project paths and fields named
+  like session, receipt, request ID, conversation, trace, reasoning or thinking, except token counts).
 - Tests cover the three JS entry points, resume, quota stops, scoring, refusal
   classification, and checkpoint recovery. The Opus regression reads existing
   local results if available. No test depends on a live inference response.
+
+## Rebuilding the dataset (private journals, offline)
+
+`dataset/` is written by `bench/dataset_release.py` from the private journals, linked in as git-ignored
+paths: `results/` → the private results folder and `IntentBench/data/` → the upstream data. Run
+`uv run --locked python -m bench.dataset_release`. It needs no network. It refuses to write if the runs
+differ from the published snapshot (`index.html`), if a recomputed label differs from a published release, or
+if the privacy gate finds anything; reviewed placeholder strings inside model answers are listed in
+`data/dataset_allowlist.json`. Output is deterministic (sorted compact JSON, Zstandard level 19 through the
+pinned `zstandard` package), so a rebuild of unchanged journals leaves `dataset/SHA256SUMS` unchanged.
+`dataset/verify.py` is hand-maintained; the datasheet template is `bench/dataset_readme.md`.
 
 ## Source layout
 

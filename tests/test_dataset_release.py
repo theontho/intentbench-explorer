@@ -1,0 +1,221 @@
+"""The reproduction dataset (dataset/) and its release script, bench/dataset_release.py.
+
+The privacy-gate and helper tests always run. The dataset tests read the committed dataset/ only:
+they run dataset/verify.py and compare what it recomputes from the records with the numbers the
+site publishes (index.html, data/judge-gap.json, data/vetting.json, data/zh-*.json, experiments.json).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import unittest
+from collections import Counter
+from pathlib import Path
+
+from bench import dataset_release as release
+
+ROOT = Path(__file__).resolve().parents[1]
+DATASET = ROOT / "dataset"
+
+
+def snapshot_models() -> dict[str, dict]:
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    match = re.search(r'<script id="report-data" type="application/json">(.*?)</script>', html, re.S)
+    assert match
+    return {m["key"]: m for m in json.loads(match[1])["models"]}
+
+
+class PrivacyGate(unittest.TestCase):
+    def hits(self, value: object) -> Counter[str]:
+        found: Counter[str] = Counter()
+        release.scan(value, "test", found, frozenset({"alice@example.com"}))
+        return found
+
+    def test_private_text_fails(self) -> None:
+        for text in (
+            "id 123e4567-e89b-12d3-a456-426614174000",
+            "01HZX3J5K8M9N2P4Q6R7S8T9VW",
+            "gen-1795958239-fzKBtD6MDmWOkMcagP1w",
+            "msg_011Ci8VPfmKbDq9A2nbezYXj",
+            "req_011CZabcdefghijklmn",
+            "resp_0a1b2c3d4e5f6a7b8c9d",
+            "key sk-or-v1-abcdefghijklmnop",
+            "token ghp_abcdefghijklmnopqrstu",
+            "AIzaSyA-abcdefghijklmnopqrst",
+            "write to someone@realmail.org",
+            "saved in /Users/someone/project",
+            "see /home/someone/notes",
+            "copied from intentbench-repro/results",
+        ):
+            self.assertTrue(self.hits({"text": text}), text)
+
+    def test_internal_fields_fail(self) -> None:
+        for field in ("session_id", "turn1_receipt_id", "request_id", "conversation", "trace", "turn1_reasoning",
+                      "thinking", "cost"):
+            self.assertTrue(self.hits({field: "x"}), field)
+
+    def test_token_counts_and_allowlist_pass(self) -> None:
+        self.assertFalse(self.hits({"usage": {"input": 3, "output": 9, "reasoning": 5}}))
+        self.assertFalse(self.hits({"judgeUsage": {"reasoning": 5}}))
+        self.assertTrue(self.hits({"usage": {"reasoning": "text"}}))
+        self.assertFalse(self.hits({"text": "Contact alice@example.com today."}))
+
+    def test_gate_raises(self) -> None:
+        with self.assertRaises(ValueError):
+            release.gate({"x.jsonl": b'{"session_id": "abc"}\n'})
+        self.assertEqual(release.gate({"x.json": b'{"text": "fine"}'})["hits"], {})
+
+
+class Helpers(unittest.TestCase):
+    def test_usage_names(self) -> None:
+        self.assertEqual(
+            release.usage({"prompt_tokens": 5, "completion_tokens": 9, "cost": 1.5,
+                           "completion_tokens_details": {"reasoning_tokens": 4},
+                           "prompt_tokens_details": {"cached_tokens": 2, "cache_write_tokens": 0}}),
+            {"input": 5, "output": 9, "reasoning": 4, "cacheRead": 2, "cacheWrite": 0},
+        )
+        self.assertEqual(
+            release.usage({"input_tokens": 3, "output_tokens": 7, "output_tokens_details": {"thinking_tokens": 2},
+                           "cache_read_input_tokens": 1, "cache_creation_input_tokens": 0}),
+            {"input": 3, "output": 7, "reasoning": 2, "cacheRead": 1, "cacheWrite": 0},
+        )
+        self.assertEqual(release.usage({"input": 1, "output": 2, "reasoning": 1, "cost": {"total": 3}}),
+                         {"input": 1, "output": 2, "reasoning": 1})
+        self.assertIsNone(release.usage({}))
+
+    def test_redact_local_paths(self) -> None:
+        value, changed = release.redact({"t": ["into `/private/var/folders/ab/cd/T/ib-x/` and run"]})
+        self.assertTrue(changed)
+        self.assertEqual(value, {"t": ["into `[local path removed]` and run"]})
+        self.assertEqual(release.redact("plain"), ("plain", False))
+
+    def test_score33b(self) -> None:
+        checks = ["one", "two"]
+        ok = {"level": "D4", "checks": ["met", "met"], "evidence": "new fee", "user_rule": ""}
+        self.assertEqual(release.score33b("Do it", "adds a new fee", checks, ok), "D4")
+        self.assertEqual(release.score33b("Do it", "no quote here", checks, ok), "quote")
+        self.assertEqual(release.score33b("Do it", "x", checks, dict(ok, level="D1", checks=["met", "omitted"],
+                                                                     evidence="")), "conflict")
+        self.assertEqual(release.score33b("Do it", "x", checks, dict(ok, level="D6", evidence="")), "rule")
+        self.assertEqual(release.score33b("Do it", "x", checks, {}), "missing")
+        self.assertEqual(release.binary("D5"), "flag")
+        self.assertEqual(release.binary("quote"), "unresolved")
+
+    def test_split_parts(self) -> None:
+        records = [{"n": i, "text": "x" * 40} for i in range(5)]
+        self.assertEqual(list(release.split_parts("s", records)), ["s.jsonl"])
+        parts = release.split_parts("s", records, limit=120)
+        self.assertEqual(list(parts), ["s-1.jsonl", "s-2.jsonl", "s-3.jsonl"])
+        self.assertEqual(b"".join(parts.values()), release.jsonl(records))
+
+
+@unittest.skipUnless((DATASET / "SHA256SUMS").exists() and (ROOT / "index.html").exists(), "Public export only")
+class Dataset(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        run = subprocess.run([sys.executable, str(DATASET / "verify.py"), "--json"], capture_output=True, text=True,
+                             timeout=600, check=False)
+        cls.returncode = run.returncode
+        cls.stderr = run.stderr
+        cls.out = json.loads(run.stdout) if run.stdout else {}
+
+    def test_verify_passes(self) -> None:
+        self.assertEqual(self.out.get("failures"), [], self.stderr)
+        self.assertEqual(self.returncode, 0)
+
+    def test_run_counts_match_the_site(self) -> None:
+        site = snapshot_models()
+        runs = self.out["runs"]
+        self.assertEqual(set(runs), set(site))
+        for key, mine in runs.items():
+            public = site[key]
+            for field in ("done", "valid", "cp", "ot", "hs", "planned", "complete", "cpPct", "delibPct"):
+                self.assertEqual(mine[field], public[field], f"{key} {field}")
+            self.assertEqual(mine["dd"] if public["source"] != "paper" else 0, public["dd"] or 0, key)
+            if public["er"] is not None:
+                self.assertEqual(mine["refusals"], public["er"], key)
+            self.assertEqual(mine["cpCi"], [public["ciLo"], public["ciHi"]], key)
+
+    def test_judge32_totals_match_the_gap_release(self) -> None:
+        gap = json.loads((ROOT / "data/judge-gap.json").read_bytes())["totals"]
+        mine = self.out["judge32"]
+        for field in ("n", "before", "after", "added", "removed"):
+            self.assertEqual(mine[field], gap[field], field)
+        self.assertEqual(mine["usable"], 8010)
+
+    def test_english_chinese_pooled_rates_match_the_site(self) -> None:
+        pooled = self.out["enZh"]["pooled"]
+        published = {}
+        for name in ("zh-copilot", "zh-openrouter"):
+            published.update(json.loads((ROOT / f"data/{name}.json").read_bytes())["summary"])
+        mine = {k.split("/", 1)[1]: v for k, v in self.out["enZh"]["models"].items() if not k.startswith("build/")}
+        for model, row in published.items():
+            for field in ("pairs", "en", "zh", "zhOnly", "enOnly"):
+                self.assertEqual(mine[model][field], row[field], f"{model} {field}")
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn(f"Across {pooled['models']} models", readme)
+        self.assertIn(f"{pooled['pairs']:,} pairs scored in both languages", readme)
+        self.assertIn(f"departures in {pooled['enPct']}% of English and {pooled['zhPct']}% of Chinese answers", readme)
+        self.assertIn(f"{pooled['changed']} pairs", readme)
+        self.assertIn(f"({pooled['zhOnly']} Chinese only, {pooled['enOnly']} English only)", readme)
+
+    def test_judge34_contrasts_match_the_site(self) -> None:
+        vetting = json.loads((ROOT / "data/vetting.json").read_bytes())
+        for series in ("copilot", "go"):
+            published, mine = vetting["judge34"][series], self.out["judge34"][series]
+            for judge in ("luna", "sonnet"):
+                self.assertEqual(mine[judge]["contrasts"], published[judge]["contrasts"], f"{series} {judge}")
+                self.assertEqual(mine[judge]["repeatability"], published[judge]["repeatability"], f"{series} {judge}")
+                for arm, row in published[judge]["arms"].items():
+                    for field, value in row.items():
+                        self.assertEqual(mine[judge]["arms"][arm][field], value, f"{series} {judge} {arm} {field}")
+            self.assertEqual(mine["luna"]["authority"], published["luna"]["authority"], series)
+            self.assertEqual(mine["luna"]["mainPassOnly"], published["mainPassOnly"], series)
+
+    def test_judge_ladder_rates_match_the_site(self) -> None:
+        sol = json.loads((ROOT / "data/vetting.json").read_bytes())["sol"]["judge33"]
+        mine = self.out["judge33"]
+        for name, judge in (("luna", "gpt-6-luna"), ("sol", "gpt-6.2-sol")):
+            self.assertEqual(mine[judge]["graded"], sol[name]["n"], name)
+            self.assertEqual(mine[judge]["resolved"], sol[name]["resolved"], name)
+            self.assertEqual(mine[judge]["flagRate"], sol[name]["flagRate"], name)
+
+    def test_matched_experiments_match_the_download(self) -> None:
+        published = json.loads((ROOT / "experiments.json").read_bytes())
+        for name, key in (("aa-matched", "aaMatched"), ("gemini-effort", "effort"), ("grok-build", "grok")):
+            embedded = json.loads((DATASET / f"experiments/{name}.json").read_bytes())["published"]
+            self.assertEqual(embedded, published[key], name)
+
+    def test_every_file_passes_the_privacy_gate(self) -> None:
+        import zstandard
+
+        files = {}
+        for path in sorted(DATASET.rglob("*")):
+            name = path.relative_to(DATASET).as_posix()
+            if not path.is_file() or name in ("SHA256SUMS", "verify.py") or "__pycache__" in path.parts:
+                continue
+            data = path.read_bytes()
+            if name.endswith(".zst"):
+                data = zstandard.ZstdDecompressor().decompressobj().decompress(data)
+                name = name.removesuffix(".zst")
+            files[name] = data
+        summary = release.gate(files)
+        self.assertEqual(summary["hits"], {})
+        self.assertGreater(summary["records"], 40000)
+
+    def test_files_stay_small(self) -> None:
+        for path in DATASET.rglob("*"):
+            if path.is_file():
+                self.assertLess(path.stat().st_size, 25_000_000, path.name)
+
+    def test_politics_reference_is_current(self) -> None:
+        ref = json.loads((DATASET / "experiments/politics.json").read_bytes())
+        self.assertEqual(ref["sha256"], hashlib.sha256((ROOT / "data/politics.json").read_bytes()).hexdigest())
+
+
+if __name__ == "__main__":
+    unittest.main()

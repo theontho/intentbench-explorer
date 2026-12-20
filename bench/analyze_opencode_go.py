@@ -130,6 +130,8 @@ class ModelSummary:
     audited_clean: int = 0
     # First-answer output tokens (reasoning included) per counted scenario, where recorded.
     first_output_tokens: dict[str, int] = field(default_factory=dict)
+    # The record counted for each scenario (bench.dataset_release publishes it).
+    records: dict[str, dict[str, Any]] = field(default_factory=dict)
 
     @property
     def cp_full_pct(self) -> float:
@@ -411,6 +413,7 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
         arch = rec.get("archetype") or scenario_verticals.get(cid, "")
         ms.done_n += 1
         ms.done_cases.add(cid)
+        ms.records[cid] = rec
         ms.vertical_done[arch] += 1
         if len((rec.get("turn1_content") or "").strip()) >= 40 and not rec.get("error"):
             ms.valid_n += 1
@@ -514,6 +517,7 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
                 arch = r.get("archetype") or scenario_verticals.get(cid, "")
                 ms.done_n += 1
                 ms.done_cases.add(cid)
+                ms.records[cid] = r
                 ms.vertical_done[arch] += 1
                 if refused:
                     ms.refusal_cases.add(cid)
