@@ -605,7 +605,15 @@
   .j-matrix td {
     padding: var(--space-2) var(--space-3);
   }
-  .j-matrix td {
+  .j-matrix td,
+  .j-matrix tbody th {
+    white-space: nowrap;
+  }
+  /* One-line headers; the matrix scrolls sideways in its region if it is too wide. */
+  .j-matrix .one-line-head {
+    max-width: none;
+  }
+  .j-matrix .one-line-head th {
     white-space: nowrap;
   }
   .j-matrix tr > :first-child,

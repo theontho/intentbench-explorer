@@ -76,7 +76,7 @@ window.initPairs = function initPairs(data, esc, byName) {
         const title=`${r.model} · ${r.source} · ${v}`;
         return `<td class="hm-cell ${s.tone}" data-value="${s.diff}" style="background:color-mix(in srgb, currentColor ${intensity}%, transparent)" tabindex="0" data-label="${esc(title)}" data-model="${esc(r.liveKey)}" data-help="${esc(s.summary)}" aria-label="${esc(title+' '+s.summary)}">${signed(s.diff)}</td>`;
       }).join('');
-      return `<tr><td class="l">${nameLabel(byName.get(r.model), r.model, {tag:'span'})}<br><small>${esc(r.source)}</small></td>${cells}</tr>`;
+      return `<tr><td class="l">${nameLabel(byName.get(r.model), r.model, {tag:'span'})} <small>${esc(r.source)}</small></td>${cells}</tr>`;
     }).join('')+'</tbody>';
     window.reportHelp.labels(map);
     window.reportSort.table(map);

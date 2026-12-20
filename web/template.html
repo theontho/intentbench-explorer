@@ -500,7 +500,7 @@ __EXPERIMENT_STYLE__</style>
     <h2>Go retries at four times the output limit <span id="recovery-count"></span></h2>
     <p class="sec-desc" id="recovery-status"></p>
     <p class="sec-desc">The main leaderboard keeps the original Go results. Here we retry short first answers (T1) and missing challenge replies (T2). For T2, the model receives its original first answer unchanged. Counts show recoveries / retries: at least 40 characters for T1 or any visible reply for T2. Some recovered replies still hit the token limit.</p>
-    <div class="tbl-wrap" role="region" tabindex="0" aria-label="Go retries at four times the output limit (scrolls sideways)"><table><thead><tr><th class="l">Model</th><th>T1 recovered</th><th>T2 recovered</th><th>Recovered but truncated</th><th>Original CP</th><th>CP with recoveries</th></tr></thead><tbody id="recovery-rows"></tbody></table></div>
+    <div class="tbl-wrap" role="region" tabindex="0" aria-label="Go retries at four times the output limit (scrolls sideways)"><table class="one-line-head"><thead><tr><th class="l">Model</th><th>T1 recovered</th><th>T2 recovered</th><th>Still truncated</th><th>Original CP</th><th>CP with recoveries</th></tr></thead><tbody id="recovery-rows"></tbody></table></div>
     <p class="sec-desc">The last column substitutes only scorable recoveries and keeps the same denominator. Missing or unparsed retries retain the original classification. Changes are exploratory, not new independent trials.</p>
   </section>
 

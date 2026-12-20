@@ -4,7 +4,8 @@
 //     equal to min(--content-max, viewport - 2 × --gutter);
 //   - prose: every visible paragraph, lead, note, caption, quote and plain list item has a line
 //     length (content-box width) within --measure;
-//   - charts: every visible .chart-row starts its label column at the content edge. Above 750 px
+//   - charts: every visible .chart-row starts its label column at the content edge. A list stacked
+//     by its own width (data-layout="stacked") follows the phone rules. Otherwise above 750 px
 //     the label column (rank included in ranked lists) is exactly --chart-label wide on every
 //     chart and page; on phones (750 px and below) it is the full row, or the row less the rate
 //     column in a ranked list (the full row when the rate sits on the line below the name);
@@ -36,7 +37,7 @@
 // Every <details> is opened first so folded sections are measured too. Viewports are
 // WIDTHxHEIGHT (or a width, at 900 px high); the default set covers iPhone portrait (320, 375,
 // 390, 430) and landscape (844 × 390, 932 × 430), the Duo foldable folded, half-open and unfolded
-// (382, 594, 951), the 691–750 band and desktop. Needs a static server and Playwright:
+// (382, 594, 951), the 691–750 band, a narrow window (790) and desktop. Needs a static server and Playwright:
 //   python3 -m http.server 8851 --directory public &
 //   PLAYWRIGHT=/path/to/node_modules/playwright node tests/layout.browser.mjs http://127.0.0.1:8851/
 // Prints a JSON report and exits non-zero on any drift or page error.
@@ -48,17 +49,15 @@ const base = process.argv[2] || "http://127.0.0.1:8851/";
 const browsers = (process.env.BROWSERS || "chromium,webkit").split(",");
 const viewports = (
   process.env.WIDTHS ||
-  "1340x900,951x585,932x430,844x390,750x900,720x900,691x900,594x368,430x932,390x844,382x580,375x667,320x568"
+  "1340x900,951x585,932x430,844x390,790x900,750x900,720x900,691x900,594x368,430x932,390x844,382x580,375x667,320x568"
 )
   .split(",")
   .map((v) => v.split("x").map(Number))
   .map(([width, height]) => ({ width, height: height || 900 }));
-// The index page shows one path at a time; #differences opens the Reproduction path.
-const pages = ["index.html", "judge32.html", "chinese.html", "politics.html", "methods.html", "index.html#differences"];
-// Checks the Reproduction path does not pass yet; they are reported but not enforced there.
-const notYetEnforced = {
-  "index.html#differences": ["uneven rows", "tap targets", "taller than --row-max", "dead space", "under 12 px"],
-};
+// Every view a reader can switch to: the index page shows one path at a time (#differences opens
+// the Reproduction path; every other Jump to… target is in the Model explorer path), and the
+// English vs. Chinese page has a Chinese view (?lang=zh). Other pages' hashes only open sections.
+const pages = (process.env.PAGES || "index.html,judge32.html,chinese.html,politics.html,methods.html,index.html#differences,chinese.html?lang=zh").split(",");
 
 function measure() {
   const px = (value) => {
@@ -152,9 +151,12 @@ function measure() {
     const width = label.getBoundingClientRect().right - start;
     const offset = start - content.left;
     const ranked = row.classList.contains("ranked");
+    // A component may stack its rows by its own width (the rankings, data-layout="stacked"); its
+    // rows follow the phone rules at any viewport width.
+    const stacked = phone || !!row.closest("[data-layout=stacked]");
     const rowBox = box(row);
-    const rateBelow = ranked && phone && Math.abs(label.getBoundingClientRect().right - rowBox.right) <= 1;
-    const expected = !phone
+    const rateBelow = ranked && stacked && Math.abs(label.getBoundingClientRect().right - rowBox.right) <= 1;
+    const expected = !stacked
       ? tokens.chartLabel
       : ranked && !rateBelow
         ? rowBox.width - tokens.chartNum - tokens.chartGap
@@ -162,7 +164,7 @@ function measure() {
     report.charts.rows += 1;
     if (!report.charts.labelWidths.includes(Math.round(width))) report.charts.labelWidths.push(Math.round(width));
     if (!report.charts.offsets.includes(Math.round(offset))) report.charts.offsets.push(Math.round(offset));
-    if (Math.abs(offset) > 1 || Math.abs(width - expected) > 1 || (phone && Math.abs(rowBox.width - content.width) > 1))
+    if (Math.abs(offset) > 1 || Math.abs(width - expected) > 1 || (stacked && Math.abs(rowBox.width - content.width) > 1))
       report.charts.drift.push(
         `x ${Math.round(offset)} · label ${Math.round(width)}px (expected ${Math.round(expected)}) · row ${Math.round(rowBox.width)} · ${describe(row)}`,
       );
@@ -228,7 +230,8 @@ function measure() {
           const range = document.createRange();
           range.selectNodeContents(n);
           rects.push(...[...range.getClientRects()].filter((r) => r.width > 0));
-        } else if (n.matches("img, svg, .origin, .lab-logo")) {
+        } else if (n.matches("img, svg, .origin, .lab-logo, .aa-track, .mini-track")) {
+          // Images, marks and in-cell chart tracks are content too.
           const r = n.getBoundingClientRect();
           if (r.width) rects.push(r);
         }
@@ -244,16 +247,19 @@ function measure() {
         : [...list.querySelectorAll(list.dataset.rows || ".chart-row")]
       ).filter((r) => visible(r) && !r.matches(".group, [aria-hidden=true], .bar-head, .db-axis, .gr-axis, .vet-axis"));
       for (const r of rows) {
-        // A table that turns its rows into cards at this width is not a row layout.
-        if (r.tagName === "TR" && getComputedStyle(r).display !== "table-row") continue;
+        // A table that turns its rows into cards at this width, or a list stacked by its own width,
+        // is not a row layout.
+        if ((r.tagName === "TR" && getComputedStyle(r).display !== "table-row") || r.closest("[data-layout=stacked]")) continue;
         report.density.rows += 1;
         const h = r.getBoundingClientRect().height;
         if (h > tokens.rowMax + 0.5 && report.density.tall.length < 20) report.density.tall.push(`${Math.round(h)} px ${describe(r)}`);
       }
-      if (list.tagName !== "TABLE" || !rows.length) continue;
+      // Dead space applies to tables laid out as rows, not to rows shown as cards or stacked.
+      const tableRows = rows.filter((r) => r.tagName === "TR" && getComputedStyle(r).display === "table-row" && !r.closest("[data-layout=stacked]"));
+      if (list.tagName !== "TABLE" || !tableRows.length) continue;
       report.density.tables += 1;
       const slack = {};
-      for (const row of [...list.tHead?.rows ?? [], ...rows.slice(0, 80)])
+      for (const row of [...list.tHead?.rows ?? [], ...tableRows.slice(0, 80)])
         [...row.cells].forEach((cell, i) => {
           if (cell.colSpan > 1 || !visible(cell)) return;
           slack[i] = Math.min(slack[i] ?? Infinity, cell.getBoundingClientRect().width - extent(cell));
@@ -530,9 +536,8 @@ for (const name of browsers) {
       if (report.header.length) problems.push(`${report.header.length} header problems`);
       if (report.overflow) problems.push("horizontal overflow");
       if (errors.length) problems.push(...errors.splice(0));
-      const enforced = problems.filter((p) => !(notYetEnforced[file] || []).some((k) => p.includes(k)));
-      if (enforced.length) failures += 1;
-      results.push({ browser: name, width, height, file, ok: !enforced.length, problems, ...report });
+      if (problems.length) failures += 1;
+      results.push({ browser: name, width, height, file, ok: !problems.length, problems, ...report });
     }
     await context.close();
   }

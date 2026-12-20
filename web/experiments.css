@@ -96,8 +96,22 @@
   font-size: var(--fs-body);
   font-weight: 650;
 }
-.aa-tag {
-  margin-top: var(--space-1);
+#aa-matched-table td:first-child > small {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+#aa-matched-table .aa-route {
+  order: -1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#aa-matched-table .aa-tag {
+  flex: none;
+  line-height: 1.25;
 }
 .aa-track {
   position: relative;
@@ -201,5 +215,38 @@
   }
   #aa-matched-table :is(th, td) {
     overflow-wrap: normal;
+  }
+}
+/* Desktop (above 750 px, web/style.css density): one value per cell, the counts in the cell's
+   tooltip and screen-reader text; a row label is one line, the route and tags inline after the
+   name; the AA-matched table fits its content with a fixed-width track. */
+@media (min-width: 751px) {
+  .experiment th,
+  .experiment td {
+    padding: var(--space-2) var(--space-3);
+  }
+  .experiment td:not(:first-child) small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .experiment td:first-child small {
+    display: inline;
+    margin-left: var(--space-2);
+  }
+  /* One line: name, tag, then the route, which the cell's ellipsis may cut. */
+  #aa-matched-table td:first-child > small {
+    display: inline;
+  }
+  .experiment tr > :first-child,
+  #aa-matched-table,
+  #aa-matched-table tr > :first-child {
+    width: auto;
+  }
+  #aa-matched-table .aa-track {
+    min-width: 12rem;
   }
 }

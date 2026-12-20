@@ -45,21 +45,24 @@ checks themselves are offline. Do not copy `.venv/`, `node_modules/`, or caches.
   published data; `tests/cjk_ui.browser.mjs` checks that English-mode pages show no Chinese
   characters outside quoted prompt and answer content; `tests/layout.browser.mjs` checks the shared
   layout system (one content column, the prose measure, chart label columns and the heading scale
-  from the tokens at the top of `web/style.css`) on all five pages (the index page in both paths, Model explorer and Reproduction) at iPhone portrait (320, 375,
+  from the tokens at the top of `web/style.css`) on every view of the five pages (the index page in both paths, Model explorer and Reproduction
+  via `#differences`, and the English vs. Chinese page in Chinese, `?lang=zh`) at iPhone portrait (320, 375,
   390, 430 px) and landscape (844 × 390, 932 × 430), Duo foldable (382, 594 and 951 px), the
-  691–750 px band and 1340 px. It also fails on uneven rows or mixed column fonts in any
+  691–750 px band, a narrow window (790 px) and 1340 px. It also fails on uneven rows or mixed column fonts in any
   `.even-rows` list or table, tap targets under 44 × 44 px (small inline controls count with their
   invisible hit area; above 750 px a row label counts as part of its row), Pareto markers that are
   not 14 px (22 px ranked) or any badge, chip, legend key, sort header or run toggle carrying the
   44 px minimum, a bar legend key (Paper, Our run) that is a control, has a swatch over 16 × 8 px or hides its text, a sort control whose text is empty or covered, text under 12 px, cut-off model names, text, flags or logos in a table row that overlap another cell of the row, nested or unlabelled scrollers, sticky
   chrome on small screens and header overlaps. Above 750 px it also enforces density: data rows at
   most `--row-max` (52 px) tall and no table column with more than 64 px of width that no row uses
-  (`.text-table` tables of wording excepted; the 13-column heatmap from 1100 px). On the Reproduction path the row-height, row-evenness, tap-target, dead-space and
-  12 px checks are reported but not yet enforced (`notYetEnforced` in the file). Usage is at the
-  top of each file. Not covered: a foldable spanned across its hinge. `web/style.css` and
-  `web/app.js` stack each ranking row inside the first segment under
-  `@media (horizontal-viewport-segments: 2)`, but headless Chromium and WebKit do not emulate
-  viewport segments, so check it by hand on a device or with DevTools' dual-screen emulation.
+  (`.text-table` tables of wording excepted; the 13-column heatmap from 1100 px). The model
+  rankings stack their rows whenever they are narrower than a desktop row needs (a container query
+  in `web/style.css`; `#bar-chart[data-layout="stacked"]`), and the check applies the phone rules to
+  stacked rows at any width. Usage is at the top of each file. Not covered: a foldable spanned
+  across its hinge. There the rankings end at the first segment
+  (`@media (horizontal-viewport-segments: 2)`) and so stack, but headless Chromium and WebKit do not
+  emulate viewport segments, so check it by hand on a device or with DevTools' dual-screen
+  emulation.
 - `tests/test_social_meta.py` checks that each of the five pages has a canonical link and complete
   Open Graph and Twitter tags whose absolute `og:image` names its own share image in the build:
   a 1200 × 630 PNG under 300 KB. `export_pages.py` renders those images (`web/share-page.svg`,

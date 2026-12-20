@@ -51,7 +51,7 @@ window.initExperiments = (data, modelName) => {
         if (!r.n) continue;
         const sub = document.createElement("small");
         sub.textContent = `${fmt(v)} / ${fmt(r.n)}`;
-        sub.title = sub.textContent;
+        td.title = sub.textContent;
         td.append(sub);
         const bar = document.createElement("span");
         bar.className = "mini-track";
@@ -261,14 +261,19 @@ window.initExperiments = (data, modelName) => {
           : `${names[r.run.source]}; default on ${names[r.base.source]}`;
       const release = r.base.id.match(/\((\d{4})\)$/);
       const efforts = `${effortNames[r.base.effort] ?? r.base.effort} → ${effortNames[r.run.effort] ?? r.run.effort}`;
-      info.textContent = `${release ? release[1] + " · " : ""}${efforts} · ${where}`;
+      // The route line: a tag where valid answers moved, and the route (a long one ends in an
+      // ellipsis), so every row has the same two lines. Phones show the route first.
+      const route = document.createElement("span");
+      route.className = "aa-route";
+      route.textContent = `${release ? release[1] + " · " : ""}${efforts} · ${where}`;
+      info.append(route);
       label.append(info);
       const valid = r.valid.after - r.valid.before;
       if (Math.abs(valid) >= 5) {
         const tag = document.createElement("span");
         tag.className = "aa-tag";
         tag.textContent = valid < 0 ? "fewer valid answers" : "more valid answers";
-        label.append(tag);
+        info.prepend(tag, " ");
       }
       const track = cell("", r.n ? r.after / r.n : null);
       const scale = document.createElement("span");

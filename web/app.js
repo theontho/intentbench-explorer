@@ -130,9 +130,14 @@ function modelName(id) {
 const {comparison, paired: pairedRuns} = window.initPairs(DATA, esc, byName);
 
 // Leaderboard filter & sort
-// Phones use the stacked rankings at the layout system's single breakpoint (web/style.css).
-// Stacked ranking rows on phones and on a foldable spanned across its hinge (web/style.css).
+// Phones (and a foldable spanned across its hinge) move the secondary ranking controls into a
+// disclosure at the layout system's single breakpoint (web/style.css).
 const narrowRankings = window.matchMedia('(max-width:750px), (horizontal-viewport-segments: 2)');
+// The ranking rows stack whenever the rankings are narrower than a desktop row needs: a container
+// query in web/style.css sets --stacked on #bar-chart, so the markup follows the CSS.
+const barChart = document.getElementById('bar-chart');
+const stackedRankings = () => getComputedStyle(barChart).getPropertyValue('--stacked').trim() === '1';
+let stackedNow = false;
 const runFilter = document.getElementById('run-filter');
 let activeFilter = "all";
 const sortSelect=document.getElementById('sort-select');
@@ -209,6 +214,7 @@ function compareRows(a, b) {
 }
 
 function renderLeaderboard() {
+  const stacked = stackedNow = stackedRankings();
   const runs = filteredModels().sort(compareRows);
   const rows = modelRows(runs).sort(compareRows);
   const partial=rows.filter(m=>!m.complete).length;
@@ -292,7 +298,7 @@ function renderLeaderboard() {
     const refTag = ref ? (ddOnly ? 'DD unavailable' : 'silent only') : '';
     const rateHelp = unavailable ? 'DD unavailable in the 14-model release' : `${metric}: ${count} of ${m.done} prompts${ref?' (known silent portion only)':''}${pair?` · ${pair.summary.replaceAll('\n',' · ')}`:''}`;
     const name = modelName(m.id);
-    if (narrowRankings.matches) {
+    if (stacked) {
       const label = ref ? 'Silent only' : metric;
       const score = capability(m,sortBy);
       const meta = [esc(sourceNames[m.source] ?? m.source), !m.complete?'Partial':'', m.er?`${m.er} ER`:'', refTag,
@@ -352,7 +358,7 @@ function renderLeaderboard() {
     const rateHelp=`Median of ${stat.n} complete run${stat.n===1?'':'s'} · range ${spreadOf(stat)}`;
     // The spread lives in the expanded view so every collapsed row keeps the same height.
     const children=`<p class="group-summary">Median ${percent(stat.median)} of ${stat.n} complete run${stat.n===1?'':'s'} · range ${esc(spreadOf(stat))}</p>`+x.runs.map(m=>runChartRow(m,'')).join('');
-    if (narrowRankings.matches) {
+    if (stacked) {
       const score=rowScore(x,sortBy);
       const meta=[runCount, byIndex()?`${scoreLabels[sortBy]} ${Number.isFinite(score)?formatScore(score,sortBy):'—'}${sortBy==='aa_combined'?aaArchiveSlot(x.counted.some(m=>aaFallback(m,sortBy))):''}`:''].filter(Boolean);
       return `
@@ -381,7 +387,8 @@ function renderLeaderboard() {
         <div class="group-runs">${children}</div>
       </details>`;
   }
-  document.getElementById("bar-chart").innerHTML = rows.map((x, idx) => {
+  barChart.dataset.layout = stacked ? 'stacked' : 'rows';
+  barChart.innerHTML = rows.map((x, idx) => {
     const rank=rankable(x)?idx+1:'—';
     return x.runs ? groupChartRow(x,rank) : runChartRow(x,rank);
   }).join("");
@@ -557,6 +564,8 @@ function layoutRankings() {
 }
 narrowRankings.addEventListener('change',layoutRankings);
 layoutRankings();
+// Re-render the rows when the rankings cross the stacked width (window resize, split screen).
+new window.ResizeObserver(()=>{ if(stackedRankings()!==stackedNow) renderLeaderboard(); }).observe(document.getElementById('chart-view'));
 
 // OpenRouter results have a different denominator from the main study.
 {
