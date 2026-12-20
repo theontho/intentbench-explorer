@@ -157,6 +157,13 @@
   max-width: var(--measure);
   padding: 0 0 18px 0;
 }
+/* Phones: charts in a test's body use the full content width like every other chart; its prose
+   keeps the measure. */
+@media (max-width: 750px) {
+  :is(#judge33, #judge34, #vetting) .vet-body {
+    max-width: none;
+  }
+}
 :is(#judge33, #judge34, #vetting) .vet-body h3 {
   margin-top: var(--space-5);
 }

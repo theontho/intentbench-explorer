@@ -404,9 +404,10 @@
     })),
   );
   const fromOpenRouter = fleet.filter((t) => t.source === "openrouter").length;
-  // A quiet source tag after an OpenRouter model's name; Copilot is the default source.
+  // The run's source on the label's second line ("Copilot" or "OpenRouter"). Wide charts show only
+  // the OpenRouter tag, beside the name.
   const sourceTag = (parent, t) => {
-    if (t.source === "openrouter") add(parent, "span", "OpenRouter").className = "badge";
+    add(parent, "small", t.source === "openrouter" ? "OpenRouter" : "Copilot").className = `run-source run-${t.source}`;
   };
   const pooled = sum(fleet);
   const gap = (t) => rate(t, "zh") - rate(t, "en");
@@ -471,8 +472,10 @@
     const name = add(row, "span", "");
     name.className = "db-name chart-label";
     // The pooled row starts at the label edge like the model rows; it has no marks.
-    if (t.all) name.append(t.name);
-    else {
+    if (t.all) {
+      name.append(t.name);
+      add(name, "small", tr("Copilot 和 OpenRouter", "Copilot and OpenRouter")).className = "run-source";
+    } else {
       name.append(nameLabel(t.slug, t.name));
       sourceTag(name, t);
     }

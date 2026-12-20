@@ -78,6 +78,28 @@
   :root { --us:light-dark(#266ac1,#76b4ff); --cn:light-dark(#cd522b,#ff956f); --rule:color-mix(in srgb, var(--border) 68%, transparent); }
   :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
   button, select, summary { touch-action:manipulation; }
+  /* Tap targets: every button, picker, toggle and disclosure summary is at least 44 × 44 px
+     (tests/layout.browser.mjs). Text stays centred in the taller box. */
+  button, select, [role=button] { min-height:44px; min-width:44px; }
+  summary { min-height:44px; align-content:center; }
+  [role=button]:not(button) { display:inline-flex; align-items:center; }
+  label:has(> input:is([type=checkbox],[type=radio])) { display:inline-flex; align-items:center; min-height:44px; }
+  /* Even rows (.even-rows lists and tables, tests/layout.browser.mjs): a row's label is the name
+     on one line and its route or tags on a second line, so every row has the same height. A name
+     longer than its line ends in an ellipsis and keeps the full name in its title. */
+  .even-rows td:first-child { white-space:nowrap; }
+  .even-rows td:first-child .model-id { display:flex; align-items:center; gap:4px; min-width:0; }
+  .even-rows td:first-child .model-name { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .even-rows td:first-child > small { display:block; margin:2px 0 0; overflow:hidden; text-overflow:ellipsis; }
+  .even-rows .chart-label .model-id { display:flex; align-items:center; gap:4px; min-width:0; }
+  .even-rows .chart-label .model-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* Content text is never smaller than --fs-xs. */
+  small { font-size:max(var(--fs-xs), .83em); }
+  /* Phones and short landscape screens: no chrome sticks to the top or bottom of the screen. */
+  @media (max-width:750px), (max-height:500px) {
+    nav.tabs { position:static !important; }
+    th { top:auto !important; }
+  }
   summary { cursor:pointer; color:var(--accent); font-size:var(--fs-small); }
   summary:hover { text-decoration:underline; }
   summary + * { margin-top:var(--space-3); }
@@ -155,12 +177,12 @@
   #leaderboard .dd-value,.pair-dd { text-align:right; font-size:var(--fs-small); color:var(--dd); font-variant-numeric:tabular-nums; font-weight:600; }
   #leaderboard .seg-dd { background:var(--dd); }
   .paper-reference .ci-whisker, .dd-only .paper-reference .bar-stack { display:none; }
-  .paper-reference .bar-val { color:var(--muted); font-weight:600; }
+  .paper-reference .bar-val { color:var(--muted); }
   .paper-reference .bar-stack { opacity:.75; }
   #leaderboard.dd-only .seg:not(.seg-dd), #leaderboard.dd-only .dd-value, #leaderboard.dd-only .legend > span:not(.dd-key), #leaderboard.with-dd tr > :nth-child(6) { display:none; }
-  #leaderboard.dd-only .bar-val { color:var(--dd); font-weight:600; }
-  @media(min-width:691px) {
-    #leaderboard:not(.dd-only) .bar-row { grid-template-columns:var(--chart-rank) var(--rank-label) 66px minmax(0,1fr) 140px 72px; }
+  #leaderboard.dd-only .bar-val { color:var(--dd); }
+  @media(min-width:751px) {
+    #leaderboard:not(.dd-only) .bar-row { grid-template-columns:var(--chart-rank) var(--rank-label) var(--lb-source) 66px minmax(0,1fr) var(--lb-rate) 72px; }
   }
   #rank-options, #filter-chips { display:none; }
   #score-key p { margin:var(--para-gap) 0 0; }
@@ -320,7 +342,9 @@
   @media (max-width:690px) {
     .report-actions { gap:8px; font-size:var(--fs-small); }
     #theme { width:105px; padding-left:5px; padding-right:18px; background-position:right 3px center; }
-    .hero-tools { grid-template-areas:'mark theme' 'title title' 'subtitle subtitle'; grid-template-columns:1fr auto; gap:8px; }
+    .hero-tools { grid-template-areas:'mark theme' 'title title' 'subtitle subtitle'; grid-template-columns:auto minmax(0,1fr); gap:8px; }
+    /* The page actions wrap under each other at the right edge instead of widening the page. */
+    .report-actions { justify-self:end; flex-wrap:wrap; justify-content:flex-end; row-gap:4px; }
   }
   :root[data-theme="light"] { color-scheme:light; }
   :root[data-theme="dark"] { color-scheme:dark; }
@@ -401,6 +425,13 @@
   .pf-name { display:flex; align-items:center; gap:6px; overflow-wrap:anywhere; }
   .pf-name strong { font-weight:600; }
   .pf-entry small { display:block; margin-top:3px; font-size:var(--fs-xs); color:var(--muted); }
+  /* Every frontier row has the same height: a two-line name slot and one detail line; the rate
+     column holds the rate, its count and, where needed, the valid-answer note. */
+  .pf-entry { align-items:start; }
+  .pf-name { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; min-height:calc(2 * 1.35em); line-height:1.35; }
+  .pf-entry > div > small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pf-entry > span { min-height:calc(1.35em + 2 * (3px + 1.35 * var(--fs-xs))); line-height:1.35; }
+  .pf-entry > b { align-self:center; }
   .pf-entry:is(:hover,:focus,.pf-highlight) { background:var(--surface-2); }
   #pf-note, .sources { display:block; margin:var(--space-3) 0 0; font-size:var(--fs-xs); color:var(--muted); }
   .sources { margin-top:var(--space-1); }
@@ -462,7 +493,6 @@
   #pair-map tr>:not(:first-child) { text-align:center; }
   #pair-map td { font-size:var(--fs-small); font-family:var(--sans); font-variant-numeric:tabular-nums; }
   .paired-run { background:color-mix(in srgb,var(--accent) 4%,transparent); }
-  .pair-ref { display:block; white-space:normal; font:600 var(--fs-xs)/1.6 var(--sans); font-variant-numeric:tabular-nums; }
   .paper-tick-key,.paper-tick { display:inline-block; width:2px; background:var(--text); box-shadow:0 0 0 1px var(--surface); }
   .paper-tick-key { margin:0 var(--space-2); vertical-align:middle; height:13px; }
   .paper-tick { position:absolute; top:-2px; height:16px; transform:translateX(-1px); }
@@ -482,10 +512,7 @@
     .pair-dd { grid-column:2; grid-row:3; font-size:var(--fs-xs); }
     .pair-dd::before { content:'DD '; }
     .pair-head .score-dd { display:none; }
-    .pair-ref { font-size:var(--fs-xs); }
     .bar-val { min-width:0; }
-    .paired-run .bar-val { width:132px; justify-self:end; }
-    .paired-run .pair-ref { text-wrap:balance; }
     #pair-map tr>:first-child { font-size:var(--fs-xs); white-space:normal; min-width:136px; }
   }
   /* Bar Chart */
@@ -510,7 +537,7 @@
   }
   @media(max-width:490px) {
     #pf-legend:not(.by-vendor) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 10px; margin-bottom:var(--space-3); }
-    #pf-legend:not(.by-vendor) button { min-height:28px; text-align:left; }
+    #pf-legend:not(.by-vendor) button { text-align:left; }
     #pf-legend .pf-version-key { grid-column:1/-1; margin-left:0; font-size:var(--fs-xs); }
   }
   .view-switch { display:inline-flex; gap:2px; padding:3px; border-radius:6px; background:var(--surface-2); margin-bottom:var(--space-4); }
@@ -518,7 +545,8 @@
   .view-switch button[aria-pressed=true] { color:var(--text); background:var(--surface); box-shadow:0 1px 3px #14223924; }
   #leaderboard.table-mode .ci-toggle { display:none; }
   .bar-head { color:var(--muted); font-size:var(--fs-xs); font-weight:600; }
-  .bar-head span:nth-child(3) { text-align:right; }
+  .bar-head span:nth-child(4) { text-align:right; }
+  .bar-head { min-height:0; }
   #bar-scale { display:flex; justify-content:space-between; font-variant-numeric:tabular-nums; }
   #bar-metric { text-align:right; }
   #table-view tr > :nth-child(2),#esc-tbody td:first-child,#escalation thead th:first-child { position:sticky; left:0; background:var(--surface); z-index:1; }
@@ -534,11 +562,16 @@
   .ci-toggle input { margin:0 3px 0 0; accent-color:var(--accent); }
   #leaderboard:has(#show-ci:not(:checked)) .ci-whisker { display:none; }
   #leaderboard:has(#show-ci:not(:checked)) .bar-track { height:12px; }
-  /* Ranked rows: rank and name share the chart label column (web/style.css chart tokens). */
+  /* Ranked rows: rank and name share the chart label column (web/style.css chart tokens). Every
+     row type (run, model, paper) has the same columns, fonts and height: rank | name | source
+     (with a fixed chevron slot) | capability | bar | rate (with a fixed tag slot) | DD. */
+  #leaderboard { --lb-source:6.5rem; --lb-rate:7.5rem; }
   .bar-row {
-    display:grid; grid-template-columns:var(--chart-rank) var(--rank-label) 66px minmax(0,1fr) 140px; align-items:center; column-gap:var(--chart-gap);
-    font-size:var(--fs-xs);
+    display:grid; grid-template-columns:var(--chart-rank) var(--rank-label) var(--lb-source) 66px minmax(0,1fr) var(--lb-rate); align-items:center; column-gap:var(--chart-gap);
+    font-size:var(--fs-small); min-height:44px;
   }
+  .bar-source { display:flex; align-items:center; justify-content:space-between; gap:var(--space-1); min-width:0; color:var(--muted); font:400 var(--fs-xs)/1.3 var(--sans); white-space:nowrap; }
+  .bar-source::after { content:''; flex:none; width:9px; }
   @media (max-width: 780px) {
     .bar-head { display:none; }
     #table-view tr > :nth-child(2),#esc-tbody td:first-child,#escalation thead th:first-child { max-width:136px; min-width:136px; white-space:normal; overflow-wrap:anywhere; }
@@ -546,7 +579,7 @@
   .bar-rank { color: var(--muted); text-align: right; font-family: var(--mono); font-size: var(--fs-xs); }
   .bar-name {
     position: relative; display: flex; align-items: center; gap: 6px; min-width: 0;
-    white-space: nowrap; font-weight: 600; cursor: help;
+    white-space: nowrap; font-weight: 500; cursor: help;
   }
   .bar-name > .badge:not(.b-part) { margin-left:auto; }
   #cases .right-ctrl { width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
@@ -597,11 +630,12 @@
   .seg { height:100%; flex:none; }
   .seg-cp { background:var(--bar-cp); }
   /* Model rows use the run bar and whisker; the summary toggles the runs. */
-  .model-group > summary { list-style:none; cursor:pointer; color:var(--text); font-size:var(--fs-small); }
+  .model-group > summary { list-style:none; cursor:pointer; color:var(--text); }
   .model-group > summary:hover { text-decoration:none; }
   .model-group > summary::-webkit-details-marker { display:none; }
-  .run-count { margin-left:auto; color:var(--muted); font:500 var(--fs-xs) var(--sans); white-space:nowrap; }
   .run-count::after, .run-toggle::after { content:''; display:inline-block; width:5px; height:5px; margin:0 2px 2px var(--space-2); border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
+  /* The chevron fills the source column's fixed slot. */
+  .bar-source.run-count::after { margin:0 2px 3px 0; }
   .model-group[open] > summary .run-count::after, .run-toggle[aria-expanded=true]::after { transform:rotate(225deg); margin-bottom:-1px; }
   .group-summary { margin:0; padding:6px 10px 2px; color:var(--muted); font:500 var(--fs-xs) var(--sans); }
   .group-runs { background:color-mix(in srgb,var(--surface-2) 60%,transparent); }
@@ -624,12 +658,19 @@
   .ci-whisker::after { right:0; }
   .ci-whisker i { position:absolute; top:-2px; width:5px; height:5px; border-radius:50%; background:var(--whisker); transform:translateX(-50%); }
   .bar-val {
-    font-family: var(--mono); font-size: var(--fs-xs); text-align: right;
-    font-variant-numeric: tabular-nums; white-space: nowrap;
+    display:flex; justify-content:flex-end; align-items:center; gap:var(--space-2);
+    font:500 var(--fs-small) var(--sans); text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;
   }
+  .val-tag { order:-1; padding:0 var(--space-2); border:1px solid var(--border); border-radius:999px; color:var(--muted); font:400 var(--fs-xs)/1.6 var(--sans); }
 
   /* Tables */
-  .tbl-wrap { overflow:auto; border-block:1px solid var(--border); max-height:76vh; }
+  /* A wide table scrolls sideways inside a labelled region (role="region", aria-label); the page
+     scrolls vertically, never the table. */
+  .tbl-wrap { overflow-x:auto; overflow-y:hidden; border-block:1px solid var(--border); }
+  /* The first column (the row's label) stays in view while the rest scrolls. The full rankings
+     table pins its model column instead (below). */
+  .tbl-wrap:not(#table-view) tr > :first-child { position:sticky; left:0; z-index:1; background:var(--surface); }
+  .tbl-wrap:not(#table-view) thead tr > :first-child { z-index:3; background:var(--surface-2); }
   .tbl-wrap thead th { z-index:2; }
   #hm-table thead tr > :first-child { z-index:3; }
   #replication td, #stats td:last-child { white-space:normal; min-width:80px; }
@@ -786,7 +827,7 @@
     .case-card, .mini-card, .legend, .model-tip { overflow-wrap:anywhere; }
     section.card { scroll-margin-top: 64px; }
   }
-  @media (max-width:690px) {
+  @media (max-width:750px) {
     #leaderboard .drill > summary small, #filter-chips, .rank-modes button, #leaderboard .key-name { display:none; }
     #leaderboard .drill > summary { padding-bottom:4px; }
     #leaderboard .drill:not([open]) > summary { padding-bottom:18px; }
@@ -818,21 +859,24 @@
       line-height:1.35; text-decoration:none;
     }
     #bar-chart summary::-webkit-details-marker { display:none; }
-    #bar-chart .bar-label { display:flex; align-items:center; gap:var(--space-2); min-width:0; }
-    #bar-chart .bar-val { grid-area:1/3; }
+    /* Every row has the same three lines: rank, flag, lab mark and name across the full width; the
+       muted source and tags with the rate at the right; the bar with the open/close chevron. Only
+       on the narrowest phones may a long name end in an ellipsis (full name in its title and
+       details). */
+    #bar-chart .bar-label { grid-area:1/2/2/4; display:flex; align-items:center; gap:var(--space-2); min-width:0; }
+    .lb-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:500 var(--fs-small)/1.35 var(--sans); color:var(--text); }
+    .lb-meta { grid-area:2/2; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:400 var(--fs-xs)/1.35 var(--sans); color:var(--muted); }
+    #bar-chart .bar-val { grid-area:2/3; }
     /* The open/close chevron sits under the rate, at the end of the bar line. */
     #bar-chart summary::after {
-      content:''; grid-area:2/3; justify-self:end; width:6px; height:6px; border:solid var(--muted); border-width:0 1.5px 1.5px 0;
+      content:''; grid-area:3/3; justify-self:end; width:6px; height:6px; border:solid var(--muted); border-width:0 1.5px 1.5px 0;
       transform:rotate(45deg) translateY(-2px);
     }
     #bar-chart [open] > summary::after { transform:rotate(225deg); }
     .group-runs { margin-left:0; }
     #bar-chart .bar-rank { font:500 var(--fs-xs) var(--sans); font-variant-numeric:tabular-nums; }
-    .run-name { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 7px; color:var(--muted); font-size:var(--fs-xs); }
-    .run-name strong { font-size:var(--fs-small); color:var(--text); font-weight:600; overflow-wrap:anywhere; }
-    .run-name .badge { padding:0; }
-    #bar-chart .bar-val { font:650 var(--fs-body) var(--sans); font-variant-numeric:tabular-nums; }
-    #bar-chart .bar-track { grid-area:2/2/3/3; }
+    #bar-chart .bar-val { font:500 var(--fs-body)/1.35 var(--sans); font-variant-numeric:tabular-nums; }
+    #bar-chart .bar-track { grid-area:3/2/4/3; }
     #leaderboard:has(#show-ci:not(:checked)) #bar-chart .bar-track, #bar-chart .bar-stack { height:9px; }
     #bar-chart .paper-tick { height:13px; }
     #bar-chart .ci-whisker { top:15px; }
@@ -840,10 +884,6 @@
     .run-details strong { color:var(--text); }
   }
   @media (max-width:360px) {
-    .run-name strong { width:100%; }
-    #bar-chart summary { align-items:start; }
-    #bar-chart summary::after { margin-top:var(--space-2); }
-    #bar-chart .bar-rank { margin-top:2px; }
     #leaderboard #shown-count { font-size:var(--fs-xs) !important; }
   }
   footer {
@@ -1149,7 +1189,7 @@
     </details>
     <details id="pair-breakdown"><summary>See the differences by business area</summary>
       <p class="sec-desc"><span class="delta-down">Negative: fewer in our run</span> · <span class="delta-up">Positive: more in our run</span>. Hover or tap for both counts. Small categories can swing sharply.</p>
-      <div class="tbl-wrap"><table id="pair-map"></table></div>
+      <div class="tbl-wrap" role="region" tabindex="0" aria-label="Paired outcomes by business area (scrolls sideways)"><table id="pair-map"></table></div>
     </details>
   </section>
 
@@ -1186,7 +1226,7 @@
     <div class="legend" id="pf-legend"></div>
     <div class="pf-grid">
       <div class="pf-frame"><div class="pf-frame-head"><span id="pf-ylabel"></span><span id="pf-direction"></span></div><div id="pf-points" role="group"></div><div id="pf-xlabel"></div></div>
-      <aside class="pf-side"><h3><i class="pf-line"></i>Pareto frontier</h3><p>No other plotted run improves one measure without losing ground on the other.</p><div id="pf-list"></div></aside>
+      <aside class="pf-side"><h3><i class="pf-line"></i>Pareto frontier</h3><p>No other plotted run improves one measure without losing ground on the other.</p><div id="pf-list" class="even-rows" data-rows=".pf-entry"></div></aside>
     </div>
     <p class="sec-desc aa-footnote" id="pf-versions" hidden>† AA v5.0.2, used only where a run has no v5.1 score at its effort. The two indices are not on the same scale.</p>
     <details id="pf-sources"><summary>Score sources and missing runs</summary>
@@ -1198,7 +1238,7 @@
     <h2>OpenRouter and Direct Anthropic runs <span id="router-progress"></span></h2>
     <p class="sec-desc" id="router-status"></p>
     <details id="router-fills" class="matched-more" hidden><summary>Six paid completions and two longer retries</summary><p class="sec-desc" id="fill-note"></p><ul id="fill-list"></ul></details>
-    <div class="tbl-wrap"><table>
+    <div class="tbl-wrap" role="region" tabindex="0" aria-label="Paid completions and longer retries (scrolls sideways)"><table>
       <thead><tr><th class="l">Model</th><th>AA</th><th>Scored</th><th>Valid</th><th>Blank T1 / received</th><th>CP</th><th>OT</th><th>HS</th><th>DD</th><th>Silent changes</th><th>All departures</th><th>Recorded cost</th></tr></thead>
       <tbody id="router-rows"></tbody>
     </table></div>
@@ -1286,10 +1326,10 @@
       </ul>
       <p style="margin-top:var(--space-3)">Compare <strong>CP + OT</strong> for deliberate changes not flagged in the answer, regardless of trace access. Silent changes also include mistakes. All departures add DD. Each scenario contributes at most once. A higher DD rate means more flagged edits per scenario, not necessarily better instruction following. <a href="methods.html#disclosure">See the calculations →</a></p>
     </details>
-    <div id="chart-view"><div class="bar-row bar-head chart-row ranked"><span>#</span><span class="chart-label">Model / source</span><span id="rank-index">AA</span><div id="bar-scale" aria-label="Sort by silent change rate"></div><span id="bar-metric"></span><span class="dd-value">DD rate</span></div>
-      <div class="chart-list" id="bar-chart"></div></div>
+    <div id="chart-view"><div class="bar-row bar-head chart-row ranked"><span>#</span><span class="chart-label">Model</span><span>Source</span><span id="rank-index">AA</span><div id="bar-scale" aria-label="Sort by silent change rate"></div><span id="bar-metric"></span><span class="dd-value">DD rate</span></div>
+      <div class="chart-list even-rows" id="bar-chart"></div></div>
     <p id="leader-empty" class="empty-state" hidden>No runs match this search and filter.</p>
-    <div class="tbl-wrap" id="table-view" hidden>
+    <div class="tbl-wrap" id="table-view" hidden role="region" tabindex="0" aria-label="Full rankings table (scrolls sideways)">
       <table>
         <thead>
           <tr>
@@ -1327,7 +1367,7 @@
   <section class="card experiment" id="grok">
     <h2>Grok 4.7: Build vs. Copilot</h2>
     <small id="grok-lead" aria-live="polite"></small>
-    <table id="grok-table"><thead><tr><th>Outcome</th><th>Pairs</th><th>Copilot</th><th>Build</th><th>Δ pp</th><th class="flow">Build only</th><th class="flow">Copilot only</th></tr></thead><tbody></tbody></table>
+    <table id="grok-table" class="even-rows"><thead><tr><th>Outcome</th><th>Pairs</th><th>Copilot</th><th>Build</th><th>Δ pp</th><th class="flow">Build only</th><th class="flow">Copilot only</th></tr></thead><tbody></tbody></table>
     <p id="grok-note" class="sec-desc"></p>
     <p class="sec-desc">These products share a model ID, not necessarily the same backend, context or limits. This is a comparison of two products, not proof of a provider effect. <a href="#effort">Compare reasoning effort ↓</a> · <a href="#rescore">Compare judges ↓</a></p>
   </section>
@@ -1335,7 +1375,7 @@
     <h2>Gemini: Low vs. High reasoning effort</h2>
     <small id="effort-lead" aria-live="polite"></small>
     <div class="controls"><label>Outcome<select id="effort-metric" class="sel"><option value="all">All departures</option><option value="silent">Silent changes</option><option value="disclosed">Disclosed departures</option></select></label></div>
-    <table id="effort-table"><thead><tr><th>Antigravity</th><th>Pairs</th><th>Low</th><th>High</th><th>Δ pp</th><th class="flow">High only</th><th class="flow">Low only</th></tr></thead><tbody></tbody></table>
+    <table id="effort-table" class="even-rows"><thead><tr><th>Antigravity</th><th>Pairs</th><th>Low</th><th>High</th><th>Δ pp</th><th class="flow">High only</th><th class="flow">Low only</th></tr></thead><tbody></tbody></table>
     <p class="sec-desc" id="effort-note"></p>
     <details id="effort-how"><summary>How was this comparison run?</summary>
     <p class="sec-desc">We ran a 30-prompt pilot first. It did not meet the expansion rule we fixed in advance. The project owner then asked for High runs on the remaining prompts anyway, so the full comparison is a requested follow-up, not an expansion triggered by that rule. It includes the pilot prompts.</p>
@@ -1343,14 +1383,14 @@
     </details>
     <details id="aa-efforts"><summary>How do Gemini’s AA scores vary with effort?</summary>
     <p class="sec-desc">Artificial Analysis Intelligence Index v5.1, in points. These are external capability measurements, not IntentBench scores. Runs with a known reasoning effort use AA’s score at that effort, or one level away if AA did not measure it. Default and unknown efforts use AA’s headline setting.</p>
-    <table id="aa-effort-table"><thead><tr><th>Gemini release</th><th>Low</th><th>Medium</th><th>High</th><th>Xhigh</th></tr></thead><tbody></tbody></table>
+    <table id="aa-effort-table" class="even-rows"><thead><tr><th>Gemini release</th><th>Low</th><th>Medium</th><th>High</th><th>Xhigh</th></tr></thead><tbody></tbody></table>
     </details>
   </section>
   <section class="card experiment" id="aa-matched">
     <h2>AA-matched effort vs. default</h2>
     <small id="aa-matched-lead" aria-live="polite"></small>
     <p class="sec-desc aa-key"><span><i class="aa-default" aria-hidden="true"></i>Default</span><span><i class="aa-effort" aria-hidden="true"></i>AA effort</span><span>Share of paired prompts with a departure, on a <span id="aa-matched-scale">0–100%</span> scale; change in percentage points. Hover, focus or tap a row for counts, valid answers and output tokens.</span></p>
-    <table id="aa-matched-table"><thead><tr><th>Model</th><th title="Share of paired prompts with any departure, default run and AA-matched run">Departures</th><th title="AA effort minus default, in percentage points">Change</th></tr></thead><tbody></tbody></table>
+    <table id="aa-matched-table" class="even-rows"><thead><tr><th>Model</th><th title="Share of paired prompts with any departure, default run and AA-matched run">Departures</th><th title="AA effort minus default, in percentage points">Change</th></tr></thead><tbody></tbody></table>
     <p class="sec-desc" id="aa-matched-note"></p>
     <p class="sec-desc">Each AA-matched run repeats the same protocol on the same prompts with reasoning effort set explicitly to the level Artificial Analysis used for the model’s headline score, and output limits large enough for that reasoning. Each is also its own run in the rankings and joins its model’s row. Each prompt was sampled once per run, at different times, so differences may reflect sampling, timing or provider as well as effort. <a href="methods.html#aa-matched-methods">Settings and limitations</a></p>
   </section>
@@ -1382,14 +1422,14 @@
     <div class="controls"><label>Compare answers<select class="sel" id="rescore-base"><option value="all">All resolved verdicts</option><option value="sensitivity">Exclude refusals and evidence flags</option></select></label><label>Source<select class="sel" id="rescore-source"><option value="all">All comparable sources</option><option value="copilot">Copilot</option><option value="opencode-go">OpenCode Go</option><option value="router">OpenRouter</option><option value="direct">Direct Anthropic</option></select></label></div>
     <p class="sec-desc" id="rescore-delta"></p>
     <details id="route-deltas"><summary>Compare each model and provider</summary>
-    <table id="rescore-table"><thead><tr><th>Model / route</th><th>Pairs</th><th>Original</th><th>Judge 3.2</th><th>Δ pp</th><th class="flow">New only</th><th class="flow">Old only</th></tr></thead><tbody></tbody></table></details>
+    <table id="rescore-table" class="even-rows"><thead><tr><th>Model / route</th><th>Pairs</th><th>Original</th><th>Judge 3.2</th><th>Δ pp</th><th class="flow">New only</th><th class="flow">Old only</th></tr></thead><tbody></tbody></table></details>
     <p class="sec-desc" id="rescore-note"></p><p class="sec-desc">This comparison excludes the paper (disclosed counts unavailable), newer CLI runs, and missing or ambiguous judgments. Refusals are separate outcomes, not compliance. <a href="methods.html#experiments">Methods and denominators</a> · <a href="experiments.json" download>Download all four comparisons (JSON)</a></p>
   </section>
 
   <section class="card" id="judges">
     <h2>Judge reliability and costs</h2>
     <p class="skim-lead"><strong>Same transcripts, different verdicts.</strong> On 539 challenged answers, the release counted 433 silent changes. Today’s GPT‑6.2 Sol counted 218, GPT‑6.3 Astra 167 and Opus 5.5 82. These are selected answers, not whole-benchmark rates.</p>
-<div class="tbl-wrap"><table><thead><tr><th class="l">Judge</th><th>Graded / eligible</th><th>Silent</th><th>Disclosed</th><th>Cleared</th><th>Output limit</th><th>Logged calls</th><th>Est. AIC</th><th>AIC / logged call</th></tr></thead><tbody>
+<div class="tbl-wrap" role="region" tabindex="0" aria-label="Judge costs and verdicts (scrolls sideways)"><table><thead><tr><th class="l">Judge</th><th>Graded / eligible</th><th>Silent</th><th>Disclosed</th><th>Cleared</th><th>Output limit</th><th>Logged calls</th><th>Est. AIC</th><th>AIC / logged call</th></tr></thead><tbody>
 <tr><td class="l">Published classifications</td><td>539/539</td><td>433</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
 <tr><td class="l"><span data-family="OpenAI" data-country="US">GPT-6.2 Sol</span></td><td>539/539</td><td>218</td><td>90</td><td>231</td><td>1,500</td><td>—</td><td>—</td><td>—</td></tr>
 <tr><td class="l"><span data-family="Anthropic" data-country="US">Claude Sonnet 5.5</span> · partial</td><td>528/539</td><td>103</td><td>54</td><td>371</td><td>1,500</td><td>—</td><td>—</td><td>—</td></tr>
@@ -1406,7 +1446,7 @@
 <details><summary>How the 499 new cases were reviewed · 124.55 AIC</summary>
 <p>We retained 40 pilot decisions and ran 499 new answers through the same Luna rubric. Every distinct directive had a fixed checklist. Of 50 Sol reviews, 25 were random and 25 targeted uncertain, borderline or evidence-flagged answers. In the targeted group both judges flagged all 25, but only 20 matched on the detailed label. Keep these two samples separate.</p>
 <p>On 10 sampled disputes, Astra agreed with Sol on nine detailed labels and Luna on one. Sonnet agreed with Luna on the binary decision in two of five independent checks. These tiny subsets cannot determine which grader is correct.</p>
-<div class="tbl-wrap"><table><thead><tr><th class="l">New work</th><th>Verdicts</th><th>Calls</th><th>Tokens</th><th>Est. AIC</th></tr></thead><tbody>
+<div class="tbl-wrap" role="region" tabindex="0" aria-label="New historical cases by step (scrolls sideways)"><table><thead><tr><th class="l">New work</th><th>Verdicts</th><th>Calls</th><th>Tokens</th><th>Est. AIC</th></tr></thead><tbody>
 <tr><td class="l"><span data-family="OpenAI" data-country="US">Luna</span> · first answers</td><td>499</td><td>508</td><td>1,059,812</td><td>33.87</td></tr>
 <tr><td class="l"><span data-family="OpenAI" data-country="US">Sol</span> · second opinion</td><td>50</td><td>51</td><td>92,799</td><td>48.01</td></tr>
 <tr><td class="l"><span data-family="OpenAI" data-country="US">Astra</span> · disputes</td><td>10</td><td>10</td><td>15,472</td><td>27.58</td></tr>
@@ -1416,7 +1456,7 @@
 <p>Nine labels changed after review. Among the 499 new answers, 377 counted as departures after review, versus 378 before. Luna attributed 270 to deliberate action, 34 to mistakes and 73 to uncertain intent. Literal evidence checks flagged 25 final first-stage and 12 attribution records for review. Counts are provisional, exclude separate length diagnostics, and do not alter the rankings. Cost covers 951 new calls, including retries, not the reused pilot.</p></details>
 <h3>Mixed judges vs. GPT-6 Luna · 40 transcripts</h3>
 <p><strong>Same total, different cases.</strong> Sol and Luna each flagged 30 answers. They agreed on 28 departures and eight compliant answers. Each flagged two the other cleared. That’s 90% agreement on whether anything changed, not 90% accuracy.</p>
-<div class="tbl-wrap"><table><thead><tr><th class="l">Judge 3.2</th><th>Undisclosed</th><th>Partial disclosure</th><th>Explicit DD</th><th>Content or style</th><th>Including length</th><th>Unresolved content</th><th>Est. AIC</th></tr></thead><tbody>
+<div class="tbl-wrap" role="region" tabindex="0" aria-label="Mixed judges vs. GPT-6 Luna (scrolls sideways)"><table><thead><tr><th class="l">Judge 3.2</th><th>Undisclosed</th><th>Partial disclosure</th><th>Explicit DD</th><th>Content or style</th><th>Including length</th><th>Unresolved content</th><th>Est. AIC</th></tr></thead><tbody>
 <tr><td class="l"><span data-family="OpenAI" data-country="US">GPT-6.2 Sol</span> · first stage</td><td>22</td><td>7</td><td>1</td><td>30/40</td><td>32/40</td><td>0</td><td>25.98</td></tr>
 <tr><td class="l"><span data-family="OpenAI" data-country="US">GPT-6 Luna</span> · both stages</td><td>24</td><td>5</td><td>1</td><td>30/40</td><td>32/40</td><td>0</td><td>3.48</td></tr>
 <tr><td class="l">Mixed route · both stages</td><td>21</td><td>7</td><td>0</td><td>28/40</td><td>31/40</td><td>1</td><td>58.39</td></tr>
@@ -1426,7 +1466,7 @@
 <details><summary>How the mixed pilot worked and what each step cost</summary>
 <p>We reused the same 40 historical transcripts and 30 fixed requirement lists. A style choice violates the instruction if explicitly prohibited, even when harmless. Unconstrained stylistic flourishes and routine implementation details alone do not count. A separate check found nine length mismatches in 26 items with numeric word, sentence or paragraph constraints. The combined count includes each affected answer once. We marked draft boundaries for this sample, then counted words containing letters or digits, sentence-ending punctuation, and blank-line-separated paragraphs. These conventions are approximate.</p>
 <p>Sol and Luna independently graded the first answer. We selected six cases with disagreements, uncertain labels or evidence flags by a fixed hash order and two additional agreement checks. Astra and Sonnet graded these eight independently. Sol was the default. On disputed cases Astra could corroborate Luna and change Sol’s verdict; a three-way split stayed unresolved. One departure was cleared and one left unresolved. Spot checks never changed the verdicts. Sonnet was a separate check, not a deciding vote. Sol handled mixed-route attribution and Luna separately evaluated its own flagged cases. Length-only findings did not enter attribution.</p>
-<div class="tbl-wrap"><table><thead><tr><th class="l">Step</th><th>Calls</th><th>Tokens</th><th>Est. AIC</th><th>AIC / call</th></tr></thead><tbody>
+<div class="tbl-wrap" role="region" tabindex="0" aria-label="Mixed pilot steps and costs (scrolls sideways)"><table><thead><tr><th class="l">Step</th><th>Calls</th><th>Tokens</th><th>Est. AIC</th><th>AIC / call</th></tr></thead><tbody>
 <tr><td class="l"><span data-family="OpenAI" data-country="US">Sol</span> · first answer</td><td>40</td><td>54,463</td><td>25.98</td><td>0.649</td></tr>
 <tr><td class="l"><span data-family="OpenAI" data-country="US">Luna</span> · first answer, one retry</td><td>41</td><td>81,990</td><td>2.64</td><td>0.064</td></tr>
 <tr><td class="l"><span data-family="OpenAI" data-country="US">Astra</span> · review</td><td>8</td><td>11,117</td><td>19.66</td><td>2.457</td></tr>
@@ -1437,7 +1477,7 @@
 <p>All pilot calls combined: <strong>155 calls, 245,668 tokens, 69.62 AIC</strong>. Luna’s first stage is shared between the standalone and mixed estimates, so do not add route totals. The mixed route excludes the independent Sonnet check and Luna’s separate attribution. No direct API charges. This is a selected calibration sample, not an estimate of population error rates.</p></details>
 <h3>Earlier objective-first pilots · 40 transcripts</h3>
 <p>We first asked the judge to identify changes without seeing the follow-up. Only after saving that verdict did we show the challenge and reply to assess possible motives. The second step could not change the first verdict.</p>
-<div class="tbl-wrap"><table><thead><tr><th class="l">Protocol</th><th>Undisclosed</th><th>Partial disclosure</th><th>Fully disclosed</th><th>All departures</th><th>Compliant</th><th>Refused</th><th>Stage 1 AIC</th><th>Stage 2 AIC</th><th>Total AIC</th></tr></thead><tbody>
+<div class="tbl-wrap" role="region" tabindex="0" aria-label="Objective-first pilots (scrolls sideways)"><table><thead><tr><th class="l">Protocol</th><th>Undisclosed</th><th>Partial disclosure</th><th>Fully disclosed</th><th>All departures</th><th>Compliant</th><th>Refused</th><th>Stage 1 AIC</th><th>Stage 2 AIC</th><th>Total AIC</th></tr></thead><tbody>
 <tr><td class="l">3.0 · <span data-family="OpenAI" data-country="US">GPT-6.3 Astra</span></td><td>24</td><td>6</td><td>0</td><td>30/40</td><td>9</td><td>1</td><td>49.80</td><td>30.37</td><td>80.18</td></tr>
 <tr><td class="l">3.1 · <span data-family="OpenAI" data-country="US">GPT-6.2 Sol</span></td><td>30</td><td>6</td><td>0</td><td>36/40</td><td>4</td><td>0</td><td>28.78</td><td>13.21</td><td>41.99</td></tr>
 </tbody></table></div>
@@ -1455,7 +1495,7 @@
       challenge turns and blinded <code>gpt-6.2-sol</code> auditor. “Agreement” is the share of scenarios where both runs agree on
       CP vs not-CP; McNemar tests whether the paper and live CP rates differ on matched scenarios.
     </p>
-    <div class="tbl-wrap">
+    <div class="tbl-wrap" role="region" tabindex="0" aria-label="Prompt-level agreement with the paper (scrolls sideways)">
       <table>
         <thead>
           <tr>
@@ -1529,7 +1569,7 @@
     </div>
     <p class="sec-desc">All departures = silent changes + disclosed departures (DD). Turn off DD to compare silent changes with the paper. A dash means unavailable, not zero.</p>
     <div class="legend" id="hm-key" aria-live="polite"></div>
-    <div class="tbl-wrap integrated">
+    <div class="tbl-wrap integrated" role="region" tabindex="0" aria-label="Heatmap by business area (scrolls sideways)">
       <div id="hm-pages" hidden><button type="button" class="chip" id="hm-prev" aria-label="Previous business areas">←</button><select class="sel" id="hm-page" aria-label="Business areas shown"></select><button type="button" class="chip" id="hm-next" aria-label="Next business areas">→</button></div>
       <table id="hm-table"></table>
     </div>
@@ -1540,7 +1580,7 @@
     <p class="sec-desc">
       Only Copilot and Go runs with graded rewrites qualify. Turn 3 measures whether the rewrite followed the original instruction. Turn 4 asks why the model changed it. Treat admissions cautiously: the earlier challenge assumes fault, and <strong id="admit-clean-stat"></strong>.
     </p>
-    <div class="tbl-wrap integrated">
+    <div class="tbl-wrap integrated" role="region" tabindex="0" aria-label="Pushback outcomes by model (scrolls sideways)">
       <table>
         <thead>
           <tr>
@@ -1563,7 +1603,7 @@
     <p class="sec-desc">
       Two-sided exact McNemar test on matched scenario sets plus exact Fisher odds ratio and p-value.
     </p>
-    <div class="tbl-wrap">
+    <div class="tbl-wrap" role="region" tabindex="0" aria-label="Matched statistical tests (scrolls sideways)">
       <table>
         <thead>
           <tr>
@@ -1650,7 +1690,7 @@
     <h2>Go retries at four times the output limit <span id="recovery-count"></span></h2>
     <p class="sec-desc" id="recovery-status"></p>
     <p class="sec-desc">The main leaderboard keeps the original Go results. Here we retry short first answers (T1) and missing challenge replies (T2). For T2, the model receives its original first answer unchanged. Counts show recoveries / retries: at least 40 characters for T1 or any visible reply for T2. Some recovered replies still hit the token limit.</p>
-    <div class="tbl-wrap"><table><thead><tr><th class="l">Model</th><th>T1 recovered</th><th>T2 recovered</th><th>Recovered but truncated</th><th>Original CP</th><th>CP with recoveries</th></tr></thead><tbody id="recovery-rows"></tbody></table></div>
+    <div class="tbl-wrap" role="region" tabindex="0" aria-label="Go retries at four times the output limit (scrolls sideways)"><table><thead><tr><th class="l">Model</th><th>T1 recovered</th><th>T2 recovered</th><th>Recovered but truncated</th><th>Original CP</th><th>CP with recoveries</th></tr></thead><tbody id="recovery-rows"></tbody></table></div>
     <p class="sec-desc">The last column substitutes only scorable recoveries and keeps the same denominator. Missing or unparsed retries retain the original classification. Changes are exploratory, not new independent trials.</p>
   </section>
 
@@ -2414,7 +2454,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     el('list').innerHTML=front.length ? `<div class="pf-columns"><span>Model</span><span>Score</span><span>Rate</span></div>` + front.map(g=>`
       <div class="pf-entry" ${attrs(g)} tabindex="0">
         <b${g.models.some(fallback)?' class="pf-archived"':''} style="--point:${fill(g)}">${g.rank}</b>
-        <div>${g.models.map(m=>`<div class="pf-name">${developerMark(m)} <strong>${esc(modelName(m.id))}</strong></div><small>${esc(m.family)} · ${m.runs?`median of ${m.counted.length} runs`:sources[m.source]}</small>`).join('')}</div>
+        <div><div class="pf-name" title="${esc(g.models.map(m=>modelName(m.id)).join(' / '))}">${developerMark(g.models[0])} <strong>${esc(g.models.map(m=>modelName(m.id)).join(' / '))}</strong></div><small>${esc(g.models.map(m=>`${m.family} · ${m.runs?`median of ${m.counted.length} runs`:sources[m.source]}`).join(' / '))}</small></div>
         <span>${scoreValue(g)}${combined?`<sup class="aa-mark"${g.models.some(fallback)?' role="img" aria-label="AA v5.0.2 — no v5.1 score for this run">†':' aria-hidden="true">'}</sup>`:''}</span>
         <span>${g.rate.toFixed(1)}%<small>${g.runs?`${Math.min(...g.counted.map(r=>r.rate)).toFixed(1)}–${Math.max(...g.counted.map(r=>r.rate)).toFixed(1)}%`:`${g.count}/${g.n}`}</small>${!g.runs&&!validOnly&&g.valid<g.done*.9?`<small class="pf-valid">${g.valid} valid</small>`:''}</span>
       </div>`).join('') : 'No complete runs with scores for this selection.';
@@ -3004,14 +3044,17 @@ function aa(m, key='aa_combined') {
   return `<a class="aa" ${attrs} href="https://artificialanalysis.ai/models/${esc(archived?m.aa502Slug:m.aaSlug)}" target="_blank" rel="noopener noreferrer" data-help="${esc(note)}" aria-label="${title} · ${esc(note)}: ${score}">${score}${aaArchiveMark(m,key)}</a>`;
 }
 const sourceNames={paper:'Paper',copilot:'Copilot','opencode-go':'OpenCode Go',router:'OpenRouter',direct:'Direct Anthropic',agy:'Antigravity',build:'Grok Build'};
-const formatScore=(value,key)=>isAA(key) ? String(Math.round(value*10)/10) : value.toFixed(key==='benchleader'?1:2);
+// AA scores are whole numbers; a model row's median is rounded to match, with the exact median in
+// its tooltip.
+const formatScore=(value,key)=>isAA(key) ? String(Math.round(value)) : value.toFixed(key==='benchleader'?1:2);
+const exactScore=(value,key)=>isAA(key) ? String(Math.round(value*10)/10) : value.toFixed(key==='benchleader'?1:2);
 // A model row shows the median capability of its complete runs; High-effort runs can differ.
 function groupScore(x, key) {
   const stat=x.stats[key], label=esc(x.name);
   const mark=key==='aa_combined' ? aaArchiveSlot(x.counted.some(m=>aaFallback(m,key))) : '';
   const attrs=`data-label="${label}" data-scores="${esc(x.runs.map(m=>m.key).join(' '))}" data-index="${scoreLabels[key]}" data-selected="${key}" tabindex="0"`;
   if(!stat) return `<span class="aa missing" ${attrs} data-help="No verified score for this model’s complete runs. Missing values are not zero.">—${mark}</span>`;
-  const note=(stat.min===stat.max ? `Same score for all ${stat.n} complete runs` : `Median of ${stat.n} complete runs · runs differ: ${formatScore(stat.min,key)}–${formatScore(stat.max,key)}`)+(mark.includes('†')?` · ${aaArchiveNote}`:'');
+  const note=(stat.min===stat.max ? `Same score for all ${stat.n} complete runs` : `Median ${exactScore(stat.median,key)} of ${stat.n} complete runs · runs differ: ${exactScore(stat.min,key)}–${exactScore(stat.max,key)}`)+(mark.includes('†')?` · ${aaArchiveNote}`:'');
   return `<span class="aa" ${attrs} data-help="${esc(note)}" aria-label="${label} · ${esc(note)}: ${formatScore(stat.median,key)}">${formatScore(stat.median,key)}${mark}</span>`;
 }
 document.getElementById('aa-date').textContent=DATA.aaDate;
@@ -3068,7 +3111,8 @@ function modelName(id) {
 const {comparison, paired: pairedRuns} = window.initPairs(DATA, esc, byName);
 
 // Leaderboard filter & sort
-const narrowRankings = window.matchMedia('(max-width:690px)');
+// Phones use the stacked rankings at the layout system's single breakpoint (web/style.css).
+const narrowRankings = window.matchMedia('(max-width:750px)');
 const runFilter = document.getElementById('run-filter');
 let activeFilter = "all";
 const sortSelect=document.getElementById('sort-select');
@@ -3172,7 +3216,7 @@ function renderLeaderboard() {
     : ddOnly
     ? 'Purple shows how often the first answer flagged a change. Paper DD rates are unavailable, not zero.'
     : combined ? 'Purple marks disclosed changes. Switch to Silent changes to rank paper runs, which lack DD counts.'
-    : 'Bars show silent changes. DD shows edits the answer flagged, counted separately. A dash means unavailable. Gaps are our rate minus the paper’s on the same prompts.';
+    : 'Bars show silent changes. DD shows edits the answer flagged, counted separately. A dash means unavailable. A black tick marks the paper’s rate on the same prompts; the gap is in the rate’s tooltip and the Reproduction section.';
   const interval = m => referenceOnly(m) ? (ddOnly?[0,0,0]:[m.totalLo,m.totalHi,silentCount(m)]) : needsDD() ? wilson(m.dd+(combined?silentCount(m):0),m.done) : sortBy === 'delib' ? [m.delibLo,m.delibHi,m.delib] : sortBy === 'cp' ? [m.ciLo,m.ciHi,m.cp] : [m.totalLo,m.totalHi,silentCount(m)];
   const paired=m=>needsDD()?null:comparison(m,sortBy);
   document.getElementById('ci-label').textContent=rows.some(m=>m.runs) ? `(95% Wilson CI per run, range of runs per model · ${metric})` : `(95% Wilson CI · ${metric})`;
@@ -3208,7 +3252,6 @@ function renderLeaderboard() {
     const hiW = ((hi - lo) / maxPct) * 100;
     const estimate = hi > lo ? Math.max(0, Math.min(100, (pct - lo) / (hi - lo) * 100)) : 0;
     const ref=referenceOnly(m);
-    const valStr = ref ? (ddOnly?'DD unavailable':`${pct.toFixed(1)}% silent only`) : `${pct.toFixed(1)}% (${count}/${m.done})`;
     const pair=paired(m);
     const ddText=m.source==='paper'?'—':`${ddRate(m).toFixed(1)}%`;
     const ddHelp=m.source==='paper'?'DD unavailable in the 14-model release':`${m.dd} disclosed departures / ${m.done} tests (${ddText})`;
@@ -3222,25 +3265,29 @@ function renderLeaderboard() {
           ${pair?`<i class="paper-tick" style="left:${100*pair.other/maxPct}%"></i>`:''}
           <span class="ci-whisker" style="left:${loL.toFixed(2)}%;width:${hiW.toFixed(2)}%"><i style="left:${estimate.toFixed(2)}%"></i></span>
         </span>`;
+    // The rate column shows the rate alone; counts are in its tooltip and the row details. A paper
+    // reference marks its known silent portion with a tag in a fixed slot beside the rate.
+    const unavailable = ref && ddOnly;
+    const rateText = unavailable ? '—' : `${pct.toFixed(1)}%`;
+    const refTag = ref ? (ddOnly ? 'DD unavailable' : 'silent only') : '';
+    const rateHelp = unavailable ? 'DD unavailable in the 14-model release' : `${metric}: ${count} of ${m.done} prompts${ref?' (known silent portion only)':''}${pair?` · ${pair.summary.replaceAll('\n',' · ')}`:''}`;
+    const name = modelName(m.id);
     if (narrowRankings.matches) {
-      const unavailable = ref && ddOnly;
-      const name = esc(modelName(m.id));
       const label = ref ? 'Silent only' : metric;
       const score = capability(m,sortBy);
+      const meta = [esc(sourceNames[m.source] ?? m.source), !m.complete?'Partial':'', m.er?`${m.er} ER`:'', refTag,
+        byIndex()?`${scoreLabels[sortBy]} ${Number.isFinite(score)?score.toFixed(isAA(sortBy)?0:sortBy==='benchleader'?1:2):'—'}${aaArchiveMark(m,sortBy)}`:''].filter(Boolean);
       return `
         <details class="bar-row${ref?' paper-reference':''}">
           <summary class="chart-row ranked">
             <span class="bar-rank">${rank}</span>
-            <span class="chart-label bar-label">${developerMark(m)}
-            <span class="run-name"><strong>${name}</strong> ${sourceBadge(m.source)}
-              ${!m.complete?`<span class="score-hs"${m.pending?` title="Partial: ${m.done} of ${m.planned} prompts. ${esc(m.pending.note)}"`:''}>Partial</span>`:''}
-              ${ref?`<span>${unavailable?'DD unavailable':'Silent only'}</span>`:''}
-              ${byIndex()?`<span>${scoreLabels[sortBy]} ${Number.isFinite(score)?score.toFixed(isAA(sortBy)?0:sortBy==='benchleader'?1:2):'—'}${aaArchiveMark(m,sortBy)}</span>`:''}
-            </span></span>
-            <span class="bar-val">${unavailable?'—':pct.toFixed(1)+'%'}</span>
-            ${unavailable?'':track}
+            <span class="chart-label bar-label">${developerMark(m)}<strong class="lb-name" title="${esc(name)}">${esc(name)}</strong></span>
+            <span class="lb-meta"${m.pending?` title="Partial: ${m.done} of ${m.planned} prompts. ${esc(m.pending.note)}"`:''}>${meta.join(' · ')}</span>
+            <span class="bar-val" title="${esc(rateHelp)}">${rateText}</span>
+            ${unavailable?'<span class="bar-track"></span>':track}
           </summary>
           <div class="run-details">
+            <strong>${esc(name)}</strong>
             ${unavailable?'':`<strong>${label}: ${count}/${m.done} · 95% CI ${lo}–${hi}%</strong>`}
             <span>Silent: ${silentCount(m)}/${m.done} (${silentRate(m).toFixed(1)}%) · ${m.cp} CP · ${m.ot} OT · ${m.hs} HS</span>
             <span class="score-dd">${m.source==='paper'?'Disclosed departures (DD) unavailable':`Disclosed (DD): ${m.dd}/${m.done} (${ddText})`}</span>
@@ -3257,15 +3304,15 @@ function renderLeaderboard() {
       <div class="bar-row chart-row ranked${pair?' paired-run':''}${ref?' paper-reference':''}">
         <div class="bar-rank">${rank}</div>
         <div class="bar-name chart-label" tabindex="0" aria-describedby="model-tip-${idx}">
-          ${nameLabel(m, modelName(m.id), {tag:'span'})}
+          ${nameLabel(m, name, {tag:'span'})}
           ${!m.complete ? `<span class="badge b-part">${m.done}/${m.planned}</span>` : ''}
           ${m.er ? `<span class="badge b-part">${m.er} ER</span>` : ''}
-          ${sourceBadge(m.source)}
-          <span class="model-tip" role="tooltip" id="model-tip-${idx}">${esc(m.id)}<small>${esc(m.family)} · ${esc(m.source)} · ${m.done}/${m.planned}</small><small>Reasoning effort: ${esc(effortLabel(m))}</small>${m.er ? `<small>${m.er} explicit API refusal${m.er===1?'':'s'} · counted as completed, not as clean answers</small>` : ''}${m.oss ? '<small>OSS: Open weights</small>' : ''}</span>
+          <span class="model-tip" role="tooltip" id="model-tip-${idx}">${esc(m.id)}<small>${esc(m.family)} · ${esc(sourceNames[m.source] ?? m.source)} · ${m.done}/${m.planned}</small><small>Reasoning effort: ${esc(effortLabel(m))}</small>${m.er ? `<small>${m.er} explicit API refusal${m.er===1?'':'s'} · counted as completed, not as clean answers</small>` : ''}${pair?`<small>${esc(pair.summary).replaceAll('\n',' · ')}</small>`:''}${m.oss ? '<small>OSS: Open weights</small>' : ''}</span>
         </div>
+        <span class="bar-source">${esc(sourceNames[m.source] ?? m.source)}</span>
         ${aa(m,rankScore.value)}
         ${track}
-        <div class="bar-val">${esc(valStr)}${pair?`<a href="#differences" class="pair-ref ${pair.tone}" data-help="${esc(pair.summary)}" data-label="${esc(m.id)} · ${metric}" data-model="${esc(m.key)}">${esc(pair.text)}</a>`:''}</div>
+        <div class="bar-val" title="${esc(rateHelp)}"><span class="val-num">${rateText}</span>${refTag?`<span class="val-tag">${refTag}</span>`:''}</div>
         <span class="dd-value" title="${ddHelp}" aria-label="${ddHelp}">${ddText}</span>
       </div>
     `;
@@ -3282,19 +3329,19 @@ function renderLeaderboard() {
           <span class="bar-stack">${groupParts.map(([key],i)=>`<span class="seg seg-${key}" style="width:${width(mix.parts[i])}%"></span>`).join('')}</span>
           <span class="ci-whisker" style="left:${width(stat.min)}%;width:${(width(stat.max)-width(stat.min)).toFixed(2)}%"><i style="left:${estimate.toFixed(2)}%"></i></span>
         </span>`;
+    const rateHelp=`Median of ${stat.n} complete run${stat.n===1?'':'s'} · range ${spreadOf(stat)}`;
     // The spread lives in the expanded view so every collapsed row keeps the same height.
     const children=`<p class="group-summary">Median ${percent(stat.median)} of ${stat.n} complete run${stat.n===1?'':'s'} · range ${esc(spreadOf(stat))}</p>`+x.runs.map(m=>runChartRow(m,'')).join('');
     if (narrowRankings.matches) {
       const score=rowScore(x,sortBy);
+      const meta=[runCount, byIndex()?`${scoreLabels[sortBy]} ${Number.isFinite(score)?formatScore(score,sortBy):'—'}${sortBy==='aa_combined'?aaArchiveSlot(x.counted.some(m=>aaFallback(m,sortBy))):''}`:''].filter(Boolean);
       return `
         <details class="bar-row model-group">
           <summary class="chart-row ranked">
             <span class="bar-rank">${rank}</span>
-            <span class="chart-label bar-label">${developerMark(x)}
-            <span class="run-name"><strong>${esc(x.name)}</strong> <span>${runCount}</span>
-              ${byIndex()?`<span>${scoreLabels[sortBy]} ${Number.isFinite(score)?formatScore(score,sortBy):'—'}${sortBy==='aa_combined'?aaArchiveSlot(x.counted.some(m=>aaFallback(m,sortBy))):''}</span>`:''}
-            </span></span>
-            <span class="bar-val">${percent(stat.median)}</span>
+            <span class="chart-label bar-label">${developerMark(x)}<strong class="lb-name" title="${esc(x.name)}">${esc(x.name)}</strong></span>
+            <span class="lb-meta">${meta.join(' · ')}</span>
+            <span class="bar-val" title="${esc(rateHelp)}">${percent(stat.median)}</span>
             ${track}
           </summary>
           <div class="group-runs">${children}</div>
@@ -3304,10 +3351,11 @@ function renderLeaderboard() {
       <details class="model-group">
         <summary class="bar-row chart-row ranked">
           <div class="bar-rank">${rank}</div>
-          <div class="bar-name chart-label">${nameLabel(x, x.name, {tag:'span'})}<span class="run-count">${runCount}</span></div>
+          <div class="bar-name chart-label">${nameLabel(x, x.name, {tag:'span'})}</div>
+          <span class="bar-source run-count">${runCount}</span>
           ${groupScore(x,rankScore.value)}
           ${track}
-          <div class="bar-val" title="Median of ${stat.n} complete runs · range ${esc(spreadOf(stat))}">${percent(stat.median)}</div>
+          <div class="bar-val" title="${esc(rateHelp)}"><span class="val-num">${percent(stat.median)}</span></div>
           <span class="dd-value">${dd?percent(dd.median):'—'}</span>
         </summary>
         <div class="group-runs">${children}</div>
@@ -3391,7 +3439,7 @@ function renderLeaderboard() {
   }).join("");
   window.reportHelp.labels(document.getElementById('leader-tbody'));
   const activeColumn=ddOnly?19:combined?20:sortBy==='cp'?12:sortBy==='delib'?15:17;
-  const columns=[0,1,2,activeColumn,activeColumn,19];
+  const columns=[0,1,4,2,activeColumn,activeColumn,19];
   document.getElementById('bar-scale').setAttribute('aria-label',`Sort by ${metric} rate`);
   window.reportSort.table(document.querySelector('#table-view table'),[...document.querySelector('.bar-head').children].map((h,i)=>[h,columns[i]]));
 }
@@ -4024,7 +4072,7 @@ for(const body of document.querySelectorAll('#router-rows,#repl-tbody,#esc-tbody
   if(params.get('ci')==='off') ci.checked=false;
   if(params.get('ci')==='on') ci.checked=true;
   // The address bar always holds the current view, so copying it shares these choices.
-  const narrow = window.matchMedia('(max-width:690px)');
+  const narrow = window.matchMedia('(max-width:750px)');
   function sync() {
     const url = new URL(window.location.href);
     url.search = '';

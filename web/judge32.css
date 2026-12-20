@@ -120,7 +120,7 @@
 }
 .j-controls .chip,
 .judge .chip {
-  min-height: 36px;
+  min-height: 44px;
 }
 .refinements {
   margin: 0 0 var(--space-3);

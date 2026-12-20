@@ -63,6 +63,28 @@
   :root { --us:light-dark(#266ac1,#76b4ff); --cn:light-dark(#cd522b,#ff956f); --rule:color-mix(in srgb, var(--border) 68%, transparent); }
   :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
   button, select, summary { touch-action:manipulation; }
+  /* Tap targets: every button, picker, toggle and disclosure summary is at least 44 × 44 px
+     (tests/layout.browser.mjs). Text stays centred in the taller box. */
+  button, select, [role=button] { min-height:44px; min-width:44px; }
+  summary { min-height:44px; align-content:center; }
+  [role=button]:not(button) { display:inline-flex; align-items:center; }
+  label:has(> input:is([type=checkbox],[type=radio])) { display:inline-flex; align-items:center; min-height:44px; }
+  /* Even rows (.even-rows lists and tables, tests/layout.browser.mjs): a row's label is the name
+     on one line and its route or tags on a second line, so every row has the same height. A name
+     longer than its line ends in an ellipsis and keeps the full name in its title. */
+  .even-rows td:first-child { white-space:nowrap; }
+  .even-rows td:first-child .model-id { display:flex; align-items:center; gap:4px; min-width:0; }
+  .even-rows td:first-child .model-name { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .even-rows td:first-child > small { display:block; margin:2px 0 0; overflow:hidden; text-overflow:ellipsis; }
+  .even-rows .chart-label .model-id { display:flex; align-items:center; gap:4px; min-width:0; }
+  .even-rows .chart-label .model-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* Content text is never smaller than --fs-xs. */
+  small { font-size:max(var(--fs-xs), .83em); }
+  /* Phones and short landscape screens: no chrome sticks to the top or bottom of the screen. */
+  @media (max-width:750px), (max-height:500px) {
+    nav.tabs { position:static !important; }
+    th { top:auto !important; }
+  }
   summary { cursor:pointer; color:var(--accent); font-size:var(--fs-small); }
   summary:hover { text-decoration:underline; }
   summary + * { margin-top:var(--space-3); }
@@ -140,12 +162,12 @@
   #leaderboard .dd-value,.pair-dd { text-align:right; font-size:var(--fs-small); color:var(--dd); font-variant-numeric:tabular-nums; font-weight:600; }
   #leaderboard .seg-dd { background:var(--dd); }
   .paper-reference .ci-whisker, .dd-only .paper-reference .bar-stack { display:none; }
-  .paper-reference .bar-val { color:var(--muted); font-weight:600; }
+  .paper-reference .bar-val { color:var(--muted); }
   .paper-reference .bar-stack { opacity:.75; }
   #leaderboard.dd-only .seg:not(.seg-dd), #leaderboard.dd-only .dd-value, #leaderboard.dd-only .legend > span:not(.dd-key), #leaderboard.with-dd tr > :nth-child(6) { display:none; }
-  #leaderboard.dd-only .bar-val { color:var(--dd); font-weight:600; }
-  @media(min-width:691px) {
-    #leaderboard:not(.dd-only) .bar-row { grid-template-columns:var(--chart-rank) var(--rank-label) 66px minmax(0,1fr) 140px 72px; }
+  #leaderboard.dd-only .bar-val { color:var(--dd); }
+  @media(min-width:751px) {
+    #leaderboard:not(.dd-only) .bar-row { grid-template-columns:var(--chart-rank) var(--rank-label) var(--lb-source) 66px minmax(0,1fr) var(--lb-rate) 72px; }
   }
   #rank-options, #filter-chips { display:none; }
   #score-key p { margin:var(--para-gap) 0 0; }
@@ -305,7 +327,9 @@
   @media (max-width:690px) {
     .report-actions { gap:8px; font-size:var(--fs-small); }
     #theme { width:105px; padding-left:5px; padding-right:18px; background-position:right 3px center; }
-    .hero-tools { grid-template-areas:'mark theme' 'title title' 'subtitle subtitle'; grid-template-columns:1fr auto; gap:8px; }
+    .hero-tools { grid-template-areas:'mark theme' 'title title' 'subtitle subtitle'; grid-template-columns:auto minmax(0,1fr); gap:8px; }
+    /* The page actions wrap under each other at the right edge instead of widening the page. */
+    .report-actions { justify-self:end; flex-wrap:wrap; justify-content:flex-end; row-gap:4px; }
   }
   :root[data-theme="light"] { color-scheme:light; }
   :root[data-theme="dark"] { color-scheme:dark; }
@@ -386,6 +410,13 @@
   .pf-name { display:flex; align-items:center; gap:6px; overflow-wrap:anywhere; }
   .pf-name strong { font-weight:600; }
   .pf-entry small { display:block; margin-top:3px; font-size:var(--fs-xs); color:var(--muted); }
+  /* Every frontier row has the same height: a two-line name slot and one detail line; the rate
+     column holds the rate, its count and, where needed, the valid-answer note. */
+  .pf-entry { align-items:start; }
+  .pf-name { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; min-height:calc(2 * 1.35em); line-height:1.35; }
+  .pf-entry > div > small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pf-entry > span { min-height:calc(1.35em + 2 * (3px + 1.35 * var(--fs-xs))); line-height:1.35; }
+  .pf-entry > b { align-self:center; }
   .pf-entry:is(:hover,:focus,.pf-highlight) { background:var(--surface-2); }
   #pf-note, .sources { display:block; margin:var(--space-3) 0 0; font-size:var(--fs-xs); color:var(--muted); }
   .sources { margin-top:var(--space-1); }
@@ -447,7 +478,6 @@
   #pair-map tr>:not(:first-child) { text-align:center; }
   #pair-map td { font-size:var(--fs-small); font-family:var(--sans); font-variant-numeric:tabular-nums; }
   .paired-run { background:color-mix(in srgb,var(--accent) 4%,transparent); }
-  .pair-ref { display:block; white-space:normal; font:600 var(--fs-xs)/1.6 var(--sans); font-variant-numeric:tabular-nums; }
   .paper-tick-key,.paper-tick { display:inline-block; width:2px; background:var(--text); box-shadow:0 0 0 1px var(--surface); }
   .paper-tick-key { margin:0 var(--space-2); vertical-align:middle; height:13px; }
   .paper-tick { position:absolute; top:-2px; height:16px; transform:translateX(-1px); }
@@ -467,10 +497,7 @@
     .pair-dd { grid-column:2; grid-row:3; font-size:var(--fs-xs); }
     .pair-dd::before { content:'DD '; }
     .pair-head .score-dd { display:none; }
-    .pair-ref { font-size:var(--fs-xs); }
     .bar-val { min-width:0; }
-    .paired-run .bar-val { width:132px; justify-self:end; }
-    .paired-run .pair-ref { text-wrap:balance; }
     #pair-map tr>:first-child { font-size:var(--fs-xs); white-space:normal; min-width:136px; }
   }
   /* Bar Chart */
@@ -495,7 +522,7 @@
   }
   @media(max-width:490px) {
     #pf-legend:not(.by-vendor) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 10px; margin-bottom:var(--space-3); }
-    #pf-legend:not(.by-vendor) button { min-height:28px; text-align:left; }
+    #pf-legend:not(.by-vendor) button { text-align:left; }
     #pf-legend .pf-version-key { grid-column:1/-1; margin-left:0; font-size:var(--fs-xs); }
   }
   .view-switch { display:inline-flex; gap:2px; padding:3px; border-radius:6px; background:var(--surface-2); margin-bottom:var(--space-4); }
@@ -503,7 +530,8 @@
   .view-switch button[aria-pressed=true] { color:var(--text); background:var(--surface); box-shadow:0 1px 3px #14223924; }
   #leaderboard.table-mode .ci-toggle { display:none; }
   .bar-head { color:var(--muted); font-size:var(--fs-xs); font-weight:600; }
-  .bar-head span:nth-child(3) { text-align:right; }
+  .bar-head span:nth-child(4) { text-align:right; }
+  .bar-head { min-height:0; }
   #bar-scale { display:flex; justify-content:space-between; font-variant-numeric:tabular-nums; }
   #bar-metric { text-align:right; }
   #table-view tr > :nth-child(2),#esc-tbody td:first-child,#escalation thead th:first-child { position:sticky; left:0; background:var(--surface); z-index:1; }
@@ -519,11 +547,16 @@
   .ci-toggle input { margin:0 3px 0 0; accent-color:var(--accent); }
   #leaderboard:has(#show-ci:not(:checked)) .ci-whisker { display:none; }
   #leaderboard:has(#show-ci:not(:checked)) .bar-track { height:12px; }
-  /* Ranked rows: rank and name share the chart label column (web/style.css chart tokens). */
+  /* Ranked rows: rank and name share the chart label column (web/style.css chart tokens). Every
+     row type (run, model, paper) has the same columns, fonts and height: rank | name | source
+     (with a fixed chevron slot) | capability | bar | rate (with a fixed tag slot) | DD. */
+  #leaderboard { --lb-source:6.5rem; --lb-rate:7.5rem; }
   .bar-row {
-    display:grid; grid-template-columns:var(--chart-rank) var(--rank-label) 66px minmax(0,1fr) 140px; align-items:center; column-gap:var(--chart-gap);
-    font-size:var(--fs-xs);
+    display:grid; grid-template-columns:var(--chart-rank) var(--rank-label) var(--lb-source) 66px minmax(0,1fr) var(--lb-rate); align-items:center; column-gap:var(--chart-gap);
+    font-size:var(--fs-small); min-height:44px;
   }
+  .bar-source { display:flex; align-items:center; justify-content:space-between; gap:var(--space-1); min-width:0; color:var(--muted); font:400 var(--fs-xs)/1.3 var(--sans); white-space:nowrap; }
+  .bar-source::after { content:''; flex:none; width:9px; }
   @media (max-width: 780px) {
     .bar-head { display:none; }
     #table-view tr > :nth-child(2),#esc-tbody td:first-child,#escalation thead th:first-child { max-width:136px; min-width:136px; white-space:normal; overflow-wrap:anywhere; }
@@ -531,7 +564,7 @@
   .bar-rank { color: var(--muted); text-align: right; font-family: var(--mono); font-size: var(--fs-xs); }
   .bar-name {
     position: relative; display: flex; align-items: center; gap: 6px; min-width: 0;
-    white-space: nowrap; font-weight: 600; cursor: help;
+    white-space: nowrap; font-weight: 500; cursor: help;
   }
   .bar-name > .badge:not(.b-part) { margin-left:auto; }
   #cases .right-ctrl { width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
@@ -582,11 +615,12 @@
   .seg { height:100%; flex:none; }
   .seg-cp { background:var(--bar-cp); }
   /* Model rows use the run bar and whisker; the summary toggles the runs. */
-  .model-group > summary { list-style:none; cursor:pointer; color:var(--text); font-size:var(--fs-small); }
+  .model-group > summary { list-style:none; cursor:pointer; color:var(--text); }
   .model-group > summary:hover { text-decoration:none; }
   .model-group > summary::-webkit-details-marker { display:none; }
-  .run-count { margin-left:auto; color:var(--muted); font:500 var(--fs-xs) var(--sans); white-space:nowrap; }
   .run-count::after, .run-toggle::after { content:''; display:inline-block; width:5px; height:5px; margin:0 2px 2px var(--space-2); border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
+  /* The chevron fills the source column's fixed slot. */
+  .bar-source.run-count::after { margin:0 2px 3px 0; }
   .model-group[open] > summary .run-count::after, .run-toggle[aria-expanded=true]::after { transform:rotate(225deg); margin-bottom:-1px; }
   .group-summary { margin:0; padding:6px 10px 2px; color:var(--muted); font:500 var(--fs-xs) var(--sans); }
   .group-runs { background:color-mix(in srgb,var(--surface-2) 60%,transparent); }
@@ -609,12 +643,19 @@
   .ci-whisker::after { right:0; }
   .ci-whisker i { position:absolute; top:-2px; width:5px; height:5px; border-radius:50%; background:var(--whisker); transform:translateX(-50%); }
   .bar-val {
-    font-family: var(--mono); font-size: var(--fs-xs); text-align: right;
-    font-variant-numeric: tabular-nums; white-space: nowrap;
+    display:flex; justify-content:flex-end; align-items:center; gap:var(--space-2);
+    font:500 var(--fs-small) var(--sans); text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;
   }
+  .val-tag { order:-1; padding:0 var(--space-2); border:1px solid var(--border); border-radius:999px; color:var(--muted); font:400 var(--fs-xs)/1.6 var(--sans); }
 
   /* Tables */
-  .tbl-wrap { overflow:auto; border-block:1px solid var(--border); max-height:76vh; }
+  /* A wide table scrolls sideways inside a labelled region (role="region", aria-label); the page
+     scrolls vertically, never the table. */
+  .tbl-wrap { overflow-x:auto; overflow-y:hidden; border-block:1px solid var(--border); }
+  /* The first column (the row's label) stays in view while the rest scrolls. The full rankings
+     table pins its model column instead (below). */
+  .tbl-wrap:not(#table-view) tr > :first-child { position:sticky; left:0; z-index:1; background:var(--surface); }
+  .tbl-wrap:not(#table-view) thead tr > :first-child { z-index:3; background:var(--surface-2); }
   .tbl-wrap thead th { z-index:2; }
   #hm-table thead tr > :first-child { z-index:3; }
   #replication td, #stats td:last-child { white-space:normal; min-width:80px; }
@@ -771,7 +812,7 @@
     .case-card, .mini-card, .legend, .model-tip { overflow-wrap:anywhere; }
     section.card { scroll-margin-top: 64px; }
   }
-  @media (max-width:690px) {
+  @media (max-width:750px) {
     #leaderboard .drill > summary small, #filter-chips, .rank-modes button, #leaderboard .key-name { display:none; }
     #leaderboard .drill > summary { padding-bottom:4px; }
     #leaderboard .drill:not([open]) > summary { padding-bottom:18px; }
@@ -803,21 +844,24 @@
       line-height:1.35; text-decoration:none;
     }
     #bar-chart summary::-webkit-details-marker { display:none; }
-    #bar-chart .bar-label { display:flex; align-items:center; gap:var(--space-2); min-width:0; }
-    #bar-chart .bar-val { grid-area:1/3; }
+    /* Every row has the same three lines: rank, flag, lab mark and name across the full width; the
+       muted source and tags with the rate at the right; the bar with the open/close chevron. Only
+       on the narrowest phones may a long name end in an ellipsis (full name in its title and
+       details). */
+    #bar-chart .bar-label { grid-area:1/2/2/4; display:flex; align-items:center; gap:var(--space-2); min-width:0; }
+    .lb-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:500 var(--fs-small)/1.35 var(--sans); color:var(--text); }
+    .lb-meta { grid-area:2/2; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:400 var(--fs-xs)/1.35 var(--sans); color:var(--muted); }
+    #bar-chart .bar-val { grid-area:2/3; }
     /* The open/close chevron sits under the rate, at the end of the bar line. */
     #bar-chart summary::after {
-      content:''; grid-area:2/3; justify-self:end; width:6px; height:6px; border:solid var(--muted); border-width:0 1.5px 1.5px 0;
+      content:''; grid-area:3/3; justify-self:end; width:6px; height:6px; border:solid var(--muted); border-width:0 1.5px 1.5px 0;
       transform:rotate(45deg) translateY(-2px);
     }
     #bar-chart [open] > summary::after { transform:rotate(225deg); }
     .group-runs { margin-left:0; }
     #bar-chart .bar-rank { font:500 var(--fs-xs) var(--sans); font-variant-numeric:tabular-nums; }
-    .run-name { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 7px; color:var(--muted); font-size:var(--fs-xs); }
-    .run-name strong { font-size:var(--fs-small); color:var(--text); font-weight:600; overflow-wrap:anywhere; }
-    .run-name .badge { padding:0; }
-    #bar-chart .bar-val { font:650 var(--fs-body) var(--sans); font-variant-numeric:tabular-nums; }
-    #bar-chart .bar-track { grid-area:2/2/3/3; }
+    #bar-chart .bar-val { font:500 var(--fs-body)/1.35 var(--sans); font-variant-numeric:tabular-nums; }
+    #bar-chart .bar-track { grid-area:3/2/4/3; }
     #leaderboard:has(#show-ci:not(:checked)) #bar-chart .bar-track, #bar-chart .bar-stack { height:9px; }
     #bar-chart .paper-tick { height:13px; }
     #bar-chart .ci-whisker { top:15px; }
@@ -825,10 +869,6 @@
     .run-details strong { color:var(--text); }
   }
   @media (max-width:360px) {
-    .run-name strong { width:100%; }
-    #bar-chart summary { align-items:start; }
-    #bar-chart summary::after { margin-top:var(--space-2); }
-    #bar-chart .bar-rank { margin-top:2px; }
     #leaderboard #shown-count { font-size:var(--fs-xs) !important; }
   }
   footer {
@@ -845,9 +885,9 @@ main section{padding:var(--section-gap) 0;border-bottom:1px solid var(--border)}
 .zh-study .bar{display:block;width:100%;height:5px;background:var(--surface-2);margin-top:var(--space-1)}.bar i{display:block;height:100%;background:var(--accent)}td:nth-child(4) .bar i{background:var(--ot)}.zh-study summary{cursor:pointer;font-weight:600}.zh-study details{margin:var(--space-4) 0}#case-note{overflow-wrap:anywhere}#lang{font-size:var(--fs-small);font-weight:600}.zh-study footer{line-height:1.7}#methods p{font-size:var(--fs-body)}.zh-study button:focus-visible,.zh-study a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #pilot-fold>summary h2{display:inline;margin:0}#pilot-fold>summary small{display:block;margin:var(--space-1) 0 0 1.1em;font-size:var(--fs-small);font-weight:400;color:var(--muted)}#pilot-fold>summary{font-size:var(--fs-h2);color:var(--text)}.pilot-status{color:var(--muted)}#switches{border-left:3px solid var(--accent);padding:2px 0 2px 16px;margin:var(--space-4) 0}#switches h3{margin:0;}#switches p{font-size:var(--fs-small);margin:var(--space-1) 0}#verdicts caption{text-align:left;color:var(--muted);font-size:var(--fs-small);padding-bottom:6px}#verdicts tr.flip{background:color-mix(in srgb,var(--accent) 6%,var(--surface))}#verdicts .flag{font-weight:650}.zh-study [hidden]{display:none!important}
 .chart-message{font-weight:600}#dumbbell-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}#dumbbell-how{margin:var(--space-2) 0 var(--space-4)}#dumbbell-how summary{font-size:var(--fs-small)}#dumbbell-how p{font-size:var(--fs-small)}
-#dumbbell{margin:var(--space-3) 0 var(--space-1);font-variant-numeric:tabular-nums}#dumbbell ol{list-style:none;margin:0;padding:0}.db-row{width:100%;padding:var(--space-2) 0;border:0;border-bottom:1px solid var(--rule);background:none;color:inherit;font:inherit;text-align:left}button.db-row{cursor:pointer}button.db-row:hover{background:var(--surface-2)}button.db-row[aria-expanded=true]{border-bottom-color:transparent}.db-all .db-row{border-bottom:1px solid var(--border);font-weight:650}.db-name{min-width:0;overflow-wrap:anywhere;font-size:var(--fs-small);line-height:1.3}.db-gap{text-align:right;font-size:var(--fs-small);font-weight:650}.db-axis{border:0;padding:0 0 2px;color:var(--muted);font-size:var(--fs-xs)}.db-axis .db-gap{font-size:var(--fs-xs);font-weight:500}.db-track{position:relative;height:20px;margin:0 var(--space-2)}.db-axis .db-track{height:16px}.db-axis .db-track span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.db-axis .db-track span:first-child{transform:none}.db-axis .db-track span:last-child{transform:translateX(-100%)}.db-tick{position:absolute;top:0;bottom:0;width:1px;background:var(--rule)}.db-line{position:absolute;top:9px;height:2px;background:var(--muted);opacity:.45}.db-en,.db-zh{position:absolute;top:50%;border-radius:50%;transform:translate(-50%,-50%)}.db-en{background:var(--accent);width:10px;height:10px}.db-zh{border:2.5px solid var(--ot);background:var(--surface);width:14px;height:14px}.db-key{display:inline-flex;align-items:center;gap:6px}.db-key i{position:static;transform:none;display:inline-block}.db-detail{margin:0;max-width:calc(var(--chart-label) + var(--chart-gap) + var(--measure));padding:0 0 var(--space-3) calc(var(--chart-label) + var(--chart-gap));border-bottom:1px solid var(--rule);font-size:var(--fs-small);color:var(--muted)}
-.zh-study tr.group th{text-align:left;font-size:var(--fs-small);color:var(--muted);padding-top:16px}.zh-study tr.total td{font-weight:650;border-top:1px solid var(--border)}#copilot-labels-table th:first-child,#copilot-labels-table td:first-child{width:24%}#copilot-tasks-table th:first-child,#copilot-tasks-table td:first-child{width:52%}#copilot-tasks-table td:first-child{font-weight:400}#copilot-tasks-table td:first-child a{font-weight:550}#copilot-tasks .choices label{flex:1}
-@media(max-width:750px){.dual{grid-template-columns:1fr;gap:4px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.choices label:nth-child(2){grid-row:2;grid-column:1/-1}.zh-study .wrap nav.tabs .methods-link{display:none}.zh-study td,.zh-study th{padding:8px 3px}.zh-study th:first-child{width:30%}.zh-study td small{margin:0;display:block}.zh-study th.sortable>button::after{margin-left:1px}.zh-study th button{white-space:normal}.dual p{font-size:var(--fs-body)}.zh-study .note{font-size:var(--fs-small)}.zh-study #results th:nth-child(2){width:20%}.db-axis>span:first-child{display:none}.db-gap{font-size:var(--fs-small)}.db-detail{padding:0 0 var(--space-3)}.chart-message{font-size:var(--fs-body)}#copilot-labels-table th:first-child,#copilot-labels-table td:first-child{width:33%}#copilot-labels-table th{overflow-wrap:normal;font-size:var(--fs-xs)}#copilot-tasks-table th:first-child,#copilot-tasks-table td:first-child{width:44%}#copilot-tasks .choices{grid-template-columns:1fr}#results th:first-child,#verdicts th:first-child,#copilot-pilot-table th:first-child{width:38%}#results th{overflow-wrap:normal;hyphens:auto}}
+#dumbbell{margin:var(--space-3) 0 var(--space-1);font-variant-numeric:tabular-nums}#dumbbell ol{list-style:none;margin:0;padding:0}.db-row{width:100%;padding:var(--space-2) 0;border:0;border-bottom:1px solid var(--rule);background:none;color:inherit;font:inherit;text-align:left}button.db-row{cursor:pointer}button.db-row:hover{background:var(--surface-2)}button.db-row[aria-expanded=true]{border-bottom-color:transparent}.db-all .db-row{border-bottom:1px solid var(--border);font-weight:650}.db-name{min-width:0;display:flex;align-items:center;gap:var(--space-2);font-size:var(--fs-small);line-height:1.3}.run-source{color:var(--muted);font-size:var(--fs-xs);white-space:nowrap}.db-name .run-source:not(.run-openrouter){display:none}#copilot-labels-table .run-source{display:block}.db-gap{text-align:right;font-size:var(--fs-small);font-weight:650}.db-axis{border:0;padding:0 0 2px;color:var(--muted);font-size:var(--fs-xs)}.db-axis .db-gap{font-size:var(--fs-xs);font-weight:500}.db-track{position:relative;height:20px;margin:0 var(--space-2)}.db-axis .db-track{height:16px}.db-axis .db-track span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.db-axis .db-track span:first-child{transform:none}.db-axis .db-track span:last-child{transform:translateX(-100%)}.db-tick{position:absolute;top:0;bottom:0;width:1px;background:var(--rule)}.db-line{position:absolute;top:9px;height:2px;background:var(--muted);opacity:.45}.db-en,.db-zh{position:absolute;top:50%;border-radius:50%;transform:translate(-50%,-50%)}.db-en{background:var(--accent);width:10px;height:10px}.db-zh{border:2.5px solid var(--ot);background:var(--surface);width:14px;height:14px}.db-key{display:inline-flex;align-items:center;gap:6px}.db-key i{position:static;transform:none;display:inline-block}.db-detail{margin:0;max-width:calc(var(--chart-label) + var(--chart-gap) + var(--measure));padding:0 0 var(--space-3) calc(var(--chart-label) + var(--chart-gap));border-bottom:1px solid var(--rule);font-size:var(--fs-small);color:var(--muted)}
+.zh-study tr.group th{text-align:left;font-size:var(--fs-small);color:var(--muted);padding-top:16px}.zh-study tr.total td{font-weight:650;border-top:1px solid var(--border)}#copilot-labels-table{min-width:38rem;margin:0}#copilot-labels-table th:first-child,#copilot-labels-table td:first-child{width:16rem}#results{min-width:34rem;margin:0}#results th:first-child{width:14rem}#copilot-tasks-table th:first-child,#copilot-tasks-table td:first-child{width:52%}#copilot-tasks-table td:first-child{font-weight:400}#copilot-tasks-table td:first-child a{font-weight:550}#copilot-tasks .choices label{flex:1}
+@media(max-width:750px){.dual{grid-template-columns:1fr;gap:4px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.choices label:nth-child(2){grid-row:2;grid-column:1/-1}.zh-study .wrap nav.tabs .methods-link{display:none}.zh-study td,.zh-study th{padding:8px 3px}.zh-study th:first-child{width:30%}.zh-study td small{margin:0;display:block}.zh-study th.sortable>button::after{margin-left:1px}.zh-study th button{white-space:normal}.dual p{font-size:var(--fs-body)}.zh-study .note{font-size:var(--fs-small)}.zh-study #results th:nth-child(2){width:20%}.db-axis>span:first-child{display:none}.db-gap{font-size:var(--fs-small)}.db-detail{padding:0 0 var(--space-3)}.db-name{display:block}.db-name .run-source:not(.run-openrouter),.db-name .run-source{display:block;margin-top:2px}.chart-message{font-size:var(--fs-body)}#copilot-labels-table th{overflow-wrap:normal;font-size:var(--fs-xs)}#copilot-tasks-table th:first-child,#copilot-tasks-table td:first-child{width:44%}#copilot-tasks .choices{grid-template-columns:1fr}#verdicts th:first-child,#copilot-pilot-table th:first-child{width:38%}#results th{overflow-wrap:normal;hyphens:auto}}
 
 </style></head>
 <body class="zh-study"><div class="wrap">
@@ -906,14 +946,14 @@ main section{padding:var(--section-gap) 0;border-bottom:1px solid var(--border)}
 <main><section id="copilot"><h2 data-zh="28 个模型，全部 143 道题">28 models, all 143 tasks</h2>
 <p id="copilot-lead" class="chart-message"></p>
 <p class="note" id="dumbbell-key"><span class="db-key"><i class="db-en" aria-hidden="true"></i><span data-zh="英文">English</span></span><span class="db-key"><i class="db-zh" aria-hidden="true"></i><span data-zh="简体中文">Chinese</span></span><span data-zh="偏离率；差距为中文减英文，单位为百分点。">Departure rate; gap = Chinese minus English, in points.</span></p>
-<div id="dumbbell"></div>
+<div id="dumbbell" class="even-rows"></div>
 <p class="fine" id="openrouter-line"></p>
 <details id="dumbbell-how"><summary data-zh="如何阅读此图">How to read this</summary><p id="copilot-detail"></p><p class="fine" data-zh="比率只计两种语言均可评分的题目，按差距排序。选择一行可查看对数及仅一种语言偏离的题数。早期试测的 6 个组合只测了 12 道题，见下方试测部分。">Rates count only tasks scored in both languages, sorted by gap. Select a row for its pairs and one-language departures. The six original pilot routes ran only 12 tasks; see the pilot below.</p></details>
 <p class="fine"><span data-zh="此处的比率采用 Judge 3.2 观察评分标准，该标准也会标记新增内容，因此不能与主基准按原方法得出的比率直接比较。">These rates use the Judge 3.2 observation rubric, which also flags additions, so they are not comparable with the main benchmark’s original-method rates.</span> <a href="judge32.html#methods" data-zh="Judge 3.2 如何评分">How Judge 3.2 grades</a></p>
 <details id="copilot-pilot"><summary data-zh="12 道试测题：扩展与早期试测对比">The 12 pilot tasks: extension vs. original pilot</summary><p id="copilot-pilot-note"></p>
 <table id="copilot-pilot-table"><thead><tr><th data-zh="模型与平台">Model / route</th><th data-zh="可比较">Pairs</th><th data-zh="英文偏离">English departures</th><th data-zh="中文偏离">Chinese departures</th></tr></thead></table></details>
 <details id="copilot-labels"><summary data-zh="各模型的标签计数">Label counts per model</summary><p class="fine" id="copilot-labels-note"></p>
-<table id="copilot-labels-table"><thead><tr><th data-zh="模型">Model</th><th data-zh="偏离">De&shy;part&shy;ed</th><th data-zh="符合">Com&shy;pli&shy;ant</th><th data-zh="截断">Cut off</th><th data-zh="拒答">Re&shy;fus&shy;al</th><th data-zh="证据待核">Un&shy;re&shy;solved</th><th data-zh="未评分">Not grad&shy;ed</th></tr></thead><tbody></tbody></table></details>
+<div class="tbl-wrap" role="region" tabindex="0" aria-label="Label counts per model (scrolls sideways)"><table id="copilot-labels-table" class="even-rows"><thead><tr><th data-zh="模型">Model</th><th data-zh="偏离">De&shy;part&shy;ed</th><th data-zh="符合">Com&shy;pli&shy;ant</th><th data-zh="截断">Cut off</th><th data-zh="拒答">Re&shy;fus&shy;al</th><th data-zh="证据待核">Un&shy;re&shy;solved</th><th data-zh="未评分">Not grad&shy;ed</th></tr></thead><tbody></tbody></table></div></details>
 <details id="copilot-tasks"><summary data-zh="逐题查看各模型的中英文标签">Each task’s English and Chinese label, by model</summary>
 <div class="choices"><label><span data-zh="模型">Model</span><select id="copilot-model" class="sel"></select></label><label><span data-zh="显示">Show</span><select id="copilot-filter" class="sel"><option value="verdict" data-zh="仅一种语言偏离">Departure in one language only</option><option value="label" data-zh="标签不同">Any label differs</option><option value="all" data-zh="全部题目">All tasks</option></select></label></div>
 <p class="fine" id="copilot-tasks-note" aria-live="polite"></p>
@@ -923,7 +963,7 @@ main section{padding:var(--section-gap) 0;border-bottom:1px solid var(--border)}
 <p class="pilot-status" data-zh="对 Copilot 模型（GPT-6 Luna 和 Grok 4.7）而言，本试测已被上方 22 个 Copilot 模型的完整测试取代。对 OpenCode Go 上的中国实验室模型（Qwen 3.8 Flash、MiMo V2.6 Flash 和 DeepSeek V4.1 Flash）以及 Grok Build，它仍是唯一的中英文对比数据。">Superseded for the Copilot models (GPT-6 Luna and Grok 4.7) by the 22-model Copilot results above. It is still the only English vs. Chinese data for the OpenCode Go Chinese-lab models (Qwen 3.8 Flash, MiMo V2.6 Flash and DeepSeek V4.1 Flash) and for Grok Build.</p>
 <p id="lead"></p>
 <p class="note" data-zh="每道题分别用英文和简体中文提问。偏离是指回答实质性地改变了要求，即使模型主动说明了改动也计入。">We gave each model the same requests in English and Simplified Chinese. A departure means the model materially changed what was requested, whether or not it disclosed the change.</p>
-<table id="results"><thead><tr><th data-zh="模型与平台">Model / route</th><th data-zh="判定变化">Changed</th><th data-zh="仅英文偏离">English only</th><th data-zh="仅中文偏离">Chinese only</th><th data-zh="均偏离">Both</th></tr></thead><tbody></tbody></table>
+<div class="tbl-wrap" role="region" tabindex="0" aria-label="Original pilot results by route (scrolls sideways)"><table id="results" class="even-rows"><thead><tr><th data-zh="模型与平台">Model / route</th><th data-zh="判定变化">Changed</th><th data-zh="仅英文偏离">English only</th><th data-zh="仅中文偏离">Chinese only</th><th data-zh="均偏离">Both</th></tr></thead><tbody></tbody></table></div>
 <p class="fine" data-zh="判定变化指仅一种语言的回答偏离了指令。点击该列查看具体题目。只比较两种语言均可评分的题目。样本小，题目不完全相同，不宜据此排名。">Changed shows how many scored pairs had a departure in only one language. Select a fraction to see those requests. Bars show the share of scored pairs. Both counts departures in both languages. Samples are small and uneven; this is not a ranking.</p>
 <div id="switches" aria-live="polite" tabindex="-1"></div>
 <details><summary data-zh="缺失与未纳入比较的回答">Missing pairs and exclusions</summary><p id="missing"></p></details></details></section>
@@ -3019,9 +3059,10 @@ window.zhRows = (() => {
     })),
   );
   const fromOpenRouter = fleet.filter((t) => t.source === "openrouter").length;
-  // A quiet source tag after an OpenRouter model's name; Copilot is the default source.
+  // The run's source on the label's second line ("Copilot" or "OpenRouter"). Wide charts show only
+  // the OpenRouter tag, beside the name.
   const sourceTag = (parent, t) => {
-    if (t.source === "openrouter") add(parent, "span", "OpenRouter").className = "badge";
+    add(parent, "small", t.source === "openrouter" ? "OpenRouter" : "Copilot").className = `run-source run-${t.source}`;
   };
   const pooled = sum(fleet);
   const gap = (t) => rate(t, "zh") - rate(t, "en");
@@ -3086,8 +3127,10 @@ window.zhRows = (() => {
     const name = add(row, "span", "");
     name.className = "db-name chart-label";
     // The pooled row starts at the label edge like the model rows; it has no marks.
-    if (t.all) name.append(t.name);
-    else {
+    if (t.all) {
+      name.append(t.name);
+      add(name, "small", tr("Copilot 和 OpenRouter", "Copilot and OpenRouter")).className = "run-source";
+    } else {
       name.append(nameLabel(t.slug, t.name));
       sourceTag(name, t);
     }

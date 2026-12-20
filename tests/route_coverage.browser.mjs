@@ -44,7 +44,7 @@ const checks = {
     out.push(["model picker", (await options(page, "#copilot-model")).length, fleet.length + pilot.length]);
     out.push(["pilot routes table", await count(page, "#results tbody tr"), pilot.length]);
     out.push(["dumbbell, every 143-task model", await count(page, "#dumbbell li:not(.db-all)"), fleet.length]);
-    out.push(["dumbbell OpenRouter tags", await count(page, "#dumbbell li .badge"), openrouter.length]);
+    out.push(["dumbbell OpenRouter tags", await count(page, "#dumbbell li .run-openrouter"), openrouter.length]);
     out.push(["label counts", await count(page, "#copilot-labels-table tbody tr"), fleet.length]);
     return out;
   },

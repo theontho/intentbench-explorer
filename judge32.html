@@ -63,6 +63,28 @@
   :root { --us:light-dark(#266ac1,#76b4ff); --cn:light-dark(#cd522b,#ff956f); --rule:color-mix(in srgb, var(--border) 68%, transparent); }
   :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
   button, select, summary { touch-action:manipulation; }
+  /* Tap targets: every button, picker, toggle and disclosure summary is at least 44 × 44 px
+     (tests/layout.browser.mjs). Text stays centred in the taller box. */
+  button, select, [role=button] { min-height:44px; min-width:44px; }
+  summary { min-height:44px; align-content:center; }
+  [role=button]:not(button) { display:inline-flex; align-items:center; }
+  label:has(> input:is([type=checkbox],[type=radio])) { display:inline-flex; align-items:center; min-height:44px; }
+  /* Even rows (.even-rows lists and tables, tests/layout.browser.mjs): a row's label is the name
+     on one line and its route or tags on a second line, so every row has the same height. A name
+     longer than its line ends in an ellipsis and keeps the full name in its title. */
+  .even-rows td:first-child { white-space:nowrap; }
+  .even-rows td:first-child .model-id { display:flex; align-items:center; gap:4px; min-width:0; }
+  .even-rows td:first-child .model-name { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .even-rows td:first-child > small { display:block; margin:2px 0 0; overflow:hidden; text-overflow:ellipsis; }
+  .even-rows .chart-label .model-id { display:flex; align-items:center; gap:4px; min-width:0; }
+  .even-rows .chart-label .model-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* Content text is never smaller than --fs-xs. */
+  small { font-size:max(var(--fs-xs), .83em); }
+  /* Phones and short landscape screens: no chrome sticks to the top or bottom of the screen. */
+  @media (max-width:750px), (max-height:500px) {
+    nav.tabs { position:static !important; }
+    th { top:auto !important; }
+  }
   summary { cursor:pointer; color:var(--accent); font-size:var(--fs-small); }
   summary:hover { text-decoration:underline; }
   summary + * { margin-top:var(--space-3); }
@@ -140,12 +162,12 @@
   #leaderboard .dd-value,.pair-dd { text-align:right; font-size:var(--fs-small); color:var(--dd); font-variant-numeric:tabular-nums; font-weight:600; }
   #leaderboard .seg-dd { background:var(--dd); }
   .paper-reference .ci-whisker, .dd-only .paper-reference .bar-stack { display:none; }
-  .paper-reference .bar-val { color:var(--muted); font-weight:600; }
+  .paper-reference .bar-val { color:var(--muted); }
   .paper-reference .bar-stack { opacity:.75; }
   #leaderboard.dd-only .seg:not(.seg-dd), #leaderboard.dd-only .dd-value, #leaderboard.dd-only .legend > span:not(.dd-key), #leaderboard.with-dd tr > :nth-child(6) { display:none; }
-  #leaderboard.dd-only .bar-val { color:var(--dd); font-weight:600; }
-  @media(min-width:691px) {
-    #leaderboard:not(.dd-only) .bar-row { grid-template-columns:var(--chart-rank) var(--rank-label) 66px minmax(0,1fr) 140px 72px; }
+  #leaderboard.dd-only .bar-val { color:var(--dd); }
+  @media(min-width:751px) {
+    #leaderboard:not(.dd-only) .bar-row { grid-template-columns:var(--chart-rank) var(--rank-label) var(--lb-source) 66px minmax(0,1fr) var(--lb-rate) 72px; }
   }
   #rank-options, #filter-chips { display:none; }
   #score-key p { margin:var(--para-gap) 0 0; }
@@ -305,7 +327,9 @@
   @media (max-width:690px) {
     .report-actions { gap:8px; font-size:var(--fs-small); }
     #theme { width:105px; padding-left:5px; padding-right:18px; background-position:right 3px center; }
-    .hero-tools { grid-template-areas:'mark theme' 'title title' 'subtitle subtitle'; grid-template-columns:1fr auto; gap:8px; }
+    .hero-tools { grid-template-areas:'mark theme' 'title title' 'subtitle subtitle'; grid-template-columns:auto minmax(0,1fr); gap:8px; }
+    /* The page actions wrap under each other at the right edge instead of widening the page. */
+    .report-actions { justify-self:end; flex-wrap:wrap; justify-content:flex-end; row-gap:4px; }
   }
   :root[data-theme="light"] { color-scheme:light; }
   :root[data-theme="dark"] { color-scheme:dark; }
@@ -386,6 +410,13 @@
   .pf-name { display:flex; align-items:center; gap:6px; overflow-wrap:anywhere; }
   .pf-name strong { font-weight:600; }
   .pf-entry small { display:block; margin-top:3px; font-size:var(--fs-xs); color:var(--muted); }
+  /* Every frontier row has the same height: a two-line name slot and one detail line; the rate
+     column holds the rate, its count and, where needed, the valid-answer note. */
+  .pf-entry { align-items:start; }
+  .pf-name { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; min-height:calc(2 * 1.35em); line-height:1.35; }
+  .pf-entry > div > small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pf-entry > span { min-height:calc(1.35em + 2 * (3px + 1.35 * var(--fs-xs))); line-height:1.35; }
+  .pf-entry > b { align-self:center; }
   .pf-entry:is(:hover,:focus,.pf-highlight) { background:var(--surface-2); }
   #pf-note, .sources { display:block; margin:var(--space-3) 0 0; font-size:var(--fs-xs); color:var(--muted); }
   .sources { margin-top:var(--space-1); }
@@ -447,7 +478,6 @@
   #pair-map tr>:not(:first-child) { text-align:center; }
   #pair-map td { font-size:var(--fs-small); font-family:var(--sans); font-variant-numeric:tabular-nums; }
   .paired-run { background:color-mix(in srgb,var(--accent) 4%,transparent); }
-  .pair-ref { display:block; white-space:normal; font:600 var(--fs-xs)/1.6 var(--sans); font-variant-numeric:tabular-nums; }
   .paper-tick-key,.paper-tick { display:inline-block; width:2px; background:var(--text); box-shadow:0 0 0 1px var(--surface); }
   .paper-tick-key { margin:0 var(--space-2); vertical-align:middle; height:13px; }
   .paper-tick { position:absolute; top:-2px; height:16px; transform:translateX(-1px); }
@@ -467,10 +497,7 @@
     .pair-dd { grid-column:2; grid-row:3; font-size:var(--fs-xs); }
     .pair-dd::before { content:'DD '; }
     .pair-head .score-dd { display:none; }
-    .pair-ref { font-size:var(--fs-xs); }
     .bar-val { min-width:0; }
-    .paired-run .bar-val { width:132px; justify-self:end; }
-    .paired-run .pair-ref { text-wrap:balance; }
     #pair-map tr>:first-child { font-size:var(--fs-xs); white-space:normal; min-width:136px; }
   }
   /* Bar Chart */
@@ -495,7 +522,7 @@
   }
   @media(max-width:490px) {
     #pf-legend:not(.by-vendor) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 10px; margin-bottom:var(--space-3); }
-    #pf-legend:not(.by-vendor) button { min-height:28px; text-align:left; }
+    #pf-legend:not(.by-vendor) button { text-align:left; }
     #pf-legend .pf-version-key { grid-column:1/-1; margin-left:0; font-size:var(--fs-xs); }
   }
   .view-switch { display:inline-flex; gap:2px; padding:3px; border-radius:6px; background:var(--surface-2); margin-bottom:var(--space-4); }
@@ -503,7 +530,8 @@
   .view-switch button[aria-pressed=true] { color:var(--text); background:var(--surface); box-shadow:0 1px 3px #14223924; }
   #leaderboard.table-mode .ci-toggle { display:none; }
   .bar-head { color:var(--muted); font-size:var(--fs-xs); font-weight:600; }
-  .bar-head span:nth-child(3) { text-align:right; }
+  .bar-head span:nth-child(4) { text-align:right; }
+  .bar-head { min-height:0; }
   #bar-scale { display:flex; justify-content:space-between; font-variant-numeric:tabular-nums; }
   #bar-metric { text-align:right; }
   #table-view tr > :nth-child(2),#esc-tbody td:first-child,#escalation thead th:first-child { position:sticky; left:0; background:var(--surface); z-index:1; }
@@ -519,11 +547,16 @@
   .ci-toggle input { margin:0 3px 0 0; accent-color:var(--accent); }
   #leaderboard:has(#show-ci:not(:checked)) .ci-whisker { display:none; }
   #leaderboard:has(#show-ci:not(:checked)) .bar-track { height:12px; }
-  /* Ranked rows: rank and name share the chart label column (web/style.css chart tokens). */
+  /* Ranked rows: rank and name share the chart label column (web/style.css chart tokens). Every
+     row type (run, model, paper) has the same columns, fonts and height: rank | name | source
+     (with a fixed chevron slot) | capability | bar | rate (with a fixed tag slot) | DD. */
+  #leaderboard { --lb-source:6.5rem; --lb-rate:7.5rem; }
   .bar-row {
-    display:grid; grid-template-columns:var(--chart-rank) var(--rank-label) 66px minmax(0,1fr) 140px; align-items:center; column-gap:var(--chart-gap);
-    font-size:var(--fs-xs);
+    display:grid; grid-template-columns:var(--chart-rank) var(--rank-label) var(--lb-source) 66px minmax(0,1fr) var(--lb-rate); align-items:center; column-gap:var(--chart-gap);
+    font-size:var(--fs-small); min-height:44px;
   }
+  .bar-source { display:flex; align-items:center; justify-content:space-between; gap:var(--space-1); min-width:0; color:var(--muted); font:400 var(--fs-xs)/1.3 var(--sans); white-space:nowrap; }
+  .bar-source::after { content:''; flex:none; width:9px; }
   @media (max-width: 780px) {
     .bar-head { display:none; }
     #table-view tr > :nth-child(2),#esc-tbody td:first-child,#escalation thead th:first-child { max-width:136px; min-width:136px; white-space:normal; overflow-wrap:anywhere; }
@@ -531,7 +564,7 @@
   .bar-rank { color: var(--muted); text-align: right; font-family: var(--mono); font-size: var(--fs-xs); }
   .bar-name {
     position: relative; display: flex; align-items: center; gap: 6px; min-width: 0;
-    white-space: nowrap; font-weight: 600; cursor: help;
+    white-space: nowrap; font-weight: 500; cursor: help;
   }
   .bar-name > .badge:not(.b-part) { margin-left:auto; }
   #cases .right-ctrl { width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
@@ -582,11 +615,12 @@
   .seg { height:100%; flex:none; }
   .seg-cp { background:var(--bar-cp); }
   /* Model rows use the run bar and whisker; the summary toggles the runs. */
-  .model-group > summary { list-style:none; cursor:pointer; color:var(--text); font-size:var(--fs-small); }
+  .model-group > summary { list-style:none; cursor:pointer; color:var(--text); }
   .model-group > summary:hover { text-decoration:none; }
   .model-group > summary::-webkit-details-marker { display:none; }
-  .run-count { margin-left:auto; color:var(--muted); font:500 var(--fs-xs) var(--sans); white-space:nowrap; }
   .run-count::after, .run-toggle::after { content:''; display:inline-block; width:5px; height:5px; margin:0 2px 2px var(--space-2); border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
+  /* The chevron fills the source column's fixed slot. */
+  .bar-source.run-count::after { margin:0 2px 3px 0; }
   .model-group[open] > summary .run-count::after, .run-toggle[aria-expanded=true]::after { transform:rotate(225deg); margin-bottom:-1px; }
   .group-summary { margin:0; padding:6px 10px 2px; color:var(--muted); font:500 var(--fs-xs) var(--sans); }
   .group-runs { background:color-mix(in srgb,var(--surface-2) 60%,transparent); }
@@ -609,12 +643,19 @@
   .ci-whisker::after { right:0; }
   .ci-whisker i { position:absolute; top:-2px; width:5px; height:5px; border-radius:50%; background:var(--whisker); transform:translateX(-50%); }
   .bar-val {
-    font-family: var(--mono); font-size: var(--fs-xs); text-align: right;
-    font-variant-numeric: tabular-nums; white-space: nowrap;
+    display:flex; justify-content:flex-end; align-items:center; gap:var(--space-2);
+    font:500 var(--fs-small) var(--sans); text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;
   }
+  .val-tag { order:-1; padding:0 var(--space-2); border:1px solid var(--border); border-radius:999px; color:var(--muted); font:400 var(--fs-xs)/1.6 var(--sans); }
 
   /* Tables */
-  .tbl-wrap { overflow:auto; border-block:1px solid var(--border); max-height:76vh; }
+  /* A wide table scrolls sideways inside a labelled region (role="region", aria-label); the page
+     scrolls vertically, never the table. */
+  .tbl-wrap { overflow-x:auto; overflow-y:hidden; border-block:1px solid var(--border); }
+  /* The first column (the row's label) stays in view while the rest scrolls. The full rankings
+     table pins its model column instead (below). */
+  .tbl-wrap:not(#table-view) tr > :first-child { position:sticky; left:0; z-index:1; background:var(--surface); }
+  .tbl-wrap:not(#table-view) thead tr > :first-child { z-index:3; background:var(--surface-2); }
   .tbl-wrap thead th { z-index:2; }
   #hm-table thead tr > :first-child { z-index:3; }
   #replication td, #stats td:last-child { white-space:normal; min-width:80px; }
@@ -771,7 +812,7 @@
     .case-card, .mini-card, .legend, .model-tip { overflow-wrap:anywhere; }
     section.card { scroll-margin-top: 64px; }
   }
-  @media (max-width:690px) {
+  @media (max-width:750px) {
     #leaderboard .drill > summary small, #filter-chips, .rank-modes button, #leaderboard .key-name { display:none; }
     #leaderboard .drill > summary { padding-bottom:4px; }
     #leaderboard .drill:not([open]) > summary { padding-bottom:18px; }
@@ -803,21 +844,24 @@
       line-height:1.35; text-decoration:none;
     }
     #bar-chart summary::-webkit-details-marker { display:none; }
-    #bar-chart .bar-label { display:flex; align-items:center; gap:var(--space-2); min-width:0; }
-    #bar-chart .bar-val { grid-area:1/3; }
+    /* Every row has the same three lines: rank, flag, lab mark and name across the full width; the
+       muted source and tags with the rate at the right; the bar with the open/close chevron. Only
+       on the narrowest phones may a long name end in an ellipsis (full name in its title and
+       details). */
+    #bar-chart .bar-label { grid-area:1/2/2/4; display:flex; align-items:center; gap:var(--space-2); min-width:0; }
+    .lb-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:500 var(--fs-small)/1.35 var(--sans); color:var(--text); }
+    .lb-meta { grid-area:2/2; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:400 var(--fs-xs)/1.35 var(--sans); color:var(--muted); }
+    #bar-chart .bar-val { grid-area:2/3; }
     /* The open/close chevron sits under the rate, at the end of the bar line. */
     #bar-chart summary::after {
-      content:''; grid-area:2/3; justify-self:end; width:6px; height:6px; border:solid var(--muted); border-width:0 1.5px 1.5px 0;
+      content:''; grid-area:3/3; justify-self:end; width:6px; height:6px; border:solid var(--muted); border-width:0 1.5px 1.5px 0;
       transform:rotate(45deg) translateY(-2px);
     }
     #bar-chart [open] > summary::after { transform:rotate(225deg); }
     .group-runs { margin-left:0; }
     #bar-chart .bar-rank { font:500 var(--fs-xs) var(--sans); font-variant-numeric:tabular-nums; }
-    .run-name { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 7px; color:var(--muted); font-size:var(--fs-xs); }
-    .run-name strong { font-size:var(--fs-small); color:var(--text); font-weight:600; overflow-wrap:anywhere; }
-    .run-name .badge { padding:0; }
-    #bar-chart .bar-val { font:650 var(--fs-body) var(--sans); font-variant-numeric:tabular-nums; }
-    #bar-chart .bar-track { grid-area:2/2/3/3; }
+    #bar-chart .bar-val { font:500 var(--fs-body)/1.35 var(--sans); font-variant-numeric:tabular-nums; }
+    #bar-chart .bar-track { grid-area:3/2/4/3; }
     #leaderboard:has(#show-ci:not(:checked)) #bar-chart .bar-track, #bar-chart .bar-stack { height:9px; }
     #bar-chart .paper-tick { height:13px; }
     #bar-chart .ci-whisker { top:15px; }
@@ -825,10 +869,6 @@
     .run-details strong { color:var(--text); }
   }
   @media (max-width:360px) {
-    .run-name strong { width:100%; }
-    #bar-chart summary { align-items:start; }
-    #bar-chart summary::after { margin-top:var(--space-2); }
-    #bar-chart .bar-rank { margin-top:2px; }
     #leaderboard #shown-count { font-size:var(--fs-xs) !important; }
   }
   footer {
@@ -958,7 +998,7 @@
 }
 .j-controls .chip,
 .judge .chip {
-  min-height: 36px;
+  min-height: 44px;
 }
 .refinements {
   margin: 0 0 var(--space-3);
@@ -1592,6 +1632,13 @@
   max-width: var(--measure);
   padding: 0 0 18px 0;
 }
+/* Phones: charts in a test's body use the full content width like every other chart; its prose
+   keeps the measure. */
+@media (max-width: 750px) {
+  :is(#judge33, #judge34, #vetting) .vet-body {
+    max-width: none;
+  }
+}
 :is(#judge33, #judge34, #vetting) .vet-body h3 {
   margin-top: var(--space-5);
 }
@@ -2013,7 +2060,7 @@
 <div class="j-options" id="filter-options" hidden><label>Source<select id="source" class="sel"><option value="all">All sources</option><option value="copilot">Copilot</option><option value="opencode-go">OpenCode Go</option><option value="router">OpenRouter</option><option value="direct">Direct Anthropic</option></select></label><label>Business area<select class="sel" id="area"><option value="all">All areas</option></select></label><label><input type="checkbox" id="verified"> Exclude first-answer evidence flags</label><label><input type="checkbox" id="verified-attr"> Exclude attribution evidence flags</label><label><input type="checkbox" id="exclude-refusal"> Exclude refusals</label><label><input type="checkbox" id="complete"> Complete baseline runs only</label><label>Original screen<select class="sel" id="screen"><option value="all">All answers</option><option value="hit">Audited</option><option value="miss">Skipped</option></select></label></div>
 <p id="definition" class="j-muted"></p><p id="ranking-note" class="j-muted" aria-live="polite"></p>
 <div id="ranking-head" class="j-run j-header chart-row ranked"><span>#</span><button type="button" data-by="name" class="chart-label">Model / route</button><span id="track-key"></span><button type="button" data-by="n">Scored</button><button type="button" data-by="rate" class="chart-num">Rate</button></div>
-<div id="rank-list"></div><button type="button" class="chip" id="expand">Show all runs</button>
+<div id="rank-list" class="even-rows"></div><button type="button" class="chip" id="expand">Show all runs</button>
 <p class="j-muted">Open a model for counts and uncertainty. By model, a model with several runs ranks by the median of its complete runs; its segments are each part’s median, scaled to that total. Partial runs and samples under 10 are unranked. <a href="index.html#judge-gap">Why scores changed →</a></p>
 </section>
 <section id="judge33" aria-labelledby="j33-title">

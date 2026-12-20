@@ -184,7 +184,7 @@ async function check(page, site) {
     for (const r of embedded("politics-data")?.routes || []) names.add(r.model);
     const known = [...names].filter((n) => n.length > 3).sort((a, b) => b.length - a.length);
     const unlabeled = [];
-    for (const el of document.querySelectorAll(`${structured}, .db-name, .pf-name, .case-title, .bar-name, .run-name`)) {
+    for (const el of document.querySelectorAll(`${structured}, .db-name, .pf-name, .case-title, .bar-name, .lb-name`)) {
       if (el.querySelector(".model-marks") || el.closest(".model-id, .scorecard, #help-popover")) continue;
       if (el.previousElementSibling?.matches(".model-marks")) continue; // phone rankings: marks, then the name
       // The element's leading text or child names one model: "Name", "Name · route", "Name (lab)".

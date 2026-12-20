@@ -36,7 +36,7 @@
   if(params.get('ci')==='off') ci.checked=false;
   if(params.get('ci')==='on') ci.checked=true;
   // The address bar always holds the current view, so copying it shares these choices.
-  const narrow = window.matchMedia('(max-width:690px)');
+  const narrow = window.matchMedia('(max-width:750px)');
   function sync() {
     const url = new URL(window.location.href);
     url.search = '';

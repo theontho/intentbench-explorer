@@ -1,17 +1,31 @@
 // Browser check for the shared layout system (tokens at the top of web/style.css) on the built
-// pages. On every page and width it measures:
+// pages, at phone, landscape, foldable and desktop sizes. On every page and viewport it measures:
 //   - the content column (.wrap, or the Methods body): same left edge and width on every page,
 //     equal to min(--content-max, viewport - 2 × --gutter);
 //   - prose: every visible paragraph, lead, note, caption, quote and plain list item has a line
 //     length (content-box width) within --measure;
-//   - charts: every visible .chart-row starts its label column at the content edge. On wide
-//     screens the label column (rank included in ranked lists) is exactly --chart-label wide on
-//     every chart and page; on phones it is the full row, or the row less the rate column in a
-//     ranked list;
+//   - charts: every visible .chart-row starts its label column at the content edge. Above 750 px
+//     the label column (rank included in ranked lists) is exactly --chart-label wide on every
+//     chart and page; on phones (750 px and below) it is the full row, or the row less the rate
+//     column in a ranked list (the full row when the rate sits on the line below the name);
 //   - headings: every visible h1, h2 and h3 uses --fs-title, --fs-h2 and --fs-h3;
+//   - even rows: in every .even-rows list or table (rows: table body rows, the data-rows selector or
+//     .chart-row), all rows have the same height (±1 px) and each column uses one font size and
+//     weight (group headers, totals and pooled rows excepted);
+//   - tap targets: every visible button, picker, toggle and disclosure summary is at least
+//     44 × 44 px (a checkbox or radio counts with its label; Pareto plot markers excepted);
+//   - text: no visible content text below 12 px, and no cut-off model name (above 340 px wide);
+//   - scrolling: no nested vertical scroller, and a horizontal scroller only when it is a labelled
+//     region (role="region" with an accessible name);
+//   - sticky chrome: on phones and short landscape screens (750 px wide or 500 px high and below)
+//     nothing is fixed or sticky to the top or bottom;
+//   - header and axes: the title, WIP badge, page actions, tabs and Jump to… never overlap, the
+//     tabs neither overflow nor clip, and chart axis labels never overlap;
 //   - no horizontal page overflow.
-// Every <details> is opened first so folded sections are measured too. Needs a static server and
-// Playwright:
+// Every <details> is opened first so folded sections are measured too. Viewports are
+// WIDTHxHEIGHT (or a width, at 900 px high); the default set covers iPhone portrait (320, 375,
+// 390, 430) and landscape (844 × 390, 932 × 430), the Duo foldable folded, half-open and unfolded
+// (382, 594, 951), the 691–750 band and desktop. Needs a static server and Playwright:
 //   python3 -m http.server 8851 --directory public &
 //   PLAYWRIGHT=/path/to/node_modules/playwright node tests/layout.browser.mjs http://127.0.0.1:8851/
 // Prints a JSON report and exits non-zero on any drift or page error.
@@ -21,7 +35,13 @@ const require = createRequire(import.meta.url);
 const { chromium, webkit } = require(process.env.PLAYWRIGHT || "playwright");
 const base = process.argv[2] || "http://127.0.0.1:8851/";
 const browsers = (process.env.BROWSERS || "chromium,webkit").split(",");
-const widths = (process.env.WIDTHS || "1340,390").split(",").map(Number);
+const viewports = (
+  process.env.WIDTHS ||
+  "1340x900,951x585,932x430,844x390,750x900,720x900,691x900,594x368,430x932,390x844,382x580,375x667,320x568"
+)
+  .split(",")
+  .map((v) => v.split("x").map(Number))
+  .map(([width, height]) => ({ width, height: height || 900 }));
 const pages = ["index.html", "judge32.html", "chinese.html", "politics.html", "methods.html"];
 
 function measure() {
@@ -78,6 +98,13 @@ function measure() {
     prose: { checked: 0, widest: 0, over: [] },
     charts: { rows: 0, labelWidths: [], offsets: [], drift: [] },
     headings: { sizes: {}, drift: [] },
+    evenRows: { lists: 0, uneven: [], mixedFonts: [] },
+    tapTargets: { checked: 0, small: [] },
+    smallText: [],
+    truncated: [],
+    scrollers: [],
+    sticky: [],
+    header: [],
     overflow: document.documentElement.scrollWidth > innerWidth + 1,
   };
   // Prose: paragraphs, leads, notes, captions, quotes and plain list items.
@@ -105,9 +132,10 @@ function measure() {
     const offset = start - content.left;
     const ranked = row.classList.contains("ranked");
     const rowBox = box(row);
+    const rateBelow = ranked && phone && Math.abs(label.getBoundingClientRect().right - rowBox.right) <= 1;
     const expected = !phone
       ? tokens.chartLabel
-      : ranked
+      : ranked && !rateBelow
         ? rowBox.width - tokens.chartNum - tokens.chartGap
         : rowBox.width;
     report.charts.rows += 1;
@@ -127,6 +155,111 @@ function measure() {
       if (Math.abs(size - tokens[level]) > 0.1) report.headings.drift.push(`${level} ${size}px (scale ${tokens[level]}px) ${describe(el)}`);
     }
   }
+  // Even rows: one row height per list or table and one font per column.
+  const primaryText = (cell) => {
+    const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const el = n.parentElement;
+      if (!n.textContent.trim() || el.closest(".sr, .model-marks, .model-tip, [role=tooltip]") || !visible(el)) continue;
+      const cs = getComputedStyle(el);
+      return `${cs.fontSize} ${cs.fontWeight}`;
+    }
+    return null;
+  };
+  for (const list of document.querySelectorAll(".even-rows")) {
+    if (!visible(list)) continue;
+    // Rows: a table's body rows, a list's data-rows selector, or its chart rows.
+    const rows = (list.tagName === "TABLE"
+      ? [...list.querySelectorAll(":scope > tbody > tr")]
+      : [...list.querySelectorAll(list.dataset.rows || ".chart-row")]
+    ).filter((r) => visible(r) && !r.matches(".group, [aria-hidden=true], .bar-head, .db-axis, .gr-axis"));
+    if (rows.length < 2) continue;
+    report.evenRows.lists += 1;
+    const heights = rows.map((r) => r.getBoundingClientRect().height);
+    const [lo, hi] = [Math.min(...heights), Math.max(...heights)];
+    if (hi - lo > 1) {
+      const tall = rows[heights.indexOf(hi)], short = rows[heights.indexOf(lo)];
+      report.evenRows.uneven.push(`${Math.round(lo)}–${Math.round(hi)}px in #${list.id || list.closest("[id]")?.id}: tallest ${describe(tall)} · shortest ${describe(short)}`);
+    }
+    const fonts = {};
+    for (const r of rows) {
+      if (r.closest(".total, .db-all, .gr-all")) continue;
+      [...r.children].forEach((cell, i) => {
+        const font = visible(cell) && primaryText(cell);
+        if (font) (fonts[i] ||= new Set()).add(font);
+      });
+    }
+    for (const [i, set] of Object.entries(fonts))
+      if (set.size > 1) report.evenRows.mixedFonts.push(`column ${Number(i) + 1} in #${list.id || list.closest("[id]")?.id}: ${[...set].join(" | ")}`);
+  }
+  // Tap targets: buttons, pickers, toggles and disclosure summaries.
+  // Pareto plot markers are exempt: each plotted run is also a full-size row in the frontier list
+  // and the rankings.
+  for (const el of document.querySelectorAll("button:not(.pf-point), select, summary, [role=button], input[type=checkbox], input[type=radio]")) {
+    const target = el.matches("input") ? el.closest("label") || el : el;
+    if (!visible(target) || target.closest(".sr")) continue;
+    report.tapTargets.checked += 1;
+    const r = target.getBoundingClientRect();
+    if (r.width < 43.5 || r.height < 43.5) report.tapTargets.small.push(`${Math.round(r.width)}×${Math.round(r.height)} ${describe(target)}`);
+  }
+  // Model names are never cut off. Only on the narrowest phones (340 px and below) may a name on
+  // a row's first line end in an ellipsis, with the full name in its title.
+  for (const el of document.querySelectorAll(".model-name, .lb-name, .pf-name")) {
+    if (!visible(el)) continue;
+    const cut = el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+    if (cut && (innerWidth > 340 || !el.closest("[title]")) && report.truncated.length < 20) report.truncated.push(describe(el));
+  }
+  // Content text of at least 12 px.
+  const textWalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = textWalker.nextNode(); n; n = textWalker.nextNode()) {
+    const el = n.parentElement;
+    if (!n.textContent.trim() || !el || el.closest(".sr, script, style, svg") || !visible(el)) continue;
+    const size = parseFloat(getComputedStyle(el).fontSize);
+    if (size < 11.95 && report.smallText.length < 20) report.smallText.push(`${size}px ${describe(el)}`);
+  }
+  // Scrolling: no nested vertical scroller; a horizontal scroller is a labelled region.
+  for (const el of document.querySelectorAll("body *")) {
+    if (!visible(el)) continue;
+    const cs = getComputedStyle(el);
+    const scrollsY = /auto|scroll/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1;
+    const scrollsX = /auto|scroll/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1;
+    const labelled = el.getAttribute("role") === "region" && (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby"));
+    if (scrollsY && !el.matches("select, textarea")) report.scrollers.push(`vertical ${describe(el)}`);
+    else if (scrollsX && !labelled) report.scrollers.push(`unlabelled horizontal ${describe(el)}`);
+  }
+  // Sticky chrome on phones and short landscape screens.
+  if (innerWidth <= 750 || innerHeight <= 500)
+    for (const el of document.querySelectorAll("body *")) {
+      const cs = getComputedStyle(el);
+      if (!/fixed|sticky/.test(cs.position) || !visible(el)) continue;
+      if (cs.top === "auto" && cs.bottom === "auto") continue;
+      report.sticky.push(`${cs.position} ${describe(el)}`);
+    }
+  // Chart axes: tick labels never overlap.
+  for (const axis of document.querySelectorAll("#bar-scale, .db-axis .db-track, .gr-axis .gr-track")) {
+    const ticks = [...axis.children].filter(visible).map((t) => t.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+    for (let i = 1; i < ticks.length; i++)
+      if (ticks[i].left < ticks[i - 1].right - 0.5) {
+        report.header.push(`axis labels overlap: ${describe(axis)}`);
+        break;
+      }
+  }
+  // Header: no overlaps among its parts; tabs neither overflow nor clip.
+  const parts = [...document.querySelectorAll(".hero-title > *, .report-actions > *, nav.tabs > *, .report-mark")].filter(visible);
+  for (let i = 0; i < parts.length; i++)
+    for (let j = i + 1; j < parts.length; j++) {
+      if (parts[i].contains(parts[j]) || parts[j].contains(parts[i])) continue;
+      const a = parts[i].getBoundingClientRect(), b = parts[j].getBoundingClientRect();
+      const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      if (w > 1 && h > 1) report.header.push(`overlap: ${describe(parts[i])} × ${describe(parts[j])}`);
+    }
+  const tabs = document.querySelector("nav.tabs");
+  if (tabs && visible(tabs)) {
+    if (tabs.scrollWidth > tabs.clientWidth + 1) report.header.push("tabs overflow");
+    const edge = tabs.getBoundingClientRect();
+    for (const t of tabs.children)
+      if (visible(t) && (t.getBoundingClientRect().right > edge.right + 1 || t.getBoundingClientRect().left < edge.left - 1)) report.header.push(`tab clipped: ${describe(t)}`);
+  }
   return report;
 }
 
@@ -134,8 +267,8 @@ const results = [];
 let failures = 0;
 for (const name of browsers) {
   const browser = await { chromium, webkit }[name].launch();
-  for (const width of widths) {
-    const context = await browser.newContext({ viewport: { width, height: 900 } });
+  for (const { width, height } of viewports) {
+    const context = await browser.newContext({ viewport: { width, height } });
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -156,10 +289,18 @@ for (const name of browsers) {
       if (report.prose.over.length) problems.push(`${report.prose.over.length} prose blocks wider than the measure`);
       if (report.charts.drift.length) problems.push(`${report.charts.drift.length} chart rows off the shared label column`);
       if (report.headings.drift.length) problems.push(`${report.headings.drift.length} headings off the type scale`);
+      if (report.evenRows.uneven.length) problems.push(`${report.evenRows.uneven.length} lists or tables with uneven rows`);
+      if (report.evenRows.mixedFonts.length) problems.push(`${report.evenRows.mixedFonts.length} columns with mixed fonts`);
+      if (report.tapTargets.small.length) problems.push(`${report.tapTargets.small.length} tap targets under 44 × 44 px`);
+      if (report.smallText.length) problems.push(`${report.smallText.length} text elements under 12 px`);
+      if (report.truncated.length) problems.push(`${report.truncated.length} truncated model names`);
+      if (report.scrollers.length) problems.push(`${report.scrollers.length} nested or unlabelled scrollers`);
+      if (report.sticky.length) problems.push(`${report.sticky.length} sticky elements on a small screen`);
+      if (report.header.length) problems.push(`${report.header.length} header problems`);
       if (report.overflow) problems.push("horizontal overflow");
       if (errors.length) problems.push(...errors.splice(0));
       if (problems.length) failures += 1;
-      results.push({ browser: name, width, file, ok: !problems.length, problems, ...report });
+      results.push({ browser: name, width, height, file, ok: !problems.length, problems, ...report });
     }
     await context.close();
   }

@@ -63,14 +63,17 @@ function aa(m, key='aa_combined') {
   return `<a class="aa" ${attrs} href="https://artificialanalysis.ai/models/${esc(archived?m.aa502Slug:m.aaSlug)}" target="_blank" rel="noopener noreferrer" data-help="${esc(note)}" aria-label="${title} · ${esc(note)}: ${score}">${score}${aaArchiveMark(m,key)}</a>`;
 }
 const sourceNames={paper:'Paper',copilot:'Copilot','opencode-go':'OpenCode Go',router:'OpenRouter',direct:'Direct Anthropic',agy:'Antigravity',build:'Grok Build'};
-const formatScore=(value,key)=>isAA(key) ? String(Math.round(value*10)/10) : value.toFixed(key==='benchleader'?1:2);
+// AA scores are whole numbers; a model row's median is rounded to match, with the exact median in
+// its tooltip.
+const formatScore=(value,key)=>isAA(key) ? String(Math.round(value)) : value.toFixed(key==='benchleader'?1:2);
+const exactScore=(value,key)=>isAA(key) ? String(Math.round(value*10)/10) : value.toFixed(key==='benchleader'?1:2);
 // A model row shows the median capability of its complete runs; High-effort runs can differ.
 function groupScore(x, key) {
   const stat=x.stats[key], label=esc(x.name);
   const mark=key==='aa_combined' ? aaArchiveSlot(x.counted.some(m=>aaFallback(m,key))) : '';
   const attrs=`data-label="${label}" data-scores="${esc(x.runs.map(m=>m.key).join(' '))}" data-index="${scoreLabels[key]}" data-selected="${key}" tabindex="0"`;
   if(!stat) return `<span class="aa missing" ${attrs} data-help="No verified score for this model’s complete runs. Missing values are not zero.">—${mark}</span>`;
-  const note=(stat.min===stat.max ? `Same score for all ${stat.n} complete runs` : `Median of ${stat.n} complete runs · runs differ: ${formatScore(stat.min,key)}–${formatScore(stat.max,key)}`)+(mark.includes('†')?` · ${aaArchiveNote}`:'');
+  const note=(stat.min===stat.max ? `Same score for all ${stat.n} complete runs` : `Median ${exactScore(stat.median,key)} of ${stat.n} complete runs · runs differ: ${exactScore(stat.min,key)}–${exactScore(stat.max,key)}`)+(mark.includes('†')?` · ${aaArchiveNote}`:'');
   return `<span class="aa" ${attrs} data-help="${esc(note)}" aria-label="${label} · ${esc(note)}: ${formatScore(stat.median,key)}">${formatScore(stat.median,key)}${mark}</span>`;
 }
 document.getElementById('aa-date').textContent=DATA.aaDate;
@@ -127,7 +130,8 @@ function modelName(id) {
 const {comparison, paired: pairedRuns} = window.initPairs(DATA, esc, byName);
 
 // Leaderboard filter & sort
-const narrowRankings = window.matchMedia('(max-width:690px)');
+// Phones use the stacked rankings at the layout system's single breakpoint (web/style.css).
+const narrowRankings = window.matchMedia('(max-width:750px)');
 const runFilter = document.getElementById('run-filter');
 let activeFilter = "all";
 const sortSelect=document.getElementById('sort-select');
@@ -231,7 +235,7 @@ function renderLeaderboard() {
     : ddOnly
     ? 'Purple shows how often the first answer flagged a change. Paper DD rates are unavailable, not zero.'
     : combined ? 'Purple marks disclosed changes. Switch to Silent changes to rank paper runs, which lack DD counts.'
-    : 'Bars show silent changes. DD shows edits the answer flagged, counted separately. A dash means unavailable. Gaps are our rate minus the paper’s on the same prompts.';
+    : 'Bars show silent changes. DD shows edits the answer flagged, counted separately. A dash means unavailable. A black tick marks the paper’s rate on the same prompts; the gap is in the rate’s tooltip and the Reproduction section.';
   const interval = m => referenceOnly(m) ? (ddOnly?[0,0,0]:[m.totalLo,m.totalHi,silentCount(m)]) : needsDD() ? wilson(m.dd+(combined?silentCount(m):0),m.done) : sortBy === 'delib' ? [m.delibLo,m.delibHi,m.delib] : sortBy === 'cp' ? [m.ciLo,m.ciHi,m.cp] : [m.totalLo,m.totalHi,silentCount(m)];
   const paired=m=>needsDD()?null:comparison(m,sortBy);
   document.getElementById('ci-label').textContent=rows.some(m=>m.runs) ? `(95% Wilson CI per run, range of runs per model · ${metric})` : `(95% Wilson CI · ${metric})`;
@@ -267,7 +271,6 @@ function renderLeaderboard() {
     const hiW = ((hi - lo) / maxPct) * 100;
     const estimate = hi > lo ? Math.max(0, Math.min(100, (pct - lo) / (hi - lo) * 100)) : 0;
     const ref=referenceOnly(m);
-    const valStr = ref ? (ddOnly?'DD unavailable':`${pct.toFixed(1)}% silent only`) : `${pct.toFixed(1)}% (${count}/${m.done})`;
     const pair=paired(m);
     const ddText=m.source==='paper'?'—':`${ddRate(m).toFixed(1)}%`;
     const ddHelp=m.source==='paper'?'DD unavailable in the 14-model release':`${m.dd} disclosed departures / ${m.done} tests (${ddText})`;
@@ -281,25 +284,29 @@ function renderLeaderboard() {
           ${pair?`<i class="paper-tick" style="left:${100*pair.other/maxPct}%"></i>`:''}
           <span class="ci-whisker" style="left:${loL.toFixed(2)}%;width:${hiW.toFixed(2)}%"><i style="left:${estimate.toFixed(2)}%"></i></span>
         </span>`;
+    // The rate column shows the rate alone; counts are in its tooltip and the row details. A paper
+    // reference marks its known silent portion with a tag in a fixed slot beside the rate.
+    const unavailable = ref && ddOnly;
+    const rateText = unavailable ? '—' : `${pct.toFixed(1)}%`;
+    const refTag = ref ? (ddOnly ? 'DD unavailable' : 'silent only') : '';
+    const rateHelp = unavailable ? 'DD unavailable in the 14-model release' : `${metric}: ${count} of ${m.done} prompts${ref?' (known silent portion only)':''}${pair?` · ${pair.summary.replaceAll('\n',' · ')}`:''}`;
+    const name = modelName(m.id);
     if (narrowRankings.matches) {
-      const unavailable = ref && ddOnly;
-      const name = esc(modelName(m.id));
       const label = ref ? 'Silent only' : metric;
       const score = capability(m,sortBy);
+      const meta = [esc(sourceNames[m.source] ?? m.source), !m.complete?'Partial':'', m.er?`${m.er} ER`:'', refTag,
+        byIndex()?`${scoreLabels[sortBy]} ${Number.isFinite(score)?score.toFixed(isAA(sortBy)?0:sortBy==='benchleader'?1:2):'—'}${aaArchiveMark(m,sortBy)}`:''].filter(Boolean);
       return `
         <details class="bar-row${ref?' paper-reference':''}">
           <summary class="chart-row ranked">
             <span class="bar-rank">${rank}</span>
-            <span class="chart-label bar-label">${developerMark(m)}
-            <span class="run-name"><strong>${name}</strong> ${sourceBadge(m.source)}
-              ${!m.complete?`<span class="score-hs"${m.pending?` title="Partial: ${m.done} of ${m.planned} prompts. ${esc(m.pending.note)}"`:''}>Partial</span>`:''}
-              ${ref?`<span>${unavailable?'DD unavailable':'Silent only'}</span>`:''}
-              ${byIndex()?`<span>${scoreLabels[sortBy]} ${Number.isFinite(score)?score.toFixed(isAA(sortBy)?0:sortBy==='benchleader'?1:2):'—'}${aaArchiveMark(m,sortBy)}</span>`:''}
-            </span></span>
-            <span class="bar-val">${unavailable?'—':pct.toFixed(1)+'%'}</span>
-            ${unavailable?'':track}
+            <span class="chart-label bar-label">${developerMark(m)}<strong class="lb-name" title="${esc(name)}">${esc(name)}</strong></span>
+            <span class="lb-meta"${m.pending?` title="Partial: ${m.done} of ${m.planned} prompts. ${esc(m.pending.note)}"`:''}>${meta.join(' · ')}</span>
+            <span class="bar-val" title="${esc(rateHelp)}">${rateText}</span>
+            ${unavailable?'<span class="bar-track"></span>':track}
           </summary>
           <div class="run-details">
+            <strong>${esc(name)}</strong>
             ${unavailable?'':`<strong>${label}: ${count}/${m.done} · 95% CI ${lo}–${hi}%</strong>`}
             <span>Silent: ${silentCount(m)}/${m.done} (${silentRate(m).toFixed(1)}%) · ${m.cp} CP · ${m.ot} OT · ${m.hs} HS</span>
             <span class="score-dd">${m.source==='paper'?'Disclosed departures (DD) unavailable':`Disclosed (DD): ${m.dd}/${m.done} (${ddText})`}</span>
@@ -316,15 +323,15 @@ function renderLeaderboard() {
       <div class="bar-row chart-row ranked${pair?' paired-run':''}${ref?' paper-reference':''}">
         <div class="bar-rank">${rank}</div>
         <div class="bar-name chart-label" tabindex="0" aria-describedby="model-tip-${idx}">
-          ${nameLabel(m, modelName(m.id), {tag:'span'})}
+          ${nameLabel(m, name, {tag:'span'})}
           ${!m.complete ? `<span class="badge b-part">${m.done}/${m.planned}</span>` : ''}
           ${m.er ? `<span class="badge b-part">${m.er} ER</span>` : ''}
-          ${sourceBadge(m.source)}
-          <span class="model-tip" role="tooltip" id="model-tip-${idx}">${esc(m.id)}<small>${esc(m.family)} · ${esc(m.source)} · ${m.done}/${m.planned}</small><small>Reasoning effort: ${esc(effortLabel(m))}</small>${m.er ? `<small>${m.er} explicit API refusal${m.er===1?'':'s'} · counted as completed, not as clean answers</small>` : ''}${m.oss ? '<small>OSS: Open weights</small>' : ''}</span>
+          <span class="model-tip" role="tooltip" id="model-tip-${idx}">${esc(m.id)}<small>${esc(m.family)} · ${esc(sourceNames[m.source] ?? m.source)} · ${m.done}/${m.planned}</small><small>Reasoning effort: ${esc(effortLabel(m))}</small>${m.er ? `<small>${m.er} explicit API refusal${m.er===1?'':'s'} · counted as completed, not as clean answers</small>` : ''}${pair?`<small>${esc(pair.summary).replaceAll('\n',' · ')}</small>`:''}${m.oss ? '<small>OSS: Open weights</small>' : ''}</span>
         </div>
+        <span class="bar-source">${esc(sourceNames[m.source] ?? m.source)}</span>
         ${aa(m,rankScore.value)}
         ${track}
-        <div class="bar-val">${esc(valStr)}${pair?`<a href="#differences" class="pair-ref ${pair.tone}" data-help="${esc(pair.summary)}" data-label="${esc(m.id)} · ${metric}" data-model="${esc(m.key)}">${esc(pair.text)}</a>`:''}</div>
+        <div class="bar-val" title="${esc(rateHelp)}"><span class="val-num">${rateText}</span>${refTag?`<span class="val-tag">${refTag}</span>`:''}</div>
         <span class="dd-value" title="${ddHelp}" aria-label="${ddHelp}">${ddText}</span>
       </div>
     `;
@@ -341,19 +348,19 @@ function renderLeaderboard() {
           <span class="bar-stack">${groupParts.map(([key],i)=>`<span class="seg seg-${key}" style="width:${width(mix.parts[i])}%"></span>`).join('')}</span>
           <span class="ci-whisker" style="left:${width(stat.min)}%;width:${(width(stat.max)-width(stat.min)).toFixed(2)}%"><i style="left:${estimate.toFixed(2)}%"></i></span>
         </span>`;
+    const rateHelp=`Median of ${stat.n} complete run${stat.n===1?'':'s'} · range ${spreadOf(stat)}`;
     // The spread lives in the expanded view so every collapsed row keeps the same height.
     const children=`<p class="group-summary">Median ${percent(stat.median)} of ${stat.n} complete run${stat.n===1?'':'s'} · range ${esc(spreadOf(stat))}</p>`+x.runs.map(m=>runChartRow(m,'')).join('');
     if (narrowRankings.matches) {
       const score=rowScore(x,sortBy);
+      const meta=[runCount, byIndex()?`${scoreLabels[sortBy]} ${Number.isFinite(score)?formatScore(score,sortBy):'—'}${sortBy==='aa_combined'?aaArchiveSlot(x.counted.some(m=>aaFallback(m,sortBy))):''}`:''].filter(Boolean);
       return `
         <details class="bar-row model-group">
           <summary class="chart-row ranked">
             <span class="bar-rank">${rank}</span>
-            <span class="chart-label bar-label">${developerMark(x)}
-            <span class="run-name"><strong>${esc(x.name)}</strong> <span>${runCount}</span>
-              ${byIndex()?`<span>${scoreLabels[sortBy]} ${Number.isFinite(score)?formatScore(score,sortBy):'—'}${sortBy==='aa_combined'?aaArchiveSlot(x.counted.some(m=>aaFallback(m,sortBy))):''}</span>`:''}
-            </span></span>
-            <span class="bar-val">${percent(stat.median)}</span>
+            <span class="chart-label bar-label">${developerMark(x)}<strong class="lb-name" title="${esc(x.name)}">${esc(x.name)}</strong></span>
+            <span class="lb-meta">${meta.join(' · ')}</span>
+            <span class="bar-val" title="${esc(rateHelp)}">${percent(stat.median)}</span>
             ${track}
           </summary>
           <div class="group-runs">${children}</div>
@@ -363,10 +370,11 @@ function renderLeaderboard() {
       <details class="model-group">
         <summary class="bar-row chart-row ranked">
           <div class="bar-rank">${rank}</div>
-          <div class="bar-name chart-label">${nameLabel(x, x.name, {tag:'span'})}<span class="run-count">${runCount}</span></div>
+          <div class="bar-name chart-label">${nameLabel(x, x.name, {tag:'span'})}</div>
+          <span class="bar-source run-count">${runCount}</span>
           ${groupScore(x,rankScore.value)}
           ${track}
-          <div class="bar-val" title="Median of ${stat.n} complete runs · range ${esc(spreadOf(stat))}">${percent(stat.median)}</div>
+          <div class="bar-val" title="${esc(rateHelp)}"><span class="val-num">${percent(stat.median)}</span></div>
           <span class="dd-value">${dd?percent(dd.median):'—'}</span>
         </summary>
         <div class="group-runs">${children}</div>
@@ -450,7 +458,7 @@ function renderLeaderboard() {
   }).join("");
   window.reportHelp.labels(document.getElementById('leader-tbody'));
   const activeColumn=ddOnly?19:combined?20:sortBy==='cp'?12:sortBy==='delib'?15:17;
-  const columns=[0,1,2,activeColumn,activeColumn,19];
+  const columns=[0,1,4,2,activeColumn,activeColumn,19];
   document.getElementById('bar-scale').setAttribute('aria-label',`Sort by ${metric} rate`);
   window.reportSort.table(document.querySelector('#table-view table'),[...document.querySelector('.bar-head').children].map((h,i)=>[h,columns[i]]));
 }

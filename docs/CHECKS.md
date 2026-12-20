@@ -44,7 +44,11 @@ checks themselves are offline. Do not copy `.venv/`, `node_modules/`, or caches.
   published data; `tests/cjk_ui.browser.mjs` checks that English-mode pages show no Chinese
   characters outside quoted prompt and answer content; `tests/layout.browser.mjs` checks the shared
   layout system (one content column, the prose measure, chart label columns and the heading scale
-  from the tokens at the top of `web/style.css`) on all five pages at 1340 and 390 px. Usage is at
+  from the tokens at the top of `web/style.css`) on all five pages at iPhone portrait (320, 375,
+  390, 430 px) and landscape (844 × 390, 932 × 430), Duo foldable (382, 594 and 951 px), the
+  691–750 px band and 1340 px. It also fails on uneven rows or mixed column fonts in any
+  `.even-rows` list or table, tap targets under 44 × 44 px, text under 12 px, cut-off model names,
+  nested or unlabelled scrollers, sticky chrome on small screens and header overlaps. Usage is at
   the top of each file.
 - Tests cover the three JS entry points, resume, quota stops, scoring, refusal
   classification, and checkpoint recovery. The Opus regression reads existing

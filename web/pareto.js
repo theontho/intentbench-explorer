@@ -213,7 +213,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     el('list').innerHTML=front.length ? `<div class="pf-columns"><span>Model</span><span>Score</span><span>Rate</span></div>` + front.map(g=>`
       <div class="pf-entry" ${attrs(g)} tabindex="0">
         <b${g.models.some(fallback)?' class="pf-archived"':''} style="--point:${fill(g)}">${g.rank}</b>
-        <div>${g.models.map(m=>`<div class="pf-name">${developerMark(m)} <strong>${esc(modelName(m.id))}</strong></div><small>${esc(m.family)} · ${m.runs?`median of ${m.counted.length} runs`:sources[m.source]}</small>`).join('')}</div>
+        <div><div class="pf-name" title="${esc(g.models.map(m=>modelName(m.id)).join(' / '))}">${developerMark(g.models[0])} <strong>${esc(g.models.map(m=>modelName(m.id)).join(' / '))}</strong></div><small>${esc(g.models.map(m=>`${m.family} · ${m.runs?`median of ${m.counted.length} runs`:sources[m.source]}`).join(' / '))}</small></div>
         <span>${scoreValue(g)}${combined?`<sup class="aa-mark"${g.models.some(fallback)?' role="img" aria-label="AA v5.0.2 — no v5.1 score for this run">†':' aria-hidden="true">'}</sup>`:''}</span>
         <span>${g.rate.toFixed(1)}%<small>${g.runs?`${Math.min(...g.counted.map(r=>r.rate)).toFixed(1)}–${Math.max(...g.counted.map(r=>r.rate)).toFixed(1)}%`:`${g.count}/${g.n}`}</small>${!g.runs&&!validOnly&&g.valid<g.done*.9?`<small class="pf-valid">${g.valid} valid</small>`:''}</span>
       </div>`).join('') : 'No complete runs with scores for this selection.';

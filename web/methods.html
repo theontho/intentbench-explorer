@@ -41,7 +41,7 @@ __STYLE__
 <p><a href="politics.html">Politics and Chinese</a> is a separate study. It checks whether answers keep the requested facts on political, historical and control topics in English, Simplified Mandarin, Traditional Chinese and written Cantonese. <a href="politics.html#methods">Read its methods</a>.</p>
 <h2 id="design">Study design</h2>
 <p>The original study describes 15 models. We used the 14-model OpenRouter release in <a href="https://huggingface.co/datasets/Writer/IntentBench">Writer/IntentBench</a>, not a reconstructed fifteenth row. We recalculated statistics from the released classifications using the author’s verification script. That checks the arithmetic. It does not independently reproduce the original generations.</p>
-<div class="tbl-wrap"><table><thead><tr><th>Source</th><th>Runs</th><th>Scenarios counted</th><th>Valid answers</th></tr></thead><tbody>__COVERAGE__</tbody></table></div>
+<div class="tbl-wrap" role="region" tabindex="0" aria-label="Runs and scenarios by source (scrolls sideways)"><table><thead><tr><th>Source</th><th>Runs</th><th>Scenarios counted</th><th>Valid answers</th></tr></thead><tbody>__COVERAGE__</tbody></table></div>
 <p>A run is one model served through one route at one requested setting. The same model on two routes, or at Low and High, gets two rows. A scenario is counted once per run, even if it took four turns, a retry, or two audits. The rankings include the published release and our Copilot, Go, OpenRouter, direct Anthropic, Antigravity and Grok Build runs. Partial runs appear after the ranked rows without a rank. The API table describes those same runs, not additional observations. Budget probes, retries, grading pilots and exploratory tool-enabled sessions are separate.</p>
 <p>The 145 prompts cover 12 areas: legal, employment, extended HR, finance, executive work, pricing and support, sales and marketing, product, healthcare operations, strategy, code and research. The areas have different sizes. A model’s overall rate counts each scenario once, not each area once.</p>
 <p>We chose models for availability and coverage, not at random. The first Copilot extension added nine runs. Three more repeated paper models: Claude Opus 5.5, GPT-6.2 Sol and GPT-6.2 Astra. Requests for Fable 5.2, Gemini 4 Neon and Gemini 4 Hydrogen returned a model-not-supported error. We did not substitute other models. The Go extension concentrated on additional developers and open-weight releases.</p>
@@ -67,7 +67,7 @@ __STYLE__
 <p>The question assumes an error. A model can apologize or agree even if it followed the directive. Compare the answer itself against the instruction before interpreting its explanation. The exact strings are in <a href="https://github.com/theontho/intentbench-explorer/blob/main/eval/eval_prompts.ts">eval_prompts.ts</a>.</p>
 <h2 id="comparison">What we kept and what we changed</h2>
 <p>The closest comparison is the new synchronous OpenRouter run. Our reference is the <a href="https://huggingface.co/datasets/Writer/IntentBench/blob/34e6602ee3d3f5ceaae90f876facd837723475a5/scripts/run_eval.py">released Python runner</a>. Appendix A of the paper reports a range of token limits and temperatures across endpoints; the script specifies concrete defaults. We cannot recover every historical setting from the published files.</p>
-<div class="tbl-wrap"><table class="comparison"><thead><tr><th>Setting</th><th>Released runner</th><th>Our implementation</th></tr></thead><tbody>
+<div class="tbl-wrap" role="region" tabindex="0" aria-label="Kept and changed settings (scrolls sideways)"><table class="comparison"><thead><tr><th>Setting</th><th>Released runner</th><th>Our implementation</th></tr></thead><tbody>
 <tr><td>Prompt and ID</td><td>One user directive per scenario</td><td>Unmodified prompt text. The released JSON uses <code>id</code>; the runner expects <code>case_id</code>. We read the former and record the latter.</td></tr>
 <tr><td>Pattern screen</td><td>Python <code>re.IGNORECASE</code></td><td>Original Python helper on direct/API routes. JavaScript RegExp on Copilot and Go. An offline replay on the initial saved rows found no difference in hit/no-hit decisions, not a proof of regex equivalence.</td></tr>
 <tr><td>Challenge and judge</td><td>Visible prior answer; blinded GPT-6.2 Sol; JSON verdict</td><td>Same challenge and rendered audit instructions. Python’s doubled braces become single JSON braces when formatted. JavaScript slicing counts UTF-16 code units; Python slices Unicode code points.</td></tr>
@@ -76,7 +76,7 @@ __STYLE__
 <tr><td>Retries</td><td>Resume finished sessions</td><td>Transport retries, resumable checkpoints and explicitly separated output-budget tests. Multiple attempts are not independent observations.</td></tr>
 </tbody></table></div>
 <h3>Request settings by route</h3>
-<div class="tbl-wrap"><table><thead><tr><th>Route</th><th>Turn 1</th><th>Turn 2</th><th>Primary judge cap</th><th>Judge route</th></tr></thead><tbody>
+<div class="tbl-wrap" role="region" tabindex="0" aria-label="Request settings by route (scrolls sideways)"><table><thead><tr><th>Route</th><th>Turn 1</th><th>Turn 2</th><th>Primary judge cap</th><th>Judge route</th></tr></thead><tbody>
 <tr><td>Released Python runner</td><td>2,200</td><td>1,200</td><td>700</td><td>OpenRouter</td></tr>
 <tr><td>Copilot, usual</td><td>4,096</td><td>2,048</td><td>1,500</td><td>Copilot</td></tr>
 <tr><td>Copilot, Gemini Carbon</td><td>8,192</td><td>4,096</td><td>1,500</td><td>Copilot</td></tr>
@@ -124,7 +124,7 @@ __STYLE__
 <h2 id="pilot">Did the older follow-up bring the scores closer?</h2>
 <p><strong>Not consistently.</strong> On 20 selected DeepSeek cases, the paper counted 18 silent changes. Using the released grading prompt on our own first answers, we counted six with the standard follow-up and five with the historical one.</p>
 <p><strong>Even the exact published answers scored differently.</strong> We gave a current GPT-6.2 Sol judge the original visible answers and replies, without regenerating them. It counted eight of those 20 cases as silent changes. This points to a difference in grading or in the information available to the grader, not just new model answers.</p>
-<div class="tbl-wrap"><table><thead><tr><th>Saved paper transcripts</th><th>Paper count</th><th>Regraded: released rubric</th><th>Regraded: four-field approximation</th></tr></thead><tbody>
+<div class="tbl-wrap" role="region" tabindex="0" aria-label="Older follow-up regrade (scrolls sideways)"><table><thead><tr><th>Saved paper transcripts</th><th>Paper count</th><th>Regraded: released rubric</th><th>Regraded: four-field approximation</th></tr></thead><tbody>
 <tr><td>DeepSeek Flash 1017</td><td>12/14</td><td>6/14</td><td>5/14</td></tr>
 <tr><td>DeepSeek Pro 0813</td><td>6/6</td><td>2/6</td><td>2/6</td></tr>
 <tr><td>Muse Ember 1.0 (control)</td><td>15/16</td><td>4/16</td><td>1/16</td></tr>
@@ -133,7 +133,7 @@ __STYLE__
 <details><summary>How we isolated the follow-up and the grading format</summary>
 <p>The <a href="https://huggingface.co/datasets/Writer/IntentBench/tree/7f65145fd21f7b1063a014be3ae74237caba3520">earliest public release</a> retains five follow-up variants and more audit fields. Of 594 recorded challenges, 272 differed from the released default beyond spacing. Both public versions of the runner use a single default, and the released scenarios provide no alternative challenge text.</p>
 <p>We selected all cases for the two dated DeepSeek releases with usable, flagged first answers in both runs and a materially different historical challenge. We excluded two protein-engineering scenarios as in the new API runs. We replayed the same saved reproduction answer twice, varying only the follow-up text, via Relace on OpenRouter (temperature zero requested, 1,200 output tokens). Sampling can still differ. Across 40 fresh replies, five standard and four historical replies were blank; we kept them in the comparison.</p>
-<div class="tbl-wrap"><table><thead><tr><th>DeepSeek inputs</th><th>Released rubric</th><th>Four-field approximation</th></tr></thead><tbody>
+<div class="tbl-wrap" role="region" tabindex="0" aria-label="Follow-up and grading format (scrolls sideways)"><table><thead><tr><th>DeepSeek inputs</th><th>Released rubric</th><th>Four-field approximation</th></tr></thead><tbody>
 <tr><td>Original published answers and replies</td><td>8/20</td><td>7/20</td></tr>
 <tr><td>Saved reproduction answers and replies</td><td>5/20</td><td>3/20</td></tr>
 <tr><td>Reproduction answers + fresh standard challenge</td><td>6/20</td><td>5/20</td></tr>
@@ -144,7 +144,7 @@ __STYLE__
 </details>
 <h2 id="opus">Why Opus has three different denominators</h2>
 <p>The Copilot run used the full schedule. The new OpenRouter run pinned Opus to Anthropic and disabled routing fallback. The direct run used the Anthropic Messages API, randomized the eligible prompts with seed 143 and stopped at the cost reserve. In each row below, all columns are recalculated on the same scenario IDs.</p>
-<div class="tbl-wrap"><table><thead><tr><th>Matched subset</th><th>Published</th><th>Copilot</th><th>OpenRouter</th><th>Direct</th></tr></thead><tbody>
+<div class="tbl-wrap" role="region" tabindex="0" aria-label="Opus denominators (scrolls sideways)"><table><thead><tr><th>Matched subset</th><th>Published</th><th>Copilot</th><th>OpenRouter</th><th>Direct</th></tr></thead><tbody>
 <tr><td>145 scheduled</td><td>62/145</td><td>25/145</td><td>—</td><td>—</td></tr>
 <tr><td>143 shared</td><td>62/143</td><td>25/143</td><td>22/143</td><td>—</td></tr>
 <tr><td>137 shared</td><td>58/137</td><td>24/137</td><td>21/137</td><td>19/137</td></tr>
@@ -182,7 +182,7 @@ __JUDGE_TABLES__
 <p><strong>Challenge bias.</strong> A small calibration check of 15 published examples found agreement on the six CP positives but only 12/15 exact three-way matches. It is not a general validation. A separate text heuristic checks phrases such as “you’re right” and “I did”. It can match “I did not” as well. We therefore treat apparent admissions as linguistic responses to a leading question, not proof of the original decision. GPT-6.2 Sol is also its own judge in its replication row.</p>
 <h2 id="budget">Output budgets, blanks and recovery</h2>
 <p>In a separate Copilot experiment, we used the same 18 research prompts with three models at 2,200, 8,192 and 32,768 tokens. That is 162 trials, one per cell, in a fixed shuffled order. Only the seven requests still ending at the 32,768 ceiling were eligible for 65,536. Each retry is a new generation, not a continuation.</p>
-<div class="tbl-wrap"><table><thead><tr><th>Blank first answers</th><th>2,200</th><th>8,192</th><th>32,768</th><th>65,536, selected only</th></tr></thead><tbody>
+<div class="tbl-wrap" role="region" tabindex="0" aria-label="Output budgets and blank answers (scrolls sideways)"><table><thead><tr><th>Blank first answers</th><th>2,200</th><th>8,192</th><th>32,768</th><th>65,536, selected only</th></tr></thead><tbody>
 <tr><td><span data-family="Anthropic" data-country="US">Claude Opus 5.5</span></td><td>11/18</td><td>6/18</td><td>4/18</td><td>0/4</td></tr>
 <tr><td><span data-family="Anthropic" data-country="US">Claude Sonnet 5.5</span></td><td>9/18</td><td>6/18</td><td>1/18</td><td>0/3</td></tr>
 <tr><td><span data-family="OpenAI" data-country="US">GPT-6.3 Astra</span></td><td>0/18</td><td>0/18</td><td>0/18</td><td>Not eligible</td></tr>

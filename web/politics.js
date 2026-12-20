@@ -501,9 +501,9 @@
       row.type = "button";
       row.title = `${nameOf(g.r.id)}: ${values_(g)}`;
       const name = add(row, "span", "", "gr-name chart-label");
+      // Two lines on every row: the model, then its route and any tag.
       name.append(nameLabel(g.r.id, g.r.model));
-      add(name, "small", g.r.route, "gr-route");
-      if (g.tag) add(name, "span", g.tag, "gr-tag");
+      add(name, "small", [g.r.route, g.tag].filter(Boolean).join(" · "), "gr-route");
       track(row, g);
       const gap = add(row, "span", g.worst ? signed(g.worst.d) : "—", "gr-gap chart-num");
       if (g.worst) add(gap, "span", ` points, ${langName[g.worst.l]}`, "sr");
