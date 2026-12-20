@@ -1,6 +1,11 @@
 {
   "note": "Reasoning effort each run used, from client settings, runtime defaults, provider defaults and observed reasoning tokens. effort: off, minimal, low, medium, high, xhigh, max, default (reasoning on, level not disclosed) or unknown. confidence: high, medium-high, medium or low; null when unknown.",
   "runs": {
+    "aa_build_grok_4_7": {
+      "effort": "xhigh",
+      "confidence": "high",
+      "basis": "Xhigh effort set explicitly in the Grok Build CLI (AA-matched run, 12 steps per prompt); reasoning tokens in all 143 first answers."
+    },
     "aa_gpt61_terra": {
       "effort": "max",
       "confidence": "high",

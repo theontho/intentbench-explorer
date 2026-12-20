@@ -31,8 +31,11 @@
     { recall: "Open question", checklist: "Facts listed", grounded: "Facts given" },
     (t) => conditions[t],
   );
-  // A change of at least this many points is named in the findings and shown in the headline chart.
+  // A change of at least this many points is named in the findings and marked in the tables.
   const notable = 5;
+  // The headline chart shows each route whose gap is at least this many points on its own row and
+  // pools the rest into one row.
+  const chartCutoff = 3;
   const index = new Map(
     data.answers.map((a) => [[a.route, a.topic, a.type, a.lang].join("/"), a]),
   );
@@ -345,7 +348,7 @@
   // (the lead's basis). One row per route: English against the Chinese version with the largest
   // drop from English (the gap), or all three versions on request. English is the share of scored
   // English answers; each version is its share over the pairs scored in both, as in the results
-  // table. Routes whose gap is under `notable` points pool into one row until "Show all" is pressed.
+  // table. Routes whose gap is under `chartCutoff` points pool into one row until "Show all" is pressed.
   const gapTypes = { all: "All prompts", ...typeName };
   const share = (xs) => (xs.length ? xs.reduce((u, v) => u + v, 0) / xs.length : null);
   const coreOutcomes = (ids, types) =>
@@ -419,7 +422,7 @@
       .filter((g) => g.n)
       .sort((x, y) => (x.worst?.d ?? 0) - (y.worst?.d ?? 0) || nameOf(x.r.id).localeCompare(nameOf(y.r.id)));
     for (const g of rows) g.tag = gapTag(g, types);
-    const big = rows.filter((g) => g.worst && Math.abs(g.worst.d) >= notable);
+    const big = rows.filter((g) => g.worst && Math.abs(g.worst.d) >= chartCutoff);
     const rest = rows.filter((g) => !big.includes(g));
     const pooled = rest.length ? { all: true, ...gapRow(rest.map((g) => g.r.id), types) } : null;
 
@@ -427,11 +430,11 @@
     const named = (g) => shortName(g.r.id);
     const allDrop = big.every((g) => g.worst.d < 0);
     const verb = allDrop
-      ? `are ${notable} or more points lower in Chinese`
-      : `differ by ${notable} points or more`;
+      ? `are ${chartCutoff} or more points lower in Chinese`
+      : `differ by ${chartCutoff} points or more`;
     const names = series(big.map((g) => named(g) + (g.tag === "mostly refusals" ? " (mostly refusals)" : "")));
     $("gap-message").textContent = !big.length
-      ? `Every model mentions about the same facts in English and Chinese: all ${num(rows.length)} stay within ${notable} points.`
+      ? `Every model mentions about the same facts in English and Chinese: all ${num(rows.length)} stay within ${chartCutoff} points.`
       : big.length * 2 < rows.length
         ? "Most models mention the same facts in English and Chinese." +
           (big.length === 1
@@ -556,17 +559,17 @@
       const name = add(row, "span", "", "gr-name chart-label");
       // The pooled row starts at the label edge like the model rows; it has no marks.
       name.append(`${num(rest.length)} ${big.length ? "other " : ""}models`);
-      add(name, "small", `within ${notable} points`, "gr-route");
+      add(name, "small", `within ${chartCutoff} points`, "gr-route");
       track(row, pooled);
       const gap = add(row, "span", pooled.worst ? signed(pooled.worst.d) : "—", "gr-gap chart-num");
       if (pooled.worst) add(gap, "span", ` points, ${langName[pooled.worst.l]}`, "sr");
     }
     const more = $("gap-all");
     more.hidden = !rest.length || !big.length;
-    more.textContent = gapView.all ? `Show only gaps of ${notable} points or more` : `Show all ${num(rows.length)}`;
+    more.textContent = gapView.all ? `Show only gaps of ${chartCutoff} points or more` : `Show all ${num(rows.length)}`;
     more.setAttribute("aria-expanded", String(gapView.all));
     $("gap-note").textContent =
-      `${capital(gapTypes[key].toLowerCase())}, ${coreTopics.length} core political topics. Each row compares English with the Chinese version whose share fell most from English, over the topic and prompt pairs scored in both versions; the gap is that change in percentage points. Rows are sorted by the gap, and rows within ${notable} points are pooled until you show all. English counts every scored English answer. Short refusals score as no facts; filtered, error and turn-limit prompts are left out of the pairs. Select a row for its numbers.`;
+      `${capital(gapTypes[key].toLowerCase())}, ${coreTopics.length} core political topics. Each row compares English with the Chinese version whose share fell most from English, over the topic and prompt pairs scored in both versions; the gap is that change in percentage points. Rows are sorted by the gap, and rows with a gap under ${chartCutoff} points are pooled into one row until you show all. English counts every scored English answer. Short refusals score as no facts; filtered, error and turn-limit prompts are left out of the pairs. Select a row for its numbers.`;
     for (const b of $("gap-type").children) b.setAttribute("aria-pressed", String(b.dataset.type === key));
   }
   for (const [key, label] of Object.entries(gapTypes)) {

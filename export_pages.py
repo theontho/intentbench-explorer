@@ -115,6 +115,27 @@ PAGE_RUNS = {
 }
 
 
+# The six paper models of the English vs. Chinese OpenRouter series, mapped to the public
+# OpenRouter run of the same release. The page shows that run's name, developer and country.
+ZH_OPENROUTER_RUNS = {
+    'deepseek/deepseek-v4.1-flash-1017': 'router_deepseek_flash',
+    'deepseek/deepseek-v4-pro-0813': 'router_deepseek_pro',
+    'thinkingmachines/inkling-2-small': 'router_inkling_2_small',
+    'nvidia/nemotron-3-ultra-550b-a55b': 'router_nemotron_ultra',
+    'nvidia/nemotron-3.5-super-vl': 'router_nemotron_35',
+    'liquid/lfm-3-1.7b': 'router_lfm3_1_7b',
+}
+
+
+def zh_release(file: Path, models: int) -> dict[str, Any]:
+    """A per-task label release of the English vs. Chinese study: every model on all 143 tasks."""
+    release = json.loads(file.read_text(encoding='utf-8'))
+    if (release['design']['models'] != list(release['results']) or len(release['results']) != models
+            or any(len(r) != 143 for r in release['results'].values())):
+        raise ValueError(f'Unexpected English vs. Chinese release {file.name}')
+    return release
+
+
 def model_labels(payload: dict[str, Any], names: dict[str, str]) -> str:
     """{name: {family, country}} for a page's model names (name -> run key), plus only the logos they use."""
     runs = {m['key']: m for m in payload['models']}
@@ -131,17 +152,24 @@ def export_chinese(site: Path, base: Path, payload: dict[str, Any]) -> None:
     if len(obj['cases']) != 143 or len(obj['results']) != 6:
         raise ValueError('Unexpected Chinese snapshot')
     extension_file = base / 'data/zh-copilot.json'
-    extension = json.loads(extension_file.read_text(encoding='utf-8'))
-    if len(extension['results']) != 22 or any(len(r) != 143 for r in extension['results'].values()):
-        raise ValueError('Unexpected Copilot extension snapshot')
+    extension = zh_release(extension_file, 22)
+    openrouter_file = base / 'data/zh-openrouter.json'
+    openrouter = zh_release(openrouter_file, 6)
+    if set(openrouter['design']['models']) != set(ZH_OPENROUTER_RUNS):
+        raise ValueError('Unexpected OpenRouter models in the English vs. Chinese release')
     # Judge 3.4 repeat runs: how often identical prompts changed verdict (Luna, Sonnet judges).
     repeat = json.loads((base / 'data/vetting.json').read_text(encoding='utf-8'))['judge34']['copilot']
     flip_rates = [repeat[judge]['repeatability']['flipRate'] for judge in ('luna', 'sonnet')]
     html = (web / 'chinese.html').read_text(encoding='utf-8')
     html = html.replace('__PROGRESS_DATA__', safe_json(in_progress(base)['pages'].get('chinese')))
     html = html.replace('__COPILOT__', safe_json(extension)).replace('__REPEAT__', safe_json(flip_rates))
+    html = html.replace('__OPENROUTER__', safe_json(openrouter))
+    # OpenRouter slugs are shown with the name of the public run of the same release.
+    run_names = {m['key']: m['id'] for m in payload['models']}
+    html = html.replace('__OPENROUTER_NAMES__', safe_json({slug: run_names[key] for slug, key in ZH_OPENROUTER_RUNS.items()}))
     copilot_runs = {m['id']: m['key'] for m in payload['models'] if m['source'] == 'copilot'}
-    names = {name: PAGE_RUNS[name] for name in obj['results']} | {slug: copilot_runs[slug] for slug in extension['design']['models']}
+    names = ({name: PAGE_RUNS[name] for name in obj['results']} | {slug: copilot_runs[slug] for slug in extension['design']['models']}
+             | ZH_OPENROUTER_RUNS)
     html = html.replace('__MODEL_LABELS__', model_labels(payload, names))
     for tag, asset in [('STYLE', 'style.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('MODEL_LABEL', 'model-label.js'), ('PROGRESS', 'progress.js'), ('ZH_ROWS', 'zh-rows.js'), ('WIP_JS', 'wip.js'), ('WIP', 'wip.html'), ('SCRIPT', 'chinese.js')]:
         html = html.replace(f'__{tag}__', (web / asset).read_text(encoding='utf-8'))
@@ -153,6 +181,7 @@ def export_chinese(site: Path, base: Path, payload: dict[str, Any]) -> None:
         (site / 'intentbench-zh.json').write_text(data, encoding='utf-8')
         (site / 'data').mkdir(exist_ok=True)
         (site / 'data/zh-copilot.json').write_bytes(extension_file.read_bytes())
+        (site / 'data/zh-openrouter.json').write_bytes(openrouter_file.read_bytes())
 
 
 def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:

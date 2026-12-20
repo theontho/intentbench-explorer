@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20 19:06 UTC",
+  "generatedAt": "2026-12-20 19:27 UTC",
   "runs": {
     "opus": {
       "name": "Claude Opus 5.5",
@@ -208,6 +208,10 @@
     "agy_gemini_4_neon_high": {
       "name": "Gemini 4 Neon · High",
       "source": "agy"
+    },
+    "aa_build_grok_4_7": {
+      "name": "Grok 4.7 · Build · XHigh",
+      "source": "build"
     },
     "longcat_2_5": {
       "name": "longcat-2.5",
@@ -615,6 +619,30 @@
         "after": {
           "median": 737.5,
           "n": 142
+        }
+      }
+    },
+    {
+      "default": "build_grok_4_7",
+      "key": "aa_build_grok_4_7",
+      "planned": 143,
+      "n": 143,
+      "before": 24,
+      "after": 24,
+      "added": 12,
+      "removed": 12,
+      "valid": {
+        "before": 142,
+        "after": 143
+      },
+      "tokens": {
+        "before": {
+          "median": 1722.5,
+          "n": 142
+        },
+        "after": {
+          "median": 2309,
+          "n": 143
         }
       }
     },

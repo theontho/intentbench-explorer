@@ -73,7 +73,7 @@ test("model grouping on the report matches the explicit release list", () => {
     gpt62_sol: ["aa_gpt62_sol_live", "gpt62_sol_live"],
     gpt63_astra: ["aa_gpt63_astra", "gpt63_astra"],
     gpt6_luna: ["aa_gpt6_luna", "gpt6_luna"],
-    grok_4_7: ["aa_grok_4_7", "build_grok_4_7", "grok_4_7"],
+    grok_4_7: ["aa_build_grok_4_7", "aa_grok_4_7", "build_grok_4_7", "grok_4_7"],
     haiku_5_5: ["aa_haiku_5_5", "haiku_5_5"],
     opus: ["aa_opus_live", "direct_opus", "opus_live", "router_opus"],
     sonnet_5_5: ["aa_sonnet_5_5", "sonnet_5_5"],
@@ -99,6 +99,9 @@ test("paper rows and distinct releases stay separate", () => {
   expect(groups.releaseKey("aa_opus_live")).toBe("opus");
   expect(groups.releaseKey("aa_gpt62_sol_live")).toBe("gpt62_sol");
   expect(groups.releaseKey("aa_haiku_5_5")).toBe("haiku_5_5");
+  // An AA-matched run on another route: both prefixes are removed, so the AA-matched Grok
+  // Build run joins Grok 4.7 with the Copilot and Grok Build runs.
+  expect(groups.releaseKey("aa_build_grok_4_7")).toBe("grok_4_7");
   expect(groups.releaseKey("router_deepseek_v41_flash_1214_max")).toBe(
     "deepseek_v41_flash_1214",
   );
@@ -158,7 +161,7 @@ test("dropdown coverage counts models by release, or runs in the per-run view", 
   type Scored = Run & { aa: number | null; capabilities: Record<string, number | null> };
   const combined = (r: Scored) => Number.isFinite(r.capabilities.aa_combined);
   const reportRuns = report.models as Scored[];
-  expect(groups.coverage(reportRuns, combined, true)).toBe("68/93 runs");
+  expect(groups.coverage(reportRuns, combined, true)).toBe("69/94 runs");
   expect(groups.coverage(reportRuns, combined, false)).toBe("40/64 models");
   expect(groups.coverage(reportRuns, (r) => Number.isFinite(r.aa), false)).toBe(
     "26/64 models",

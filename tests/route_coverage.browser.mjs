@@ -23,8 +23,10 @@ const checks = {
   async "chinese.html"(page) {
     const release = await embedded(page, "zh-data");
     const copilot = await embedded(page, "copilot-data");
+    const openrouterRun = await embedded(page, "openrouter-data");
     const pilot = Object.keys(release.results);
-    const fleet = Object.keys(copilot.results);
+    const openrouter = Object.keys(openrouterRun.results);
+    const fleet = [...Object.keys(copilot.results), ...openrouter];
     const out = [];
     // Compare models on the same request: every request, every model with a label for it.
     await page.selectOption("#area", "all");
@@ -34,14 +36,16 @@ const checks = {
       await page.selectOption("#case", c.id);
       const shown = await count(page, "#verdicts tbody tr");
       const expected =
-        fleet.filter((s) => copilot.results[s][c.id]).length +
+        fleet.filter((s) => (copilot.results[s] ?? openrouterRun.results[s])[c.id]).length +
         pilot.filter((p) => release.results[p][c.id]).length;
       if (shown !== expected) short += 1;
     }
     out.push(["requests with every model", release.cases.length - short, release.cases.length]);
     out.push(["model picker", (await options(page, "#copilot-model")).length, fleet.length + pilot.length]);
     out.push(["pilot routes table", await count(page, "#results tbody tr"), pilot.length]);
-    out.push(["22-model dumbbell", await count(page, "#dumbbell li:not(.db-all)"), fleet.length]);
+    out.push(["dumbbell, every 143-task model", await count(page, "#dumbbell li:not(.db-all)"), fleet.length]);
+    out.push(["dumbbell OpenRouter tags", await count(page, "#dumbbell li .badge"), openrouter.length]);
+    out.push(["label counts", await count(page, "#copilot-labels-table tbody tr"), fleet.length]);
     return out;
   },
   async "politics.html"(page) {
@@ -55,9 +59,16 @@ const checks = {
     const pooled = await page.$$eval("#gap-chart li.gr-all", (xs) =>
       xs.filter((x) => x.offsetHeight > 0).reduce((s, x) => s + Number(x.textContent.match(/(\d+) (?:other )?models/)?.[1] ?? 0), 0),
     );
+    // Rows on their own have a gap of at least the chart's cutoff (3 points); the pooled row names it.
+    const gaps = await page.$$eval("#gap-chart li:not(.gr-all) .gr-gap", (xs) =>
+      xs.filter((x) => x.offsetHeight > 0).map((x) => Math.abs(Number(x.firstChild.textContent.replace("−", "-")))),
+    );
+    const pooledNote = await page.$$eval("#gap-chart li.gr-all .gr-route", (xs) => xs.map((x) => x.textContent));
     const more = await page.$("#gap-all:not([hidden])");
     if (more) await more.click();
     return [
+      ["headline chart, own rows with a gap of 3 or more points", gaps.filter((g) => g >= 3).length, shown],
+      ["headline chart, pooled row within 3 points", pooledNote.filter((t) => t === "within 3 points").length, pooledNote.length],
       ["route picker", (await options(page, "#route")).length, n],
       ["headline chart, shown and pooled", shown + pooled, n],
       ["headline chart, show all", await visibleRows("#gap-chart li:not(.gr-all)"), n],

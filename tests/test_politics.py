@@ -108,6 +108,21 @@ class PoliticsRelease(unittest.TestCase):
         order = [html.index(f'id="{i}"') for i in ("lead", "gap-type", "gap-chart", "results")]
         self.assertEqual(order, sorted(order))
 
+    def test_headline_chart_cutoff(self) -> None:
+        """The headline chart pools routes with a gap under 3 points. The cutoff is one named
+        constant; every chart string (lead, pooled row, Show only, How to read this) uses it."""
+        script = (ROOT / "web/politics.js").read_text()
+        self.assertEqual(re.findall(r"const chartCutoff = (\d+);", script), ["3"])
+        for text in (
+            "are ${chartCutoff} or more points lower in Chinese",
+            "within ${chartCutoff} points",
+            "Show only gaps of ${chartCutoff} points or more",
+            "rows with a gap under ${chartCutoff} points are pooled",
+        ):
+            self.assertIn(text, script)
+        self.assertIn("Math.abs(g.worst.d) >= chartCutoff", script)
+        self.assertNotRegex(script, r"(within|of|are) [0-9]+ (or more )?points")
+
 
 class PoliticsProjection(unittest.TestCase):
     """bench.politics_release keeps public fields only and classifies outcomes."""

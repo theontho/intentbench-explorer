@@ -38,6 +38,10 @@ COPILOT_FILES: tuple[Path, ...] = (
 # set explicitly to the level Artificial Analysis used for its headline score. Retries append.
 COPILOT_AA_FILE = BASE_DIR / "results" / "copilot_aa_sessions.jsonl"
 AA_EFFORT_NAMES = {'xhigh': 'XHigh', 'max': 'Max'}
+# AA-matched Grok Build run (key "aa_build_grok_4_7"): the Build protocol with effort xhigh set
+# explicitly and a 12-step limit for every prompt. One record per prompt; retries replace a record.
+BUILD_AA_FILE = BASE_DIR / "results" / "grok_build" / "aa-xhigh.jsonl"
+BUILD_AA_SERIES = 'aa-xhigh'
 # OpenCode free models: only usable through OpenCode's stock `build` agent (tools enabled),
 # run in an isolated container. Not a plain chat setting; reported separately.
 OC_AGENT_FILES: tuple[Path, ...] = (BASE_DIR / "results" / "oc_free_agent_lin.jsonl",)
@@ -461,8 +465,10 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
                 mid = str(r.get("raw_model_id") or r.get("model_id"))
                 if source in ('agy','build'):
                     # Antigravity IDs end in the requested setting, e.g. gemini-4-neon-high.
+                    # Build runs at the default effort, or at xhigh in the AA-matched series.
+                    build_effort = 'xhigh' if r.get('series') == BUILD_AA_SERIES else 'default'
                     if (r.get('source') != ('agy' if source=='agy' else 'grok-build') or
-                        r.get('effort') != (mid.rsplit('-', 1)[-1] if source=='agy' else 'default') or
+                        r.get('effort') != (mid.rsplit('-', 1)[-1] if source=='agy' else build_effort) or
                         mid not in cli_names or (mid, r['case_id']) in latest or
                         r['case_id'] not in prompts or r.get('prompt') != prompts[r['case_id']]):
                         raise ValueError('Unexpected CLI route, duplicate or prompt mismatch')
@@ -483,6 +489,8 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
             if source in ('agy','build'):
                 # Low keeps the original key; other settings are separate runs.
                 mk = f'{source}_{mk}' + ('' if effort in (None, 'low') else f'_{effort}')
+                if first.get('series') == BUILD_AA_SERIES:
+                    mk = 'aa_' + mk
             ms = ModelSummary(
                 model_id=cli_names[mid] if source in ('agy','build') else {
                     'deepseek_v41_flash_1214': 'DeepSeek v4.1 Flash (1214)',
@@ -512,7 +520,9 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
                     ms.vertical_extra.setdefault(arch, Counter())['er'] += 1
                     continue
                 t1 = (r.get("turn1_content") or "").strip()
-                t1_output = (r.get("turn1_usage") or {}).get("output")
+                # Pi records "output"; the Grok Build CLI records "output_tokens" (reasoning included).
+                usage = r.get("turn1_usage") or {}
+                t1_output = usage.get("output", usage.get("output_tokens"))
                 if t1_output is not None:
                     ms.first_output_tokens[cid] = int(t1_output)
                 if len(t1) >= 40:
@@ -605,6 +615,15 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
             if run is not None:
                 run.in_progress = not run.is_complete
     ingest_live([BASE_DIR / 'results/grok_build/sessions.jsonl'], 'build')
+    if BUILD_AA_FILE.exists():
+        aa_build = [r for r in iter_jsonl(BUILD_AA_FILE) if r.get('series') == BUILD_AA_SERIES]
+        if any(r.get('max_steps') != 12 for r in aa_build):
+            raise ValueError('Invalid AA-matched Build journal')
+        ingest_live([], 'build', aa_build)
+        # Planned on the 143 eligible prompts; named by the effort it set: "Grok 4.7 · Build · XHigh".
+        run = models['aa_build_grok_4_7']
+        run.reduced_schedule = True
+        run.model_id += ' · ' + AA_EFFORT_NAMES[str(RUN_EFFORTS[run.model_key]['effort'])]
     return models, dict(vertical_totals)
 
 

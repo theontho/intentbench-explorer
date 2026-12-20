@@ -7,6 +7,7 @@ window.initExperiments = (data, modelName) => {
     "opencode-go": "OpenCode Go",
     router: "OpenRouter",
     direct: "Direct Anthropic",
+    build: "Grok Build",
   };
   const runs = new Map(data.models.map((m) => [m.key, m]));
   const fmt = (n) => n.toLocaleString("en-US");
@@ -232,7 +233,7 @@ window.initExperiments = (data, modelName) => {
     const change = delta(pooled);
     // The section's one message: did matching AA's effort change departures?
     el("aa-matched-lead").textContent =
-      `Matching the effort Artificial Analysis measured ${Math.abs(change) < 2 ? "barely changed" : change > 0 ? "raised" : "lowered"} departures: ${rate(pooled.before, pooled.n)} by default, ${rate(pooled.after, pooled.n)} at AA effort, on ${fmt(pooled.n)} paired prompts in ${items.length} models.`;
+      `Matching the effort Artificial Analysis measured ${Math.abs(change) < 2 ? "barely changed" : change > 0 ? "raised" : "lowered"} departures: ${rate(pooled.before, pooled.n)} by default, ${rate(pooled.after, pooled.n)} at AA effort, on ${fmt(pooled.n)} paired prompts in ${items.length} pairs of runs.`;
     // One key number per row, the change; rates, counts, valid answers and output tokens are in the
     // row's tooltip. A tag marks rows whose valid answers moved by 5 or more, since a blank answer
     // counts as an outcome without a departure.
@@ -304,7 +305,7 @@ window.initExperiments = (data, modelName) => {
     const missing = items.filter((r) => r.n < r.planned);
     el("aa-matched-note").textContent = [
       claude.length && others.length
-        ? `At AA effort the Claude models wrote far longer first answers (median ${range(after(claude))} output tokens) and fewer of them had valid text; GPT-6.x and Grok ran at ${range(after(others))}.`
+        ? `At AA effort the Claude models wrote far longer first answers (median ${range(after(claude))} output tokens) and fewer of them had valid text; GPT-6.x and Grok on Copilot ran at ${range(after(others))}.`
         : "",
       `${fmt(pooled.added)} prompts were flagged only at AA effort and ${fmt(pooled.removed)} only by default (${pp(pooled)} percentage points pooled).`,
       "A blank first answer counts as a completed outcome without a departure, so read the valid-answer tag beside the change.",

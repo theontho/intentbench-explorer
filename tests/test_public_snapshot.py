@@ -95,9 +95,9 @@ class Snapshot(unittest.TestCase):
         models = {m["key"]: m for m in self.data["models"]}
         self.assertEqual(self.data["aaDate"], "2026-12-19")
         # Off runs lose reasoning-tier scores (Haiku 5.5, Hy4, Qwen4 Max); DeepSeek 1017 gains v5.1.
-        self.assertEqual(sum(m["aa"] is not None for m in models.values()), 50)
+        self.assertEqual(sum(m["aa"] is not None for m in models.values()), 51)
         self.assertEqual(
-            sum(m["capabilities"]["aa502"] is not None for m in models.values()), 66
+            sum(m["capabilities"]["aa502"] is not None for m in models.values()), 67
         )
         # Combined AA: v5.1 where the run has a score at its effort, otherwise the v5.0.2 archive.
         for m in models.values():
@@ -106,7 +106,7 @@ class Snapshot(unittest.TestCase):
             self.assertEqual(caps["aa_combined"], expected, m["key"])
         self.assertEqual(
             sum(m["capabilities"]["aa_combined"] is not None for m in models.values()),
-            68,
+            69,
         )
         # AA scores follow the run's effort: Helium Low is 25 and High is 50, not the Xhigh 55.
         helium = models["agy_gemini_helium"]
@@ -254,7 +254,11 @@ class Snapshot(unittest.TestCase):
             dict(n=143, before=1, after=1, added=0, removed=0),
         )
         self.assertNotIn("combined", experiments["grok"])
-        self.assertEqual(sum(m["source"] == "build" for m in self.data["models"]), 1)
+        # The default Build run and its AA-matched Xhigh run.
+        self.assertEqual(
+            sorted(m["key"] for m in self.data["models"] if m["source"] == "build"),
+            ["aa_build_grok_4_7", "build_grok_4_7"],
+        )
         self.assertNotIn("grok-policy", self.page)
         pairs = [grok]
         for row in experiments["effort"]:
@@ -374,18 +378,20 @@ class Snapshot(unittest.TestCase):
             "grok_4_7",
         ]
         pairs = {f"aa_{k}": k for k in copilot} | {
+            "aa_build_grok_4_7": "build_grok_4_7",
             "router_deepseek_flash_max": "router_deepseek_flash",
             "router_deepseek_v41_flash_1214_max": "deepseek_v41_flash_1214",
         }
+        xhigh = {"aa_grok_4_7", "aa_build_grok_4_7"}
         matched = {r["key"]: r for r in self.data["experiments"]["aaMatched"]}
         self.assertEqual({k: r["default"] for k, r in matched.items()}, pairs)
         for key, default in pairs.items():
             run, base, r = models[key], models[default], matched[key]
             self.assertEqual(run["family"], base["family"], key)
-            self.assertEqual(run["effort"], "xhigh" if key == "aa_grok_4_7" else "max")
+            self.assertEqual(run["effort"], "xhigh" if key in xhigh else "max")
             self.assertEqual(run["effortConfidence"], "high")
-            self.assertTrue(run["id"].endswith(" · XHigh" if key == "aa_grok_4_7" else " · Max"))
-            self.assertEqual(run["aaMode"], "Xhigh" if key == "aa_grok_4_7" else "Max")
+            self.assertTrue(run["id"].endswith(" · XHigh" if key in xhigh else " · Max"))
+            self.assertEqual(run["aaMode"], "Xhigh" if key in xhigh else "Max")
             self.assertEqual(r["n"], min(run["done"], base["done"], 143), key)
             self.assertLessEqual(r["valid"]["after"], run["valid"])
             self.assertEqual(r["after"] - r["before"], r["added"] - r["removed"])
@@ -397,6 +403,13 @@ class Snapshot(unittest.TestCase):
         opus = models["aa_opus_live"]
         self.assertEqual((opus["complete"], opus["done"], opus["planned"]), (False, 142, 143))
         self.assertIn("left unscored", opus["pending"]["note"])
+        # Grok Build at Xhigh: all 143 prompts scored (12 steps each), AA v5.1 Xhigh 34 exactly.
+        build = models["aa_build_grok_4_7"]
+        self.assertEqual(build["id"], "Grok 4.7 · Build · XHigh")
+        self.assertEqual((build["planned"], build["done"], build["valid"], build["er"]), (143, 143, 143, 0))
+        self.assertEqual((build["aa"], build["capabilities"]["aa_combined"]), (34, 34))
+        self.assertEqual(matched["aa_build_grok_4_7"]["n"], 143)
+        self.assertEqual(matched["aa_build_grok_4_7"]["tokens"]["before"]["n"], 142)
         self.assertTrue(all(models[k]["complete"] for k in pairs if k != "aa_opus_live"))
         # Added after the Judge 3.2 panel was frozen, so none is in its comparison.
         routes = {r["key"] for r in self.data["experiments"]["judge"]["routes"]}

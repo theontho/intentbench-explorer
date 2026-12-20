@@ -39,6 +39,9 @@ class ReleaseKeyTest(unittest.TestCase):
         self.assertEqual(release_key("aa_gpt62_sol_live"), "gpt62_sol")
         self.assertEqual(release_key("aa_sonnet_5_5"), "sonnet_5_5")
         self.assertEqual(release_key("aa_grok_4_7"), "grok_4_7")
+        # An AA-matched run on another route keeps both prefixes: both are removed.
+        self.assertEqual(release_key("aa_build_grok_4_7"), "grok_4_7")
+        self.assertEqual(release_key("build_grok_4_7"), "grok_4_7")
         self.assertEqual(
             release_key("router_deepseek_v41_flash_1214_max"), "deepseek_v41_flash_1214"
         )
@@ -173,7 +176,7 @@ class RunEffortsTest(unittest.TestCase):
                 load_run_efforts(self.write({"a": run}))
 
     def test_recorded_efforts(self) -> None:
-        self.assertEqual(len(RUN_EFFORTS), 93)
+        self.assertEqual(len(RUN_EFFORTS), 94)
         off = {k for k, r in RUN_EFFORTS.items() if r["effort"] == "off"}
         self.assertEqual(len(off), 15)
         self.assertTrue(all(RUN_EFFORTS[k]["confidence"] == "high" for k in off))

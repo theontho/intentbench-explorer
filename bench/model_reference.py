@@ -245,17 +245,21 @@ def aa_score(row: dict[str, Any] | None, effort: str | None) -> tuple[str, int, 
 
 
 # Run settings in a run key, not parts of the release name. Same rule as web/groups.js.
-# "aa_" marks an AA-matched run: the default run's key with the effort AA measured.
-ROUTE_PREFIXES = ("router_", "direct_", "agy_", "build_", "aa_")
+# "aa_" marks an AA-matched run: the default run's key with the effort AA measured. It may
+# precede a route prefix (aa_build_grok_4_7), so both are removed.
+AA_PREFIX = "aa_"
+ROUTE_PREFIXES = ("router_", "direct_", "agy_", "build_")
 EFFORT_SUFFIXES = ("_high", "_max")
 
 
 def release_key(run_key: str) -> str:
-    """Release a run measured: drop the route prefix and the Copilot "_live" suffix. An effort
-    suffix counts only after a route prefix, so qwen4_max and qwen3_8_max stay release names."""
-    prefix = next((p for p in ROUTE_PREFIXES if run_key.startswith(p)), "")
-    release = run_key.removeprefix(prefix).removesuffix("_live")
-    if prefix and release.endswith(EFFORT_SUFFIXES):
+    """Release a run measured: drop the AA-matched and route prefixes and the Copilot "_live"
+    suffix. An effort suffix counts only after a prefix, so qwen4_max and qwen3_8_max stay
+    release names."""
+    key = run_key.removeprefix(AA_PREFIX)
+    prefix = next((p for p in ROUTE_PREFIXES if key.startswith(p)), "")
+    release = key.removeprefix(prefix).removesuffix("_live")
+    if (prefix or key != run_key) and release.endswith(EFFORT_SUFFIXES):
         release = release.rsplit("_", 1)[0]
     return release
 

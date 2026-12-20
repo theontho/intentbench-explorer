@@ -99,7 +99,7 @@ document.getElementById('kpi-strip').innerHTML = [
   [counts.copilotModels,'Copilot runs'], [counts.goModels,'Go runs'],
   [counts.routerModels,'OpenRouter runs'], [counts.directModels,'direct Anthropic run'],
   ...(counts.agyModels?[[counts.agyModels,'Antigravity runs']]:[]),
-  ...(counts.buildModels?[[counts.buildModels,'Grok Build run']]:[]),
+  ...(counts.buildModels?[[counts.buildModels,counts.buildModels===1?'Grok Build run':'Grok Build runs']]:[]),
   ...(!DATA.models.every(m=>m.complete) ? [[DATA.models.filter(m=>!m.complete).length,'partial']] : []),
 ].map(([number,label])=>`<span><strong>${number}</strong> ${label}</span>`).join('');
 
