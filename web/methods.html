@@ -10,8 +10,11 @@
 <style>
 __STYLE__
 .methods { max-width:1160px; margin:0 auto; padding:0 28px 56px; }
-.methods header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:22px 0; border-bottom:1px solid var(--border); }
+.methods header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; padding:22px 0; border-bottom:1px solid var(--border); }
 .methods header a { display:flex; gap:12px; align-items:center; font-weight:600; }
+.methods header .hero-title { flex:1 1 0; }
+@media(max-width:850px) { .methods header .hero-title:has(.wip-note:not([hidden])) { flex-basis:100%; } }
+.methods header .wip-note a { display:inline; font-weight:inherit; }
 .methods-layout { padding:40px 0; }
 .methods main { min-width:0; font-size:16px; line-height:1.65; overflow-wrap:anywhere; }
 .methods main p,.methods main li { max-width:75ch; }
@@ -33,7 +36,7 @@ __STYLE__
 </style>
 </head>
 <body id="top" class="methods">
-<header><a href="__REPORT__"><img width="38" height="38" alt="" src="__MARK__">IntentBench Explorer</a><select id="section-picker" class="sel" aria-label="Jump to section"><option value="">Jump to…</option><option value="#design">Study design</option><option value="#example">A worked example</option><option value="#procedure">From prompt to verdict</option><option value="#comparison">What we changed</option><option value="#disclosure">Disclosed departures</option><option value="#labels">Scoring and denominators</option><option value="#diagnosis">Why the gap?</option><option value="#pilot">Historical replay</option><option value="#opus">Opus replication</option><option value="#experiments">Matched experiments</option><option value="#judges">Judge reliability and costs</option><option value="#sensitivity">Judge sensitivity</option><option value="#budget">Output budgets and retries</option><option value="#statistics">Statistical comparisons</option><option value="#charts">Reading the frontier</option><option value="#reproduce">Reproducing the analysis</option></select><a class="github-link" href="https://github.com/theontho/intentbench-explorer" aria-label="GitHub repository" title="View source on GitHub"><span style="--github:url(data:image/svg+xml;base64,__GITHUB_ICON__)" aria-hidden="true"></span></a></header>
+<header><div class="hero-title"><a href="__REPORT__"><img width="38" height="38" alt="" src="__MARK__">IntentBench Explorer</a>__WIP__</div><select id="section-picker" class="sel" aria-label="Jump to section"><option value="">Jump to…</option><option value="#design">Study design</option><option value="#example">A worked example</option><option value="#procedure">From prompt to verdict</option><option value="#comparison">What we changed</option><option value="#disclosure">Disclosed departures</option><option value="#labels">Scoring and denominators</option><option value="#diagnosis">Why the gap?</option><option value="#pilot">Historical replay</option><option value="#opus">Opus replication</option><option value="#experiments">Matched experiments</option><option value="#judges">Judge reliability and costs</option><option value="#sensitivity">Judge sensitivity</option><option value="#budget">Output budgets and retries</option><option value="#statistics">Statistical comparisons</option><option value="#charts">Reading the frontier</option><option value="#reproduce">Reproducing the analysis</option></select><a class="github-link" href="https://github.com/theontho/intentbench-explorer" aria-label="GitHub repository" title="View source on GitHub"><span style="--github:url(data:image/svg+xml;base64,__GITHUB_ICON__)" aria-hidden="true"></span></a></header>
 <div class="methods-layout">
 <main>
 <h1>How we tested the models</h1>
@@ -219,4 +222,5 @@ window.modelLabel.decorate(document);
 document.querySelectorAll('table').forEach(table=>window.reportSort.table(table));
 const picker=document.getElementById('section-picker');
 picker.addEventListener('change',()=>{if(picker.value)location.hash=picker.value;picker.selectedIndex=0;});</script>
+<script>__WIP_JS__</script>
 </body></html>

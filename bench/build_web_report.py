@@ -544,6 +544,8 @@ def render_html(payload: dict[str, Any]) -> str:
         "__EXPERIMENTS__": "experiments.js",
         "__SCRIPT__": "app.js",
         "__URL_STATE_JS__": "url-state.js",
+        "__WIP__": "wip.html",
+        "__WIP_JS__": "wip.js",
     }.items():
         if html.count(marker) != 1:
             raise ValueError(f"Expected one template slot for {asset}")
@@ -560,6 +562,8 @@ def render_methods(payload: dict[str, Any], *, public: bool = False) -> str:
     page = fill_slots((web/'methods.html').read_text(encoding='utf-8'), judge_slot_values(payload))
     page = page.replace('__STYLE__', (web/'style.css').read_text(encoding='utf-8'))
     page = page.replace('__SORT_JS__', (web/'sort.js').read_text(encoding='utf-8'))
+    page = page.replace('__WIP__', (web/'wip.html').read_text(encoding='utf-8').strip())
+    page = page.replace('__WIP_JS__', (web/'wip.js').read_text(encoding='utf-8'))
     judges = (web/'judges.html').read_text(encoding='utf-8')
     page = page.replace('__JUDGE_TABLES__', judges)
     page = page.replace('__MODEL_LABEL_JS__', (web/'model-label.js').read_text(encoding='utf-8'))

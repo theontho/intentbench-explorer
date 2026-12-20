@@ -236,6 +236,14 @@
   .report-mark { grid-area:mark; justify-self:start; display:block; background:none; border:0; padding:0; width:72px; height:72px; cursor:pointer; }
   .report-mark svg { display:block; width:100%; height:100%; }
   .report-mark:active { opacity:.9; }
+  /* Title row with the WIP badge (web/wip.html). The note wraps under the title, in the flow. */
+  .hero-title { grid-area:title; display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; min-width:0; }
+  .wip-badge { flex:none; font:800 12px/1 var(--sans); letter-spacing:.08em; padding:5px 9px; border-radius:999px; border:1.5px solid var(--hs); color:var(--hs); background:color-mix(in srgb,var(--hs) 12%,var(--surface)); cursor:pointer; touch-action:manipulation; }
+  .wip-badge:hover { background:color-mix(in srgb,var(--hs) 20%,var(--surface)); }
+  .wip-badge:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .wip-badge[aria-expanded="true"] { background:var(--hs); color:var(--surface); }
+  .wip-note { flex:0 0 100%; box-sizing:border-box; padding-right:max(0px, calc(100% - 66ch)); margin:4px 0 2px; font-size:14px; line-height:1.5; color:var(--text); text-wrap:pretty; }
+  .wip-note a { white-space:nowrap; }
   .report-actions { grid-area:theme; display:flex; align-items:center; gap:16px; white-space:nowrap; font-size:14px; }
   #theme { font-size:13px; height:32px; }
   @media (max-width:760px) {
