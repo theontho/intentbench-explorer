@@ -13,7 +13,10 @@
 //     .chart-row), all rows have the same height (±1 px) and each column uses one font size and
 //     weight (group headers, totals and pooled rows excepted);
 //   - tap targets: every visible button, picker, toggle and disclosure summary is at least
-//     44 × 44 px (a checkbox or radio counts with its label; Pareto plot markers excepted);
+//     44 × 44 px (a checkbox or radio counts with its label; a small inline control counts with its
+//     invisible ::before hit area; Pareto plot markers excepted);
+//   - markers and badges: Pareto dots are 14 px (22 px ranked, also in the frontier list) and no
+//     inline badge, run toggle, legend key, chip or sort header has a 44 px minimum size;
 //   - text: no visible content text below 12 px, and no cut-off model name (above 340 px wide);
 //   - scrolling: no nested vertical scroller, and a horizontal scroller only when it is a labelled
 //     region (role="region" with an accessible name);
@@ -100,6 +103,7 @@ function measure() {
     headings: { sizes: {}, drift: [] },
     evenRows: { lists: 0, uneven: [], mixedFonts: [] },
     tapTargets: { checked: 0, small: [] },
+    markers: { checked: 0, wrong: [] },
     smallText: [],
     truncated: [],
     scrollers: [],
@@ -200,7 +204,30 @@ function measure() {
     if (!visible(target) || target.closest(".sr")) continue;
     report.tapTargets.checked += 1;
     const r = target.getBoundingClientRect();
-    if (r.width < 43.5 || r.height < 43.5) report.tapTargets.small.push(`${Math.round(r.width)}×${Math.round(r.height)} ${describe(target)}`);
+    // A small inline control (chip, legend key, sort header, run toggle, WIP badge) keeps its
+    // visual size and passes through its invisible ::before hit area (web/style.css).
+    const hit = getComputedStyle(target, "::before");
+    const area = hit.content !== "none" && hit.position === "absolute"
+      ? [Math.max(r.width, parseFloat(hit.width) || 0), Math.max(r.height, parseFloat(hit.height) || 0)]
+      : [r.width, r.height];
+    if (area[0] < 43.5 || area[1] < 43.5) report.tapTargets.small.push(`${Math.round(r.width)}×${Math.round(r.height)} ${describe(target)}`);
+  }
+  // Markers and inline badges keep their own size; the 44 px tap-target minimum never inflates
+  // them: Pareto dots are 14 px (22 px when ranked), and badges, run toggles, legend keys, chips and
+  // sort headers get no minimum height or width of their own.
+  for (const el of document.querySelectorAll("#pf-points .pf-point:not(.pf-logo), .pf-entry b")) {
+    if (!visible(el)) continue;
+    report.markers.checked += 1;
+    const r = el.getBoundingClientRect();
+    const size = el.matches(".pf-best, .pf-entry b") ? 22 : 14;
+    if (Math.abs(r.width - size) > 1 || Math.abs(r.height - size) > 1) report.markers.wrong.push(`${Math.round(r.width)}×${Math.round(r.height)}, expected ${size} px: ${describe(el)}`);
+  }
+  for (const el of document.querySelectorAll(".wip-badge, .run-toggle, .badge, .legend button, #legend button, .sortable > button, .sortable[role=button], .chip:not(.j-controls .chip, .judge .chip, .step)")) {
+    if (!visible(el)) continue;
+    report.markers.checked += 1;
+    const cs = getComputedStyle(el);
+    if (parseFloat(cs.minHeight) >= 40 || parseFloat(cs.minWidth) >= 40)
+      report.markers.wrong.push(`min ${cs.minWidth} × ${cs.minHeight} inflated: ${describe(el)}`);
   }
   // Model names are never cut off. Only on the narrowest phones (340 px and below) may a name on
   // a row's first line end in an ellipsis, with the full name in its title.
@@ -292,6 +319,7 @@ for (const name of browsers) {
       if (report.evenRows.uneven.length) problems.push(`${report.evenRows.uneven.length} lists or tables with uneven rows`);
       if (report.evenRows.mixedFonts.length) problems.push(`${report.evenRows.mixedFonts.length} columns with mixed fonts`);
       if (report.tapTargets.small.length) problems.push(`${report.tapTargets.small.length} tap targets under 44 × 44 px`);
+      if (report.markers.wrong.length) problems.push(`${report.markers.wrong.length} markers or badges at the wrong size`);
       if (report.smallText.length) problems.push(`${report.smallText.length} text elements under 12 px`);
       if (report.truncated.length) problems.push(`${report.truncated.length} truncated model names`);
       if (report.scrollers.length) problems.push(`${report.scrollers.length} nested or unlabelled scrollers`);

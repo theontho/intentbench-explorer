@@ -79,8 +79,13 @@
   :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
   button, select, summary { touch-action:manipulation; }
   /* Tap targets: every button, picker, toggle and disclosure summary is at least 44 × 44 px
-     (tests/layout.browser.mjs). Text stays centred in the taller box. */
-  button, select, [role=button] { min-height:44px; min-width:44px; }
+     (tests/layout.browser.mjs). Text stays centred in the taller box. Small inline controls keep
+     their own size: Pareto markers (each also a full-size row in the frontier list), and chips,
+     legend keys, sort headers, run toggles and the WIP badge, which get an invisible 44 × 44 px
+     hit area instead. Zero specificity, so a component's own size always wins. */
+  :where(:is(button, select, [role=button]):not(.pf-point, .chip, .legend button, #legend button, .run-toggle, .wip-badge, .sortable > button, .sortable[role=button])) { min-height:44px; min-width:44px; }
+  :where(.chip, .legend button, #legend button, .run-toggle, .wip-badge, .sortable > button, .sortable[role=button]:not(.pair-head > *)) { position:relative; }
+  :is(.chip, .legend button, #legend button, .run-toggle, .wip-badge, .sortable > button, .sortable[role=button]:not(.pair-head > *))::before { content:''; position:absolute; left:50%; top:50%; width:max(100%, 44px); height:max(100%, 44px); translate:-50% -50%; }
   summary { min-height:44px; align-content:center; }
   [role=button]:not(button) { display:inline-flex; align-items:center; }
   label:has(> input:is([type=checkbox],[type=radio])) { display:inline-flex; align-items:center; min-height:44px; }
@@ -2310,6 +2315,8 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
   function positionLabels() {
     const plot=el('points');
     const width=plot.clientWidth, height=plot.clientHeight;
+    // A hidden tab or folded section has no layout yet: keep the last placement until it does.
+    if(!width || !height || document.hidden) return;
     const markers=[...plot.querySelectorAll('.pf-point')];
     const occupied=markers.map(m=>{
       const radius=Math.max(12,m.offsetWidth/2), rank=m.matches('.pf-logo.pf-best')?8:0;
@@ -2499,6 +2506,9 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
   for (const id of ['scope','base','metric','axes','color','labels','score','marker']) el(id).addEventListener('change',render);
   render();
   new window.ResizeObserver(positionLabels).observe(el('points'));
+  // Returning to the tab (or from the back-forward cache) re-places labels measured while hidden.
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) requestAnimationFrame(positionLabels); });
+  window.addEventListener('pageshow',()=>requestAnimationFrame(positionLabels));
   return render;
 };
 </script>

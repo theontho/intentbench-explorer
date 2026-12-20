@@ -57,6 +57,8 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
   function positionLabels() {
     const plot=el('points');
     const width=plot.clientWidth, height=plot.clientHeight;
+    // A hidden tab or folded section has no layout yet: keep the last placement until it does.
+    if(!width || !height || document.hidden) return;
     const markers=[...plot.querySelectorAll('.pf-point')];
     const occupied=markers.map(m=>{
       const radius=Math.max(12,m.offsetWidth/2), rank=m.matches('.pf-logo.pf-best')?8:0;
@@ -246,5 +248,8 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
   for (const id of ['scope','base','metric','axes','color','labels','score','marker']) el(id).addEventListener('change',render);
   render();
   new window.ResizeObserver(positionLabels).observe(el('points'));
+  // Returning to the tab (or from the back-forward cache) re-places labels measured while hidden.
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) requestAnimationFrame(positionLabels); });
+  window.addEventListener('pageshow',()=>requestAnimationFrame(positionLabels));
   return render;
 };
