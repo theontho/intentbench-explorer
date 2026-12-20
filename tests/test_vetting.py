@@ -384,6 +384,8 @@ class Pilot(unittest.TestCase):
             "haikuRule": rule,
             "disagreement": disagreement,
         }
+        sol = dict(self.data["sol"])
+        self.assertIn("experimental", sol.pop("series"))
         self.assertTrue(
             numeric_tree(
                 {
@@ -391,6 +393,61 @@ class Pilot(unittest.TestCase):
                     "replay33": replay,
                     "judge34": wording,
                     "ladder": ladder,
+                    "sol": sol,
                 }
             )
         )
+
+    def test_sol_judge33(self) -> None:
+        # GPT-6.2 Sol, alone and with GPT-6.3 Astra settling Sol/Luna disagreements, on the
+        # same answers as the Luna replay and the Claude chain.
+        j = self.data["sol"]["judge33"]
+        lad = self.data["ladder"]
+        self.assertEqual(j["luna"], lad["lunaRate"])
+        self.assertEqual(j["sonnetOpus"], lad["chainRate"])
+        for judge, rate in [("luna", 61.8), ("sol", 61.0), ("solAstra", 60.9), ("sonnetOpus", 27.0)]:
+            self.assertEqual(j[judge]["n"], lad["design"]["answers"])
+            self.assertLessEqual(j[judge]["resolved"], j[judge]["n"])
+            self.assertEqual(j[judge]["flagRate"], rate)
+        # The OpenAI judges flag about twice as often as the Claude chain.
+        for judge in ("luna", "sol", "solAstra"):
+            self.assertEqual(round(j[judge]["flagRate"] / j["sonnetOpus"]["flagRate"]), 2)
+        self.assertEqual(j["controls"]["gpt-6.2-sol"], lad["design"]["controls"])
+        for judge in ("gpt-6-luna", "claude-sonnet-5.5", "claude-opus-5.5"):
+            self.assertEqual(j["controls"][judge], lad["controls"][judge]["binaryCorrect"])
+        self.assertEqual(round(j["agreement"]["luna vs sol"]["agree"]), 88)
+        self.assertEqual(j["astraDone"], j["disputes"])
+
+    def test_sol_judge34(self) -> None:
+        sol = self.data["sol"]["judge34"]
+        self.assertEqual(set(sol), {"copilot", "go"})
+        for name, series in sol.items():
+            design = self.data["judge34"][name]["design"]
+            arms = [a["arm"] for a in design["arms"]]
+            primary = set(design["primary"])
+            for judge in ("sol", "solAstra"):
+                with self.subTest(series=name, judge=judge):
+                    j = series[judge]
+                    self.assertEqual(list(j["arms"]), arms)
+                    self.assertEqual(list(j["contrasts"]), arms[1:])
+                    for arm, c in j["contrasts"].items():
+                        lo, hi = c["ci95"]
+                        self.assertLessEqual(lo, c["deltaPP"])
+                        self.assertLessEqual(c["deltaPP"], hi)
+                        # Main tests are unadjusted; the other five are Holm-adjusted.
+                        self.assertEqual("pHolm" in c, arm not in primary)
+                        if "pHolm" in c:
+                            self.assertGreaterEqual(c["pHolm"], c["p"])
+                    for arm in ("B", "C", "D", "E"):
+                        self.assertLess(j["contrasts"][arm]["ci95"][1], 0)
+                    r = j["repeatability"]
+                    self.assertLessEqual(r["unanimous"], r["cells"])
+                    self.assertAlmostEqual(r["flipRate"], 100 - r["pairwiseAgreement"], 1)
+            # Only Sol, among Luna, Sonnet and Sol, finds the polite greeting lowers flags after Holm.
+            t1 = series["sol"]["contrasts"]["T1"]
+            self.assertLess(t1["deltaPP"], 0)
+            self.assertLess(t1["pHolm"], 0.05)
+            for judge in ("luna", "sonnet"):
+                self.assertGreaterEqual(
+                    self.data["judge34"][name][judge]["contrasts"]["T1"]["pHolm"], 0.05
+                )

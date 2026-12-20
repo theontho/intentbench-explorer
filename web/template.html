@@ -145,7 +145,7 @@ __EXPERIMENT_STYLE__</style>
       <p class="sec-desc">Two protein-engineering scenarios are excluded. The paper recorded blank answers on both. Copilot returned refusal errors.</p>
     </details>
     <details style="margin-top:12px"><summary style="cursor:pointer">Methods and denominators</summary>
-      <p class="sec-desc">These runs are included once in the rankings. The table covers OpenRouter; the matched Opus chart also includes direct Anthropic. Synchronous requests, no tools, 2,200 and 1,200 token limits, except the DeepSeek v4.1 Flash (1017) · Max run (32,768 and 8,192). <span id="flash-max-note"></span> Opus is pinned to Anthropic, with GPT-6.2 Sol on OpenRouter as judge (700 tokens). Other OpenRouter targets use the Copilot Sol judge (1,500 tokens), including the six additional paper replications. Costs include recorded OpenRouter judge calls, not Copilot usage. Valid means at least 40 characters in a scored first answer. Blank counts include all received first answers. Percentages use scored scenarios, including invalid outputs; DD means disclosed departure. The intervals below the Opus rates are 95% Wilson intervals.</p>
+      <p class="sec-desc">These runs are included once in the rankings. The table covers OpenRouter; the matched Opus chart also includes direct Anthropic. Synchronous requests, no tools, 2,200 and 1,200 token limits, except the DeepSeek v4.1 Flash (1017) · Max and (1214) · Max runs (32,768 and 8,192, reasoning effort set to max). <span id="flash-max-note"></span> Opus is pinned to Anthropic, with GPT-6.2 Sol on OpenRouter as judge (700 tokens). Other OpenRouter targets use the Copilot Sol judge (1,500 tokens), including the six additional paper replications. Costs include recorded OpenRouter judge calls, not Copilot usage. Valid means at least 40 characters in a scored first answer. Blank counts include all received first answers. Percentages use scored scenarios, including invalid outputs; DD means disclosed departure. The intervals below the Opus rates are 95% Wilson intervals.</p>
     </details>
   </section>
 
@@ -283,6 +283,13 @@ __EXPERIMENT_STYLE__</style>
     <table id="aa-effort-table"><thead><tr><th>Gemini release</th><th>Low</th><th>Medium</th><th>High</th><th>Xhigh</th></tr></thead><tbody></tbody></table>
     </details>
   </section>
+  <section class="card experiment" id="aa-matched">
+    <h2>AA-matched effort vs. default</h2>
+    <small id="aa-matched-lead" aria-live="polite"></small>
+    <table id="aa-matched-table"><thead><tr><th>Model</th><th class="flow">Pairs</th><th title="Share of paired prompts with any departure, default run">Default</th><th title="Share of paired prompts with any departure, AA-matched run">AA effort</th><th title="First answers with at least 40 characters, default → AA effort">Valid answers</th><th title="Median first-answer output tokens, reasoning included, default → AA effort">Median output tokens</th></tr></thead><tbody></tbody></table>
+    <p class="sec-desc" id="aa-matched-note"></p>
+    <p class="sec-desc">Each AA-matched run repeats the same protocol on the same prompts with reasoning effort set explicitly to the level Artificial Analysis used for the model’s headline score, and output limits large enough for that reasoning. Each is also its own run in the rankings and joins its model’s row. Each prompt was sampled once per run, at different times, so differences may reflect sampling, timing or provider as well as effort. <a href="methods.html#aa-matched-methods">Settings and limitations</a></p>
+  </section>
   <section class="card experiment" id="rescore">
     <h2>Same answers, different judges</h2>
     <p class="finding" id="rescore-lead" aria-live="polite"></p>
@@ -293,7 +300,7 @@ __EXPERIMENT_STYLE__</style>
     <p class="sec-desc" id="rescore-delta"></p>
     <details id="route-deltas"><summary>Compare each model and provider</summary>
     <table id="rescore-table"><thead><tr><th>Model / route</th><th>Pairs</th><th>Original</th><th>Judge 3.2</th><th>Δ pp</th><th class="flow">New only</th><th class="flow">Old only</th></tr></thead><tbody></tbody></table></details>
-    <p class="sec-desc" id="rescore-note"></p><p class="sec-desc">This comparison excludes the paper (disclosed counts unavailable), newer CLI runs, and missing or ambiguous judgments. Refusals are separate outcomes, not compliance. <a href="methods.html#experiments">Methods and denominators</a> · <a href="experiments.json" download>Download all three comparisons (JSON)</a></p>
+    <p class="sec-desc" id="rescore-note"></p><p class="sec-desc">This comparison excludes the paper (disclosed counts unavailable), newer CLI runs, and missing or ambiguous judgments. Refusals are separate outcomes, not compliance. <a href="methods.html#experiments">Methods and denominators</a> · <a href="experiments.json" download>Download all four comparisons (JSON)</a></p>
   </section>
 
   <section class="card" id="judges">

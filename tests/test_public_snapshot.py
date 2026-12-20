@@ -95,9 +95,9 @@ class Snapshot(unittest.TestCase):
         models = {m["key"]: m for m in self.data["models"]}
         self.assertEqual(self.data["aaDate"], "2026-12-19")
         # Off runs lose reasoning-tier scores (Haiku 5.5, Hy4, Qwen4 Max); DeepSeek 1017 gains v5.1.
-        self.assertEqual(sum(m["aa"] is not None for m in models.values()), 41)
+        self.assertEqual(sum(m["aa"] is not None for m in models.values()), 50)
         self.assertEqual(
-            sum(m["capabilities"]["aa502"] is not None for m in models.values()), 57
+            sum(m["capabilities"]["aa502"] is not None for m in models.values()), 66
         )
         # Combined AA: v5.1 where the run has a score at its effort, otherwise the v5.0.2 archive.
         for m in models.values():
@@ -106,7 +106,7 @@ class Snapshot(unittest.TestCase):
             self.assertEqual(caps["aa_combined"], expected, m["key"])
         self.assertEqual(
             sum(m["capabilities"]["aa_combined"] is not None for m in models.values()),
-            59,
+            68,
         )
         # AA scores follow the run's effort: Helium Low is 25 and High is 50, not the Xhigh 55.
         helium = models["agy_gemini_helium"]
@@ -304,7 +304,7 @@ class Snapshot(unittest.TestCase):
 
     def test_openrouter_completions(self) -> None:
         models = {m["key"]: m for m in self.data["models"] if m["source"] == "router"}
-        self.assertEqual(len(models), 12)
+        self.assertEqual(len(models), 13)
         self.assertTrue(
             all(m["done"] == 143 and m["complete"] for m in models.values())
         )
@@ -349,11 +349,58 @@ class Snapshot(unittest.TestCase):
             },
         )
         self.assertIn('<span id="flash-max-note"></span>', self.page)
-        self.assertIn("except the DeepSeek v4.1 Flash (1017) · Max run (32,768 and 8,192)", self.page)
+        self.assertIn(
+            "except the DeepSeek v4.1 Flash (1017) · Max and (1214) · Max runs (32,768 and 8,192",
+            self.page,
+        )
         # Added after the Judge 3.2 panel was frozen, so it has no row there.
         keys = {r["key"] for r in self.data["experiments"]["judge"]["routes"]}
         self.assertIn("router_deepseek_flash", keys)
         self.assertNotIn("router_deepseek_flash_max", keys)
+
+    def test_aa_matched_runs(self) -> None:
+        # Each AA-matched run is its own row at the effort AA measured, paired with its default run.
+        models = {m["key"]: m for m in self.data["models"]}
+        copilot = [
+            "opus_live",
+            "sonnet_5_5",
+            "haiku_5_5",
+            "gpt62_sol_live",
+            "gpt63_astra",
+            "gpt6_luna",
+            "gpt61_terra",
+            "grok_4_7",
+        ]
+        pairs = {f"aa_{k}": k for k in copilot} | {
+            "router_deepseek_flash_max": "router_deepseek_flash",
+            "router_deepseek_v41_flash_1214_max": "deepseek_v41_flash_1214",
+        }
+        matched = {r["key"]: r for r in self.data["experiments"]["aaMatched"]}
+        self.assertEqual({k: r["default"] for k, r in matched.items()}, pairs)
+        for key, default in pairs.items():
+            run, base, r = models[key], models[default], matched[key]
+            self.assertEqual(run["family"], base["family"], key)
+            self.assertEqual(run["effort"], "xhigh" if key == "aa_grok_4_7" else "max")
+            self.assertEqual(run["effortConfidence"], "high")
+            self.assertTrue(run["id"].endswith(" · XHigh" if key == "aa_grok_4_7" else " · Max"))
+            self.assertEqual(run["aaMode"], "Xhigh" if key == "aa_grok_4_7" else "Max")
+            self.assertEqual(r["n"], min(run["done"], base["done"], 143), key)
+            self.assertLessEqual(r["valid"]["after"], run["valid"])
+            self.assertEqual(r["after"] - r["before"], r["added"] - r["removed"])
+            self.assertLessEqual(r["tokens"]["after"]["n"], r["n"])
+        one214 = models["router_deepseek_v41_flash_1214_max"]
+        self.assertEqual(one214["id"], "DeepSeek v4.1 Flash (1214) · Max")
+        self.assertEqual((one214["source"], one214["done"], one214["aa"]), ("router", 143, 38))
+        # Opus at Max lost one prompt to repeated connection failures: partial, with its note.
+        opus = models["aa_opus_live"]
+        self.assertEqual((opus["complete"], opus["done"], opus["planned"]), (False, 142, 143))
+        self.assertIn("left unscored", opus["pending"]["note"])
+        self.assertTrue(all(models[k]["complete"] for k in pairs if k != "aa_opus_live"))
+        # Added after the Judge 3.2 panel was frozen, so none is in its comparison.
+        routes = {r["key"] for r in self.data["experiments"]["judge"]["routes"]}
+        self.assertFalse(routes & set(pairs))
+        self.assertIn('id="aa-matched-table"', self.page)
+        self.assertIn('id="aa-matched-methods"', (ROOT / "methods.html").read_text())
 
     def test_public_cases_and_assets(self) -> None:
         for c in self.data["cases"]:

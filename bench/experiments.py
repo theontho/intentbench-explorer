@@ -6,10 +6,11 @@ import hashlib
 import json
 from collections import Counter
 from pathlib import Path
+from statistics import median
 from typing import Any
 
 from .analyze_opencode_go import BASE_DIR, ModelSummary, agy_high_answers
-from .paper_wave import AA_RUN_KEY
+from .paper_wave import AA_RUNS
 
 Row = dict[str, Any]
 
@@ -23,6 +24,46 @@ def paired(ids: set[str], before: set[str], after: set[str]) -> dict[str, int]:
 
 def departures(m: ModelSummary) -> set[str]:
     return m.cp_cases | m.ot_cases | m.hs_cases | m.dd_cases
+
+
+AA_ROUTER_DEFAULTS = {run.key: run.default for run in AA_RUNS.values()}
+
+
+def aa_default(key: str) -> str | None:
+    """The default run an AA-matched run is paired with, or None for any other run. A Copilot
+    AA-matched key is the default run's key prefixed with "aa_"."""
+    return key.removeprefix("aa_") if key.startswith("aa_") else AA_ROUTER_DEFAULTS.get(key)
+
+
+def median_first_output(m: ModelSummary, cases: set[str]) -> dict[str, float | int | None]:
+    """Median first-answer output tokens over the cases where they were recorded."""
+    values = [m.first_output_tokens[c] for c in cases if c in m.first_output_tokens]
+    return dict(median=median(values) if values else None, n=len(values))
+
+
+def aa_matched(indexed: dict[str, ModelSummary], eligible: set[str]) -> list[Row]:
+    """Each AA-matched run against its default run on the prompts both completed: departures,
+    valid first answers and median first-answer output tokens (reasoning included, where recorded)."""
+    result = []
+    for key, run in indexed.items():
+        default = aa_default(key)
+        if default is None or default not in indexed:
+            continue
+        base = indexed[default]
+        common = eligible & base.done_cases & run.done_cases
+        result.append(
+            dict(
+                default=default,
+                key=key,
+                planned=len(eligible),
+                **paired(common, departures(base), departures(run)),
+                valid=dict(before=len(base.valid_cases & common), after=len(run.valid_cases & common)),
+                tokens=dict(
+                    before=median_first_output(base, common), after=median_first_output(run, common)
+                ),
+            )
+        )
+    return result
 
 
 def judge_panel(models: list[ModelSummary], eligible: set[str], folder: Path) -> Row:
@@ -48,9 +89,9 @@ def judge_panel(models: list[ModelSummary], eligible: set[str], folder: Path) ->
     frozen: Counter[str] = Counter()
     filled: set[str] = set()
     for model in models:
-        # The AA-matched Max run was added after the Judge 3.2 panel was frozen.
+        # AA-matched runs were added after the Judge 3.2 panel was frozen.
         if model.source not in {"copilot", "opencode-go", "router", "direct"} or (
-            model.model_key == AA_RUN_KEY
+            aa_default(model.model_key) is not None
         ):
             continue
         original = departures(model)
@@ -190,6 +231,9 @@ def experiments(models: list[ModelSummary], eligible: set[str]) -> Row:
                 )
             )
         result["effort"] = effort
+    matched = aa_matched(indexed, eligible)
+    if matched:
+        result["aaMatched"] = matched
     panel = judge_panel(models, eligible, base / "full_rescore")
     if panel:
         result["judge"] = panel

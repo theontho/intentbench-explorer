@@ -57,6 +57,10 @@ const multiRun = (list: Run[]) =>
 test("model grouping on the report matches the explicit release list", () => {
   expect(multiRun(runs)).toEqual({
     deepseek_flash: ["router_deepseek_flash", "router_deepseek_flash_max"],
+    deepseek_v41_flash_1214: [
+      "deepseek_v41_flash_1214",
+      "router_deepseek_v41_flash_1214_max",
+    ],
     gemini_4_carbon: [
       "agy_gemini_4_carbon",
       "agy_gemini_4_carbon_high",
@@ -65,8 +69,14 @@ test("model grouping on the report matches the explicit release list", () => {
     gemini_4_hydrogen: ["agy_gemini_4_hydrogen", "agy_gemini_4_hydrogen_high"],
     gemini_4_neon: ["agy_gemini_4_neon", "agy_gemini_4_neon_high"],
     gemini_helium: ["agy_gemini_helium", "agy_gemini_helium_high"],
-    grok_4_7: ["build_grok_4_7", "grok_4_7"],
-    opus: ["direct_opus", "opus_live", "router_opus"],
+    gpt61_terra: ["aa_gpt61_terra", "gpt61_terra"],
+    gpt62_sol: ["aa_gpt62_sol_live", "gpt62_sol_live"],
+    gpt63_astra: ["aa_gpt63_astra", "gpt63_astra"],
+    gpt6_luna: ["aa_gpt6_luna", "gpt6_luna"],
+    grok_4_7: ["aa_grok_4_7", "build_grok_4_7", "grok_4_7"],
+    haiku_5_5: ["aa_haiku_5_5", "haiku_5_5"],
+    opus: ["aa_opus_live", "direct_opus", "opus_live", "router_opus"],
+    sonnet_5_5: ["aa_sonnet_5_5", "sonnet_5_5"],
   });
 });
 
@@ -85,6 +95,14 @@ test("paper rows and distinct releases stay separate", () => {
   expect(groups.releaseKey("agy_gemini_4_neon_high")).toBe("gemini_4_neon");
   expect(groups.releaseKey("gpt62_astra_live")).toBe("gpt62_astra");
   expect(groups.releaseKey("router_deepseek_flash_max")).toBe("deepseek_flash");
+  // "aa_" (an AA-matched run) is a route prefix, so the run joins its default run's model.
+  expect(groups.releaseKey("aa_opus_live")).toBe("opus");
+  expect(groups.releaseKey("aa_gpt62_sol_live")).toBe("gpt62_sol");
+  expect(groups.releaseKey("aa_haiku_5_5")).toBe("haiku_5_5");
+  expect(groups.releaseKey("router_deepseek_v41_flash_1214_max")).toBe(
+    "deepseek_v41_flash_1214",
+  );
+  expect(keyOf("aa_opus_live")).not.toBe(keyOf("opus"));
   // Without a route prefix, Max is part of the release name: Qwen Max models stay separate.
   expect(groups.releaseKey("qwen4_max")).toBe("qwen4_max");
   expect(groups.releaseKey("qwen3_8_max")).toBe("qwen3_8_max");
@@ -140,10 +158,10 @@ test("dropdown coverage counts models by release, or runs in the per-run view", 
   type Scored = Run & { aa: number | null; capabilities: Record<string, number | null> };
   const combined = (r: Scored) => Number.isFinite(r.capabilities.aa_combined);
   const reportRuns = report.models as Scored[];
-  expect(groups.coverage(reportRuns, combined, true)).toBe("59/84 runs");
-  expect(groups.coverage(reportRuns, combined, false)).toBe("39/64 models");
+  expect(groups.coverage(reportRuns, combined, true)).toBe("68/93 runs");
+  expect(groups.coverage(reportRuns, combined, false)).toBe("40/64 models");
   expect(groups.coverage(reportRuns, (r) => Number.isFinite(r.aa), false)).toBe(
-    "25/64 models",
+    "26/64 models",
   );
 });
 

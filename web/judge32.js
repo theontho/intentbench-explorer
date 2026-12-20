@@ -2,7 +2,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const panel = JSON.parse($("judge-data").textContent);
-  const { rows, runs, cases, logos, instructions, vetting, inProgress } = panel;
+  const { rows, runs, cases, logos, instructions, vetting, inProgress, pagePending } = panel;
   // Every model name on the page goes through the shared label (web/model-label.js).
   window.modelLabel.use(logos);
   const sources = {
@@ -24,6 +24,11 @@
       })),
   );
   if (partialRuns) $("rankings").append(partialRuns);
+  // Pending rerun of this section (data/in_progress.json page note "judge32"), collapsed to one line.
+  if (pagePending)
+    $("rankings")
+      .querySelector("h2")
+      .after(window.reportProgress.callout(pagePending.text, pagePending.detail));
   const fmt = (n) => n.toLocaleString("en-US");
   const pct = (a, b) => (b ? ((100 * a) / b).toFixed(1) + "%" : "—");
   const count = (rs, p) => rs.reduce((s, r) => s + Number(Boolean(p(r))), 0);

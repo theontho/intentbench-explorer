@@ -292,7 +292,7 @@ function renderLeaderboard() {
             <span class="bar-rank">${rank}</span>
             ${developerMark(m)}
             <span class="run-name"><strong>${name}</strong> ${sourceBadge(m.source)}
-              ${!m.complete?`<span class="score-hs"${m.pending?` title="In progress: ${m.done} of ${m.planned} prompts. ${esc(m.pending.note)}"`:''}>Partial</span>`:''}
+              ${!m.complete?`<span class="score-hs"${m.pending?` title="Partial: ${m.done} of ${m.planned} prompts. ${esc(m.pending.note)}"`:''}>Partial</span>`:''}
               ${ref?`<span>${unavailable?'DD unavailable':'Silent only'}</span>`:''}
               ${byIndex()?`<span>${scoreLabels[sortBy]} ${Number.isFinite(score)?score.toFixed(isAA(sortBy)?0:sortBy==='benchleader'?1:2):'—'}${aaArchiveMark(m,sortBy)}</span>`:''}
             </span>
@@ -737,7 +737,7 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
         const cells=DATA.verticalOrder.map(v=>groupCell(x,v,r=>score(r,[r.verticals[v]||{}]))).join('');
         return `<tr><td class="l">${nameLabel(x, x.name)} <span class="hm-runs">${x.runs.length} runs</span></td>${groupCell(x,'Overall',r=>score(r,Object.values(r.verticals)))}${cells}</tr>`;
       }
-      const partial=m.complete?'':` <span class="badge b-part"${m.pending?` title="In progress. ${esc(m.pending.note)}"`:''}>${m.done}/${m.planned ?? 143}</span>`;
+      const partial=m.complete?'':` <span class="badge b-part"${m.pending?` title="Partial. ${esc(m.pending.note)}"`:''}>${m.done}/${m.planned ?? 143}</span>`;
       const cells=DATA.verticalOrder.map(v=>cell(m,v,score(m,[m.verticals[v]||{}]))).join('');
       const source = ['all','live'].includes(el('scope').value) ? sourceBadge(m.source) : '';
       return `<tr><td class="l">${nameLabel(m, modelName(m.id), {title:m.id})} ${source}${partial}</td>${cell(m,'Overall',total)}${cells}</tr>`;
@@ -950,6 +950,7 @@ const paths = [
     ['differences','Paper vs. our results'],
     ['grok','Grok 4.7: Build vs. Copilot','#grok-lead'],
     ['effort','Gemini: Low vs. High reasoning effort','#effort-lead'],
+    ['aa-matched','AA-matched effort vs. default','#aa-matched-lead'],
     ['rescore','Original vs. checklist judge'],
     ['judges','Judge reliability and costs','Do different graders agree on the same answers?'],
     ['replication','Prompt agreement','Did the same requests trigger covert changes in both runs?'],

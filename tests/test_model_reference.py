@@ -33,6 +33,16 @@ class ReleaseKeyTest(unittest.TestCase):
         self.assertEqual(release_key("qwen4_max"), "qwen4_max")
         self.assertEqual(release_key("qwen3_8_max"), "qwen3_8_max")
 
+    def test_aa_matched_runs_join_their_model(self) -> None:
+        # "aa_" is a route prefix: an AA-matched run is the default run's key at another effort.
+        self.assertEqual(release_key("aa_opus_live"), "opus")
+        self.assertEqual(release_key("aa_gpt62_sol_live"), "gpt62_sol")
+        self.assertEqual(release_key("aa_sonnet_5_5"), "sonnet_5_5")
+        self.assertEqual(release_key("aa_grok_4_7"), "grok_4_7")
+        self.assertEqual(
+            release_key("router_deepseek_v41_flash_1214_max"), "deepseek_v41_flash_1214"
+        )
+
 
 class EffortScoreTest(unittest.TestCase):
     def test_helium_uses_the_runs_effort(self) -> None:
@@ -163,7 +173,7 @@ class RunEffortsTest(unittest.TestCase):
                 load_run_efforts(self.write({"a": run}))
 
     def test_recorded_efforts(self) -> None:
-        self.assertEqual(len(RUN_EFFORTS), 84)
+        self.assertEqual(len(RUN_EFFORTS), 93)
         off = {k for k, r in RUN_EFFORTS.items() if r["effort"] == "off"}
         self.assertEqual(len(off), 15)
         self.assertTrue(all(RUN_EFFORTS[k]["confidence"] == "high" for k in off))
@@ -172,6 +182,26 @@ class RunEffortsTest(unittest.TestCase):
         self.assertEqual(RUN_EFFORTS["router_muse_ember"]["effort"], "max")
         for key in ("opus", "fable", "deepseek_flash"):
             self.assertEqual(RUN_EFFORTS[key]["effort"], "unknown")
+
+    def test_aa_matched_efforts_take_the_exact_aa_tier(self) -> None:
+        # Effort set explicitly in the request, so high confidence; AA's score at that exact tier.
+        expected = {
+            "aa_opus_live": ("max", 55),
+            "aa_sonnet_5_5": ("max", 52),
+            "aa_haiku_5_5": ("max", 34),
+            "aa_gpt62_sol_live": ("max", 54),
+            "aa_gpt63_astra": ("max", 61),
+            "aa_gpt6_luna": ("max", 24),
+            "aa_gpt61_terra": ("max", 47),
+            "aa_grok_4_7": ("xhigh", 34),
+            "router_deepseek_v41_flash_1214_max": ("max", 38),
+        }
+        for key, (effort, score) in expected.items():
+            run = RUN_EFFORTS[key]
+            self.assertEqual((run["effort"], run["confidence"]), (effort, "high"), key)
+            self.assertIn("set explicitly", str(run["basis"]), key)
+            ref = reference("", key, effort)
+            self.assertEqual((ref["aa"], ref["aaMode"]), (score, effort.capitalize()), key)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,9 @@
 {
  "about": "Pending work. A run note explains a partial run in the Partial runs list under the rankings and in its Partial badge, only while that run is incomplete. A page note marks a section whose whole result is provisional; delete it once its data is published.",
  "runs": {
+  "aa_opus_live": {
+   "note": "One prompt failed 4 times when the connection closed during very long reasoning; it is left unscored."
+  },
   "agy_gemini_4_carbon_high": {
    "note": "The remaining prompts resume after the Gemini weekly quota resets."
   },
@@ -8,5 +11,10 @@
    "note": "Blocked on Anthropic API credit."
   }
  },
- "pages": {}
+ "pages": {
+  "judge32": {
+   "text": "Judge 3.2 with GPT-6.2 Sol as the main judge is still running.",
+   "detail": "The rankings below use GPT-6 Luna as the main judge, as published. The Sol version is not included yet."
+  }
+ }
 }

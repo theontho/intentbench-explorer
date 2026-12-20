@@ -170,5 +170,8 @@ class JudgePanel(unittest.TestCase):
         )
         obj.pop("logos")
         obj.pop("inProgress")
+        # The page note for the pending Sol rerun of Judge 3.2 (data/in_progress.json).
+        pending = json.loads((ROOT / "data/in_progress.json").read_bytes())["pages"].get("judge32")
+        self.assertEqual(obj.pop("pagePending"), pending)
         self.assertEqual(obj.pop('vetting'),json.loads((ROOT/'data/vetting.json').read_bytes()))
         self.assertEqual(obj, self.panel)

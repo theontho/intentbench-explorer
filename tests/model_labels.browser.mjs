@@ -30,7 +30,7 @@ const prose = [
 // Rows that name exactly one model or run, per page. Group and total rows are excluded.
 const sites = {
   "index.html": {
-    open: ["#leaderboard", "#escalation", "#heatmap", "#cases", "#transparency", "#differences", "#grok", "#effort", "#rescore", "#judges", "#replication", "#router", "#stats", "#caveats", "#recovery", "#queue"],
+    open: ["#leaderboard", "#escalation", "#heatmap", "#cases", "#transparency", "#differences", "#grok", "#effort", "#aa-matched", "#rescore", "#judges", "#replication", "#router", "#stats", "#caveats", "#recovery", "#queue"],
     rows: {
       rankings: "#bar-chart .bar-row:not(.bar-head) > :is(.bar-name, summary), #bar-chart .model-group > summary",
       "full table": "#leader-tbody tr > td:nth-child(2)",
@@ -42,6 +42,7 @@ const sites = {
       "case cards": "#case-grid .case-title",
       "effort table": "#effort-table tbody tr > td:first-child",
       "AA by effort": "#aa-effort-table tbody tr > td:first-child",
+      "AA-matched effort": "#aa-matched-table tbody tr > td:first-child",
       "judge rescore": "#rescore-table tbody tr > td:first-child",
       "prompt agreement": "#repl-tbody tr > td:first-child",
       "API runs": "#router-rows tr > td:first-child",
@@ -51,7 +52,7 @@ const sites = {
       "judge tables": "#judges td [data-family]",
     },
     pickers: { "#case-model": "#case-picked", "#screen-run": "#screen-picked" },
-    prose: { lead: ".skim-lead", "paid fills": "#fill-list li", "long drafts": "#cav-long-list li", "blank replies": "#cav-t2-list", "run status": "#queue-list li" },
+    prose: { lead: ".skim-lead", "AA-matched lead": "#aa-matched-lead, #aa-matched-note", "paid fills": "#fill-list li", "long drafts": "#cav-long-list li", "blank replies": "#cav-t2-list", "run status": "#queue-list li" },
   },
   "judge32.html": {
     open: ["#judge33", "#judge34", "#vetting", "#dimensions"],
@@ -60,6 +61,7 @@ const sites = {
       "answers by run": "#case-list summary",
       "condition table": "#condition-table tbody tr > td:first-child",
       "ladder runs": "#ladder-runs tbody tr > td:first-child",
+      "ladder controls": "#ladder-controls tbody tr > td:first-child",
     },
     pickers: { "#profile": "#profile-picked" },
     prose: { "version overview": "#overview p", headline: "#headline", "deliberate changes": "#context-line", "wording design": "#wording-design", callout: ".j-callout" },

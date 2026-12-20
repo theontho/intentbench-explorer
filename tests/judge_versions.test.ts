@@ -7,6 +7,7 @@ type Series = {
   noTerms: { luna: number; sonnet: number };
   concerns: { luna: number; sonnet: number };
   social: number;
+  solOnly: { arm: string; deltaPP: number }[];
 };
 type Summary = {
   published: { answers: number; flagged: number; original: number; added: number; addedSkipped: number };
@@ -18,6 +19,9 @@ type Summary = {
     judges: { id: string; flagRate: number }[];
     chainRate: number;
     chainResolved: number;
+    allAnswers: number;
+    openai: { luna: number; sol: number; solAstra: number };
+    claudeChain: number;
   };
   wording: { copilot: Series; go: Series };
 };
@@ -66,9 +70,14 @@ test("Judge 3.3 card uses the full replay and the same-answer judge comparison",
     "claude-haiku-5.5",
   ]);
   expect(t.v33Line).toContain(
-    "on the same 708 answers, GPT-6 Luna flagged 61%, Claude Opus 36%, Claude Sonnet 27% and Claude Haiku 11%.",
+    "On a sample of 708 answers graded by four judges, GPT-6 Luna flagged 61%, Claude Opus 36%, Claude Sonnet 27% and Claude Haiku 11%.",
   );
-  expect(t.v33Line).toContain("chain flagged 27.0% of the 7,679 answers it resolved");
+  // GPT-6.2 Sol and the Sol + Astra chain on all answers, against the Claude chain.
+  expect(d.openai).toEqual({ luna: 61.8, sol: 61.0, solAstra: 60.9 });
+  expect(d.claudeChain).toBe(d.chainRate);
+  expect(t.v33Line).toContain(
+    "on all 7,940 answers, GPT-6 Luna flagged 61.8%, GPT-6.2 Sol 61.0% and Sol + Astra 60.9%, about twice the 27.0% of a Claude Sonnet → Opus chain.",
+  );
 });
 
 test("Judge 3.4 card leads with the Copilot series and marks Go provisional", () => {
@@ -77,7 +86,10 @@ test("Judge 3.4 card leads with the Copilot series and marks Go provisional", ()
   expect(t.v34Key).toEqual(["−43 points", " in flagged answers with “Don’t add terms” (22 Copilot models)"]);
   expect(t.v34Line).toContain("Claude Sonnet saw −22.");
   expect(t.v34Line).toContain("helped less (−11 and −10)");
-  expect(t.v34Line).toContain("no reliable difference (all within 4 points)");
+  expect(t.v34Line).toContain("no reliable difference with these two judges (all within 4 points)");
+  // Only GPT-6.2 Sol finds a (small) effect of politeness after Holm adjustment.
+  expect(copilot.solOnly.map((c) => c.arm)).toEqual(["T1"]);
+  expect(t.v34Line).toContain("with GPT-6.2 Sol, a polite greeting lowered flags by 4.");
   expect(t.v34Line).toContain("8 OpenCode Go models (−42 and −24, provisional)");
 });
 

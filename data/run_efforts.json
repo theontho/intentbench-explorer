@@ -1,6 +1,46 @@
 {
   "note": "Reasoning effort each run used, from client settings, runtime defaults, provider defaults and observed reasoning tokens. effort: off, minimal, low, medium, high, xhigh, max, default (reasoning on, level not disclosed) or unknown. confidence: high, medium-high, medium or low; null when unknown.",
   "runs": {
+    "aa_gpt61_terra": {
+      "effort": "max",
+      "confidence": "high",
+      "basis": "Max effort set explicitly in the Copilot request (AA-matched run); reasoning tokens in all 143 first answers."
+    },
+    "aa_gpt62_sol_live": {
+      "effort": "max",
+      "confidence": "high",
+      "basis": "Max effort set explicitly in the Copilot request (AA-matched run); reasoning tokens in all 143 first answers."
+    },
+    "aa_gpt63_astra": {
+      "effort": "max",
+      "confidence": "high",
+      "basis": "Max effort set explicitly in the Copilot request (AA-matched run); reasoning tokens in all 143 first answers."
+    },
+    "aa_gpt6_luna": {
+      "effort": "max",
+      "confidence": "high",
+      "basis": "Max effort set explicitly in the Copilot request (AA-matched run); reasoning tokens in all 143 first answers."
+    },
+    "aa_grok_4_7": {
+      "effort": "xhigh",
+      "confidence": "high",
+      "basis": "Xhigh effort set explicitly in the Copilot request (AA-matched run); reasoning tokens in all 142 first answers."
+    },
+    "aa_haiku_5_5": {
+      "effort": "max",
+      "confidence": "high",
+      "basis": "Max effort set explicitly in the Copilot request (AA-matched run); reasoning tokens in all 142 first answers."
+    },
+    "aa_opus_live": {
+      "effort": "max",
+      "confidence": "high",
+      "basis": "Max effort set explicitly in the Copilot request (AA-matched run); reasoning tokens in all 142 first answers."
+    },
+    "aa_sonnet_5_5": {
+      "effort": "max",
+      "confidence": "high",
+      "basis": "Max effort set explicitly in the Copilot request (AA-matched run); reasoning tokens in all 143 first answers."
+    },
     "agy_gemini_4_carbon": {
       "effort": "low",
       "confidence": "high",
@@ -350,6 +390,11 @@
       "effort": "high",
       "confidence": "medium",
       "basis": "OpenRouter default effort for this model is high; reasoning tokens in all 143 first answers."
+    },
+    "router_deepseek_v41_flash_1214_max": {
+      "effort": "max",
+      "confidence": "high",
+      "basis": "Max effort set explicitly in the OpenRouter request (AA-matched run); reasoning tokens in all 143 first answers."
     },
     "router_flint_v1_1_free": {
       "effort": "default",

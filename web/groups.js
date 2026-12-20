@@ -3,8 +3,9 @@ window.modelGroups = (() => {
   // Same release rule as bench/model_reference.release_key(): a route prefix and the
   // Copilot "_live" suffix are run settings. An effort suffix ("_high", "_max") counts only
   // after a route prefix, so qwen4_max stays a release name. Dated or versioned releases
-  // already have distinct keys, so they stay separate.
-  const routePrefixes = ["router_", "direct_", "agy_", "build_"];
+  // already have distinct keys, so they stay separate. "aa_" marks an AA-matched run: the
+  // default run's key at the effort Artificial Analysis measured.
+  const routePrefixes = ["router_", "direct_", "agy_", "build_", "aa_"];
   function releaseKey(key) {
     const prefix = routePrefixes.find((p) => key.startsWith(p));
     const release = (prefix ? key.slice(prefix.length) : key).replace(/_live$/, "");

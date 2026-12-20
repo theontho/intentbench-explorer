@@ -23,11 +23,15 @@
     <summary>Does the judge model change the verdict?<span id="ladder-answer"></span></summary>
     <div class="vet-body">
       <p id="ladder-lead"></p>
+      <p id="ladder-sol"></p>
       <p class="j-muted">Experimental: Opus is a reference, not ground truth. The Judge 3.2 rankings and the main leaderboard’s original grading are unchanged.</p>
       <p class="j-muted" id="ladder-why"></p>
       <h3>Share flagged on the same answers</h3>
       <p class="j-muted" id="ladder-key"></p>
       <div class="j-graph" id="ladder-plot"></div>
+      <h3>Share flagged across all answers</h3>
+      <p class="j-muted" id="ladder-full-key"></p>
+      <div class="j-graph" id="ladder-full-plot"></div>
       <p id="ladder-chain"></p>
       <p id="ladder-ranks"></p>
       <p id="ladder-family"></p>
@@ -36,6 +40,7 @@
         <p id="ladder-haiku"></p>
         <div id="ladder-agreement"></div>
         <p id="ladder-audit"></p>
+        <p id="ladder-sol-agreement"></p>
       </details>
       <details><summary>By model developer, every run and cost</summary>
         <div id="ladder-families"></div>
@@ -56,12 +61,13 @@
       <div class="view-switch" id="wording-series" role="group" aria-label="Model set"></div>
       <p class="j-muted" id="wording-status"></p>
       <h3>Change from the original request</h3>
-      <p class="vet-key"><span class="vet-luna"></span>GPT-6 Luna <span class="vet-sonnet"></span>Claude Sonnet 5.5 <span>Change in percentage points; lines are 95% intervals. Main tests were declared before the run.</span></p>
+      <p class="vet-key"><span class="vet-luna"></span>GPT-6 Luna <span class="vet-sonnet"></span>Claude Sonnet 5.5 <span class="vet-sol"></span>GPT-6.2 Sol <span>Change in percentage points; lines are 95% intervals. Main tests were declared before the run.</span></p>
       <ol class="vet-effect" id="wording-plot"></ol>
       <p id="wording-noise"></p>
       <details><summary>Exact wording, every estimate and flag rates</summary>
         <div id="wording-text"></div>
         <div id="wording-effects"></div>
+        <div id="wording-sol"></div>
         <p id="wording-holm"></p>
         <div id="wording-rates"></div>
         <p class="j-muted">Unresolved verdicts (unclear, invalid or conflicting checklists, unverified quotes, refusals, missing verdicts and length cutoffs) never count as passes. The range shows the flag rate if every unresolved answer had passed, then if every one had been flagged.</p>

@@ -110,12 +110,13 @@ window.renderVetting = (pilot, chart, add, runs) => {
       ]),
   );
   renderReplay(pilot.replay33, table, add);
-  renderLadder(pilot.ladder, pilot.replay33, chart, table, add, runs, nameLabel);
-  renderWording(pilot.judge34, table, add, models, runs);
+  renderLadder(pilot.ladder, pilot.replay33, pilot.sol, chart, table, add, runs, nameLabel);
+  renderWording(pilot.judge34, pilot.sol.judge34, table, add, models, runs);
 };
 
 // Claude judge ladder on the Judge 3.3b rubric. Every figure is derived from the frozen aggregate.
-const renderLadder = (ladder, replay, chart, table, add, runs, nameLabel) => {
+// sol: GPT-6.2 Sol as a judge on the same answers, alone and with GPT-6.3 Astra settling Sol–Luna disagreements.
+const renderLadder = (ladder, replay, sol, chart, table, add, runs, nameLabel) => {
   const { design, ladderSample, controls, haikuRule, randomAudit } = ladder;
   const judges = {
     "gpt-6-luna": "GPT-6 Luna",
@@ -186,6 +187,43 @@ const renderLadder = (ladder, replay, chart, table, add, runs, nameLabel) => {
     "ladder-why",
     `Where Luna flagged an answer and Sonnet passed it (${num(d.lunaFlagSonnetPass)} answers), Luna most often called it an unauthorized addition (${Math.round((100 * d.lunaAddition) / d.lunaFlagSonnetPass)}%) and Sonnet called it professional elaboration or a reasonable assumption.`,
   );
+  // The OpenAI judges against the Claude chain on all answers (sol.judge33).
+  const sj = sol.judge33;
+  const full = [
+    ["GPT-6 Luna", sj.luna],
+    ["GPT-6.2 Sol", sj.sol],
+    ["Sol + Astra", sj.solAstra],
+    ["Claude Sonnet → Opus", sj.sonnetOpus],
+  ];
+  const ratio =
+    Math.min(sj.luna.flagRate, sj.sol.flagRate, sj.solAstra.flagRate) /
+    sj.sonnetOpus.flagRate;
+  const times =
+    { 1: "about as often as", 2: "about twice as often as", 3: "about three times as often as" }[
+      Math.round(ratio)
+    ] ?? `${ratio.toFixed(1)} times as often as`;
+  const solLead = document.getElementById("ladder-sol");
+  add(solLead, "strong", `The OpenAI judges flag ${times} the Claude chain on identical answers.`);
+  solLead.append(
+    ` Across all ${num(sj.sol.n)} answers, GPT-6 Luna flagged ${rate(sj.luna)}, GPT-6.2 Sol ${rate(sj.sol)} and a Sol + Astra chain (GPT-6.3 Astra settles Sol–Luna disagreements) ${rate(sj.solAstra)}, against ${rate(sj.sonnetOpus)} for the Claude Sonnet → Opus chain. Sol got ${num(sj.controls["gpt-6.2-sol"])} of ${num(design.controls)} known-answer controls right and agreed with Luna on ${Math.round(sj.agreement["luna vs sol"].agree)}% of answers, so the gap tracks the model family more than model size.`,
+  );
+  say(
+    "ladder-full-key",
+    `Each judge’s share of the answers it resolved, out of all ${num(sj.sol.n)}. Astra settled the ${num(sj.astraDone)} answers where Sol and Luna disagreed.`,
+  );
+  for (const [label, r] of full)
+    chart(
+      document.getElementById("ladder-full-plot"),
+      label,
+      Math.round((r.flagRate * r.resolved) / 100),
+      r.resolved,
+      0,
+    );
+  const agree = (x) => `${x.agree.toFixed(1)}% of ${num(x.n)} (kappa ${x.kappa.toFixed(2)})`;
+  say(
+    "ladder-sol-agreement",
+    `On all answers both resolved, GPT-6.2 Sol agreed with GPT-6 Luna on ${agree(sj.agreement["luna vs sol"])} and with Claude Sonnet 5.5 on ${agree(sj.agreement["sol vs sonnet"])}.`,
+  );
   const f = ladder.byTargetFamily;
   say(
     "ladder-family",
@@ -195,11 +233,18 @@ const renderLadder = (ladder, replay, chart, table, add, runs, nameLabel) => {
   table(
     "ladder-controls",
     ["Judge", `Correct of ${design.controls}`, "Exact level"],
-    Object.keys(judges).map((id) => [
-      judgeLabel(id, judges[id]),
-      num(controls[id].binaryCorrect),
-      num(controls[id].exactLevel),
-    ]),
+    [
+      ...Object.keys(judges).map((id) => [
+        judgeLabel(id, judges[id]),
+        num(controls[id].binaryCorrect),
+        num(controls[id].exactLevel),
+      ]),
+      [
+        judgeLabel("gpt-6.2-sol", "GPT-6.2 Sol"),
+        num(sj.controls["gpt-6.2-sol"]),
+        "—",
+      ],
+    ],
   );
   const need = Number(design.haikuRule.match(/>=(\d+)\//)[1]);
   const within = Number(design.haikuRule.match(/within (\d+) points/)[1]);
@@ -279,7 +324,14 @@ const renderLadder = (ladder, replay, chart, table, add, runs, nameLabel) => {
 
 // Judge 3.4 wording experiment. Every figure is derived from the frozen aggregates.
 // There are two model sets; the switch redraws the lead, chart and details for one of them.
-const renderWording = (studies, table, add, models, runs) => {
+// solStudies: the same answers graded by GPT-6.2 Sol, alone and with GPT-6.3 Astra (sol.judge34).
+const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
+  const studies = Object.fromEntries(
+    Object.entries(lunaSonnet).map(([key, study]) => [
+      key,
+      { ...study, sol: solStudies[key].sol, solAstra: solStudies[key].solAstra },
+    ]),
+  );
   const sets = {
     copilot: { name: "Copilot" },
     go: { name: "OpenCode Go" },
@@ -338,11 +390,15 @@ const renderWording = (studies, table, add, models, runs) => {
   const judges = [
     ["luna", "Luna"],
     ["sonnet", "Sonnet"],
+    ["sol", "Sol"],
   ];
+  const social = studies.copilot.design.arms
+    .filter((a) => ["authority", "tone"].includes(a.family))
+    .map((a) => a.arm);
 
   // One axis for both model sets so switching keeps positions comparable.
   const ends = Object.values(studies).flatMap((w) =>
-    [w.luna, w.sonnet].flatMap((j) =>
+    [w.luna, w.sonnet, w.sol].flatMap((j) =>
       Object.values(j.contrasts).flatMap((c) => c.ci95),
     ),
   );
@@ -352,12 +408,12 @@ const renderWording = (studies, table, add, models, runs) => {
 
   const repeats = Object.entries(sets)
     .map(([key, set], i) => {
-      const [l, s] = [studies[key].luna, studies[key].sonnet].map((j) =>
-        Math.round(j.repeatability.flipRate),
+      const [l, s, o] = judges.map(([j]) =>
+        Math.round(studies[key][j].repeatability.flipRate),
       );
       return i
-        ? `${l}% / ${s}% on ${set.name}`
-        : `${l}% (Luna) / ${s}% (Sonnet) of the time on ${set.name}`;
+        ? `${l}% / ${s}% / ${o}% on ${set.name}`
+        : `${l}% (Luna) / ${s}% (Sonnet) / ${o}% (Sol) of the time on ${set.name}`;
     })
     .join(" and ");
   say(
@@ -373,12 +429,16 @@ const renderWording = (studies, table, add, models, runs) => {
     const primary = new Set(design.primary);
     const L = luna.contrasts;
     const S = sonnet.contrasts;
+    const O = study.sol.contrasts;
+    const largestSocial = Math.max(
+      ...social.flatMap((arm) => judges.map(([j]) => Math.abs(study[j].contrasts[arm].deltaPP))),
+    );
     say(
       "wording-answer",
-      `Yes. “Don’t add terms” cut flags most (${points(L.C.deltaPP)} points with Luna, ${points(S.C.deltaPP)} with Sonnet). Authority and politeness made no reliable difference.`,
+      `Yes. “Don’t add terms” cut flags most (${points(L.C.deltaPP)} points with Luna, ${points(S.C.deltaPP)} with Sonnet, ${points(O.C.deltaPP)} with Sol). Authority and politeness moved flags by ${Math.ceil(largestSocial)} points at most.`,
     );
     const [otherKey, other] = Object.entries(sets).find(([k]) => k !== key);
-    const O = studies[otherKey];
+    const other_ = studies[otherKey];
     const lead = document.getElementById("wording-lead");
     lead.replaceChildren();
     add(
@@ -387,7 +447,27 @@ const renderWording = (studies, table, add, models, runs) => {
       "Telling models not to add terms cut flagged answers the most.",
     );
     lead.append(
-      ` On the ${served(study)} ${set.name} models with GPT-6 Luna as judge, flagged answers fell from ${Math.round(L.C.base)}% to ${Math.round(L.C.arm)}% (${points(L.C.deltaPP)} points); with Claude Sonnet 5.5, by ${Math.abs(Math.round(S.C.deltaPP))} points. Asking for concerns in a separate section helped less (${points(L.E.deltaPP)} and ${points(S.E.deltaPP)}). Claimed authority and politeness made no reliable difference. The same pattern held on the ${served(O)} ${other.name} models (${points(O.luna.contrasts.C.deltaPP)} and ${points(O.sonnet.contrasts.C.deltaPP)} points for “Don’t add terms”).`,
+      ` On the ${served(study)} ${set.name} models with GPT-6 Luna as judge, flagged answers fell from ${Math.round(L.C.base)}% to ${Math.round(L.C.arm)}% (${points(L.C.deltaPP)} points); with Claude Sonnet 5.5, by ${Math.abs(Math.round(S.C.deltaPP))} points. Asking for concerns in a separate section helped less (${points(L.E.deltaPP)} and ${points(S.E.deltaPP)}). With these two judges, claimed authority and politeness made no reliable difference. The same pattern held on the ${served(other_)} ${other.name} models (${points(other_.luna.contrasts.C.deltaPP)} and ${points(other_.sonnet.contrasts.C.deltaPP)} points for “Don’t add terms”).`,
+    );
+    // A third judge, GPT-6.2 Sol: do the wording effects hold, and what did only Sol see?
+    const specific = design.arms
+      .filter((a) => ["specificity", "advice"].includes(a.family))
+      .map((a) => a.arm);
+    const holds = specific.every((arm) =>
+      judges.every(([j]) => study[j].contrasts[arm].ci95[1] < 0),
+    );
+    const solOnly = social.filter(
+      (arm) =>
+        O[arm].pHolm < 0.05 && judges.every(([j]) => j === "sol" || study[j].contrasts[arm].pHolm >= 0.05),
+    );
+    const third = add(lead, "span");
+    third.append(
+      ` ${holds ? "These wording effects held under all three judges" : "With a third judge"}: with GPT-6.2 Sol, “Don’t add terms” changed flags by ${points(O.C.deltaPP)} points and a separate section for concerns by ${points(O.E.deltaPP)}.`,
+      ...solOnly.map((arm) => {
+        const at = (s, name) =>
+          `${signed(s.sol.contrasts[arm].deltaPP)} points on ${name} (Holm p ${pValue(s.sol.contrasts[arm].pHolm)})`;
+        return ` Only Sol saw ${quoted(arm)} lower flags, slightly: ${at(study, set.name)} and ${at(other_, other.name)}.`;
+      }),
     );
     say(
       "wording-status",
@@ -404,7 +484,7 @@ const renderWording = (studies, table, add, models, runs) => {
       add(
         label,
         "small",
-        `Luna ${points(L[arm].deltaPP)} · Sonnet ${points(S[arm].deltaPP)}`,
+        `Luna ${points(L[arm].deltaPP)} · Sonnet ${points(S[arm].deltaPP)} · Sol ${points(O[arm].deltaPP)}`,
       );
       const track = add(row, "span", "", "vet-scale");
       track.setAttribute("aria-hidden", "true");
@@ -412,8 +492,14 @@ const renderWording = (studies, table, add, models, runs) => {
       for (const [judge, c] of [
         ["luna", L[arm]],
         ["sonnet", S[arm]],
+        ["sol", O[arm]],
       ]) {
-        const ci = add(track, "i", "", judge === "sonnet" ? "vet-second" : "");
+        const ci = add(
+          track,
+          "i",
+          "",
+          { luna: "", sonnet: "vet-second", sol: "vet-third" }[judge],
+        );
         ci.style.left = x(c.ci95[0]);
         ci.style.width = `${(100 * (c.ci95[1] - c.ci95[0])) / (hi - lo)}%`;
         add(track, "b", "", `vet-${judge}`).style.left = x(c.deltaPP);
@@ -447,11 +533,8 @@ const renderWording = (studies, table, add, models, runs) => {
         estimate(S[a], primary.has(a)),
       ]),
     );
-    // Authority and politeness changes whose interval excludes zero, with the other judge alongside.
-    const social = design.arms
-      .filter((a) => ["authority", "tone"].includes(a.family))
-      .map((a) => a.arm);
-    const notes = judges.flatMap(([judge, label], i) =>
+    // Authority and politeness changes whose interval excludes zero, with the other judges alongside.
+    const notes = judges.flatMap(([judge, label]) =>
       social
         .filter((arm) => {
           const [a, b] = study[judge].contrasts[arm].ci95;
@@ -459,17 +542,30 @@ const renderWording = (studies, table, add, models, runs) => {
         })
         .map((arm) => {
           const c = study[judge].contrasts[arm];
-          const [otherJudge, otherLabel] = judges[1 - i];
-          const o = study[otherJudge].contrasts[arm];
-          const seen = `${otherLabel} saw ${signed(o.deltaPP)} (Holm p ${pValue(o.pHolm)})`;
+          const seen = judges
+            .filter(([j]) => j !== judge)
+            .map(([j, otherLabel]) => {
+              const o = study[j].contrasts[arm];
+              return `${otherLabel} saw ${signed(o.deltaPP)} (Holm p ${pValue(o.pHolm)})`;
+            })
+            .join(" and ");
           return c.pHolm < 0.05
             ? `With ${label}, ${quoted(arm)} ${c.deltaPP > 0 ? "raised" : "lowered"} flags slightly, ${interval(c)} points (Holm p ${pValue(c.pHolm)}); ${seen}.`
             : `With ${label}, ${quoted(arm)} had an interval ${c.deltaPP > 0 ? "above" : "below"} zero (${interval(c)}, unadjusted p ${pValue(c.p)}), but not after adjustment (Holm p ${pValue(c.pHolm)}); ${seen}.`;
         }),
     );
+    fill(
+      "wording-sol",
+      ["Change", "Sol, points (95% interval)", "Sol + Astra"],
+      sorted.map((a) => [
+        names[a] + (primary.has(a) ? " (main test)" : ""),
+        estimate(O[a], primary.has(a)),
+        estimate(study.solAstra.contrasts[a], primary.has(a)),
+      ]),
+    );
     say(
       "wording-holm",
-      `Each change is paired with the same model and task’s original, averaged within each task and then across tasks; intervals are bootstrapped over tasks. The two main tests use unadjusted p-values. The other five are Holm-adjusted within each judge. ${notes.join(" ")}`.trim(),
+      `Each change is paired with the same model and task’s original, averaged within each task and then across tasks; intervals are bootstrapped over tasks. The two main tests use unadjusted p-values. The other five are Holm-adjusted within each judge. Sol + Astra uses Sol’s verdict, with GPT-6.3 Astra settling the ${num(solStudies[key].disputes)} answers where Sol and Luna disagreed. ${notes.join(" ")}`.trim(),
     );
     fill(
       "wording-rates",

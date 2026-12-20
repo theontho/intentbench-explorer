@@ -174,6 +174,7 @@ def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
     panel['vetting'] = json.loads(vetting.read_bytes())
     pending = in_progress(base)['runs']
     panel['inProgress'] = {r['key']: pending[r['key']]['note'] for r in panel['runs'] if not r['complete'] and r['key'] in pending}
+    panel['pagePending'] = in_progress(base)['pages'].get('judge32')
     outcomes = [r[panel['columns'].index('outcome')] for r in panel['rows']]
     late = payload['experiments']['judge']['supplement']['scored']
     counts = {'usable': len(outcomes), 'runs': len(panel['runs']), 'missing': outcomes.count(None),
@@ -308,7 +309,10 @@ def export(site: Path, snapshot: Path | None = None) -> None:
         lookup = {r['key']: {'name': r['id'], 'source': r['source']} for r in payload['models']}
         download = {'generatedAt': payload['generatedAt'], 'runs': lookup,
                     'columns': {'grok': 'Copilot to Build', 'effort': 'Low to High',
-                                'judge': 'original to Judge 3.2', 'added': 'after only',
+                                'judge': 'original to Judge 3.2',
+                                'aaMatched': 'default run to AA-matched effort (valid answers and median '
+                                             'first-answer output tokens, reasoning included)',
+                                'added': 'after only',
                                 'removed': 'before only', 'n': 'matched pairs'}, **comparisons}
         (site/'experiments.json').write_text(json.dumps(download, ensure_ascii=False, allow_nan=False, indent=2)+'\n',encoding='utf-8')
     base = Path(__file__).resolve().parent

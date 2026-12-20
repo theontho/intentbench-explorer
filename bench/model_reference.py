@@ -245,7 +245,8 @@ def aa_score(row: dict[str, Any] | None, effort: str | None) -> tuple[str, int, 
 
 
 # Run settings in a run key, not parts of the release name. Same rule as web/groups.js.
-ROUTE_PREFIXES = ("router_", "direct_", "agy_", "build_")
+# "aa_" marks an AA-matched run: the default run's key with the effort AA measured.
+ROUTE_PREFIXES = ("router_", "direct_", "agy_", "build_", "aa_")
 EFFORT_SUFFIXES = ("_high", "_max")
 
 

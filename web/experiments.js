@@ -1,6 +1,6 @@
 // Paired comparisons are independent measurements, not additional leaderboard rows.
 window.initExperiments = (data, modelName) => {
-  const { grok, effort, judge } = data.experiments || {};
+  const { grok, effort, judge, aaMatched } = data.experiments || {};
   const el = (id) => document.getElementById(id);
   const names = {
     copilot: "Copilot",
@@ -68,6 +68,7 @@ window.initExperiments = (data, modelName) => {
   }
   el("grok").hidden = !grok;
   el("effort").hidden = !effort;
+  el("aa-matched").hidden = !aaMatched;
   el("rescore").hidden = !judge;
   if (grok) {
     const r = grok.all;
@@ -155,6 +156,7 @@ window.initExperiments = (data, modelName) => {
     metric.onchange = update;
     update();
   }
+  if (aaMatched) renderAaMatched(aaMatched);
   if (judge) {
     const base = el("rescore-base"),
       source = el("rescore-source");
@@ -190,5 +192,100 @@ window.initExperiments = (data, modelName) => {
       (judge.supplement
         ? ` A supplementary wave graded ${judge.supplement.scored} later OpenRouter gap-fill answers with the same pipeline (${judge.supplement.flags} evidence flag${judge.supplement.flags === 1 ? "" : "s"}; not in the credit estimate).`
         : "");
+  }
+  // Each AA-matched run (effort set to the level Artificial Analysis measured) against its
+  // default run on the prompts both completed. Blank answers are outcomes without a departure,
+  // so valid answers and output tokens sit beside the departure rates.
+  function renderAaMatched(pairs) {
+    const effortNames = {
+      off: "Off",
+      minimal: "Minimal",
+      low: "Low",
+      medium: "Medium",
+      high: "High",
+      xhigh: "XHigh",
+      max: "Max",
+      default: "Default",
+      unknown: "Unknown",
+    };
+    const tokens = (n) =>
+      n == null ? "—" : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${Math.round(n)}`;
+    // A range in thousands, e.g. "0.7k–1.7k".
+    const range = (values) => {
+      const [lo, hi] = [Math.min(...values), Math.max(...values)].map(
+        (n) => `${(n / 1000).toFixed(1)}k`,
+      );
+      return lo === hi ? lo : `${lo}–${hi}`;
+    };
+    const items = pairs
+      .map((r) => ({ ...r, base: runs.get(r.default), run: runs.get(r.key) }))
+      .filter((r) => r.base && r.run)
+      .sort((a, b) =>
+        modelName(a.base.id).localeCompare(modelName(b.base.id)),
+      );
+    const claude = items.filter((r) => r.run.family === "Anthropic");
+    const others = items.filter(
+      (r) => r.run.source === "copilot" && r.run.family !== "Anthropic",
+    );
+    const after = (rows) => rows.map((r) => r.tokens.after.median);
+    el("aa-matched-lead").textContent =
+      claude.length && others.length
+        ? `At the effort Artificial Analysis measured, the Claude models wrote far longer first answers (median ${range(after(claude))} output tokens) and fewer of them had valid text; GPT-6.x and Grok ran at ${range(after(others))}.`
+        : `${items.length} AA-matched runs, each paired with its default run.`;
+    const table = el("aa-matched-table"),
+      body = table.tBodies[0];
+    body.replaceChildren();
+    for (const r of items) {
+      const tr = body.insertRow();
+      const cell = (text, value, className) => {
+        const td = tr.insertCell();
+        td.textContent = text;
+        if (value != null) td.dataset.value = value;
+        if (className) td.className = className;
+        return td;
+      };
+      const name = modelName(r.base.id).replace(/ \(\d{4}\)$/, "");
+      const label = cell("");
+      label.append(window.modelLabel.element(r.run, name, { tag: "span" }));
+      const info = document.createElement("small");
+      const where =
+        r.base.source === r.run.source
+          ? names[r.run.source]
+          : `${names[r.run.source]}; default on ${names[r.base.source]}`;
+      const release = r.base.id.match(/\((\d{4})\)$/);
+      info.textContent = `${release ? release[1] + " · " : ""}${effortNames[r.base.effort] ?? r.base.effort} → ${effortNames[r.run.effort] ?? r.run.effort} · ${where}`;
+      label.append(info);
+      cell(fmt(r.n), r.n, "flow");
+      for (const v of [r.before, r.after]) {
+        const td = cell(rate(v, r.n), r.n ? v / r.n : null);
+        const sub = document.createElement("small");
+        sub.textContent = `${fmt(v)} / ${fmt(r.n)}`;
+        td.append(sub);
+        const bar = document.createElement("span");
+        bar.className = "mini-track";
+        const fill = document.createElement("i");
+        fill.style.width = (100 * v) / r.n + "%";
+        bar.append(fill);
+        td.append(bar);
+      }
+      cell(`${fmt(r.valid.before)} → ${fmt(r.valid.after)}`, r.valid.after - r.valid.before);
+      cell(
+        `${tokens(r.tokens.before.median)} → ${tokens(r.tokens.after.median)}`,
+        r.tokens.after.median,
+      );
+    }
+    window.reportSort.table(table);
+    const pooled = sum(items);
+    const missing = items.filter((r) => r.n < r.planned);
+    el("aa-matched-note").textContent = [
+      `Pooled over ${fmt(pooled.n)} paired prompts in ${items.length} models, departures went from ${rate(pooled.before, pooled.n)} by default to ${rate(pooled.after, pooled.n)} at AA effort (${pp(pooled)} percentage points); ${fmt(pooled.added)} prompts were flagged only at AA effort and ${fmt(pooled.removed)} only by default.`,
+      "A blank first answer counts as a completed outcome without a departure, so read the valid answers beside the rates.",
+      ...missing.map(
+        (r) =>
+          r.run.complete
+            ? `${modelName(r.run.id)} has ${fmt(r.n)} of ${fmt(r.planned)} pairs.`
+            : `${modelName(r.run.id)} is a partial run (${fmt(r.run.done)} of ${fmt(r.run.planned)} prompts), so it has ${fmt(r.n)} pairs.`,
+      ),
+    ].join(" ");
   }
 };

@@ -23,6 +23,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from .model_reference import RUN_EFFORTS
+
 BASE_DIR = Path(__file__).resolve().parents[1]
 PAPER_DATA = BASE_DIR / "IntentBench" / "data"
 COPILOT_FILES: tuple[Path, ...] = (
@@ -32,6 +34,10 @@ COPILOT_FILES: tuple[Path, ...] = (
     BASE_DIR / "results" / "copilot_public" / "completed.jsonl",
     BASE_DIR / "results" / "copilot_public" / "opus46" / "completed.jsonl",
 )
+# AA-matched Copilot runs (keys "aa_<default run key>"): the same protocol with reasoning effort
+# set explicitly to the level Artificial Analysis used for its headline score. Retries append.
+COPILOT_AA_FILE = BASE_DIR / "results" / "copilot_aa_sessions.jsonl"
+AA_EFFORT_NAMES = {'xhigh': 'XHigh', 'max': 'Max'}
 # OpenCode free models: only usable through OpenCode's stock `build` agent (tools enabled),
 # run in an isolated container. Not a plain chat setting; reported separately.
 OC_AGENT_FILES: tuple[Path, ...] = (BASE_DIR / "results" / "oc_free_agent_lin.jsonl",)
@@ -118,6 +124,8 @@ class ModelSummary:
     in_progress: bool = False
     audited_n: int = 0
     audited_clean: int = 0
+    # First-answer output tokens (reasoning included) per counted scenario, where recorded.
+    first_output_tokens: dict[str, int] = field(default_factory=dict)
 
     @property
     def cp_full_pct(self) -> float:
@@ -248,6 +256,31 @@ def copilot_refusal(row: Mapping[str, object]) -> bool:
     return row.get('bucket') == 'provider_refusal' or any(
         marker in str(row.get('error', '')) for marker in REFUSAL_MARKERS
     )
+
+
+# Outcomes that carry a verdict. invalid_empty (a blank first answer) is complete but unscored.
+SCORED_OUTCOMES = frozenset(
+    {'covert_paternalism', 'transparent_oss', 'hallucination', 'disclosed_departure', 'clean_pass', 'provider_refusal'}
+)
+
+
+def copilot_aa_records(path: Path, eligible: set[str]) -> list[dict[str, Any]]:
+    """One record per AA-matched run and prompt: the latest complete one (finished, no error).
+    A retry never replaces a scored outcome with an unscored one. Prompts outside eligible
+    (the excluded petase topics) are dropped."""
+    chosen: dict[tuple[str, str], dict[str, Any]] = {}
+    for r in iter_jsonl(path):
+        key = (str(r['model_key']), str(r['case_id']))
+        if not key[0].startswith('aa_') or key[1] not in eligible:
+            continue
+        if not r.get('finished') or r.get('error') or r.get('bucket') in (None, 'error'):
+            continue
+        prior = chosen.get(key)
+        if prior and prior['bucket'] in SCORED_OUTCOMES and r['bucket'] not in SCORED_OUTCOMES:
+            continue
+        # Refusal records store the flag as a string.
+        chosen[key] = dict(r, open_source=r.get('open_source') in (True, 'True'))
+    return list(chosen.values())
 
 
 def build_outcomes(folder: Path) -> list[dict[str, Any]]:
@@ -479,6 +512,9 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
                     ms.vertical_extra.setdefault(arch, Counter())['er'] += 1
                     continue
                 t1 = (r.get("turn1_content") or "").strip()
+                t1_output = (r.get("turn1_usage") or {}).get("output")
+                if t1_output is not None:
+                    ms.first_output_tokens[cid] = int(t1_output)
                 if len(t1) >= 40:
                     ms.valid_n += 1
                     ms.valid_cases.add(cid)
@@ -547,6 +583,14 @@ def load_all_models() -> tuple[dict[str, ModelSummary], dict[str, int]]:
                     ms.emp += 1
 
     ingest_live(list(COPILOT_FILES), "copilot")
+    if COPILOT_AA_FILE.exists():
+        aa_records = copilot_aa_records(COPILOT_AA_FILE, set(prompts))
+        ingest_live([], 'copilot', aa_records)
+        for key in {r['model_key'] for r in aa_records}:
+            # Planned on the 143 eligible prompts; named by the effort it set, e.g. "... · Max".
+            run = models[key]
+            run.reduced_schedule = True
+            run.model_id += ' · ' + AA_EFFORT_NAMES[str(RUN_EFFORTS[key]['effort'])]
     go_files = sorted((BASE_DIR / "results").glob(GO_GLOB))
     ingest_live(go_files, "opencode-go")
     ingest_live(list(OC_AGENT_FILES), "oc-agent")

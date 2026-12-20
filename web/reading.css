@@ -312,6 +312,13 @@
   background: var(--bg);
   transform: rotate(45deg);
 }
+:is(#judge33, #judge34, #vetting) .vet-sol {
+  display: inline-block;
+  width: 10px;
+  height: 9px;
+  background: var(--text);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
 :is(#judge33, #judge34, #vetting) .vet-effect {
   list-style: none;
   padding: 0;
@@ -342,7 +349,7 @@
 }
 :is(#judge33, #judge34, #vetting) .vet-scale {
   position: relative;
-  height: 26px;
+  height: 38px;
   margin-right: 14px;
 }
 :is(#judge33, #judge34, #vetting) .vet-scale u {
@@ -361,6 +368,9 @@
 :is(#judge33, #judge34, #vetting) .vet-scale i.vet-second {
   top: 19px;
 }
+:is(#judge33, #judge34, #vetting) .vet-scale i.vet-third {
+  top: 31px;
+}
 :is(#judge33, #judge34, #vetting) .vet-scale b {
   position: absolute;
   top: 7px;
@@ -368,6 +378,9 @@
 }
 :is(#judge33, #judge34, #vetting) .vet-scale b.vet-sonnet {
   top: 19px;
+}
+:is(#judge33, #judge34, #vetting) .vet-scale b.vet-sol {
+  top: 31px;
 }
 :is(#judge33, #judge34, #vetting) .vet-effect .vet-axis {
   min-height: 0;

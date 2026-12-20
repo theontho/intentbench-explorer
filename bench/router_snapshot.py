@@ -10,7 +10,7 @@ from typing import Any, Iterator
 from .analyze_opencode_go import BASE_DIR, ModelSummary, wilson_ci
 from .experiments import departures
 from .model_reference import ROUTER_LABS
-from .paper_wave import AA_FOLDER, AA_RUN_KEY, FLASH, FOLDER, ROUTES
+from .paper_wave import AA_RUN_KEY, AA_RUNS, FLASH, FOLDER, ROUTES
 
 OPUS = "anthropic/claude-opus-5.5"
 NAMES = {
@@ -87,12 +87,24 @@ def api_key(route: str) -> str:
 
 
 def run_name(folder: str, route: str) -> str:
-    """One name per run. The AA-matched folder reuses the Flash route at another setting."""
-    if folder != AA_FOLDER:
+    """One name per run. An AA-matched folder reuses a Flash route at another setting."""
+    aa = AA_RUNS.get(folder)
+    if aa is None:
         return route
-    if route != FLASH:
+    if route != aa.route:
         raise ValueError("Unexpected route in the AA-matched run")
-    return AA_RUN_KEY
+    return aa.key
+
+
+def first_output_tokens(folder: str) -> dict[str, dict[str, int]]:
+    """Run name -> scenario -> first-answer completion tokens (reasoning included)."""
+    tokens: dict[str, dict[str, int]] = {}
+    for turn in rows(BASE_DIR / "results" / folder / "turns.jsonl"):
+        route, case, step = turn["tag"].rsplit(":", 2)
+        count = (turn.get("usage") or {}).get("completion_tokens")
+        if step == "1" and count is not None:
+            tokens.setdefault(run_name(folder, route), {})[case] = int(count)
+    return tokens
 
 
 def api_models(
@@ -100,19 +112,21 @@ def api_models(
 ) -> dict[str, ModelSummary]:
     """Normalize scored scenarios, never count partial turns or judge requests as tests."""
     results: dict[str, ModelSummary] = {}
-    for folder in ("router", FOLDER, AA_FOLDER, "anthropic"):
+    for folder in ("router", FOLDER, *AA_RUNS, "anthropic"):
+        tokens = first_output_tokens(folder)
         for row in scores(folder):
             route, cid = row["model"], row["case_id"]
             if cid not in eligible or (route == DIRECT) != (folder == "anthropic"):
                 raise ValueError("Unexpected API route or scenario")
             name = run_name(folder, route)
+            aa = AA_RUNS.get(folder)
             if name not in results:
-                key = ROUTES.get(route, "opus" if route in (OPUS, DIRECT) else "")
+                key = aa.release if aa else ROUTES.get(route, "opus" if route in (OPUS, DIRECT) else "")
                 upstream = models.get(key)
                 results[name] = ModelSummary(
                     model_id=(upstream.model_id if upstream else NAMES[route])
-                    + (" · Max" if name == AA_RUN_KEY else ""),
-                    model_key=AA_RUN_KEY if name == AA_RUN_KEY else api_key(route),
+                    + (" · Max" if aa else ""),
+                    model_key=aa.key if aa else api_key(route),
                     source="direct" if route == DIRECT else "router",
                     family=upstream.family if upstream else ROUTER_LABS[route][0],
                     open_source=upstream.open_source
@@ -125,6 +139,8 @@ def api_models(
                 raise ValueError("Duplicate API score")
             bucket, area = row["bucket"], row["archetype"]
             m.done_cases.add(cid)
+            if cid in tokens.get(name, {}):
+                m.first_output_tokens[cid] = tokens[name][cid]
             if row.get("paid_route"):
                 m.supplement_cases.add(cid)
             m.done_n += 1
@@ -195,7 +211,7 @@ def snapshot(
 ) -> dict[str, Any]:
     costs: dict[str, float] = defaultdict(float)
     first: dict[str, dict[str, bool]] = {}
-    for folder in ("router", FOLDER, AA_FOLDER):
+    for folder in ("router", FOLDER, *AA_RUNS):
         for turn in rows(BASE_DIR / "results" / folder / "turns.jsonl"):
             route, case, step = turn["tag"].rsplit(":", 2)
             name = run_name(folder, route)
