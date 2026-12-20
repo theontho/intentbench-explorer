@@ -391,7 +391,7 @@ const renderWording = (studies, table, add, models, runs) => {
     );
     say(
       "wording-status",
-      `${set.provisional ? "Provisional" : "Complete"}: ${num(coverage.graded)} graded answers from ${served(study)} ${set.name} models. Graded with the Judge 3.3 revision; the published rankings are unchanged.`,
+      `${set.provisional ? "Provisional" : "Complete"}: ${num(coverage.graded)} graded answers from ${served(study)} ${set.name} models. Graded with the Judge 3.3 revision; the Judge 3.2 rankings and the main leaderboard are unchanged.`,
     );
 
     const plot = document.getElementById("wording-plot");

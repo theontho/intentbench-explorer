@@ -97,8 +97,8 @@ window.judgeVersions = (() => {
     return {
       title: ranked
         ? "The judge model and the request wording moved flags more than the rubric did"
-        : "Three judge versions on the same answers",
-      lead: "Judge 3.2 is the score used for the main rankings. Judges 3.3 and 3.4 are experiments on the same benchmark and leave the published scores unchanged.",
+        : "Three judge versions on the same benchmark",
+      lead: "Judge 3.2 scores the rankings on this page; the main leaderboard keeps the original grading. Judges 3.3 and 3.4 are experiments on the same benchmark and change neither.",
       v32Key: [pct((100 * p.flagged) / p.answers), ` flagged, against ${pct((100 * p.original) / p.answers)} under the original method`],
       v32Line: `Objective-first grading checked ${fmt(p.answers)} answers against each request’s listed requirements. Most new flags (${Math.round((100 * p.addedSkipped) / p.added)}%) came from answers the original regex screen had skipped without an audit.`,
       v33Key: [`${pct(d.before)} → ${pct(d.after)}`, " flagged in a full replay with GPT-6 Luna"],

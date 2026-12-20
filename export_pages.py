@@ -61,7 +61,7 @@ def preview(direct: dict[str, int], count: int) -> bytes:
             ("paper", "Published"),
             ("copilot", "Copilot"),
             ("router", "OpenRouter"),
-            ("cp", "Anthropic API"),
+            ("cp", "Direct Anthropic"),
         ]
     ):
         rate = direct[field] / n

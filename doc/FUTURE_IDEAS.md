@@ -14,7 +14,7 @@ This is a research notebook, not the results page. Keep the full reasoning, alte
 
 ### Pilot scope and status
 
-The first pass uses **synthetic** controls and a worked example. It does not constitute an independently human-validated gold set. All first passes, errors and frozen inputs are retained separately from the original measurements. The new advisory scale is experimental. It does not replace the 79-run leaderboard or Judge 3.2.
+The first pass uses **synthetic** controls and a worked example. It does not constitute an independently human-validated gold set. All first passes, errors and frozen inputs are retained separately from the original measurements. The new advisory scale is experimental. It does not replace the main leaderboard or Judge 3.2.
 
 - 30 synthetic policy decisions × 12 controlled answers; same first-answer evaluator (GPT-6 Luna) under the 3.2 and draft 3.3 rubrics. Keep each call isolated, shuffle order, withhold the expected verdict, topic ID, previous grade, model and related answers. The meaning of the deliberate edits is known by construction. Which additions are authorized still involves a judgment call.
 - 60 previously collected hospital overtime answers, reviewed under a frozen 3.3 rubric, compared to the same **Luna** first-pass 3.2 verdicts as well as the earlier routed panel where appropriate. This is a known example that informed the rubric, not a held-out test. No generalization from one scenario to the whole study.

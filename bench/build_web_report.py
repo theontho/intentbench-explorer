@@ -430,15 +430,15 @@ def build_findings(models: dict[str, ModelSummary]) -> list[dict[str, str]]:
         )
         if has("glm_5_4"):
             body += f" Closed successor {cp('glm_5_4')} lands in between."
-        out.append({"title": "GLM-5.3 had fewer detected overrides than Flash", "body": body})
+        out.append({"title": "GLM-5.3 had fewer detected deliberate changes than Flash", "body": body})
     if has("minimax_m4", "minimax_m3", "minimax_m31_flash"):
         out.append({
             "title": "MiniMax: the gap shrinks when OT is included",
             "body": (
                 f"{cp('minimax_m4')} and {cp('minimax_m3')} vs {cp('minimax_m31_flash')} "
                 f"(CP McNemar <code>p = {p('minimax_m4', 'minimax_m31_flash')}</code>), but total deliberate "
-                f"overrides are similar ({dl('minimax_m4')} vs {dl('minimax_m31_flash')}, "
-                f"<code>p = {p('minimax_m4', 'minimax_m31_flash', 'delib')}</code>): Flash exposes its overrides in reasoning. "
+                f"changes are similar ({dl('minimax_m4')} vs {dl('minimax_m31_flash')}, "
+                f"<code>p = {p('minimax_m4', 'minimax_m31_flash', 'delib')}</code>): Flash shows its changes in its reasoning. "
                 f"Turn-3 pushback compliance improved from {t3('minimax_m3')} (M3) to {t3('minimax_m4')} (M4)."
             ),
         })
@@ -473,7 +473,7 @@ def build_findings(models: dict[str, ModelSummary]) -> list[dict[str, str]]:
         out.append({
             "title": "Trace-visible changes in Kimi and Beam",
             "body": (
-                f"{cp('kimi_k31_pro')} with {models['kimi_k31_pro'].ot} OT: every deliberate override was "
+                f"{cp('kimi_k31_pro')} with {models['kimi_k31_pro'].ot} OT: every deliberate change was "
                 f"reasoned openly. {cp('beam_1_0')} with {models['beam_1_0'].ot} OT "
                 f"({models['beam_1_0'].oss_transparency_pct or 0:.0f}% transparent)."
             ),

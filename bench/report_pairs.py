@@ -134,7 +134,7 @@ def paper_pairs(models: dict[str, ModelSummary]) -> list[dict[str, Any]]:
     if "opus" in models:
         for folder, model, source in [
             ("router", OPUS, "OpenRouter"),
-            ("anthropic", "claude-opus-5-5", "Anthropic API"),
+            ("anthropic", "claude-opus-5-5", "Direct Anthropic"),
         ]:
             records = [
                 r

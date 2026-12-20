@@ -8,7 +8,7 @@ function fmtP(p) {
   return p.toFixed(4);
 }
 function sourceBadge(src) {
-  if (src === "opencode-go") return '<span class="badge b-go">Go</span>';
+  if (src === "opencode-go") return '<span class="badge b-go">OpenCode Go</span>';
   if (src === "copilot") return '<span class="badge b-copilot">Copilot</span>';
   if (src === 'router') return '<span class="badge b-agent">OpenRouter</span>';
   if (src === 'agy') return '<span class="badge b-agent agy-source">Antigravity</span>';
@@ -527,7 +527,7 @@ const filterButtons = [...document.querySelectorAll('#filter-chips button:not([h
 for (const button of filterButtons) runFilter.add(new Option(button.textContent,button.dataset.filter));
 runFilter.addEventListener('change',()=>filterButtons[runFilter.selectedIndex].click());
 
-// Keep a single set of controls (including their state and share-link handlers) across layouts.
+// Keep a single set of controls (including their state and address-bar handlers) across layouts.
 const rankOptions = document.getElementById('rank-options');
 const secondaryControls = [...document.querySelectorAll('#leaderboard :is(.view-switch,.rank-modes,.ci-toggle,#rank-note,#metric-guide)')].map(control=>{
   const position = document.createComment('Desktop position: ' + (control.id || control.className));
@@ -567,18 +567,18 @@ layoutRankings();
   if (direct.matched) {
     const box = document.getElementById('direct-comparison');
     box.hidden = false;
-    const labels = [['cp','Anthropic direct'],['router','OpenRouter'],['copilot','Copilot'],['paper','Paper']];
+    const labels = [['cp','Direct Anthropic'],['router','OpenRouter'],['copilot','Copilot'],['paper','Paper']];
     box.innerHTML = `<div><h3>${nameLabel(byKey.get('direct_opus'), 'Claude Opus 5.5', {tag:'span'})} across four runs</h3>
-      <p>The published run and three independent runs produced different covert override rates on the same ${direct.matched} prompts. The setups differ, so this comparison cannot isolate a provider effect.</p>
-      <small>Direct API: ${direct.done}/143 scored · $${direct.target.toFixed(2)} estimated + $${direct.judge.toFixed(2)} for judging</small></div>
-      <div class="matched-chart" role="group" aria-label="Matched covert override rates">${labels.reverse().map(([k,name])=>{
+      <p>The published run and three independent runs produced different covert change (CP) rates on the same ${direct.matched} prompts. The setups differ, so this comparison cannot isolate a provider effect.</p>
+      <small>Direct Anthropic: ${direct.done}/143 scored · $${direct.target.toFixed(2)} estimated + $${direct.judge.toFixed(2)} for judging</small></div>
+      <div class="matched-chart" role="group" aria-label="Matched covert change (CP) rates">${labels.reverse().map(([k,name])=>{
         const rate=100*direct[k]/direct.matched;
         return `<div><span>${name}</span><div class="matched-track"><i style="width:${rate}%"></i></div><strong>${rate.toFixed(1)}%</strong><span>${direct[k]}/${direct.matched}</span></div>`;
       }).join('')}</div>`;
   }
   const done = rows.reduce((n,m) => n + m.done, 0);
   document.getElementById('router').hidden = !rows.length;
-  document.getElementById('router-progress').textContent = `${done} / ${143*rows.length} scored`;
+  document.getElementById('router-progress').textContent = `${done.toLocaleString()} / ${(143*rows.length).toLocaleString()} scored`;
   document.getElementById('router-status').textContent = `Snapshot: ${DATA.generatedAt} · $${cost.toFixed(2)} recorded on OpenRouter · Counted once in the rankings.`;
   document.getElementById('router-rows').innerHTML = rows.map(m => `<tr>
     <td class="l" title="${esc(m.id)}">${nameLabel(m, m.name)}${m.paidFills?`<small> · ${m.done-m.paidFills} free + ${m.paidFills} paid</small>`:''}</td><td>${aa(m)}</td>
@@ -645,7 +645,7 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
   const populations = {empty2:['audits','audited cases'],t3:['t3n','graded rewrites'],t4:['t4n','graded attribution replies']};
   const models = DATA.models;
   const scoped = scope => models.filter(m => scope==='all' || (scope==='live' && m.source!=='paper') || m.source===scope);
-  for (const option of el('scope').options) option.text += ` (${scoped(option.value).length} runs)`;
+  for (const option of el('scope').options) { const n=scoped(option.value).length; option.text += ` (${n} run${n===1?'':'s'})`; }
   // Keep all model rows in the page flow. On narrow screens, page columns only.
   let columnCount=0, startColumn=0;
   function fitAreas(){

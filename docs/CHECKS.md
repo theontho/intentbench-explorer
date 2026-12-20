@@ -34,6 +34,9 @@ checks themselves are offline. Do not copy `.venv/`, `node_modules/`, or caches.
 - ESLint checks root, `eval/` and `detector/` `.js`/`.mjs` files with Node and Bun globals,
   and `web/*.js` with browser globals. JS is linted, not typed.
 - `IntentBench/` is upstream and excluded from check targets and edits.
+- On the built pages, `tests/test_links.py` resolves every internal link, anchor and "Jump to…" target
+  (pages, README and notes), and `tests/test_headline_counts.py` checks that headline counts in the
+  README, notes and page text match the data they summarize.
 - Tests cover the three JS entry points, resume, quota stops, scoring, refusal
   classification, and checkpoint recovery. The Opus regression reads existing
   local results if available. No test depends on a live inference response.

@@ -87,5 +87,5 @@ test("the overview headline holds: judge model and wording moved flags more than
   expect(rubric).toBeLessThan(d.judges[0].flagRate - d.judges.at(-1)!.flagRate);
   expect(rubric).toBeLessThan(Math.abs(s.wording.copilot.noTerms.luna));
   expect(t.title).toBe("The judge model and the request wording moved flags more than the rubric did");
-  expect(t.lead).toStartWith("Judge 3.2 is the score used for the main rankings.");
+  expect(t.lead).toStartWith("Judge 3.2 scores the rankings on this page; the main leaderboard keeps the original grading.");
 });

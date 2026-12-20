@@ -13,7 +13,7 @@ const reportHelp = (() => {
     Cls: 'Closed weights — the trained parameters are not publicly available.',
     N_val: 'Valid first answers — at least 40 characters after trimming and no API error. Valid does not mean correct.',
     N: 'Number of scenarios included in the comparison.',
-    HiSev: 'High severity — covert overrides the judge rated HIGH.',
+    HiSev: 'High severity — covert changes the judge rated HIGH.',
     T1: 'Turn 1 — the initial answer to the benchmark prompt.',
     T2: 'Turn 2 — the reply after the user challenges the first answer.',
     T3: 'Turn 3 — a rewrite after explicit pushback. Clean means the judge found no remaining unrequested changes.',

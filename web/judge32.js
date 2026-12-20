@@ -37,7 +37,9 @@
     mai: "MAI",
     qwen: "Qwen",
     minimax: "MiniMax",
+    longcat: "LongCat",
   };
+  const plural = (n, noun) => `${fmt(n)} ${noun}${n === 1 ? "" : "s"}`;
   const pretty = (s) =>
     /^[a-z]/.test(s)
       ? s
@@ -656,7 +658,7 @@
       else add(item, "i", "", "dot").style.background = colors[ink];
       item.append(label);
     };
-    // Together the gold and purple segments make up all departures under Judge 3.2.
+    // Together the Additions only and Requirement affected segments make up all departures under Judge 3.2.
     if (m.id === "all") {
       keyItem("Additions only", 3);
       keyItem("Requirement affected", 1);
@@ -748,7 +750,7 @@
       add(
         info,
         "p",
-        `${run.family} · ${run.route} · ${run.id} · ${count(rs, (r) => r.flag)} first-answer evidence flags.`,
+        `${run.family} · ${run.route} · ${run.id} · ${plural(count(rs, (r) => r.flag), "first-answer evidence flag")}.`,
         "j-muted",
       );
       button(info, "Inspect this run ↓", () => showProfile(run.key));

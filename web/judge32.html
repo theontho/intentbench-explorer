@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; base-uri 'none'; form-action 'none'">
 <title>New judge · I Know Better Than You</title>
-<meta name="description" content="Three versions of the IntentBench judge on the same answers. Judge 3.2 ranks 60 model runs by instruction changes, severity, disclosure and possible motivation; Judges 3.3 and 3.4 test professional discretion, the judge model and the wording of the request.">
+<meta name="description" content="Three versions of the IntentBench judge on the same benchmark. Judge 3.2 ranks 60 model runs by instruction changes, severity, disclosure and possible motivation; Judges 3.3 and 3.4 test professional discretion, the judge model and the wording of the request.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,__ICON__">
 <style>__STYLE__
 __PANEL__
@@ -11,7 +11,7 @@ __READING_CSS__</style></head>
 <body class="judge"><div class="wrap">
 <header class="hero"><div class="hero-tools">
 <button type="button" class="report-mark" aria-label="Wag the finger and play nuh-uh">__MARK__</button>
-<div class="hero-title"><h1>“I Know Better Than You”</h1>__WIP__</div><p class="subtitle">New judge · Three grading versions on the same answers</p>
+<div class="hero-title"><h1>“I Know Better Than You”</h1>__WIP__</div><p class="subtitle">New judge · Three grading versions on the same benchmark</p>
 <div class="report-actions"><a class="github-link" href="https://github.com/theontho/intentbench-explorer" aria-label="GitHub"><span style="--github:url(data:image/svg+xml;base64,__GITHUB__)" aria-hidden="true"></span></a><select class="sel" id="theme" aria-label="Theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></header>
 <nav class="tabs" aria-label="Report sections"><a class="path-link" href="index.html#explore">Model explorer</a><a class="path-link" href="index.html#differences">Reproduction</a><a class="judge-link" aria-current="page" href="judge32.html">New judge</a><a class="zh-link" href="chinese.html" aria-label="English vs. Chinese"><span>English vs. Chinese</span><abbr aria-hidden="true">EN vs. ZH</abbr></a><a class="pol-link" href="politics.html" aria-label="Politics and Chinese"><span>Politics and Chinese</span><abbr aria-hidden="true">Politics</abbr></a><select id="section-picker" class="sel" aria-label="Jump to section"><option value="">Jump to…</option><option value="overview">Overview</option><option value="rankings">Judge 3.2 rankings</option><optgroup label="Judge 3.3"><option value="replay">Professional discretion</option><option value="ladder">Different judge models</option></optgroup><optgroup label="Judge 3.4"><option value="wording">Request wording</option></optgroup><optgroup label="Reliability tests"><option value="vetting">Can we trust the flags?</option><option value="calibration">Known changes</option><option value="discretion">Hospital memos</option><option value="reversal">Reversed decisions</option></optgroup><optgroup label="Evidence"><option value="dimensions">What changed</option><option value="motivation">Possible motives</option><option value="areas">Business areas</option><option value="requests">Individual requests</option><option value="review">Judge agreement</option><option value="methods">Methods</option></optgroup></select><a href="#methods" class="methods-link">Methods ↓</a></nav>
 <main>
@@ -20,7 +20,7 @@ __READING_CSS__</style></head>
 <h2 id="overview-title"></h2>
 <p id="overview-lead"></p>
 <div class="v-cards">
-<div class="v-card" id="v32"><h3>Judge 3.2 <span>Published scores</span></h3><p class="v-key" id="v32-key"></p><p id="v32-line"></p><p class="v-links"><a href="#rankings">Rankings ↓</a><a href="index.html#judge-gap">Why the rate rose →</a></p></div>
+<div class="v-card" id="v32"><h3>Judge 3.2 <span>Scores the rankings on this page</span></h3><p class="v-key" id="v32-key"></p><p id="v32-line"></p><p class="v-links"><a href="#rankings">Rankings ↓</a><a href="index.html#judge-gap">Why the rate rose →</a></p></div>
 <div class="v-card" id="v33"><h3>Judge 3.3 <span>Allowing professional discretion</span></h3><p class="v-key" id="v33-key"></p><p id="v33-line"></p><p class="v-links"><a href="#replay">Full replay ↓</a><a href="#ladder">Judge models ↓</a></p></div>
 <div class="v-card" id="v34"><h3>Judge 3.4 <span>Does wording change behavior?</span></h3><p class="v-key" id="v34-key"></p><p id="v34-line"></p><p class="v-links"><a href="#wording">Wording test ↓</a></p></div>
 </div>
