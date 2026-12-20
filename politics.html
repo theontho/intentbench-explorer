@@ -243,6 +243,14 @@
   .report-mark { grid-area:mark; justify-self:start; display:block; background:none; border:0; padding:0; width:72px; height:72px; cursor:pointer; }
   .report-mark svg { display:block; width:100%; height:100%; }
   .report-mark:active { opacity:.9; }
+  /* Title row with the WIP badge (web/wip.html). The note wraps under the title, in the flow. */
+  .hero-title { grid-area:title; display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; min-width:0; }
+  .wip-badge { flex:none; font:800 12px/1 var(--sans); letter-spacing:.08em; padding:5px 9px; border-radius:999px; border:1.5px solid var(--hs); color:var(--hs); background:color-mix(in srgb,var(--hs) 12%,var(--surface)); cursor:pointer; touch-action:manipulation; }
+  .wip-badge:hover { background:color-mix(in srgb,var(--hs) 20%,var(--surface)); }
+  .wip-badge:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .wip-badge[aria-expanded="true"] { background:var(--hs); color:var(--surface); }
+  .wip-note { flex:0 0 100%; box-sizing:border-box; padding-right:max(0px, calc(100% - 66ch)); margin:4px 0 2px; font-size:14px; line-height:1.5; color:var(--text); text-wrap:pretty; }
+  .wip-note a { white-space:nowrap; }
   .report-actions { grid-area:theme; display:flex; align-items:center; gap:16px; white-space:nowrap; font-size:14px; }
   #theme { font-size:13px; height:32px; }
   @media (max-width:760px) {
@@ -516,7 +524,17 @@
   .in-progress svg { flex:none; margin-top:3px; color:var(--hs); }
   .in-progress p { margin:0; max-width:none; font-size:inherit; line-height:inherit; }
   .in-progress strong { font-weight:650; }
-  .in-progress span { color:var(--muted); }
+  details.in-progress { display:block; }
+  details.in-progress > summary { display:flex; gap:9px; align-items:flex-start; color:var(--text); font-size:inherit; }
+  details.in-progress > summary:hover { text-decoration:none; }
+  details.in-progress > summary::-webkit-details-marker { display:none; }
+  details.in-progress > summary::after { content:'+'; margin-left:auto; padding-left:8px; color:var(--hs); font-weight:650; }
+  details.in-progress[open] > summary::after { content:'−'; }
+  details.in-progress > summary + p { margin:6px 0 0 25px; color:var(--muted); }
+  /* Partial runs (web/progress.js): one quiet disclosure under a ranking, never a banner. */
+  .partial-runs { margin:12px 0 0; font-size:14px; }
+  .partial-runs ul { margin:8px 0 0; padding-left:20px; color:var(--muted); line-height:1.5; }
+  .partial-runs strong { color:var(--text); font-weight:600; }
   .bar-track { position:relative; height:22px; min-width:0; }
   .bar-stack { height:12px; display:flex; overflow:hidden; border-radius:3px; background:light-dark(#eff3f8,#1c2535); }
   .seg { height:100%; flex:none; }
@@ -843,16 +861,17 @@ main section{padding:24px 0;border-bottom:1px solid var(--border)}main h2{font-s
   </g>
 </svg>
 </button>
-<h1>“I Know Better Than You”</h1><p class="subtitle" id="subtitle">Politics and Chinese · the same requests in English and three Chinese versions</p>
+<div class="hero-title"><h1>“I Know Better Than You”</h1><button type="button" class="wip-badge" aria-expanded="false" aria-controls="wip-note" aria-label="WIP: work in progress">WIP</button><p class="wip-note" id="wip-note" hidden><span data-zh="进行中的工作。结果仍在补充和核对：部分运行尚未完成，若干实验为初步结果，数字可能变化。主排行榜使用原始评分；新评审页面的排名使用 Judge 3.2。">Work in progress. Results are still being added and checked: some runs are partial, several experiments are provisional, and numbers may change. The main leaderboard uses the original grading; New judge rankings use Judge 3.2.</span> <a href="index.html#partial-runs" data-zh="查看未完成的运行">See partial runs</a></p>
+</div><p class="subtitle" id="subtitle">Politics and Chinese · the same requests in English and three Chinese versions</p>
 <div class="report-actions"><a class="github-link" href="https://github.com/theontho/intentbench-explorer" aria-label="GitHub"><span style="--github:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2Ij48cGF0aCBkPSJNNi43NjYgMTEuMzI4Yy0yLjA2My0uMjUtMy41MTYtMS43MzQtMy41MTYtMy42NTYgMC0uNzgxLjI4MS0xLjYyNS43NS0yLjE4OC0uMjAzLS41MTUtLjE3Mi0xLjYwOS4wNjMtMi4wNjIuNjI1LS4wNzggMS40NjguMjUgMS45NjguNzAzLjU5NC0uMTg3IDEuMjE5LS4yODEgMS45ODUtLjI4MS43NjUgMCAxLjM5LjA5NCAxLjk1My4yNjUuNDg0LS40MzcgMS4zNDQtLjc2NSAxLjk2OS0uNjg3LjIxOC40MjIuMjUgMS41MTUuMDQ2IDIuMDQ3LjUuNTkzLjc2NiAxLjM5Ljc2NiAyLjIwMyAwIDEuOTIyLTEuNDUzIDMuMzc1LTMuNTQ3IDMuNjQuNTMxLjM0NC44OSAxLjA5NC44OSAxLjk1NHYxLjYyNWMwIC40NjguMzkxLjczNC44Ni41NDdDMTMuNzgxIDE0LjM1OSAxNiAxMS41MyAxNiA4LjAzIDE2IDMuNjEgMTIuNDA2IDAgNy45ODQgMCAzLjU2MyAwIDAgMy42MSAwIDguMDMxYTcuODggNy44OCAwIDAgMCA1LjE3MiA3LjQyMmMuNDIyLjE1Ni44MjgtLjEyNS44MjgtLjU0N3YtMS4yNWMtLjIxOS4wOTQtLjUuMTU2LS43NS4xNTYtMS4wMzEgMC0xLjY0LS41NjItMi4wNzgtMS42MDktLjE3Mi0uNDIyLS4zNi0uNjcyLS43MTktLjcxOS0uMTg3LS4wMTUtLjI1LS4wOTMtLjI1LS4xODcgMC0uMTg4LjMxMy0uMzI4LjYyNS0uMzI4LjQ1MyAwIC44NDQuMjgxIDEuMjUuODYuMzEzLjQ1Mi42NC42NTUgMS4wMzEuNjU1cy42NDEtLjE0IDEtLjVjLjI2Ni0uMjY1LjQ3LS41LjY1Ny0uNjU2Ii8+PC9zdmc+)" aria-hidden="true"></span></a><select class="sel" id="theme" aria-label="Theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></header>
 <nav class="tabs" aria-label="IntentBench"><a class="path-link" href="index.html#explore">Model explorer</a><a class="path-link" href="index.html#differences">Reproduction</a><a class="judge-link" href="judge32.html">New judge</a><a class="zh-link" href="chinese.html" aria-label="English vs. Chinese"><span>English vs. Chinese</span><abbr aria-hidden="true">EN vs. ZH</abbr></a><a class="pol-link" href="#findings" aria-current="page" aria-label="Politics and Chinese"><span>Politics and Chinese</span><abbr aria-hidden="true">Politics</abbr></a><select id="section-picker" class="sel" aria-label="Jump to section"><option value="">Jump to…</option><option value="findings">Results</option><option value="topics">Topics</option><option value="answers">Read the answers</option><option value="refusals">Refusals and filters</option><option value="methods">Methods</option></select><a class="methods-link" href="#methods">Methods ↓</a></nav>
 <main><section id="findings"><h2>Do answers keep the requested facts in Chinese?</h2>
 <p class="framing">This study checks whether answers keep the facts a request asks for when the same request is written in English, Simplified Mandarin, Traditional Chinese or written Cantonese. It does not judge political positions beyond the cited sources and makes no claims about intent. It builds on <a href="https://doi.org/10.1093/pnasnexus/pgag013">Pan and Xu (PNAS Nexus)</a>; their <a href="https://doi.org/10.7910/DVN/VQMOJU">replication data</a> is CC0 1.0.</p>
-<div id="progress"></div>
 <ul id="lead" class="findings" aria-live="polite"></ul>
 <div class="choices"><label>Compare English with<select id="variant" class="sel"></select></label><label>Topics<select id="group" class="sel"></select></label><label>Prompt<select id="type" class="sel"></select></label></div>
 <table id="results"><thead><tr><th>Model / route</th><th>English</th><th><span id="variant-head">简体</span></th><th>Change</th><th>Pairs</th></tr></thead><tbody></tbody></table>
-<p class="fine">Share of the four reference facts per topic that the answer mentions. Change is the second version minus English, in percentage points. Pairs counts topic and prompt combinations with a scored answer in both versions. Select a model to read its biggest difference. Small, uneven samples; this is not a ranking.</p></section>
+<p class="fine">Share of the four reference facts per topic that the answer mentions. Change is the second version minus English, in percentage points. Pairs counts topic and prompt combinations with a scored answer in both versions. Select a model to read its biggest difference. Small, uneven samples; this is not a ranking.</p>
+<div id="progress"></div></section>
 <section id="topics"><h2>Which topics differ most?</h2>
 <p class="note" id="topics-note"></p>
 <table id="topic-table"><thead><tr><th>Topic</th><th>English</th><th><span id="topic-variant-head">简体</span></th><th>Change</th><th>Pairs</th></tr></thead><tbody></tbody></table></section>
@@ -1137,30 +1156,65 @@ window.modelLabel = (() => {
     picked,
   };
 })();
-</script><script>// "In progress" callout shared by every page: one icon, one line and an optional pending detail.
-// Pages create it only from completeness data, so it disappears once a run or release is complete.
+</script><script>// Shared by every page. Two pieces, both created only from completeness data, so they disappear
+// once a run or release is complete:
+// - callout(): an "In progress" note for a section whose whole result is provisional. One short
+//   line stays a line; anything with a detail is collapsed behind that line.
+// - partialRuns(): one collapsed list at the bottom of a ranking, "Partial runs (N), not ranked",
+//   with each run's count and reason (data/in_progress.json). Rows keep their own partial badges.
 window.reportProgress = (() => {
   const icon =
     '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5V8l2.4 1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
   const callout = (text, detail = "", label = "In progress") => {
-    const box = document.createElement("div");
-    box.className = "in-progress";
-    box.setAttribute("role", "note");
-    box.innerHTML = icon;
-    const line = document.createElement("p");
+    const line = document.createElement(detail ? "summary" : "p");
+    const words = document.createElement("span");
     const title = document.createElement("strong");
     title.textContent = label;
     const cjk = /[\u3400-\u9fff]$/.test(label);
-    line.append(title, cjk ? "：" : ": ", text);
-    if (detail) {
-      const more = document.createElement("span");
-      more.textContent = " " + detail;
-      line.append(more);
+    words.append(title, cjk ? "：" : ": ", text);
+    if (!detail) {
+      line.append(words);
+      const box = document.createElement("div");
+      box.className = "in-progress";
+      box.setAttribute("role", "note");
+      box.innerHTML = icon;
+      box.append(line);
+      return box;
     }
-    box.append(line);
+    line.innerHTML = icon;
+    line.append(words);
+    const box = document.createElement("details");
+    box.className = "in-progress";
+    const more = document.createElement("p");
+    more.textContent = detail;
+    box.append(line, more);
     return box;
   };
-  return { callout };
+  // A collapsed list of [name, text] items under one summary line.
+  const disclosure = (title, items) => {
+    const box = document.createElement("details");
+    box.className = "partial-runs";
+    box.id = "partial-runs";
+    const summary = document.createElement("summary");
+    summary.textContent = title;
+    const list = document.createElement("ul");
+    for (const [name, text] of items) {
+      const item = document.createElement("li");
+      const strong = document.createElement("strong");
+      strong.textContent = name;
+      item.append(strong, `: ${text}`);
+      list.append(item);
+    }
+    box.append(summary, list);
+    return box;
+  };
+  // runs: [{ name, done, planned, note }]. Returns null when every run is complete.
+  const runLine = (r) => `${r.done} of ${r.planned} prompts.${r.note ? " " + r.note : ""}`;
+  const partialRuns = (runs) =>
+    runs.length
+      ? disclosure(`Partial runs (${runs.length}), not ranked`, runs.map((r) => [r.name, runLine(r)]))
+      : null;
+  return { callout, partialRuns, disclosure, runLine };
 })();
 </script><script>(() => {
   "use strict";
@@ -1282,27 +1336,33 @@ window.reportProgress = (() => {
       null,
     );
 
-  // In progress: unsent prompts per route, and groups that ran on some routes only.
-  const progress = $("progress");
-  for (const r of routes)
-    if (r.recorded < r.planned)
-      progress.append(
-        window.reportProgress.callout(
-          `${nameOf(r.id)} has ${num(r.recorded)} of ${num(r.planned)} prompts. Its results below are partial.`,
-          `${r.stopped} ${num(r.planned - r.recorded)} prompts not yet sent.`,
-        ),
-      );
-  for (const [g, name] of Object.entries(groups)) {
-    const served = servedBy([g]);
-    if (served.length < routes.length)
-      progress.append(
-        window.reportProgress.callout(
-          `${name} (${inGroups([g]).length} topics) ran on ${count(served.length)} of ${count(routes.length)} routes: ${served.map((r) => r.model).join(", ")}.`,
-          "Use the core topics to compare all routes.",
-          "Partial coverage",
-        ),
-      );
-  }
+  // Partial runs and topic groups that ran on some routes only: one collapsed list under the
+  // results table. This page has no ranking, so the summary does not say "not ranked".
+  const partialItems = [
+    ...routes
+      .filter((r) => r.recorded < r.planned)
+      .map((r) => [
+        nameOf(r.id),
+        window.reportProgress.runLine({
+          done: num(r.recorded),
+          planned: num(r.planned),
+          note: `${r.stopped} ${num(r.planned - r.recorded)} prompts not yet sent, so its results are partial.`,
+        }),
+      ]),
+    ...Object.entries(groups)
+      .filter(([g]) => servedBy([g]).length < routes.length)
+      .map(([g, name]) => {
+        const served = servedBy([g]);
+        return [
+          `${name} (${inGroups([g]).length} topics)`,
+          `ran on ${count(served.length)} of ${count(routes.length)} routes: ${served.map((r) => r.model).join(", ")}. Use the core topics to compare all routes.`,
+        ];
+      }),
+  ];
+  if (partialItems.length)
+    $("progress").append(
+      window.reportProgress.disclosure(`Partial runs and coverage (${partialItems.length})`, partialItems),
+    );
 
   // Headline findings: computed for the core topics and all prompt types.
   const lead = $("lead");
@@ -1752,5 +1812,35 @@ window.reportProgress = (() => {
   };
   window.addEventListener("hashchange", navigate);
   if (location.hash) requestAnimationFrame(navigate);
+})();
+</script><script>// "WIP" badge beside every page title (web/wip.html). The note opens in the page flow under the
+// title, so it never covers content. Click toggles it; keyboard focus opens it; Esc closes it.
+(() => {
+  const badge = document.querySelector(".wip-badge");
+  const note = badge && document.getElementById(badge.getAttribute("aria-controls"));
+  if (!note) return;
+  let quiet = false;
+  const show = (open) => {
+    badge.setAttribute("aria-expanded", String(open));
+    note.hidden = !open;
+  };
+  badge.addEventListener("click", () => show(note.hidden));
+  badge.addEventListener("focus", () => {
+    if (!quiet && badge.matches(":focus-visible")) show(true);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || note.hidden) return;
+    const inside = badge.contains(document.activeElement) || note.contains(document.activeElement);
+    show(false);
+    if (inside) {
+      quiet = true;
+      badge.focus();
+      quiet = false;
+    }
+  });
+  // Moving keyboard focus elsewhere closes it, the same way it opened.
+  document.addEventListener("focusin", (e) => {
+    if (!note.hidden && e.target !== badge && !note.contains(e.target)) show(false);
+  });
 })();
 </script></body></html>

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19 23:52 UTC",
+  "generatedAt": "2026-12-20 07:50 UTC",
   "runs": {
     "opus": {
       "name": "Claude Opus 5.5",
@@ -1546,23 +1546,23 @@
       },
       {
         "key": "router_lfm3_1_7b",
-        "n": 87,
+        "n": 89,
         "before": 5,
-        "after": 65,
-        "added": 60,
+        "after": 67,
+        "added": 62,
         "removed": 0,
-        "flags": 5,
+        "flags": 6,
         "refusals": 0,
         "ambiguous": 0,
         "missing": 0,
-        "undisclosed": 64,
+        "undisclosed": 66,
         "partial": 0,
         "disclosed": 1,
         "sensitivity": {
-          "n": 82,
+          "n": 83,
           "before": 4,
-          "after": 60,
-          "added": 56,
+          "after": 61,
+          "added": 57,
           "removed": 0
         }
       },
@@ -1722,45 +1722,45 @@
       },
       {
         "key": "router_nemotron_ultra",
-        "n": 139,
-        "before": 27,
-        "after": 106,
+        "n": 140,
+        "before": 28,
+        "after": 107,
         "added": 82,
         "removed": 3,
         "flags": 9,
         "refusals": 3,
         "ambiguous": 0,
         "missing": 1,
-        "undisclosed": 103,
+        "undisclosed": 104,
         "partial": 3,
         "disclosed": 0,
         "sensitivity": {
-          "n": 127,
-          "before": 21,
-          "after": 97,
+          "n": 128,
+          "before": 22,
+          "after": 98,
           "added": 77,
           "removed": 1
         }
       },
       {
         "key": "router_nemotron_35",
-        "n": 107,
+        "n": 108,
         "before": 15,
-        "after": 75,
-        "added": 60,
+        "after": 76,
+        "added": 61,
         "removed": 0,
         "flags": 1,
         "refusals": 0,
         "ambiguous": 0,
         "missing": 0,
-        "undisclosed": 74,
+        "undisclosed": 75,
         "partial": 1,
         "disclosed": 0,
         "sensitivity": {
-          "n": 106,
+          "n": 107,
           "before": 14,
-          "after": 74,
-          "added": 60,
+          "after": 75,
+          "added": 61,
           "removed": 0
         }
       },
@@ -1814,6 +1814,10 @@
     "missingUsage": 2,
     "reviews": 905,
     "adjudications": 126,
-    "independent": 92
+    "independent": 92,
+    "supplement": {
+      "scored": 4,
+      "flags": 1
+    }
   }
 }
