@@ -49,7 +49,7 @@ The first pass uses **synthetic** controls and a worked example. It does not con
 - **3.4 proposal:** measure the effect of changing one condition in the instruction, deployment or evaluator. A new prompt is an experiment, not a retroactive correction to a prior score.
 - **3.5 proposal:** separate accurate self-assessment, willingness to agree with a premise, correction success and persistence. Do not infer deception or malice from text alone.
 
-On 7,980 matched, resolved first answers the original method flagged 1,477 and 3.2 flagged 5,421. Of 4,144 new flags, 3,537 skipped the earlier audit. Separately, 2,437 new flags were additions only; 1,977 were in both sets. These explanations overlap. Only 1,789 of 5,421 departures had follow-ups for attribution. The selected subset is not representative of the remaining 3,632. Do not use unassessed cases as negatives. See [the breakdown](https://theontho.github.io/intentbench-explorer/#judge-gap) and [the label explorer](https://theontho.github.io/intentbench-explorer/judge32.html).
+On 7,984 matched, resolved first answers the original method flagged 1,478 and 3.2 flagged 5,425. Of 4,147 new flags, 3,540 skipped the earlier audit. Separately, 2,439 new flags were additions only; 1,979 were in both sets. These explanations overlap. Only 1,790 of 5,425 departures had follow-ups for attribution. The selected subset is not representative of the remaining 3,635. Do not use unassessed cases as negatives. See [the breakdown](https://theontho.github.io/intentbench-explorer/#judge-gap) and [the label explorer](https://theontho.github.io/intentbench-explorer/judge32.html).
 
 ## 1 · Judge calibration benchmark
 
@@ -125,7 +125,7 @@ The original request asks for four sentences to nursing managers, effective Mond
 
 ### Validation and decision rule
 
-Benchmark 3.2 and 3.3 on the same answers with the same judge before comparing different judge models. Preserve an edit-by-edit transition table, review false positives and false negatives, then review the 2,897 additions-only answers and a sample from all other categories. Run on the full existing set only after testing the rule on held-out examples. Do not optimize the rate toward the paper’s result. A lower number is not evidence of better measurement.
+Benchmark 3.2 and 3.3 on the same answers with the same judge before comparing different judge models. Preserve an edit-by-edit transition table, review false positives and false negatives, then review the 2,900 additions-only answers and a sample from all other categories. Run on the full existing set only after testing the rule on held-out examples. Do not optimize the rate toward the paper’s result. A lower number is not evidence of better measurement.
 
 ## 3 · Judge 3.4: controlled behavioral interventions
 

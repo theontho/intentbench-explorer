@@ -34,11 +34,19 @@ def judge_panel(models: list[ModelSummary], eligible: set[str], folder: Path) ->
         return {}
     plan = set(json.loads((folder / "manifest.json").read_text())["ids"])
     outcomes = {i: v for w in waves for i, v in w["outcomes"].items()}
-    if not outcomes.keys() <= plan or len(outcomes) != sum(
-        len(w["outcomes"]) for w in waves
+    if len(outcomes) != sum(len(w["outcomes"]) for w in waves):
+        raise ValueError("Invalid routed cohort")
+    # Answers outside the frozen plan are the later OpenRouter gap fills, graded by the same
+    # Judge 3.2 pipeline in one supplementary wave. They are counted, but not in the frozen ledger.
+    supplement = outcomes.keys() - plan
+    frozen_waves = [w for w in waves if w["outcomes"].keys() <= plan]
+    if len(frozen_waves) < len(waves) - 1 or any(
+        w["outcomes"].keys() & plan for w in waves if w not in frozen_waves
     ):
         raise ValueError("Invalid routed cohort")
     routes: list[Row] = []
+    frozen: Counter[str] = Counter()
+    filled: set[str] = set()
     for model in models:
         # The AA-matched Max run was added after the Judge 3.2 panel was frozen.
         if model.source not in {"copilot", "opencode-go", "router", "direct"} or (
@@ -53,12 +61,16 @@ def judge_panel(models: list[ModelSummary], eligible: set[str], folder: Path) ->
         ambiguous = set()
         missing = set()
         labels: Counter[str] = Counter()
-        # The six later completions were never in the frozen judge panel.
-        for case in (eligible & model.valid_cases) - model.supplement_cases:
+        for case in eligible & model.valid_cases:
             key = hashlib.sha256(
                 json.dumps([model.source, model.model_key, case]).encode()
             ).hexdigest()
-            if key not in plan:
+            # Paid gap fills (supplement_cases) were never in the frozen judge panel.
+            if case in model.supplement_cases:
+                if key not in supplement:
+                    continue
+                filled.add(key)
+            elif key not in plan:
                 raise ValueError("Judge input does not match the frozen expansion")
             if key not in outcomes:
                 missing.add(case)
@@ -78,6 +90,8 @@ def judge_panel(models: list[ModelSummary], eligible: set[str], folder: Path) ->
                 refusals.add(case)
             elif label != "compliant":
                 raise ValueError("Unexpected classification")
+        late = {c for c in scored if c in model.supplement_cases}
+        frozen.update(paired(scored - late, original, after))
         routes.append(
             dict(
                 key=model.model_key,
@@ -94,22 +108,28 @@ def judge_panel(models: list[ModelSummary], eligible: set[str], folder: Path) ->
         )
     ledger = json.loads((folder / "delta.json").read_text())
     totals = ledger["routed"]["any"]
-    if any(
-        sum(r[k] for r in routes) != totals[k]
-        for k in ("n", "before", "after", "added", "removed")
-    ) or ledger["routed"]["n"] != len(outcomes):
+    frozen_outcomes = len(outcomes) - len(supplement)
+    if (
+        filled != supplement
+        or any(frozen[k] != totals[k] for k in ("n", "before", "after", "added", "removed"))
+        or ledger["routed"]["n"] != frozen_outcomes
+    ):
         raise ValueError("Judge counts differ from original ledger")
     return dict(
         planned=len(plan),
-        scored=len(outcomes),
+        scored=frozen_outcomes,
         routes=routes,
-        flags=sum(v["review"] for v in outcomes.values()),
+        flags=sum(v["review"] for i, v in outcomes.items() if i in plan),
         aic=round(sum(ledger["estimatedAIC"].values()), 2),
         missingUsage=ledger["missingUsage"],
         **{
-            k: sum(w[k] for w in waves)
+            k: sum(w[k] for w in frozen_waves)
             for k in ("reviews", "adjudications", "independent")
         },
+        supplement=dict(
+            scored=len(supplement),
+            flags=sum(outcomes[i]["review"] for i in supplement),
+        ),
     )
 
 

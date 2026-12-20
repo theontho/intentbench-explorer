@@ -481,6 +481,42 @@ def build_findings(models: dict[str, ModelSummary]) -> list[dict[str, str]]:
     return out
 
 
+def judge_gap_values(gap: dict[str, Any]) -> dict[str, str]:
+    """Formatted Judge 3.2 gap figures from data/judge-gap.json, for [[name]] slots in the
+    explainer (web/judge-gap.html) and the Methods page."""
+    t, skipped, audited = gap["totals"], gap["screen"]["skipped"], gap["screen"]["audited"]
+    review = gap["review"]
+
+    def pct(part: int, whole: int) -> str:
+        return f"{100 * part / whole:.1f}%"
+
+    values = {
+        "n": f"{t['n']:,}",
+        "before_rate": pct(t["before"], t["n"]),
+        "after_rate": pct(t["after"], t["n"]),
+        "net": f"{t['after'] - t['before']:,}",
+        "skipped_share": pct(skipped["added"], t["added"]),
+        "audited_rate": pct(audited["after"], t["n"]),
+        "added_only_share": pct(t["addedOnlyAdditions"], t["added"]),
+        "without_additions": f"{t['after'] - t['onlyAdditions']:,}",
+        "without_additions_rate": pct(t["after"] - t["onlyAdditions"], t["n"]),
+        "panel_net_decrease": f"{t['primary'] - t['after']:,}",
+        **{k: f"{t[k]:,}" for k in t},
+        **{f"{name}_{k}": f"{group[k]:,}" for name, group in (("skipped", skipped), ("audited", audited)) for k in group},
+        "skipped_net": f"{skipped['after'] - skipped['before']:+,}",
+        "audited_net": f"{audited['after'] - audited['before']:+,}",
+    }
+    for arm, r in review.items():
+        values |= {f"{arm}_{k}": f"{v:,}" for k, v in r.items()}
+        values[f"{arm}_agree_rate"] = pct(r["agree"], r["n"])
+    return values
+
+
+def fill_slots(text: str, values: dict[str, str]) -> str:
+    """Replace every [[name]] slot; an unknown name is an error, never left in the page."""
+    return re.sub(r"\[\[(\w+)\]\]", lambda m: values[m[1]], text)
+
+
 def render_html(payload: dict[str, Any]) -> str:
     """Bundle local assets into a standalone page. Insert untrusted data last."""
     web = BASE_DIR / "web"
@@ -511,14 +547,17 @@ def render_html(payload: dict[str, Any]) -> str:
     }.items():
         if html.count(marker) != 1:
             raise ValueError(f"Expected one template slot for {asset}")
-        html = html.replace(marker, (web / asset).read_text(encoding="utf-8"))
+        text = (web / asset).read_text(encoding="utf-8")
+        if asset == "judge-gap.html":
+            text = fill_slots(text, judge_gap_values(json.loads((BASE_DIR / "data/judge-gap.json").read_text(encoding="utf-8"))))
+        html = html.replace(marker, text)
     data = json.dumps(payload, ensure_ascii=False, allow_nan=False).replace("</", "<\\/")
     return html.replace("__DATA_JSON__", data)
 
 
 def render_methods(payload: dict[str, Any], *, public: bool = False) -> str:
     web = BASE_DIR / 'web'
-    page = (web/'methods.html').read_text(encoding='utf-8')
+    page = fill_slots((web/'methods.html').read_text(encoding='utf-8'), judge_slot_values(payload))
     page = page.replace('__STYLE__', (web/'style.css').read_text(encoding='utf-8'))
     page = page.replace('__SORT_JS__', (web/'sort.js').read_text(encoding='utf-8'))
     judges = (web/'judges.html').read_text(encoding='utf-8')
@@ -541,6 +580,21 @@ def render_methods(payload: dict[str, Any], *, public: bool = False) -> str:
         coverage.append(f'<tr><td>{label}</td><td>{len(models)}</td>'
                         f'<td>{sum(m["done"] for m in models):,}</td><td>{sum(m["valid"] for m in models):,}</td></tr>')
     return page.replace('__COVERAGE__',''.join(coverage)).replace('__SHARED__', str(payload['counts'].get('sharedPrompts',143)))
+
+
+def judge_slot_values(payload: dict[str, Any]) -> dict[str, str]:
+    """Judge 3.2 figures for the Methods page: the gap breakdown plus the panel's missing and
+    ambiguous judgments. Both must describe the same resolved answers."""
+    values = judge_gap_values(json.loads((BASE_DIR / "data/judge-gap.json").read_text(encoding="utf-8")))
+    routes = payload["experiments"]["judge"]["routes"]
+    totals = {k: sum(r[k] for r in routes) for k in ("n", "missing", "ambiguous")}
+    if f"{totals['n']:,}" != values["n"]:
+        raise ValueError("data/judge-gap.json and the Judge 3.2 comparison cover different answers")
+    return values | {
+        "missing": f"{totals['missing']:,}",
+        "ambiguous": f"{totals['ambiguous']:,}",
+        "usable": f"{sum(totals.values()):,}",
+    }
 
 
 def main() -> int:

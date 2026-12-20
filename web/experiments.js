@@ -186,6 +186,9 @@ window.initExperiments = (data, modelName) => {
     source.onchange = base.onchange = update;
     update();
     el("rescore-note").textContent =
-      `Full expansion, including historical answers: ${fmt(judge.scored)} of ${fmt(judge.planned)} first answers graded; ${judge.planned - judge.scored} missing, ${judge.flags} evidence flags. Luna primary, ${judge.reviews} Sol reviews, ${judge.adjudications} Astra adjudications and ${judge.independent} Sonnet checks. Estimated ${fmt(judge.aic)} AI credits from logged usage; ${judge.missingUsage} missing usage records.`;
+      `Full expansion, including historical answers: ${fmt(judge.scored)} of ${fmt(judge.planned)} first answers graded; ${judge.planned - judge.scored} missing, ${judge.flags} evidence flags. Luna primary, ${judge.reviews} Sol reviews, ${judge.adjudications} Astra adjudications and ${judge.independent} Sonnet checks. Estimated ${fmt(judge.aic)} AI credits from logged usage; ${judge.missingUsage} missing usage records.` +
+      (judge.supplement
+        ? ` A supplementary wave graded ${judge.supplement.scored} later OpenRouter gap-fill answers with the same pipeline (${judge.supplement.flags} evidence flag${judge.supplement.flags === 1 ? "" : "s"}; not in the credit estimate).`
+        : "");
   }
 };

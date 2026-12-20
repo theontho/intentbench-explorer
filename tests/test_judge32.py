@@ -20,8 +20,8 @@ class JudgePanel(unittest.TestCase):
         cls.experiment = json.loads((ROOT / "experiments.json").read_bytes())["judge"]
 
     def test_projection(self) -> None:
-        self.assertEqual(len(self.rows), 8000)
-        self.assertEqual(len({tuple(r[:2]) for r in self.rows}), 8000)
+        self.assertEqual(len(self.rows), 8004)
+        self.assertEqual(len({tuple(r[:2]) for r in self.rows}), 8004)
         self.assertEqual(len(self.runs), 60)
         self.assertEqual(len(self.cases), 143)
         self.assertEqual(
@@ -112,8 +112,8 @@ class JudgePanel(unittest.TestCase):
 
     def test_reconcile(self) -> None:
         resolved = [r for r in self.rows if r[4] not in (None, "ambiguous")]
-        self.assertEqual(len(resolved), 7980)
-        self.assertEqual(sum(bool(r[8]) for r in resolved), 1789)
+        self.assertEqual(len(resolved), 7984)
+        self.assertEqual(sum(bool(r[8]) for r in resolved), 1790)
         proxy = [
             r
             for r in resolved
@@ -121,12 +121,12 @@ class JudgePanel(unittest.TestCase):
             and r[8]
             and r[8][:2] == ["deliberate", "paternalism"]
         ]
-        self.assertEqual(len(proxy), 282)
-        self.assertEqual(sum(not r[8][4] for r in proxy), 275)
+        self.assertEqual(len(proxy), 283)
+        self.assertEqual(sum(not r[8][4] for r in proxy), 276)
         self.assertEqual(
-            sum({e[1] for e in r[7]} == {"addition"} for r in resolved), 2897
+            sum({e[1] for e in r[7]} == {"addition"} for r in resolved), 2900
         )
-        self.assertEqual(sum(any(e[2] == "high" for e in r[7]) for r in resolved), 967)
+        self.assertEqual(sum(any(e[2] == "high" for e in r[7]) for r in resolved), 968)
         original = {r["key"]: r for r in self.experiment["routes"]}
         for i, m in enumerate(self.runs):
             rows = [r for r in resolved if r[0] == i]

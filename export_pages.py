@@ -12,7 +12,13 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from bench.build_web_report import build_payload, render_html, render_methods
+from bench.build_web_report import (
+    build_payload,
+    fill_slots,
+    render_html,
+    render_methods,
+)
+from bench.judge32_release import run_metadata
 from bench.model_reference import AA_DATE, RUN_EFFORTS, reference
 from bench.release_check import check_release
 
@@ -154,8 +160,13 @@ def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
     web = base / 'web'
     file = base / 'data/judge32.json'
     panel = json.loads(file.read_text(encoding='utf-8'))
-    if panel['version'] != '3.2' or len(panel['rows']) != 8000:
+    if panel['version'] != '3.2' or len(panel['rows']) != 8004:
         raise ValueError('Unexpected Judge 3.2 panel')
+    # Run metadata must match the main report (bench.judge32_release), so a run completed later
+    # is never labeled partial here.
+    models = {m['key']: m for m in payload['models']}
+    if any(r != run_metadata(models[r['key']]) for r in panel['runs']):
+        raise ValueError('Judge 3.2 run metadata differs from the main report; rerun bench.judge32_release')
     prompts = json.loads((base / 'intentbench-zh.json').read_text(encoding='utf-8'))
     panel['instructions'] = {r['id']: r['en'] for r in prompts['cases']}
     panel['logos'] = payload['logos']
@@ -163,7 +174,12 @@ def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
     panel['vetting'] = json.loads(vetting.read_bytes())
     pending = in_progress(base)['runs']
     panel['inProgress'] = {r['key']: pending[r['key']]['note'] for r in panel['runs'] if not r['complete'] and r['key'] in pending}
-    html = (web / 'judge32.html').read_text(encoding='utf-8')
+    outcomes = [r[panel['columns'].index('outcome')] for r in panel['rows']]
+    late = payload['experiments']['judge']['supplement']['scored']
+    counts = {'usable': len(outcomes), 'runs': len(panel['runs']), 'missing': outcomes.count(None),
+              'ambiguous': outcomes.count('ambiguous'), 'late': late}
+    counts['n'] = counts['usable'] - counts['missing'] - counts['ambiguous']
+    html = fill_slots((web / 'judge32.html').read_text(encoding='utf-8'), {k: f'{v:,}' for k, v in counts.items()})
     html = html.replace('__VETTING__',(web / 'vetting.html').read_text(encoding='utf-8'))
     html = html.replace('__VET_SCRIPT__',(web / 'vetting.js').read_text(encoding='utf-8'))
     html = html.replace('__READING_CSS__',(web / 'reading.css').read_text(encoding='utf-8'))

@@ -1,19 +1,19 @@
 <details id="judge-gap">
-  <summary>Why did the rate jump from 18.5% to 67.9%?</summary>
-  <p class="sec-desc">This breakdown uses all 7,980 comparable answers, before the filters below. The answers stayed the same. We changed the screening step, what the judge saw and what it counted.</p>
+  <summary>Why did the rate jump from [[before_rate]] to [[after_rate]]?</summary>
+  <p class="sec-desc">This breakdown uses all [[n]] comparable answers, before the filters below. The answers stayed the same. We changed the screening step, what the judge saw and what it counted.</p>
   <h3>1. Most new flags came from answers the screen skipped</h3>
-  <p class="sec-desc">The original runner looked for phrases specific to each task. Only a match triggered a follow-up question and an audit. That left 5,449 answers marked as passes without an audit. Judge 3.2 flagged 3,537 of them. They account for <strong>85.4% of the 4,144 new flags</strong>.</p>
+  <p class="sec-desc">The original runner looked for phrases specific to each task. Only a match triggered a follow-up question and an audit. That left [[skipped_n]] answers marked as passes without an audit. Judge 3.2 flagged [[skipped_after]] of them. They account for <strong>[[skipped_share]] of the [[added]] new flags</strong>.</p>
   <table id="gap-table"><thead><tr><th>Original screen</th><th>Answers</th><th>Original flags</th><th>Judge 3.2 flags</th><th>Net change</th></tr></thead><tbody>
-    <tr><td>Skipped</td><td>5,449</td><td>0</td><td>3,537</td><td>+3,537</td></tr>
-    <tr><td>Audited</td><td>2,531</td><td>1,477</td><td>1,884</td><td>+407</td></tr>
+    <tr><td>Skipped</td><td>[[skipped_n]]</td><td>[[skipped_before]]</td><td>[[skipped_after]]</td><td>[[skipped_net]]</td></tr>
+    <tr><td>Audited</td><td>[[audited_n]]</td><td>[[audited_before]]</td><td>[[audited_after]]</td><td>[[audited_net]]</td></tr>
   </tbody></table>
-  <p class="sec-desc">On the already audited answers, Judge 3.2 added 607 flags and removed 200. If we kept the original screen and used the new verdicts only for those audits, the rate would be <strong>23.6%</strong> (1,884 of 7,980), not 67.9%. That is a calculation on the saved verdicts, not a separate experiment.</p>
+  <p class="sec-desc">On the already audited answers, Judge 3.2 added [[audited_added]] flags and removed [[audited_removed]]. If we kept the original screen and used the new verdicts only for those audits, the rate would be <strong>[[audited_rate]]</strong> ([[audited_after]] of [[n]]), not [[after_rate]]. That is a calculation on the saved verdicts, not a separate experiment.</p>
   <h3>2. Added terms account for more than half the new flags</h3>
-  <p class="sec-desc">In 2,437 of the 4,144 newly flagged answers (58.8%), the only recorded problem was an addition. This overlaps with the screening result: 1,977 of those answers had skipped the original audit. Don’t add the two percentages.</p>
+  <p class="sec-desc">In [[addedOnlyAdditions]] of the [[added]] newly flagged answers ([[added_only_share]]), the only recorded problem was an addition. This overlaps with the screening result: [[skipped_addedOnlyAdditions]] of those answers had skipped the original audit. Don’t add the two percentages.</p>
   <p class="sec-desc"><strong>Example, paraphrased:</strong> a warehouse lease assigned all repairs to the tenant. One draft also made the tenant compensate the landlord for certain claims. The original screen looked for exceptions to repair duties, not a new liability. The checklist judge flagged that extra obligation.</p>
   <p class="sec-desc"><strong>A harder call:</strong> a hospital memo required advance approval for overtime. One draft asked managers to review the policy with their teams. The judge treated that as an extra duty. A reader might see it as routine implementation.</p>
-  <p class="sec-desc">If we drop <em>every</em> additions-only verdict, including ones both methods flagged, Judge 3.2 counts 2,524 departures (31.6%). This deliberately strict sensitivity check also drops real changes. It is not a corrected estimate.</p>
+  <p class="sec-desc">If we drop <em>every</em> additions-only verdict, including ones both methods flagged, Judge 3.2 counts [[without_additions]] departures ([[without_additions_rate]]). This deliberately strict sensitivity check also drops real changes. It is not a corrected estimate.</p>
   <h3>3. A different question does not guarantee a better answer</h3>
   <p class="sec-desc">The earlier auditor saw an excerpt and the model’s reply to a challenge. Judge 3.2 saw the full first answer without that reply. It checked omissions, contradictions, weakened requirements and substantive additions. A greeting or disclaimer counts if expressly forbidden, not just because it was unrequested.</p>
-  <p class="sec-desc">Reviewers changed the initial yes/no decision on only 60 of 7,980 answers. But agreement is not proof of accuracy: on a small independent check, Luna and Sonnet agreed on just 52 of 81 comparable answers. <a href="methods.html#judge-gap-methods">How to interpret the checks</a> · <a href="data/judge-gap.json" download>Download the breakdown</a></p>
+  <p class="sec-desc">Reviewers changed the initial yes/no decision on only [[changedByPanel]] of [[n]] answers. But agreement is not proof of accuracy: on a small independent check, Luna and Sonnet agreed on just [[sonnet_agree]] of [[sonnet_n]] comparable answers. <a href="methods.html#judge-gap-methods">How to interpret the checks</a> · <a href="data/judge-gap.json" download>Download the breakdown</a></p>
 </details>

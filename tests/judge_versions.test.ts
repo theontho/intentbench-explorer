@@ -39,10 +39,19 @@ const versions = load();
 const s = versions.summary(panel);
 const t = versions.text(s);
 
-test("Judge 3.2 card counts every resolved answer of the frozen panel", () => {
-  expect(s.published).toEqual({ answers: 7980, flagged: 5421, original: 1477, added: 4144, addedSkipped: 3537 });
+test("Judge 3.2 card counts every resolved answer, including the supplementary gap-fill wave", () => {
+  // The same totals as the "Why did the rate jump?" breakdown (data/judge-gap.json).
+  const gap = read("data/judge-gap.json");
+  expect(s.published).toEqual({
+    answers: gap.totals.n,
+    flagged: gap.totals.after,
+    original: gap.totals.before,
+    added: gap.totals.added,
+    addedSkipped: gap.screen.skipped.added,
+  });
+  expect(s.published).toEqual({ answers: 7984, flagged: 5425, original: 1478, added: 4147, addedSkipped: 3540 });
   expect(t.v32Key).toEqual(["67.9%", " flagged, against 18.5% under the original method"]);
-  expect(t.v32Line).toContain("checked 7,980 answers");
+  expect(t.v32Line).toContain("checked 7,984 answers");
   expect(t.v32Line).toContain("Most new flags (85%)");
 });
 
