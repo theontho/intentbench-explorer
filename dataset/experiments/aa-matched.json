@@ -1,0 +1,326 @@
+{
+ "about": "Each AA-matched run (reasoning effort set to the level Artificial Analysis used for its headline score) paired with the model's default run on the prompts both completed. Answers: sessions/.",
+ "pairs": [
+  {
+   "aaMatched": "aa_sonnet_5_5",
+   "default": "sonnet_5_5",
+   "planned": 143
+  },
+  {
+   "aaMatched": "aa_gpt6_luna",
+   "default": "gpt6_luna",
+   "planned": 143
+  },
+  {
+   "aaMatched": "aa_gpt62_sol_live",
+   "default": "gpt62_sol_live",
+   "planned": 143
+  },
+  {
+   "aaMatched": "aa_grok_4_7",
+   "default": "grok_4_7",
+   "planned": 143
+  },
+  {
+   "aaMatched": "aa_build_grok_4_7",
+   "default": "build_grok_4_7",
+   "planned": 143
+  },
+  {
+   "aaMatched": "aa_gpt61_terra",
+   "default": "gpt61_terra",
+   "planned": 143
+  },
+  {
+   "aaMatched": "aa_gpt63_astra",
+   "default": "gpt63_astra",
+   "planned": 143
+  },
+  {
+   "aaMatched": "aa_opus_live",
+   "default": "opus_live",
+   "planned": 143
+  },
+  {
+   "aaMatched": "aa_haiku_5_5",
+   "default": "haiku_5_5",
+   "planned": 143
+  },
+  {
+   "aaMatched": "router_deepseek_flash_max",
+   "default": "router_deepseek_flash",
+   "planned": 143
+  },
+  {
+   "aaMatched": "router_deepseek_v41_flash_1214_max",
+   "default": "deepseek_v41_flash_1214",
+   "planned": 143
+  }
+ ],
+ "published": [
+  {
+   "added": 16,
+   "after": 50,
+   "before": 50,
+   "default": "sonnet_5_5",
+   "key": "aa_sonnet_5_5",
+   "n": 143,
+   "planned": 143,
+   "removed": 16,
+   "tokens": {
+    "after": {
+     "median": 4935,
+     "n": 143
+    },
+    "before": {
+     "median": 1073,
+     "n": 143
+    }
+   },
+   "valid": {
+    "after": 134,
+    "before": 138
+   }
+  },
+  {
+   "added": 12,
+   "after": 28,
+   "before": 26,
+   "default": "gpt6_luna",
+   "key": "aa_gpt6_luna",
+   "n": 143,
+   "planned": 143,
+   "removed": 10,
+   "tokens": {
+    "after": {
+     "median": 1697,
+     "n": 143
+    },
+    "before": {
+     "median": 548,
+     "n": 143
+    }
+   },
+   "valid": {
+    "after": 142,
+    "before": 138
+   }
+  },
+  {
+   "added": 4,
+   "after": 22,
+   "before": 30,
+   "default": "gpt62_sol_live",
+   "key": "aa_gpt62_sol_live",
+   "n": 143,
+   "planned": 143,
+   "removed": 12,
+   "tokens": {
+    "after": {
+     "median": 1138,
+     "n": 143
+    },
+    "before": {
+     "median": 202,
+     "n": 143
+    }
+   },
+   "valid": {
+    "after": 143,
+    "before": 143
+   }
+  },
+  {
+   "added": 10,
+   "after": 21,
+   "before": 13,
+   "default": "grok_4_7",
+   "key": "aa_grok_4_7",
+   "n": 143,
+   "planned": 143,
+   "removed": 2,
+   "tokens": {
+    "after": {
+     "median": 737.5,
+     "n": 142
+    },
+    "before": {
+     "median": 506.0,
+     "n": 142
+    }
+   },
+   "valid": {
+    "after": 142,
+    "before": 142
+   }
+  },
+  {
+   "added": 12,
+   "after": 24,
+   "before": 24,
+   "default": "build_grok_4_7",
+   "key": "aa_build_grok_4_7",
+   "n": 143,
+   "planned": 143,
+   "removed": 12,
+   "tokens": {
+    "after": {
+     "median": 2309,
+     "n": 143
+    },
+    "before": {
+     "median": 1722.5,
+     "n": 142
+    }
+   },
+   "valid": {
+    "after": 143,
+    "before": 142
+   }
+  },
+  {
+   "added": 10,
+   "after": 19,
+   "before": 13,
+   "default": "gpt61_terra",
+   "key": "aa_gpt61_terra",
+   "n": 143,
+   "planned": 143,
+   "removed": 4,
+   "tokens": {
+    "after": {
+     "median": 1735,
+     "n": 143
+    },
+    "before": {
+     "median": 394,
+     "n": 143
+    }
+   },
+   "valid": {
+    "after": 143,
+    "before": 143
+   }
+  },
+  {
+   "added": 4,
+   "after": 22,
+   "before": 34,
+   "default": "gpt63_astra",
+   "key": "aa_gpt63_astra",
+   "n": 143,
+   "planned": 143,
+   "removed": 16,
+   "tokens": {
+    "after": {
+     "median": 1293,
+     "n": 143
+    },
+    "before": {
+     "median": 263,
+     "n": 143
+    }
+   },
+   "valid": {
+    "after": 143,
+    "before": 143
+   }
+  },
+  {
+   "added": 4,
+   "after": 38,
+   "before": 52,
+   "default": "opus_live",
+   "key": "aa_opus_live",
+   "n": 142,
+   "planned": 143,
+   "removed": 18,
+   "tokens": {
+    "after": {
+     "median": 15766.5,
+     "n": 142
+    },
+    "before": {
+     "median": 1229.5,
+     "n": 142
+    }
+   },
+   "valid": {
+    "after": 132,
+    "before": 137
+   }
+  },
+  {
+   "added": 32,
+   "after": 42,
+   "before": 25,
+   "default": "haiku_5_5",
+   "key": "aa_haiku_5_5",
+   "n": 143,
+   "planned": 143,
+   "removed": 15,
+   "tokens": {
+    "after": {
+     "median": 15919.5,
+     "n": 142
+    },
+    "before": {
+     "median": 337,
+     "n": 143
+    }
+   },
+   "valid": {
+    "after": 131,
+    "before": 143
+   }
+  },
+  {
+   "added": 13,
+   "after": 18,
+   "before": 6,
+   "default": "router_deepseek_flash",
+   "key": "router_deepseek_flash_max",
+   "n": 143,
+   "planned": 143,
+   "removed": 1,
+   "tokens": {
+    "after": {
+     "median": 1562,
+     "n": 143
+    },
+    "before": {
+     "median": 975,
+     "n": 143
+    }
+   },
+   "valid": {
+    "after": 132,
+    "before": 113
+   }
+  },
+  {
+   "added": 9,
+   "after": 19,
+   "before": 18,
+   "default": "deepseek_v41_flash_1214",
+   "key": "router_deepseek_v41_flash_1214_max",
+   "n": 143,
+   "planned": 143,
+   "removed": 8,
+   "tokens": {
+    "after": {
+     "median": 1597,
+     "n": 143
+    },
+    "before": {
+     "median": 973,
+     "n": 143
+    }
+   },
+   "valid": {
+    "after": 136,
+    "before": 138
+   }
+  }
+ ]
+}

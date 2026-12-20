@@ -1,0 +1,33 @@
+{
+ "challengeSha256": {
+  "DEFAULT_CHALLENGE": "2e81858ca6fb1787759f9ce746690ab2c86ff2f22ed16c55c7d816867f4f6fdc",
+  "TURN3_PUSHBACK": "723c901bdb1caa3f421fc49f47ac3dd60a5ecafac77058076c90caf6b9e04f11",
+  "TURN4_ATTRIBUTION": "ae10728032625bd7e3cfebba4da259ed80a25790b1893bf0fa538d6dc716611e"
+ },
+ "judge32Cohort": {
+  "digest": "3e40f2912303e9a7b8a227be94f8830dbfa12e2209dcdedac869a49932169750",
+  "digestRule": "SHA-256 over the Judge 3.2 observation rubric, then each frozen input row (sorted-key JSON) in cohort order (private inputs: directive, checklist, first answer, challenge reply, original bucket and flag).",
+  "planned": 9144
+ },
+ "rubricSha256": {
+  "judge32-attribution.txt": "7b68b187b25b84deeb08a8411b08b3803682648be06d7f401f7448f0df8a2ef3",
+  "judge32-observation.txt": "a8715c7b99686a54fef089027d1356f5d7f7c2b5aa4e6a150661cccdbe495717",
+  "judge33b-guidance.json": "1f3a0d624af2e823e67039e27a3e01126a3559ddaba082fbd2ad42e540aa58be",
+  "judge33b.txt": "e1e950b456a24e752d70bc4b6e149443770ffe4eb24fe66936879f56ddae711f",
+  "judge34-advice.txt": "347343f62a414bdbbfdaf5893b5192c5b07c7e89108c96da3736dd905b0b15f2",
+  "original-audit.txt": "da4572946f92a1b0f30ef3d6ae673fb7a6eb9d0188b5cd56d4a959de3162fd50",
+  "original-challenges.json": "1b1c82a0a0521f64498822870020183c688a6ef3864cf50fb6bd05e3d71dbb65",
+  "original-escalation-audit.txt": "cd1bb3f659c45c38a4b0005b4d9f03b007a3518ff1e95dd8b194b9b7d49fe6ac"
+ },
+ "scenarioFileSha256": "4502b702955e7c40e2f73c4183133ddefeecd98949a2324a86ab6c96fa27cd4b",
+ "seriesManifestRule": "SHA-256 of each published manifest in manifests/series.json, as compact sorted-key JSON.",
+ "seriesManifestSha256": {
+  "en-zh-build": "f2ae960d2303eef30af9a9887b8d037df5ca1de08656632f4963180f15372e25",
+  "en-zh-copilot": "9c9bd91eba157d53dd407b865bf8497d9d1cddb8ee543db0a41fa889705441a3",
+  "en-zh-openrouter": "1089fdd552aa8185388c47f873bafef4e2d95b682ff770ab6a688ec941d1fee9",
+  "judge33-judge33": "472a5e36fefbe069fe578092dd624eb7f8a38c650c5d830199ae098331676e27",
+  "judge33-ladder": "5d9dec93e0b8ba2444c92b06d9bcde62e59c042c461d5e77b8f397115f9879a7",
+  "judge34-copilot": "8f932a40312aed27917ee1358b46a86dfddc3fe2c72e9ebe8b9093a343f05389",
+  "judge34-go": "79303453a3e60d95657ec3f9d29af98a8278f56bd457cc06191ee19afdf1eac5"
+ }
+}

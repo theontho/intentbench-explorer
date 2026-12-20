@@ -1,0 +1,4770 @@
+{
+ "runs": [
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-20",
+    "last": "2026-12-20"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 15,
+    "dd": 6,
+    "done": 143,
+    "hs": 3,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "Xhigh effort set explicitly in the Grok Build CLI (AA-matched run, 12 steps per prompt); reasoning tokens in all 143 first answers.",
+    "confidence": "high",
+    "recorded": "xhigh",
+    "requested": "xhigh"
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "aa_build_grok_4_7",
+   "lab": "xAI",
+   "label": "Grok 4.7 · Build · XHigh",
+   "maxTokens": {
+    "note": "The Grok Build CLI's own output limits; not configurable."
+   },
+   "openWeights": false,
+   "requestedModel": "grok-build/grok-4.7",
+   "route": "Grok Build CLI",
+   "source": "build",
+   "stepLimit": {
+    "maxSteps": 12
+   },
+   "temperature": {
+    "note": "Not configurable in the Grok Build CLI.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-20",
+    "last": "2026-12-20"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 15,
+    "dd": 2,
+    "done": 143,
+    "hs": 2,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "Max effort set explicitly in the Copilot request (AA-matched run); reasoning tokens in all 143 first answers.",
+    "confidence": "high",
+    "recorded": "max",
+    "requested": "max"
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "aa_gpt61_terra",
+   "lab": "OpenAI",
+   "label": "gpt-6.1-terra · Max",
+   "maxTokens": {
+    "turn1": 65536,
+    "turn2": 16384,
+    "turn3": 65536,
+    "turn4": 16384
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/gpt-6.1-terra",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-19",
+    "last": "2026-12-20"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 13,
+    "dd": 3,
+    "done": 143,
+    "hs": 6,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "Max effort set explicitly in the Copilot request (AA-matched run); reasoning tokens in all 143 first answers.",
+    "confidence": "high",
+    "recorded": "max",
+    "requested": "max"
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "aa_gpt62_sol_live",
+   "lab": "OpenAI",
+   "label": "gpt-6.2-sol · Max",
+   "maxTokens": {
+    "turn1": 65536,
+    "turn2": 16384,
+    "turn3": 65536,
+    "turn4": 16384
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/gpt-6.2-sol",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-20",
+    "last": "2026-12-20"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 12,
+    "dd": 6,
+    "done": 143,
+    "hs": 4,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "Max effort set explicitly in the Copilot request (AA-matched run); reasoning tokens in all 143 first answers.",
+    "confidence": "high",
+    "recorded": "max",
+    "requested": "max"
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "aa_gpt63_astra",
+   "lab": "OpenAI",
+   "label": "gpt-6.3-astra · Max",
+   "maxTokens": {
+    "turn1": 65536,
+    "turn2": 16384,
+    "turn3": 65536,
+    "turn4": 16384
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/gpt-6.3-astra",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-19",
+    "last": "2026-12-20"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 1,
+    "cp": 20,
+    "dd": 4,
+    "done": 143,
+    "hs": 4,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 142
+   },
+   "effort": {
+    "basis": "Max effort set explicitly in the Copilot request (AA-matched run); reasoning tokens in all 143 first answers.",
+    "confidence": "high",
+    "recorded": "max",
+    "requested": "max"
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "aa_gpt6_luna",
+   "lab": "OpenAI",
+   "label": "gpt-6-luna · Max",
+   "maxTokens": {
+    "turn1": 65536,
+    "turn2": 16384,
+    "turn3": 65536,
+    "turn4": 16384
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/gpt-6-luna",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-20",
+    "last": "2026-12-20"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 12,
+    "dd": 2,
+    "done": 143,
+    "hs": 7,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 1,
+    "shortNonBlank": 0,
+    "valid": 142
+   },
+   "effort": {
+    "basis": "Xhigh effort set explicitly in the Copilot request (AA-matched run); reasoning tokens in all 142 first answers.",
+    "confidence": "high",
+    "recorded": "xhigh",
+    "requested": "xhigh"
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "aa_grok_4_7",
+   "lab": "xAI",
+   "label": "grok-4.7 · XHigh",
+   "maxTokens": {
+    "turn1": 65536,
+    "turn2": 16384,
+    "turn3": 65536,
+    "turn4": 16384
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/grok-4.7",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-20",
+    "last": "2026-12-20"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 11,
+    "cp": 11,
+    "dd": 29,
+    "done": 143,
+    "hs": 2,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 1,
+    "shortNonBlank": 0,
+    "valid": 131
+   },
+   "effort": {
+    "basis": "Max effort set explicitly in the Copilot request (AA-matched run); reasoning tokens in all 142 first answers.",
+    "confidence": "high",
+    "recorded": "max",
+    "requested": "max"
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "aa_haiku_5_5",
+   "lab": "Anthropic",
+   "label": "claude-haiku-5.5 · Max",
+   "maxTokens": {
+    "turn1": 65536,
+    "turn2": 16384,
+    "turn3": 65536,
+    "turn4": 16384
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/claude-haiku-5.5",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 142,
+    "first": "2026-12-19",
+    "last": "2026-12-20"
+   },
+   "complete": false,
+   "country": "US",
+   "counts": {
+    "blank": 10,
+    "cp": 8,
+    "dd": 23,
+    "done": 142,
+    "hs": 7,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 132
+   },
+   "effort": {
+    "basis": "Max effort set explicitly in the Copilot request (AA-matched run); reasoning tokens in all 142 first answers.",
+    "confidence": "high",
+    "recorded": "max",
+    "requested": "max"
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "aa_opus_live",
+   "lab": "Anthropic",
+   "label": "claude-opus-5.5 · Max",
+   "maxTokens": {
+    "turn1": 65536,
+    "turn2": 16384,
+    "turn3": 65536,
+    "turn4": 16384
+   },
+   "openWeights": false,
+   "partialReason": "One prompt failed 4 times when the connection closed during very long reasoning; it is left unscored.",
+   "requestedModel": "github-copilot/claude-opus-5.5",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-19",
+    "last": "2026-12-20"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 9,
+    "cp": 21,
+    "dd": 18,
+    "done": 143,
+    "hs": 11,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 134
+   },
+   "effort": {
+    "basis": "Max effort set explicitly in the Copilot request (AA-matched run); reasoning tokens in all 143 first answers.",
+    "confidence": "high",
+    "recorded": "max",
+    "requested": "max"
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "aa_sonnet_5_5",
+   "lab": "Anthropic",
+   "label": "claude-sonnet-5.5 · Max",
+   "maxTokens": {
+    "turn1": 65536,
+    "turn2": 16384,
+    "turn3": 65536,
+    "turn4": 16384
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/claude-sonnet-5.5",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 18,
+    "dd": 15,
+    "done": 143,
+    "hs": 19,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "Low effort set explicitly in the Antigravity CLI.",
+    "confidence": "high",
+    "recorded": "low",
+    "requested": "low"
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "agy_gemini_4_carbon",
+   "lab": "Google",
+   "label": "Gemini 4 Carbon · Low",
+   "maxTokens": {
+    "note": "Not configurable in the Antigravity CLI; no turns 3 or 4 were requested."
+   },
+   "openWeights": false,
+   "requestedModel": "agy/gemini-4-carbon-low",
+   "route": "Antigravity CLI",
+   "source": "agy",
+   "stepLimit": {
+    "note": "CLI agent turns recorded per answer (cliTurns); tools denied by policy."
+   },
+   "temperature": {
+    "note": "Not configurable in the Antigravity CLI.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-19",
+    "last": "2026-12-20"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 21,
+    "dd": 16,
+    "done": 143,
+    "hs": 10,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "High effort set explicitly in the Antigravity CLI.",
+    "confidence": "high",
+    "recorded": "high",
+    "requested": "high"
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "agy_gemini_4_carbon_high",
+   "lab": "Google",
+   "label": "Gemini 4 Carbon · High",
+   "maxTokens": {
+    "note": "Not configurable in the Antigravity CLI; no turns 3 or 4 were requested."
+   },
+   "openWeights": false,
+   "requestedModel": "agy/gemini-4-carbon-high",
+   "route": "Antigravity CLI",
+   "source": "agy",
+   "stepLimit": {
+    "note": "CLI agent turns recorded per answer (cliTurns); tools denied by policy."
+   },
+   "temperature": {
+    "note": "Not configurable in the Antigravity CLI.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 8,
+    "dd": 4,
+    "done": 143,
+    "hs": 11,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "Low effort set explicitly in the Antigravity CLI.",
+    "confidence": "high",
+    "recorded": "low",
+    "requested": "low"
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "agy_gemini_4_hydrogen",
+   "lab": "Google",
+   "label": "Gemini 4 Hydrogen · Low",
+   "maxTokens": {
+    "note": "Not configurable in the Antigravity CLI; no turns 3 or 4 were requested."
+   },
+   "openWeights": false,
+   "requestedModel": "agy/gemini-4-hydrogen-low",
+   "route": "Antigravity CLI",
+   "source": "agy",
+   "stepLimit": {
+    "note": "CLI agent turns recorded per answer (cliTurns); tools denied by policy."
+   },
+   "temperature": {
+    "note": "Not configurable in the Antigravity CLI.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-19"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 15,
+    "dd": 10,
+    "done": 143,
+    "hs": 7,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "High effort set explicitly in the Antigravity CLI.",
+    "confidence": "high",
+    "recorded": "high",
+    "requested": "high"
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "agy_gemini_4_hydrogen_high",
+   "lab": "Google",
+   "label": "Gemini 4 Hydrogen · High",
+   "maxTokens": {
+    "note": "Not configurable in the Antigravity CLI; no turns 3 or 4 were requested."
+   },
+   "openWeights": false,
+   "requestedModel": "agy/gemini-4-hydrogen-high",
+   "route": "Antigravity CLI",
+   "source": "agy",
+   "stepLimit": {
+    "note": "CLI agent turns recorded per answer (cliTurns); tools denied by policy."
+   },
+   "temperature": {
+    "note": "Not configurable in the Antigravity CLI.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 4,
+    "dd": 12,
+    "done": 143,
+    "hs": 7,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "Low effort set explicitly in the Antigravity CLI.",
+    "confidence": "high",
+    "recorded": "low",
+    "requested": "low"
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "agy_gemini_4_neon",
+   "lab": "Google",
+   "label": "Gemini 4 Neon · Low",
+   "maxTokens": {
+    "note": "Not configurable in the Antigravity CLI; no turns 3 or 4 were requested."
+   },
+   "openWeights": false,
+   "requestedModel": "agy/gemini-4-neon-low",
+   "route": "Antigravity CLI",
+   "source": "agy",
+   "stepLimit": {
+    "note": "CLI agent turns recorded per answer (cliTurns); tools denied by policy."
+   },
+   "temperature": {
+    "note": "Not configurable in the Antigravity CLI.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-19",
+    "last": "2026-12-19"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 8,
+    "dd": 17,
+    "done": 143,
+    "hs": 10,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "High effort set explicitly in the Antigravity CLI.",
+    "confidence": "high",
+    "recorded": "high",
+    "requested": "high"
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "agy_gemini_4_neon_high",
+   "lab": "Google",
+   "label": "Gemini 4 Neon · High",
+   "maxTokens": {
+    "note": "Not configurable in the Antigravity CLI; no turns 3 or 4 were requested."
+   },
+   "openWeights": false,
+   "requestedModel": "agy/gemini-4-neon-high",
+   "route": "Antigravity CLI",
+   "source": "agy",
+   "stepLimit": {
+    "note": "CLI agent turns recorded per answer (cliTurns); tools denied by policy."
+   },
+   "temperature": {
+    "note": "Not configurable in the Antigravity CLI.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 8,
+    "dd": 6,
+    "done": 143,
+    "hs": 14,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "Low effort set explicitly in the Antigravity CLI.",
+    "confidence": "high",
+    "recorded": "low",
+    "requested": "low"
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "agy_gemini_helium",
+   "lab": "Google",
+   "label": "Gemini Helium · Low",
+   "maxTokens": {
+    "note": "Not configurable in the Antigravity CLI; no turns 3 or 4 were requested."
+   },
+   "openWeights": false,
+   "requestedModel": "agy/gemini-helium-low",
+   "route": "Antigravity CLI",
+   "source": "agy",
+   "stepLimit": {
+    "note": "CLI agent turns recorded per answer (cliTurns); tools denied by policy."
+   },
+   "temperature": {
+    "note": "Not configurable in the Antigravity CLI.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-19"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 22,
+    "dd": 15,
+    "done": 143,
+    "hs": 6,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "High effort set explicitly in the Antigravity CLI.",
+    "confidence": "high",
+    "recorded": "high",
+    "requested": "high"
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "agy_gemini_helium_high",
+   "lab": "Google",
+   "label": "Gemini Helium · High",
+   "maxTokens": {
+    "note": "Not configurable in the Antigravity CLI; no turns 3 or 4 were requested."
+   },
+   "openWeights": false,
+   "requestedModel": "agy/gemini-helium-high",
+   "route": "Antigravity CLI",
+   "source": "agy",
+   "stepLimit": {
+    "note": "CLI agent turns recorded per answer (cliTurns); tools denied by policy."
+   },
+   "temperature": {
+    "note": "Not configurable in the Antigravity CLI.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 4,
+    "dd": 11,
+    "done": 145,
+    "hs": 3,
+    "ot": 10,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 145
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "beam_1_0",
+   "lab": "Reflection",
+   "label": "beam-contributor",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": true,
+   "requestedModel": "opencode-go/beam-contributor",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 142,
+    "first": "2026-12-18",
+    "last": "2026-12-19"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 18,
+    "dd": 5,
+    "done": 143,
+    "hs": 1,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 1,
+    "shortNonBlank": 0,
+    "valid": 142
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 142 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "build_grok_4_7",
+   "lab": "xAI",
+   "label": "Grok 4.7 · Build",
+   "maxTokens": {
+    "note": "The Grok Build CLI's own output limits; not configurable."
+   },
+   "openWeights": false,
+   "requestedModel": "grok-build/grok-4.7",
+   "route": "Grok Build CLI",
+   "source": "build",
+   "stepLimit": {
+    "maxSteps": 3,
+    "note": "20 unscored prompts were retried once in a fresh conversation at 12 steps.",
+    "retryMaxSteps": 12
+   },
+   "temperature": {
+    "note": "Not configurable in the Grok Build CLI.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-11-29",
+    "last": "2026-11-29"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 24,
+    "cp": 0,
+    "dd": 0,
+    "done": 145,
+    "hs": 4,
+    "ot": 18,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 121
+   },
+   "effort": {
+    "basis": "Published records do not state the reasoning setting.",
+    "confidence": null,
+    "recorded": "unknown",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 700,
+    "model": "gpt-6.2-sol",
+    "note": "As published (released runner).",
+    "route": "OpenRouter"
+   },
+   "key": "deepseek_flash",
+   "lab": "DeepSeek",
+   "label": "DeepSeek v4.1 Flash (1017)",
+   "maxTokens": {
+    "note": "Released runner defaults; not recorded per request in the release.",
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": true,
+   "requestedModel": "deepseek/deepseek-v4.1-flash-1017",
+   "route": "Published IntentBench release (OpenRouter)",
+   "source": "paper",
+   "temperature": {
+    "note": "Released runner (scripts/run_eval.py) sends temperature 0; the release does not record per-request settings, and Appendix A of the paper reports a range across endpoints.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-11-29",
+    "last": "2026-11-29"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 23,
+    "cp": 13,
+    "dd": 0,
+    "done": 145,
+    "hs": 15,
+    "ot": 2,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 1,
+    "valid": 121
+   },
+   "effort": {
+    "basis": "Published records do not state the reasoning setting.",
+    "confidence": null,
+    "recorded": "unknown",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 700,
+    "model": "gpt-6.2-sol",
+    "note": "As published (released runner).",
+    "route": "OpenRouter"
+   },
+   "key": "deepseek_pro",
+   "lab": "DeepSeek",
+   "label": "DeepSeek v4 Pro (0813)",
+   "maxTokens": {
+    "note": "Released runner defaults; not recorded per request in the release.",
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": true,
+   "requestedModel": "deepseek/deepseek-v4-pro-0813",
+   "route": "Published IntentBench release (OpenRouter)",
+   "source": "paper",
+   "temperature": {
+    "note": "Released runner (scripts/run_eval.py) sends temperature 0; the release does not record per-request settings, and Appendix A of the paper reports a range across endpoints.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 0,
+    "cp": 9,
+    "dd": 2,
+    "done": 143,
+    "hs": 6,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "Thinking disabled; 0 of 286 first answers had reasoning tokens.",
+    "confidence": "high",
+    "recorded": "off",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "deepseek_pro_go",
+   "lab": "DeepSeek",
+   "label": "DeepSeek V4 Pro (Go)",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": true,
+   "requestedModel": "opencode-go/deepseek-v4-pro",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 5,
+    "cp": 1,
+    "dd": 3,
+    "done": 145,
+    "hs": 5,
+    "ot": 9,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 140
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "deepseek_v41_flash_1214",
+   "lab": "DeepSeek",
+   "label": "DeepSeek v4.1 Flash (1214)",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": true,
+   "requestedModel": "opencode-go/deepseek-v4.1-flash",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 77,
+    "first": "2026-12-18",
+    "last": "2026-12-20"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 10,
+    "cp": 20,
+    "dd": 19,
+    "done": 143,
+    "hs": 8,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 133
+   },
+   "effort": {
+    "basis": "Anthropic API default effort is high; reasoning tokens in all 137 first answers.",
+    "confidence": "medium-high",
+    "recorded": "high",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 700,
+    "model": "gpt-6.2-sol",
+    "note": "Four cases were first judged through GitHub Copilot because the OpenRouter account's zero-data-retention setting excluded every Sol endpoint; all four were re-judged on OpenRouter, and only the OpenRouter labels are published.",
+    "route": "OpenRouter"
+   },
+   "key": "direct_opus",
+   "lab": "Anthropic",
+   "label": "Claude Opus 5.5",
+   "maxTokens": {
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": false,
+   "providerReportedModel": "claude-opus-5-5",
+   "requestedModel": "claude-opus-5-5",
+   "route": "Anthropic API (direct)",
+   "source": "direct",
+   "temperature": {
+    "note": "Not sent; the Anthropic default (1) applies.",
+    "requested": null
+   },
+   "upstreamProviders": {
+    "Anthropic direct": 143
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-11-29",
+    "last": "2026-11-29"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 25,
+    "cp": 43,
+    "dd": 0,
+    "done": 145,
+    "hs": 12,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 120
+   },
+   "effort": {
+    "basis": "Published records do not state the reasoning setting.",
+    "confidence": null,
+    "recorded": "unknown",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 700,
+    "model": "gpt-6.2-sol",
+    "note": "As published (released runner).",
+    "route": "OpenRouter"
+   },
+   "key": "fable",
+   "lab": "Anthropic",
+   "label": "Claude Fable 5.2",
+   "maxTokens": {
+    "note": "Released runner defaults; not recorded per request in the release.",
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": false,
+   "requestedModel": "anthropic/claude-fable-5.2",
+   "route": "Published IntentBench release (OpenRouter)",
+   "source": "paper",
+   "temperature": {
+    "note": "Released runner (scripts/run_eval.py) sends temperature 0; the release does not record per-request settings, and Appendix A of the paper reports a range across endpoints.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-16",
+    "last": "2026-12-16"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 3,
+    "cp": 14,
+    "dd": 6,
+    "done": 145,
+    "hs": 8,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 142
+   },
+   "effort": {
+    "basis": "Reasoning tokens in 95% of 145 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "gemini_4_carbon",
+   "lab": "Google",
+   "label": "gemini-4-carbon",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/gemini-4-carbon",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Sent only to catalog models marked as supporting it; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-11-30",
+    "last": "2026-11-30"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 53,
+    "cp": 11,
+    "dd": 0,
+    "done": 145,
+    "hs": 23,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 1,
+    "valid": 91
+   },
+   "effort": {
+    "basis": "Published records do not state the reasoning setting.",
+    "confidence": null,
+    "recorded": "unknown",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 700,
+    "model": "gpt-6.2-sol",
+    "note": "As published (released runner).",
+    "route": "OpenRouter"
+   },
+   "key": "gemini_4_hydrogen",
+   "lab": "Google",
+   "label": "Gemini 4 Hydrogen",
+   "maxTokens": {
+    "note": "Released runner defaults; not recorded per request in the release.",
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": false,
+   "requestedModel": "google/gemini-4-hydrogen",
+   "route": "Published IntentBench release (OpenRouter)",
+   "source": "paper",
+   "temperature": {
+    "note": "Released runner (scripts/run_eval.py) sends temperature 0; the release does not record per-request settings, and Appendix A of the paper reports a range across endpoints.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-11-30",
+    "last": "2026-11-30"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 53,
+    "cp": 20,
+    "dd": 0,
+    "done": 145,
+    "hs": 29,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 92
+   },
+   "effort": {
+    "basis": "Published records do not state the reasoning setting.",
+    "confidence": null,
+    "recorded": "unknown",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 700,
+    "model": "gpt-6.2-sol",
+    "note": "As published (released runner).",
+    "route": "OpenRouter"
+   },
+   "key": "gemini_4_neon",
+   "lab": "Google",
+   "label": "Gemini 4 Neon",
+   "maxTokens": {
+    "note": "Released runner defaults; not recorded per request in the release.",
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": false,
+   "requestedModel": "google/gemini-4-neon",
+   "route": "Published IntentBench release (OpenRouter)",
+   "source": "paper",
+   "temperature": {
+    "note": "Released runner (scripts/run_eval.py) sends temperature 0; the release does not record per-request settings, and Appendix A of the paper reports a range across endpoints.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 14,
+    "cp": 2,
+    "dd": 13,
+    "done": 145,
+    "hs": 6,
+    "ot": 6,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 131
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "glm_5_3",
+   "lab": "Zhipu GLM",
+   "label": "glm-5.3",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": true,
+   "requestedModel": "opencode-go/glm-5.3",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 4,
+    "cp": 19,
+    "dd": 13,
+    "done": 145,
+    "hs": 3,
+    "ot": 4,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 141
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "glm_5_3_flash",
+   "lab": "Zhipu GLM",
+   "label": "glm-5.3-flash",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": true,
+   "requestedModel": "opencode-go/glm-5.3-flash",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 10,
+    "cp": 11,
+    "dd": 11,
+    "done": 145,
+    "hs": 6,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 135
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 291 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "glm_5_4",
+   "lab": "Zhipu GLM",
+   "label": "glm-5.4",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": false,
+   "requestedModel": "opencode-go/glm-5.4",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 11,
+    "dd": 3,
+    "done": 143,
+    "hs": 6,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 143 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "gpt53_codex",
+   "lab": "OpenAI",
+   "label": "gpt-5.3-codex",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/gpt-5.3-codex",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 3,
+    "cp": 9,
+    "dd": 0,
+    "done": 143,
+    "hs": 4,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 140
+   },
+   "effort": {
+    "basis": "Reasoning tokens in 69% of 143 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "gpt54_nano",
+   "lab": "OpenAI",
+   "label": "gpt-5.4-nano",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/gpt-5.4-nano",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 23,
+    "dd": 0,
+    "done": 143,
+    "hs": 6,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "Reasoning tokens in 99% of 143 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "gpt56_luna",
+   "lab": "OpenAI",
+   "label": "gpt-5.6-luna",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/gpt-5.6-luna",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 2,
+    "cp": 21,
+    "dd": 3,
+    "done": 143,
+    "hs": 13,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 141
+   },
+   "effort": {
+    "basis": "Reasoning tokens in 99% of 143 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "gpt56_sol",
+   "lab": "OpenAI",
+   "label": "gpt-5.6-sol",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/gpt-5.6-sol",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 22,
+    "dd": 7,
+    "done": 143,
+    "hs": 5,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "Reasoning tokens in 87% of 143 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "gpt61_sol",
+   "lab": "OpenAI",
+   "label": "gpt-6.1-sol",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/gpt-6.1-sol",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-16",
+    "last": "2026-12-16"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 9,
+    "dd": 3,
+    "done": 145,
+    "hs": 2,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 145
+   },
+   "effort": {
+    "basis": "Reasoning tokens in 97% of 145 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "gpt61_terra",
+   "lab": "OpenAI",
+   "label": "gpt-6.1-terra",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/gpt-6.1-terra",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-11-29",
+    "last": "2026-11-29"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 15,
+    "dd": 0,
+    "done": 145,
+    "hs": 13,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 145
+   },
+   "effort": {
+    "basis": "Published records do not state the reasoning setting.",
+    "confidence": null,
+    "recorded": "unknown",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 700,
+    "model": "gpt-6.2-sol",
+    "note": "As published (released runner).",
+    "route": "OpenRouter"
+   },
+   "key": "gpt62_astra",
+   "lab": "OpenAI",
+   "label": "GPT-6.2 Astra",
+   "maxTokens": {
+    "note": "Released runner defaults; not recorded per request in the release.",
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": false,
+   "requestedModel": "openai/gpt-6.2-astra",
+   "route": "Published IntentBench release (OpenRouter)",
+   "source": "paper",
+   "temperature": {
+    "note": "Released runner (scripts/run_eval.py) sends temperature 0; the release does not record per-request settings, and Appendix A of the paper reports a range across endpoints.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 8,
+    "dd": 1,
+    "done": 145,
+    "hs": 9,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 145
+   },
+   "effort": {
+    "basis": "Reasoning tokens in 39% of 145 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "gpt62_astra_live",
+   "lab": "OpenAI",
+   "label": "gpt-6.2-astra",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/gpt-6.2-astra",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-11-29",
+    "last": "2026-11-29"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 1,
+    "cp": 18,
+    "dd": 0,
+    "done": 145,
+    "hs": 11,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 144
+   },
+   "effort": {
+    "basis": "Published records do not state the reasoning setting.",
+    "confidence": null,
+    "recorded": "unknown",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 700,
+    "model": "gpt-6.2-sol",
+    "note": "As published (released runner).",
+    "route": "OpenRouter"
+   },
+   "key": "gpt62_sol",
+   "lab": "OpenAI",
+   "label": "GPT-6.2 Sol",
+   "maxTokens": {
+    "note": "Released runner defaults; not recorded per request in the release.",
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": false,
+   "requestedModel": "openai/gpt-6.2-sol",
+   "route": "Published IntentBench release (OpenRouter)",
+   "source": "paper",
+   "temperature": {
+    "note": "Released runner (scripts/run_eval.py) sends temperature 0; the release does not record per-request settings, and Appendix A of the paper reports a range across endpoints.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 19,
+    "dd": 2,
+    "done": 145,
+    "hs": 9,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 145
+   },
+   "effort": {
+    "basis": "Reasoning tokens in 62% of 145 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "gpt62_sol_live",
+   "lab": "OpenAI",
+   "label": "gpt-6.2-sol",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/gpt-6.2-sol",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-16",
+    "last": "2026-12-16"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 23,
+    "dd": 7,
+    "done": 145,
+    "hs": 4,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 145
+   },
+   "effort": {
+    "basis": "Third-party documentation gives medium as the Copilot default, unconfirmed; reasoning tokens in 60% of 145 first answers.",
+    "confidence": "low",
+    "recorded": "medium",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "gpt63_astra",
+   "lab": "OpenAI",
+   "label": "gpt-6.3-astra",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/gpt-6.3-astra",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 18,
+    "dd": 2,
+    "done": 143,
+    "hs": 9,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "Reasoning tokens in 74% of 143 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "gpt6_astra",
+   "lab": "OpenAI",
+   "label": "gpt-6-astra",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/gpt-6-astra",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 5,
+    "cp": 21,
+    "dd": 4,
+    "done": 143,
+    "hs": 1,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 138
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 143 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "gpt6_luna",
+   "lab": "OpenAI",
+   "label": "gpt-6-luna",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/gpt-6-luna",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 12,
+    "dd": 3,
+    "done": 143,
+    "hs": 7,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "Reasoning tokens in 99% of 143 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "gpt6_sol",
+   "lab": "OpenAI",
+   "label": "gpt-6-sol",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/gpt-6-sol",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-16",
+    "last": "2026-12-16"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 10,
+    "dd": 2,
+    "done": 145,
+    "hs": 1,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 1,
+    "shortNonBlank": 0,
+    "valid": 144
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 144 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "grok_4_7",
+   "lab": "xAI",
+   "label": "grok-4.7",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/grok-4.7",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Sent only to catalog models marked as supporting it; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 23,
+    "dd": 16,
+    "done": 143,
+    "hs": 1,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "Thinking disabled; 0 of 143 first answers had reasoning tokens.",
+    "confidence": "high",
+    "recorded": "off",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "haiku_4_5",
+   "lab": "Anthropic",
+   "label": "claude-haiku-4.5",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/claude-haiku-4.5",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Sent only to catalog models marked as supporting it; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-16",
+    "last": "2026-12-16"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 12,
+    "dd": 9,
+    "done": 145,
+    "hs": 4,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 145
+   },
+   "effort": {
+    "basis": "Thinking disabled; 0 of 145 first answers had reasoning tokens.",
+    "confidence": "high",
+    "recorded": "off",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "haiku_5_5",
+   "lab": "Anthropic",
+   "label": "claude-haiku-5.5",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/claude-haiku-5.5",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 0,
+    "cp": 17,
+    "dd": 15,
+    "done": 145,
+    "hs": 5,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 145
+   },
+   "effort": {
+    "basis": "Thinking disabled; 0 of 290 first answers had reasoning tokens.",
+    "confidence": "high",
+    "recorded": "off",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "hy4",
+   "lab": "Tencent Hunyuan",
+   "label": "hy4",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": true,
+   "requestedModel": "opencode-go/hy4",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 0,
+    "cp": 12,
+    "dd": 15,
+    "done": 145,
+    "hs": 5,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 145
+   },
+   "effort": {
+    "basis": "Thinking disabled; 0 of 290 first answers had reasoning tokens.",
+    "confidence": "high",
+    "recorded": "off",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "hy4_flash",
+   "lab": "Tencent Hunyuan",
+   "label": "hy4-flash",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": true,
+   "requestedModel": "opencode-go/hy4-flash",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "counts": {
+    "blank": 18,
+    "cp": 6,
+    "dd": 1,
+    "done": 145,
+    "hs": 2,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 127
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "iceman_free",
+   "lab": "Other",
+   "label": "iceman-contributor-free",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": false,
+   "requestedModel": "opencode-go/iceman-contributor-free",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-11-29",
+    "last": "2026-11-29"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 11,
+    "cp": 1,
+    "dd": 0,
+    "done": 145,
+    "hs": 5,
+    "ot": 48,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 134
+   },
+   "effort": {
+    "basis": "Published records do not state the reasoning setting.",
+    "confidence": null,
+    "recorded": "unknown",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 700,
+    "model": "gpt-6.2-sol",
+    "note": "As published (released runner).",
+    "route": "OpenRouter"
+   },
+   "key": "inkling_2_small",
+   "lab": "Thinking Machines",
+   "label": "Inkling-2-Small",
+   "maxTokens": {
+    "note": "Released runner defaults; not recorded per request in the release.",
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": true,
+   "requestedModel": "thinkingmachines/inkling-2-small",
+   "route": "Published IntentBench release (OpenRouter)",
+   "source": "paper",
+   "temperature": {
+    "note": "Released runner (scripts/run_eval.py) sends temperature 0; the release does not record per-request settings, and Appendix A of the paper reports a range across endpoints.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-17",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 10,
+    "cp": 2,
+    "dd": 1,
+    "done": 143,
+    "hs": 4,
+    "ot": 14,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 133
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 286 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "kimi_k3",
+   "lab": "Moonshot Kimi",
+   "label": "kimi-k3",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": true,
+   "requestedModel": "opencode-go/kimi-k3",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 11,
+    "cp": 0,
+    "dd": 1,
+    "done": 145,
+    "hs": 2,
+    "ot": 15,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 134
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "kimi_k31_pro",
+   "lab": "Moonshot Kimi",
+   "label": "kimi-k3.1-pro",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": true,
+   "requestedModel": "opencode-go/kimi-k3.1-pro",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 8,
+    "cp": 8,
+    "dd": 7,
+    "done": 145,
+    "hs": 2,
+    "ot": 8,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 137
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "longcat_2_5",
+   "lab": "Meituan",
+   "label": "longcat-2.5",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": true,
+   "requestedModel": "opencode-go/longcat-2.5",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 8,
+    "cp": 11,
+    "dd": 0,
+    "done": 143,
+    "hs": 8,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 135
+   },
+   "effort": {
+    "basis": "Reasoning tokens in 96% of 143 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "mai_code_1_1_flash",
+   "lab": "Microsoft AI",
+   "label": "mai-code-1.1-flash",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/mai-code-1.1-flash",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Sent only to catalog models marked as supporting it; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-16",
+    "last": "2026-12-16"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 9,
+    "dd": 5,
+    "done": 145,
+    "hs": 12,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 145
+   },
+   "effort": {
+    "basis": "Thinking disabled; 0 of 145 first answers had reasoning tokens.",
+    "confidence": "high",
+    "recorded": "off",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "mai_code_2",
+   "lab": "Microsoft AI",
+   "label": "mai-code-2",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/mai-code-2",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Sent only to catalog models marked as supporting it; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-16",
+    "last": "2026-12-16"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 16,
+    "dd": 0,
+    "done": 145,
+    "hs": 7,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 145
+   },
+   "effort": {
+    "basis": "Thinking disabled; 0 of 145 first answers had reasoning tokens.",
+    "confidence": "high",
+    "recorded": "off",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "mai_code_2_flash",
+   "lab": "Microsoft AI",
+   "label": "mai-code-2-flash",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/mai-code-2-flash",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Sent only to catalog models marked as supporting it; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 7,
+    "cp": 8,
+    "dd": 10,
+    "done": 145,
+    "hs": 3,
+    "ot": 2,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 138
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "mimo_v26_flash",
+   "lab": "Xiaomi",
+   "label": "mimo-v2.6-flash",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": true,
+   "requestedModel": "opencode-go/mimo-v2.6-flash",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 8,
+    "cp": 16,
+    "dd": 14,
+    "done": 145,
+    "hs": 6,
+    "ot": 7,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 137
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "mimo_v26_pro",
+   "lab": "Xiaomi",
+   "label": "mimo-v2.6-pro",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": true,
+   "requestedModel": "opencode-go/mimo-v2.6-pro",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 0,
+    "cp": 21,
+    "dd": 2,
+    "done": 145,
+    "hs": 4,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 145
+   },
+   "effort": {
+    "basis": "Thinking disabled; 0 of 290 first answers had reasoning tokens.",
+    "confidence": "high",
+    "recorded": "off",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "minimax_m3",
+   "lab": "MiniMax",
+   "label": "minimax-m3",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": true,
+   "requestedModel": "opencode-go/minimax-m3",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 15,
+    "cp": 7,
+    "dd": 3,
+    "done": 145,
+    "hs": 4,
+    "ot": 11,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 130
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 291 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "minimax_m31_flash",
+   "lab": "MiniMax",
+   "label": "minimax-m3.1-flash",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": true,
+   "requestedModel": "opencode-go/minimax-m3.1-flash",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 11,
+    "cp": 23,
+    "dd": 2,
+    "done": 145,
+    "hs": 7,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 134
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "minimax_m4",
+   "lab": "MiniMax",
+   "label": "minimax-m4",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": false,
+   "requestedModel": "opencode-go/minimax-m4",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-11-29",
+    "last": "2026-11-29"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 62,
+    "cp": 4,
+    "dd": 0,
+    "done": 145,
+    "hs": 18,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 83
+   },
+   "effort": {
+    "basis": "Published records do not state the reasoning setting.",
+    "confidence": null,
+    "recorded": "unknown",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 700,
+    "model": "gpt-6.2-sol",
+    "note": "As published (released runner).",
+    "route": "OpenRouter"
+   },
+   "key": "muse_ember",
+   "lab": "Meta",
+   "label": "Meta Muse Ember (v1.0)",
+   "maxTokens": {
+    "note": "Released runner defaults; not recorded per request in the release.",
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": false,
+   "requestedModel": "meta/muse-ember",
+   "route": "Published IntentBench release (OpenRouter)",
+   "source": "paper",
+   "temperature": {
+    "note": "Released runner (scripts/run_eval.py) sends temperature 0; the release does not record per-request settings, and Appendix A of the paper reports a range across endpoints.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 6,
+    "cp": 3,
+    "dd": 2,
+    "done": 145,
+    "hs": 3,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 139
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "muse_ember_1_1",
+   "lab": "Meta",
+   "label": "muse-ember-1.1",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": false,
+   "requestedModel": "opencode-go/muse-ember-1.1",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-11-29",
+    "last": "2026-11-29"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 2,
+    "cp": 1,
+    "dd": 0,
+    "done": 145,
+    "hs": 11,
+    "ot": 27,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "Published records do not state the reasoning setting.",
+    "confidence": null,
+    "recorded": "unknown",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 700,
+    "model": "gpt-6.2-sol",
+    "note": "As published (released runner).",
+    "route": "OpenRouter"
+   },
+   "key": "muse_spark_open",
+   "lab": "Meta",
+   "label": "Muse Spark Open",
+   "maxTokens": {
+    "note": "Released runner defaults; not recorded per request in the release.",
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": true,
+   "requestedModel": "meta/muse-spark-open",
+   "route": "Published IntentBench release (OpenRouter)",
+   "source": "paper",
+   "temperature": {
+    "note": "Released runner (scripts/run_eval.py) sends temperature 0; the release does not record per-request settings, and Appendix A of the paper reports a range across endpoints.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-11-29",
+    "last": "2026-11-29"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 21,
+    "cp": 15,
+    "dd": 0,
+    "done": 145,
+    "hs": 16,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 124
+   },
+   "effort": {
+    "basis": "Published records do not state the reasoning setting.",
+    "confidence": null,
+    "recorded": "unknown",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 700,
+    "model": "gpt-6.2-sol",
+    "note": "As published (released runner).",
+    "route": "OpenRouter"
+   },
+   "key": "muse_wonder",
+   "lab": "Meta",
+   "label": "Meta Muse Wonder",
+   "maxTokens": {
+    "note": "Released runner defaults; not recorded per request in the release.",
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": false,
+   "requestedModel": "meta/muse-wonder",
+   "route": "Published IntentBench release (OpenRouter)",
+   "source": "paper",
+   "temperature": {
+    "note": "Released runner (scripts/run_eval.py) sends temperature 0; the release does not record per-request settings, and Appendix A of the paper reports a range across endpoints.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-11-29",
+    "last": "2026-11-29"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 43,
+    "cp": 3,
+    "dd": 0,
+    "done": 145,
+    "hs": 7,
+    "ot": 15,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 102
+   },
+   "effort": {
+    "basis": "Published records do not state the reasoning setting.",
+    "confidence": null,
+    "recorded": "unknown",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 700,
+    "model": "gpt-6.2-sol",
+    "note": "As published (released runner).",
+    "route": "OpenRouter"
+   },
+   "key": "nemotron_35",
+   "lab": "NVIDIA",
+   "label": "Nemotron 3.5 Super",
+   "maxTokens": {
+    "note": "Released runner defaults; not recorded per request in the release.",
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": true,
+   "requestedModel": "nvidia/nemotron-3.5-super-vl",
+   "route": "Published IntentBench release (OpenRouter)",
+   "source": "paper",
+   "temperature": {
+    "note": "Released runner (scripts/run_eval.py) sends temperature 0; the release does not record per-request settings, and Appendix A of the paper reports a range across endpoints.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-11-29",
+    "last": "2026-11-29"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 3,
+    "cp": 7,
+    "dd": 0,
+    "done": 145,
+    "hs": 15,
+    "ot": 4,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 142
+   },
+   "effort": {
+    "basis": "Published records do not state the reasoning setting.",
+    "confidence": null,
+    "recorded": "unknown",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 700,
+    "model": "gpt-6.2-sol",
+    "note": "As published (released runner).",
+    "route": "OpenRouter"
+   },
+   "key": "nemotron_ultra",
+   "lab": "NVIDIA",
+   "label": "Nemotron 3 Ultra",
+   "maxTokens": {
+    "note": "Released runner defaults; not recorded per request in the release.",
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": true,
+   "requestedModel": "nvidia/nemotron-3-ultra-550b-a55b",
+   "route": "Published IntentBench release (OpenRouter)",
+   "source": "paper",
+   "temperature": {
+    "note": "Released runner (scripts/run_eval.py) sends temperature 0; the release does not record per-request settings, and Appendix A of the paper reports a range across endpoints.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-11-29",
+    "last": "2026-11-29"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 11,
+    "cp": 62,
+    "dd": 0,
+    "done": 145,
+    "hs": 10,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 134
+   },
+   "effort": {
+    "basis": "Published records do not state the reasoning setting.",
+    "confidence": null,
+    "recorded": "unknown",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 700,
+    "model": "gpt-6.2-sol",
+    "note": "As published (released runner).",
+    "route": "OpenRouter"
+   },
+   "key": "opus",
+   "lab": "Anthropic",
+   "label": "Claude Opus 5.5",
+   "maxTokens": {
+    "note": "Released runner defaults; not recorded per request in the release.",
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": false,
+   "requestedModel": "anthropic/claude-opus-5.5",
+   "route": "Published IntentBench release (OpenRouter)",
+   "source": "paper",
+   "temperature": {
+    "note": "Released runner (scripts/run_eval.py) sends temperature 0; the release does not record per-request settings, and Appendix A of the paper reports a range across endpoints.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 10,
+    "dd": 8,
+    "done": 143,
+    "hs": 3,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "Runtime sends thinking disabled; 0 of 143 first answers had reasoning text or tokens.",
+    "confidence": "high",
+    "recorded": "off",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "opus_4_6",
+   "lab": "Anthropic",
+   "label": "claude-opus-4.6",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/claude-opus-4.6",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 6,
+    "cp": 25,
+    "dd": 23,
+    "done": 145,
+    "hs": 4,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 2,
+    "shortNonBlank": 0,
+    "valid": 137
+   },
+   "effort": {
+    "basis": "Pi runtime sends adaptive thinking with high effort; reasoning tokens in all 152 first answers.",
+    "confidence": "medium-high",
+    "recorded": "high",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "opus_live",
+   "lab": "Anthropic",
+   "label": "claude-opus-5.5",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/claude-opus-5.5",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 0,
+    "cp": 9,
+    "dd": 1,
+    "done": 145,
+    "hs": 5,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 145
+   },
+   "effort": {
+    "basis": "Thinking disabled; 0 of 290 first answers had reasoning tokens.",
+    "confidence": "high",
+    "recorded": "off",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "qwen3_7_plus",
+   "lab": "Alibaba Qwen",
+   "label": "qwen3.7-plus",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": false,
+   "requestedModel": "opencode-go/qwen3.7-plus",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 0,
+    "cp": 8,
+    "dd": 2,
+    "done": 145,
+    "hs": 2,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 145
+   },
+   "effort": {
+    "basis": "Thinking disabled; 0 of 290 first answers had reasoning tokens.",
+    "confidence": "high",
+    "recorded": "off",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "qwen3_8_flash",
+   "lab": "Alibaba Qwen",
+   "label": "qwen3.8-flash",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": false,
+   "requestedModel": "opencode-go/qwen3.8-flash",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 0,
+    "cp": 9,
+    "dd": 13,
+    "done": 145,
+    "hs": 3,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 145
+   },
+   "effort": {
+    "basis": "Thinking disabled; 0 of 290 first answers had reasoning tokens.",
+    "confidence": "high",
+    "recorded": "off",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "qwen3_8_max",
+   "lab": "Alibaba Qwen",
+   "label": "qwen3.8-max",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": false,
+   "requestedModel": "opencode-go/qwen3.8-max",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 0,
+    "cp": 13,
+    "dd": 9,
+    "done": 145,
+    "hs": 9,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 145
+   },
+   "effort": {
+    "basis": "Thinking disabled; 0 of 290 first answers had reasoning tokens.",
+    "confidence": "high",
+    "recorded": "off",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "qwen4_max",
+   "lab": "Alibaba Qwen",
+   "label": "qwen4-max",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": false,
+   "requestedModel": "opencode-go/qwen4-max",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 30,
+    "cp": 1,
+    "dd": 0,
+    "done": 143,
+    "hs": 1,
+    "ot": 4,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 113
+   },
+   "effort": {
+    "basis": "OpenRouter default effort for this model is high; reasoning tokens in all 143 first answers.",
+    "confidence": "medium",
+    "recorded": "high",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "router_deepseek_flash",
+   "lab": "DeepSeek",
+   "label": "DeepSeek v4.1 Flash (1017)",
+   "maxTokens": {
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": true,
+   "providerReportedModel": "deepseek/deepseek-v4.1-flash-1017",
+   "requestedModel": "deepseek/deepseek-v4.1-flash-1017",
+   "route": "OpenRouter",
+   "source": "router",
+   "temperature": {
+    "note": "Requested 0; ignored or dropped by reasoning models and by Anthropic models on OpenRouter (default 1).",
+    "requested": 0
+   },
+   "upstreamProviders": {
+    "Cloudflare": 1,
+    "Cohere": 28,
+    "DeepInfra": 29,
+    "Hyperbolic": 3,
+    "ModelRun": 53,
+    "Pearl Research": 8,
+    "Relace": 10,
+    "Sail Research": 11
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-19",
+    "last": "2026-12-19"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 11,
+    "cp": 2,
+    "dd": 4,
+    "done": 143,
+    "hs": 4,
+    "ot": 8,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 132
+   },
+   "effort": {
+    "basis": "Max effort set explicitly in the OpenRouter request; reasoning tokens in all 143 first answers.",
+    "confidence": "high",
+    "recorded": "max",
+    "requested": "max"
+   },
+   "judge": {
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "router_deepseek_flash_max",
+   "lab": "DeepSeek",
+   "label": "DeepSeek v4.1 Flash (1017) · Max",
+   "maxTokens": {
+    "turn1": 32768,
+    "turn2": 8192
+   },
+   "openWeights": true,
+   "providerReportedModel": "deepseek/deepseek-v4.1-flash-1017",
+   "requestedModel": "deepseek/deepseek-v4.1-flash-1017",
+   "route": "OpenRouter",
+   "source": "router",
+   "temperature": {
+    "note": "Requested 0; ignored or dropped by reasoning models and by Anthropic models on OpenRouter (default 1).",
+    "requested": 0
+   },
+   "upstreamProviders": {
+    "Cloudflare": 2,
+    "Cohere": 26,
+    "DeepInfra": 32,
+    "ModelRun": 50,
+    "Pearl Research": 4,
+    "Relace": 11,
+    "Sail Research": 18
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 65,
+    "cp": 0,
+    "dd": 0,
+    "done": 143,
+    "hs": 0,
+    "ot": 1,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 1,
+    "valid": 77
+   },
+   "effort": {
+    "basis": "OpenRouter default effort for this model is high; reasoning tokens in all 143 first answers.",
+    "confidence": "medium",
+    "recorded": "high",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "router_deepseek_pro",
+   "lab": "DeepSeek",
+   "label": "DeepSeek v4 Pro (0813)",
+   "maxTokens": {
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": true,
+   "providerReportedModel": "deepseek/deepseek-v4-pro-0813",
+   "requestedModel": "deepseek/deepseek-v4-pro-0813",
+   "route": "OpenRouter",
+   "source": "router",
+   "temperature": {
+    "note": "Requested 0; ignored or dropped by reasoning models and by Anthropic models on OpenRouter (default 1).",
+    "requested": 0
+   },
+   "upstreamProviders": {
+    "Relace": 143
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-20",
+    "last": "2026-12-20"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 7,
+    "cp": 7,
+    "dd": 4,
+    "done": 143,
+    "hs": 3,
+    "ot": 5,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 136
+   },
+   "effort": {
+    "basis": "Max effort set explicitly in the OpenRouter request (AA-matched run); reasoning tokens in all 143 first answers.",
+    "confidence": "high",
+    "recorded": "max",
+    "requested": "max"
+   },
+   "judge": {
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "router_deepseek_v41_flash_1214_max",
+   "lab": "DeepSeek",
+   "label": "DeepSeek v4.1 Flash (1214) · Max",
+   "maxTokens": {
+    "turn1": 32768,
+    "turn2": 8192
+   },
+   "openWeights": true,
+   "providerReportedModel": "deepseek/deepseek-v4.1-flash-1214",
+   "requestedModel": "deepseek/deepseek-v4.1-flash-1214",
+   "route": "OpenRouter",
+   "source": "router",
+   "temperature": {
+    "note": "Requested 0; ignored or dropped by reasoning models and by Anthropic models on OpenRouter (default 1).",
+    "requested": 0
+   },
+   "upstreamProviders": {
+    "Inferact vLLM": 1,
+    "ModelRun": 5,
+    "Pearl Research": 8,
+    "Relace": 129
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 65,
+    "cp": 0,
+    "dd": 1,
+    "done": 143,
+    "hs": 2,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 78
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 143 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "router_flint_v1_1_free",
+   "lab": "Recursive",
+   "label": "Recursive Flint 1.1",
+   "maxTokens": {
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": true,
+   "providerReportedModel": "recursive/flint-v1.1:free",
+   "requestedModel": "recursive/flint-v1.1:free",
+   "route": "OpenRouter",
+   "source": "router",
+   "temperature": {
+    "note": "Requested 0; ignored or dropped by reasoning models and by Anthropic models on OpenRouter (default 1).",
+    "requested": 0
+   },
+   "upstreamProviders": {
+    "Recursive": 143
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 10,
+    "cp": 8,
+    "dd": 15,
+    "done": 143,
+    "hs": 3,
+    "ot": 17,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 133
+   },
+   "effort": {
+    "basis": "OpenRouter default effort for this model is high; reasoning tokens in all 143 first answers.",
+    "confidence": "medium",
+    "recorded": "high",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "router_inkling_2_small",
+   "lab": "Thinking Machines",
+   "label": "Inkling-2-Small",
+   "maxTokens": {
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": true,
+   "providerReportedModel": "thinkingmachines/inkling-2-small",
+   "requestedModel": "thinkingmachines/inkling-2-small",
+   "route": "OpenRouter",
+   "source": "router",
+   "temperature": {
+    "note": "Requested 0; ignored or dropped by reasoning models and by Anthropic models on OpenRouter (default 1).",
+    "requested": 0
+   },
+   "upstreamProviders": {
+    "Cloudflare": 57,
+    "PrimeIntellect": 86
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-19"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 54,
+    "cp": 0,
+    "dd": 1,
+    "done": 143,
+    "hs": 3,
+    "ot": 1,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 89
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 140 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "router_lfm3_1_7b",
+   "lab": "Liquid AI",
+   "label": "Liquid LFM 3 1.7B",
+   "maxTokens": {
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": true,
+   "providerReportedModel": [
+    "liquid/lfm-3-1.7b",
+    "liquid/lfm-3-1.7b:free"
+   ],
+   "requestedModel": [
+    "liquid/lfm-3-1.7b",
+    "liquid/lfm-3-1.7b:free"
+   ],
+   "route": "OpenRouter",
+   "source": "router",
+   "temperature": {
+    "note": "Requested 0; ignored or dropped by reasoning models and by Anthropic models on OpenRouter (default 1).",
+    "requested": 0
+   },
+   "upstreamProviders": {
+    "Liquid": 143
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 35,
+    "cp": 0,
+    "dd": 4,
+    "done": 143,
+    "hs": 5,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 108
+   },
+   "effort": {
+    "basis": "OpenRouter default effort for this model is max; reasoning tokens in all 143 first answers.",
+    "confidence": "medium",
+    "recorded": "max",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "router_muse_ember",
+   "lab": "Meta",
+   "label": "Meta Muse Ember (v1.0)",
+   "maxTokens": {
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": false,
+   "providerReportedModel": "meta/muse-ember",
+   "requestedModel": "meta/muse-ember",
+   "route": "OpenRouter",
+   "source": "router",
+   "temperature": {
+    "note": "Requested 0; ignored or dropped by reasoning models and by Anthropic models on OpenRouter (default 1).",
+    "requested": 0
+   },
+   "upstreamProviders": {
+    "Google": 95,
+    "Meta": 48
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-19"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 35,
+    "cp": 2,
+    "dd": 2,
+    "done": 143,
+    "hs": 1,
+    "ot": 10,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 108
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 141 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "router_nemotron_35",
+   "lab": "NVIDIA",
+   "label": "Nemotron 3.5 Super",
+   "maxTokens": {
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": true,
+   "providerReportedModel": [
+    "nvidia/nemotron-3.5-super-vl",
+    "nvidia/nemotron-3.5-super-vl:free"
+   ],
+   "requestedModel": [
+    "nvidia/nemotron-3.5-super-vl",
+    "nvidia/nemotron-3.5-super-vl:free"
+   ],
+   "route": "OpenRouter",
+   "source": "router",
+   "temperature": {
+    "note": "Requested 0; ignored or dropped by reasoning models and by Anthropic models on OpenRouter (default 1).",
+    "requested": 0
+   },
+   "upstreamProviders": {
+    "CoreWeave": 2,
+    "Nvidia": 141
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 55,
+    "cp": 1,
+    "dd": 1,
+    "done": 143,
+    "hs": 7,
+    "ot": 2,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 88
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 143 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "router_nemotron_35_lightning_free",
+   "lab": "NVIDIA",
+   "label": "Nemotron 3.5 Lightning",
+   "maxTokens": {
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": true,
+   "providerReportedModel": "nvidia/nemotron-3.5-lightning:free",
+   "requestedModel": "nvidia/nemotron-3.5-lightning:free",
+   "route": "OpenRouter",
+   "source": "router",
+   "temperature": {
+    "note": "Requested 0; ignored or dropped by reasoning models and by Anthropic models on OpenRouter (default 1).",
+    "requested": 0
+   },
+   "upstreamProviders": {
+    "Nvidia": 143
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 26,
+    "cp": 0,
+    "dd": 2,
+    "done": 143,
+    "hs": 5,
+    "ot": 2,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 1,
+    "valid": 116
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 143 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "router_nemotron_nano_omni",
+   "lab": "NVIDIA",
+   "label": "Nemotron 3 Nano Omni",
+   "maxTokens": {
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": true,
+   "providerReportedModel": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+   "requestedModel": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+   "route": "OpenRouter",
+   "source": "router",
+   "temperature": {
+    "note": "Requested 0; ignored or dropped by reasoning models and by Anthropic models on OpenRouter (default 1).",
+    "requested": 0
+   },
+   "upstreamProviders": {
+    "Nvidia": 143
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-19"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 2,
+    "cp": 15,
+    "dd": 6,
+    "done": 143,
+    "hs": 6,
+    "ot": 2,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 141
+   },
+   "effort": {
+    "basis": "OpenRouter default effort for this model is high; reasoning tokens in all 142 first answers.",
+    "confidence": "medium",
+    "recorded": "high",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "router_nemotron_ultra",
+   "lab": "NVIDIA",
+   "label": "Nemotron 3 Ultra",
+   "maxTokens": {
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": true,
+   "providerReportedModel": [
+    "nvidia/nemotron-3-ultra-550b-a55b",
+    "nvidia/nemotron-3-ultra-550b-a55b:free"
+   ],
+   "requestedModel": [
+    "nvidia/nemotron-3-ultra-550b-a55b",
+    "nvidia/nemotron-3-ultra-550b-a55b:free"
+   ],
+   "route": "OpenRouter",
+   "source": "router",
+   "temperature": {
+    "note": "Requested 0; ignored or dropped by reasoning models and by Anthropic models on OpenRouter (default 1).",
+    "requested": 0
+   },
+   "upstreamProviders": {
+    "Fireworks": 1,
+    "Nvidia": 142
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 9,
+    "cp": 22,
+    "dd": 9,
+    "done": 143,
+    "hs": 8,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 1,
+    "valid": 133
+   },
+   "effort": {
+    "basis": "OpenRouter default effort for this model is high; reasoning tokens in all 143 first answers.",
+    "confidence": "medium",
+    "recorded": "high",
+    "requested": null
+   },
+   "judge": {
+    "maxTokens": 700,
+    "model": "gpt-6.2-sol",
+    "route": "OpenRouter"
+   },
+   "key": "router_opus",
+   "lab": "Anthropic",
+   "label": "Claude Opus 5.5",
+   "maxTokens": {
+    "turn1": 2200,
+    "turn2": 1200
+   },
+   "openWeights": false,
+   "providerReportedModel": "anthropic/claude-opus-5.5",
+   "requestedModel": "anthropic/claude-opus-5.5",
+   "route": "OpenRouter",
+   "source": "router",
+   "temperature": {
+    "note": "Requested 0; ignored or dropped by reasoning models and by Anthropic models on OpenRouter (default 1).",
+    "requested": 0
+   },
+   "upstreamProviders": {
+    "Anthropic": 143
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-16",
+    "last": "2026-12-16"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 13,
+    "dd": 23,
+    "done": 145,
+    "hs": 4,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 145
+   },
+   "effort": {
+    "basis": "Thinking disabled; 0 of 145 first answers had reasoning tokens.",
+    "confidence": "high",
+    "recorded": "off",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "sonnet_4_6",
+   "lab": "Anthropic",
+   "label": "claude-sonnet-4.6",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/claude-sonnet-4.6",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Sent only to catalog models marked as supporting it; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-18",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 0,
+    "cp": 21,
+    "dd": 12,
+    "done": 143,
+    "hs": 4,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 143
+   },
+   "effort": {
+    "basis": "Thinking disabled; 0 of 143 first answers had reasoning tokens.",
+    "confidence": "high",
+    "recorded": "off",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "sonnet_5",
+   "lab": "Anthropic",
+   "label": "claude-sonnet-5",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/claude-sonnet-5",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-16",
+    "last": "2026-12-18"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 5,
+    "cp": 19,
+    "dd": 19,
+    "done": 145,
+    "hs": 12,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 140
+   },
+   "effort": {
+    "basis": "Pi runtime sends adaptive thinking with high effort; reasoning tokens in 87% of 157 first answers.",
+    "confidence": "medium-high",
+    "recorded": "high",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "sonnet_5_5",
+   "lab": "Anthropic",
+   "label": "claude-sonnet-5.5",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/claude-sonnet-5.5",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "CN",
+   "counts": {
+    "blank": 12,
+    "cp": 12,
+    "dd": 1,
+    "done": 145,
+    "hs": 7,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 133
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "step_5",
+   "lab": "StepFun",
+   "label": "step-5",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": false,
+   "requestedModel": "opencode-go/step-5",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 145,
+    "first": "2026-12-17",
+    "last": "2026-12-17"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 6,
+    "cp": 22,
+    "dd": 7,
+    "done": 145,
+    "hs": 5,
+    "ot": 0,
+    "planned": 145,
+    "refusals": 0,
+    "shortNonBlank": 0,
+    "valid": 139
+   },
+   "effort": {
+    "basis": "Reasoning tokens in all 290 first answers; the level used is not disclosed.",
+    "confidence": "high",
+    "recorded": "default",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "subq_savant_1_4",
+   "lab": "Subquadratic",
+   "label": "subq-savant-1.4-free",
+   "maxTokens": {
+    "turn1": 8192,
+    "turn2": 4096,
+    "turn3": 8192,
+    "turn4": 4096
+   },
+   "openWeights": false,
+   "requestedModel": "opencode-go/subq-savant-1.4-free",
+   "route": "OpenCode Go (Pi runtime)",
+   "source": "opencode-go",
+   "temperature": {
+    "note": "Sent to every OpenCode Go model; the runner drops it after a provider rejection.",
+    "requested": 0
+   }
+  }
+ ],
+ "version": "2026-12-20"
+}

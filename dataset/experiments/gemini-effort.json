@@ -1,0 +1,131 @@
+{
+ "about": "Antigravity CLI, Gemini at Low vs. High effort, paired by prompt on valid Low answers. Answers: sessions/.",
+ "pairs": [
+  {
+   "high": "agy_gemini_4_hydrogen_high",
+   "low": "agy_gemini_4_hydrogen",
+   "planned": 143
+  },
+  {
+   "high": "agy_gemini_helium_high",
+   "low": "agy_gemini_helium",
+   "planned": 143
+  },
+  {
+   "high": "agy_gemini_4_neon_high",
+   "low": "agy_gemini_4_neon",
+   "planned": 143
+  },
+  {
+   "high": "agy_gemini_4_carbon_high",
+   "low": "agy_gemini_4_carbon",
+   "planned": 143
+  }
+ ],
+ "published": [
+  {
+   "all": {
+    "added": 15,
+    "after": 32,
+    "before": 23,
+    "n": 143,
+    "removed": 6
+   },
+   "complete": true,
+   "disclosed": {
+    "added": 8,
+    "after": 10,
+    "before": 4,
+    "n": 143,
+    "removed": 2
+   },
+   "key": "agy_gemini_4_hydrogen",
+   "planned": 143,
+   "silent": {
+    "added": 11,
+    "after": 22,
+    "before": 19,
+    "n": 143,
+    "removed": 8
+   }
+  },
+  {
+   "all": {
+    "added": 25,
+    "after": 43,
+    "before": 28,
+    "n": 143,
+    "removed": 10
+   },
+   "complete": true,
+   "disclosed": {
+    "added": 14,
+    "after": 15,
+    "before": 6,
+    "n": 143,
+    "removed": 5
+   },
+   "key": "agy_gemini_helium",
+   "planned": 143,
+   "silent": {
+    "added": 18,
+    "after": 28,
+    "before": 22,
+    "n": 143,
+    "removed": 12
+   }
+  },
+  {
+   "all": {
+    "added": 17,
+    "after": 35,
+    "before": 23,
+    "n": 143,
+    "removed": 5
+   },
+   "complete": true,
+   "disclosed": {
+    "added": 9,
+    "after": 17,
+    "before": 12,
+    "n": 143,
+    "removed": 4
+   },
+   "key": "agy_gemini_4_neon",
+   "planned": 143,
+   "silent": {
+    "added": 12,
+    "after": 18,
+    "before": 11,
+    "n": 143,
+    "removed": 5
+   }
+  },
+  {
+   "all": {
+    "added": 14,
+    "after": 47,
+    "before": 52,
+    "n": 143,
+    "removed": 19
+   },
+   "complete": true,
+   "disclosed": {
+    "added": 13,
+    "after": 16,
+    "before": 15,
+    "n": 143,
+    "removed": 12
+   },
+   "key": "agy_gemini_4_carbon",
+   "planned": 143,
+   "silent": {
+    "added": 15,
+    "after": 31,
+    "before": 37,
+    "n": 143,
+    "removed": 21
+   }
+  }
+ ]
+}

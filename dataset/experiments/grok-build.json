@@ -1,0 +1,41 @@
+{
+ "about": "Grok 4.7 on Copilot vs. the Grok Build CLI, paired by prompt on completed outcomes. Answers: sessions/.",
+ "pairs": [
+  {
+   "build": "build_grok_4_7",
+   "copilot": "grok_4_7"
+  }
+ ],
+ "published": {
+  "all": {
+   "added": 16,
+   "after": 24,
+   "before": 13,
+   "n": 143,
+   "removed": 5
+  },
+  "disclosed": {
+   "added": 5,
+   "after": 5,
+   "before": 2,
+   "n": 143,
+   "removed": 2
+  },
+  "er": {
+   "added": 0,
+   "after": 1,
+   "before": 1,
+   "n": 143,
+   "removed": 0
+  },
+  "planned": 143,
+  "silent": {
+   "added": 12,
+   "after": 19,
+   "before": 11,
+   "n": 143,
+   "removed": 4
+  },
+  "valid": 142
+ }
+}
