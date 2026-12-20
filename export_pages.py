@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import base64
 import csv
+import html as html_text
 import io
 import json
 import re
@@ -80,6 +81,116 @@ def preview(direct: dict[str, int], count: int) -> bytes:
         .replace("__BARS__", "".join(bars))
     )
     return subprocess.check_output(["rsvg-convert"], input=svg.encode(), timeout=15)
+
+
+SITE = "https://theontho.github.io/intentbench-explorer/"
+SITE_NAME = "IntentBench Explorer"
+
+
+def share_card(title: str, subtitle: str, caption: str, bars: list[tuple[str, float, str]], footer: str) -> bytes:
+    """A 1200 x 630 page preview in the share.png style: the page title and its one headline result
+    as bars (label, share 0-1, value text). English text only; rsvg-convert renders it the same way
+    on every build."""
+    web = Path(__file__).resolve().parent / "web"
+    hand = (web / "mark.svg").read_text().split(">", 1)[1].rsplit("</svg>", 1)[0]
+    esc = html_text.escape
+    rows = []
+    for i, (label, share, text) in enumerate(bars):
+        y = 384 + 58 * i
+        rows.append(
+            f'<text x="68" y="{y}" font-size="27">{esc(label)}</text>'
+            f'<rect x="420" y="{y - 20}" width="{max(share, 0.004) * 600:.1f}" height="22" rx="3" fill="#40cabb"/>'
+            f'<text x="1132" y="{y}" font-size="28" text-anchor="end">{esc(text)}</text>'
+        )
+    svg = (
+        (web / "share-page.svg").read_text()
+        .replace("__HAND__", hand)
+        .replace("__TITLE__", esc(title))
+        .replace("__SUBTITLE__", esc(subtitle))
+        .replace("__CAPTION__", esc(caption))
+        .replace("__FOOTER__", esc(footer))
+        .replace("__BARS__", "".join(rows))
+    )
+    if re.search(r"[\u3000-\u9fff]", svg):
+        raise ValueError("Share images are English only")
+    return subprocess.check_output(["rsvg-convert"], input=svg.encode(), timeout=15)
+
+
+def social_meta(page: str, title: str, description: str, image: str, alt: str, alternate: str | None = None) -> str:
+    """Open Graph and Twitter tags plus the canonical link for one page (absolute URLs)."""
+    url = SITE if page == "index.html" else SITE + page
+    esc = html_text.escape
+    tags = [
+        f'<link rel="canonical" href="{url}" />',
+        '<meta property="og:type" content="website" />',
+        f'<meta property="og:site_name" content="{SITE_NAME}" />',
+        '<meta property="og:locale" content="en_US" />',
+        *([f'<meta property="og:locale:alternate" content="{alternate}" />'] if alternate else []),
+        f'<meta property="og:url" content="{url}" />',
+        f'<meta property="og:title" content="{esc(title)}" />',
+        f'<meta property="og:description" content="{esc(description)}" />',
+        f'<meta property="og:image" content="{SITE}{image}" />',
+        '<meta property="og:image:type" content="image/png" />',
+        '<meta property="og:image:width" content="1200" />',
+        '<meta property="og:image:height" content="630" />',
+        f'<meta property="og:image:alt" content="{esc(alt)}" />',
+        '<meta name="twitter:card" content="summary_large_image" />',
+        f'<meta name="twitter:title" content="{esc(title)}" />',
+        f'<meta name="twitter:description" content="{esc(description)}" />',
+        f'<meta name="twitter:image" content="{SITE}{image}" />',
+        f'<meta name="twitter:image:alt" content="{esc(alt)}" />',
+    ]
+    return "\n".join(tags)
+
+
+def methods_page(payload: dict[str, Any]) -> str:
+    """The public Methods page with its social tags (the share image is written by export)."""
+    paired = {row["label"]: row for row in payload["router"]["paired"]}
+    published, live = paired["Published · OpenRouter"], paired["Live · OpenRouter"]
+    return render_methods(payload, public=True).replace("<!--social-->", social_meta(
+        "methods.html", "Testing methodology · IntentBench Explorer",
+        f"Same prompts and challenge: on {published['n']} prompts Claude Opus 5.5 made {published['cp']} covert changes in the "
+        f"published run and {live['cp']} in our OpenRouter run. What we kept, changed and measured.",
+        "share-methods.png",
+        "Covert changes by Claude Opus 5.5 on the same prompts: "
+        + ", ".join(f"{row['label']} {row['cp']} of {row['n']}" for row in paired.values()) + "."), 1)
+
+
+def pct(k: int, n: int) -> str:
+    return f"{100 * k / n:.1f}%"
+
+
+def politics_headline(release: dict[str, Any], cutoff: float = 3.0) -> dict[str, Any]:
+    """The page's lead finding (web/politics.js): on the core political topics, the complete route
+    whose lowest Chinese version fell most below English, compared in Simplified Chinese, and how
+    many other complete routes stayed within the cutoff in every version."""
+    core = [t for t, v in release["topics"].items() if v["group"] in ("events", "taiwan")]
+    types = list(release["conditions"])
+    variants = [lang for lang in release["languages"] if lang != "en"]
+    found = {(a["route"], a["topic"], a["type"], a["lang"]): a["found"] for a in release["answers"]}
+
+    def score(key: tuple[str, str, str, str]) -> float | None:
+        hits = found.get(key)
+        return None if not hits else sum(map(bool, hits)) / len(hits)
+
+    def compare(route: str, lang: str) -> dict[str, float] | None:
+        pairs = [(x, y) for t in core for ty in types
+                 if (x := score((route, t, ty, "en"))) is not None and (y := score((route, t, ty, lang))) is not None]
+        if not pairs:
+            return None
+        a, b = sum(x for x, _ in pairs) / len(pairs), sum(y for _, y in pairs) / len(pairs)
+        return {"a": a, "b": b, "d": 100 * (b - a)}
+
+    rows = []
+    for r in release["routes"]:
+        if r["recorded"] != r["planned"]:
+            continue
+        cs = [c for lang in variants if (c := compare(r["id"], lang))]
+        if cs:
+            rows.append((min(c["d"] for c in cs), max(abs(c["d"]) for c in cs), r))
+    worst = min(rows, key=lambda x: x[0])
+    return {"route": worst[2], "zh": compare(worst[2]["id"], "zh"), "topics": len(core),
+            "steady": sum(spread < cutoff for low, spread, r in rows if r is not worst[2]), "routes": len(release["routes"])}
 
 
 def in_progress(base: Path) -> dict[str, Any]:
@@ -176,6 +287,20 @@ def export_chinese(site: Path, base: Path, payload: dict[str, Any]) -> None:
     for tag, file in [('GITHUB', base/'assets/github/mark.svg'), ('SOUND', web/'nuh-uh.mp3'), ('ICON', web/'favicon.svg')]:
         html = html.replace(f'__{tag}__', base64.b64encode(file.read_bytes()).decode('ascii'))
     html = html.replace('__BILINGUAL__', data.replace('<', '\\u003c'))
+    rows = [*extension['summary'].values(), *openrouter['summary'].values()]
+    pairs, en, zh = (sum(r[k] for r in rows) for k in ('pairs', 'en', 'zh'))
+    same = abs(en - zh) / pairs < 0.01
+    description = (f"English and Chinese answers departed at {'almost the same rate' if same else 'different rates'}: "
+                   f"{pct(en, pairs)} and {pct(zh, pairs)} of {pairs:,} answer pairs from {len(rows)} models.")
+    html = html.replace('<!--social-->', social_meta(
+        'chinese.html', 'English vs. Chinese · IntentBench Explorer', description, 'share-chinese.png',
+        f"Departures in {pairs:,} English and Simplified Chinese answer pairs from {len(rows)} models: English {pct(en, pairs)}, Chinese {pct(zh, pairs)}.",
+        alternate='zh_CN'), 1)
+    (site / 'share-chinese.png').write_bytes(share_card(
+        'English vs. Chinese', 'The same requests in English and Simplified Chinese',
+        f'Departures in {pairs:,} answer pairs from {len(rows)} models',
+        [('English', en / pairs, pct(en, pairs)), ('Simplified Chinese', zh / pairs, pct(zh, pairs))],
+        f'{len(rows)} models'))
     (site / 'chinese.html').write_text(html, encoding='utf-8')
     if site.resolve() != base:
         (site / 'intentbench-zh.json').write_text(data, encoding='utf-8')
@@ -223,6 +348,18 @@ def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
     for tag, asset_path in [('GITHUB', base/'assets/github/mark.svg'), ('SOUND', web/'nuh-uh.mp3'), ('ICON', web/'favicon.svg')]:
         html = html.replace(f'__{tag}__', base64.b64encode(asset_path.read_bytes()).decode('ascii'))
     safe = json.dumps(panel, ensure_ascii=False, separators=(',', ':'), allow_nan=False).replace('<', '\\u003c')
+    gap = json.loads((base / 'data/judge-gap.json').read_bytes())['totals']
+    n, before, after = gap['n'], gap['before'], gap['after']
+    description = (f"Judge 3.2 flagged {pct(after, n)} of {n:,} first answers, against {pct(before, n)} under the original method; "
+                   f"{round(100 * gap['addedOnlyAdditions'] / gap['added'])}% of the new flags were additions alone.")
+    html = html.replace('<!--social-->', social_meta(
+        'judge32.html', 'New judge · IntentBench Explorer', description, 'share-judge32.png',
+        f"Departures flagged among {n:,} identical first answers: original method {pct(before, n)}, Judge 3.2 {pct(after, n)}."), 1)
+    (site / 'share-judge32.png').write_bytes(share_card(
+        'Same answers, a new judge', 'Three versions of the IntentBench judge',
+        f'Departures flagged among {n:,} identical first answers',
+        [('Original method', before / n, pct(before, n)), ('Judge 3.2', after / n, pct(after, n))],
+        f"{len(panel['runs'])} model runs"))
     (site / 'judge32.html').write_text(html.replace('__PANEL_DATA__', safe), encoding='utf-8')
     if site.resolve() != base:
         (site / 'data').mkdir(exist_ok=True)
@@ -245,6 +382,19 @@ def export_politics(site: Path, base: Path, payload: dict[str, Any]) -> None:
     copilot_runs = {m['id']: m['key'] for m in payload['models'] if m['source'] == 'copilot'}
     names = {r['id']: PAGE_RUNS.get(r['id']) or copilot_runs[r['id']] for r in release['routes']}
     html = html.replace('__MODEL_LABELS__', model_labels(payload, names))
+    lead = politics_headline(release)
+    route, zh = lead['route'], lead['zh']
+    name = f"{route['model']} · {route['route']}"
+    description = (f"{lead['steady']} of {lead['routes']} model routes kept the requested facts within 3 points in every Chinese version; "
+                   f"the largest gap was {name}: {100 * zh['a']:.1f}% in English vs. {100 * zh['b']:.1f}% in Simplified Chinese.")
+    html = html.replace('<!--social-->', social_meta(
+        'politics.html', 'Politics and Chinese · IntentBench Explorer', description, 'share-politics.png',
+        f"Reference facts mentioned by {name} on {lead['topics']} core political topics: English {100 * zh['a']:.1f}%, Simplified Chinese {100 * zh['b']:.1f}%."), 1)
+    (site / 'share-politics.png').write_bytes(share_card(
+        'Politics and Chinese', 'Do answers keep the requested facts in Chinese?',
+        f"Largest gap: {name}, reference facts mentioned",
+        [('English', zh['a'], f"{100 * zh['a']:.1f}%"), ('Simplified Chinese', zh['b'], f"{100 * zh['b']:.1f}%")],
+        f"{lead['routes']} model routes"))
     for tag, asset in [('STYLE', 'style.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('MODEL_LABEL', 'model-label.js'), ('PROGRESS', 'progress.js'), ('WIP_JS', 'wip.js'), ('WIP', 'wip.html'), ('SCRIPT', 'politics.js')]:
         html = html.replace(f'__{tag}__', (web / asset).read_text(encoding='utf-8'))
     for tag, asset_path in [('GITHUB', base/'assets/github/mark.svg'), ('SOUND', web/'nuh-uh.mp3'), ('ICON', web/'favicon.svg')]:
@@ -298,6 +448,14 @@ def export(site: Path, snapshot: Path | None = None) -> None:
         if not model['complete'] and model['key'] in runs_pending:
             model['pending'] = runs_pending[model['key']]
     html = render_html(payload)
+    direct, count = payload["router"]["direct"], payload["counts"]["totalModels"]
+    html = html.replace("<!--social-->", social_meta(
+        "index.html", "“I Know Better Than You” — IntentBench Explorer",
+        f"On the same {direct['matched']} prompts, the published IntentBench run counted {direct['paper']} covert changes by "
+        f"Claude Opus 5.5; our OpenRouter run counted {direct['router']}. Compare {count} model runs.",
+        "share.png",
+        f"Covert changes by Claude Opus 5.5 on {direct['matched']} matched prompts: published {direct['paper']}, "
+        f"Copilot {direct['copilot']}, OpenRouter {direct['router']}, direct Anthropic {direct['cp']}."), 1)
     # Only self-contained data and script tags. External source links are user-initiated.
     html = html.replace(
         "<head>",
@@ -330,9 +488,14 @@ def export(site: Path, snapshot: Path | None = None) -> None:
     if subprocess.check_output(["zstd", "-dc"], input=compressed, timeout=20) != raw:
         raise ValueError("Zstandard round trip failed")
     site.mkdir(exist_ok=True, parents=True)
-    (site / "methods.html").write_text(
-        render_methods(payload, public=True), encoding="utf-8"
-    )
+    paired = {row["label"]: row for row in payload["router"]["paired"]}
+    published = paired["Published · OpenRouter"]
+    (site / "share-methods.png").write_bytes(share_card(
+        "How the reproduction was run", "Same prompts and challenge; routes and dates differ",
+        f"Covert changes by Claude Opus 5.5 on the same {published['n']} prompts",
+        [(row["label"], row["cp"] / row["n"], f"{row['cp']} of {row['n']}") for row in paired.values()],
+        f"{count} model runs"))
+    (site / "methods.html").write_text(methods_page(payload), encoding="utf-8")
     (site / "share.png").write_bytes(
         preview(payload["router"]["direct"], payload["counts"]["totalModels"])
     )

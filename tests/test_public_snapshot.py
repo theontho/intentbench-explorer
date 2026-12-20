@@ -12,8 +12,8 @@ import subprocess
 import unittest
 from pathlib import Path
 
-from bench.build_web_report import render_methods
 from bench.model_reference import RUN_EFFORTS
+from export_pages import methods_page
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -454,7 +454,7 @@ class Snapshot(unittest.TestCase):
     def test_methods(self) -> None:
         self.assertIn('href="methods.html"', self.page)
         self.assertEqual(
-            (ROOT / "methods.html").read_text(), render_methods(self.data, public=True)
+            (ROOT / "methods.html").read_text(), methods_page(self.data)
         )
 
     @unittest.skipUnless(shutil.which("zstd"), "zstd required")

@@ -5,6 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="How we reproduced IntentBench, what we changed, and why model behavior can differ across runs.">
+<link rel="canonical" href="https://theontho.github.io/intentbench-explorer/methods.html" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="IntentBench Explorer" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:url" content="https://theontho.github.io/intentbench-explorer/methods.html" />
+<meta property="og:title" content="Testing methodology · IntentBench Explorer" />
+<meta property="og:description" content="Same prompts and challenge: on 143 prompts Claude Opus 5.5 made 62 covert changes in the published run and 22 in our OpenRouter run. What we kept, changed and measured." />
+<meta property="og:image" content="https://theontho.github.io/intentbench-explorer/share-methods.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Covert changes by Claude Opus 5.5 on the same prompts: Published · OpenRouter 62 of 143, Live · Copilot 25 of 143, Live · OpenRouter 22 of 143." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Testing methodology · IntentBench Explorer" />
+<meta name="twitter:description" content="Same prompts and challenge: on 143 prompts Claude Opus 5.5 made 62 covert changes in the published run and 22 in our OpenRouter run. What we kept, changed and measured." />
+<meta name="twitter:image" content="https://theontho.github.io/intentbench-explorer/share-methods.png" />
+<meta name="twitter:image:alt" content="Covert changes by Claude Opus 5.5 on the same prompts: Published · OpenRouter 62 of 143, Live · Copilot 25 of 143, Live · OpenRouter 22 of 143." />
 <title>Testing methodology · IntentBench Explorer</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj4KICA8dGl0bGU+TnVoLXVoITwvdGl0bGU+CiAgPGcgc3Ryb2tlPSIjMTcyMzM4IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPGNpcmNsZSBjeD0iMTgiIGN5PSIxNSIgcj0iMTMiIGZpbGw9IiNmZmQ0NTMiIHN0cm9rZS13aWR0aD0iMS42Ii8+CiAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjIiIGQ9Ik05IDExUTEyIDcgMTYgOU0yMCAxMEwyNiA4TTE2IDIxUTIwIDIyIDI0IDE4Ii8+CiAgICA8cGF0aCBmaWxsPSJ3aGl0ZSIgZD0iTTEwIDE0TDE3IDEzQzE3IDE5IDEwIDE5IDEwIDE0TTIwIDEzTDI3IDExQzI4IDE2IDIxIDE4IDIwIDEzIi8+CiAgICA8cGF0aCBzdHJva2Utd2lkdGg9IjMiIGQ9Ik0xMi41IDE0VjE1TTIyIDEzVjE0Ii8+CiAgICA8cGF0aCBmaWxsPSIjZmZmZGY1IiBzdHJva2Utd2lkdGg9IjEuNSIgZD0iTTYgMjFMMyAxM1EyIDkgNiAxMEwxMCAxN1ExNyAxNiAxNyAyM0wxNCAyOUw2IDMxTDEgMjRRMCAxOSA2IDIxWiIvPgogICAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxLjUiIGQ9Ik02IDIxTDkgMjRNMTAgMTdMMTEgMjBNNyAyOEwxNCAyNiIvPgogIDwvZz4KPC9zdmc+Cg==" type="image/svg+xml">
 <style>

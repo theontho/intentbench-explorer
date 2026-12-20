@@ -59,6 +59,10 @@ checks themselves are offline. Do not copy `.venv/`, `node_modules/`, or caches.
   `web/app.js` stack each ranking row inside the first segment under
   `@media (horizontal-viewport-segments: 2)`, but headless Chromium and WebKit do not emulate
   viewport segments, so check it by hand on a device or with DevTools' dual-screen emulation.
+- `tests/test_social_meta.py` checks that each of the five pages has a canonical link and complete
+  Open Graph and Twitter tags whose absolute `og:image` names its own share image in the build:
+  a 1200 × 630 PNG under 300 KB. `export_pages.py` renders those images (`web/share-page.svg`,
+  `share.png` from `web/share.svg`) from the same data as the page, with `rsvg-convert`.
 - `dataset/verify.py` (standard library plus Zstandard: `compression.zstd` on Python 3.14+, otherwise the
   `zstandard` package that `uv sync` installs) checks `dataset/SHA256SUMS` and recomputes the published
   numbers from the dataset alone. `tests/test_dataset_release.py` runs it and compares its output with the
