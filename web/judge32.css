@@ -594,3 +594,27 @@
 .j-group-runs {
   background: color-mix(in srgb, var(--surface-2) 60%, transparent);
 }
+/* Density on desktop (web/style.css): the matrices fit their content. */
+@media (min-width: 751px) {
+  .j-matrix table {
+    width: auto;
+    max-width: 100%;
+    table-layout: auto;
+  }
+  .j-matrix th,
+  .j-matrix td {
+    padding: var(--space-2) var(--space-3);
+  }
+  .j-matrix td {
+    white-space: nowrap;
+  }
+  .j-matrix tr > :first-child,
+  .j-matrix tr > :last-child {
+    width: auto;
+  }
+}
+@media (min-width: 1100px) {
+  .j-matrix th {
+    white-space: nowrap;
+  }
+}

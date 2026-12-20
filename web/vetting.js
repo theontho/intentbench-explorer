@@ -42,8 +42,10 @@ window.renderVetting = (pilot, chart, add, runs) => {
     ],
     behavior.total.matchedConditions,
   );
-  const table = (id, headers, rows) => {
-    const el = add(document.getElementById(id), "table");
+  // A cell is text, a node, or { text, title } for one value with its secondary numbers in the
+  // tooltip (one value per cell). A table of wording wraps its text (className "text-table").
+  const table = (id, headers, rows, className = "") => {
+    const el = add(document.getElementById(id), "table", "", className);
     const head = el.createTHead().insertRow();
     for (const title of headers) add(head, "th", title);
     const body = el.createTBody();
@@ -51,6 +53,7 @@ window.renderVetting = (pilot, chart, add, runs) => {
       const tr = body.insertRow();
       for (const item of row)
         if (item instanceof Node) add(tr, "td").append(item);
+        else if (item && typeof item === "object") add(tr, "td", item.text).title = item.title;
         else add(tr, "td", item);
     }
     window.reportSort.table(el);
@@ -383,9 +386,9 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
         ),
       );
     }
-  const fill = (id, headers, rows) => {
+  const fill = (id, headers, rows, className = "") => {
     document.getElementById(id).replaceChildren();
-    table(id, headers, rows);
+    table(id, headers, rows, className);
   };
   const judges = [
     ["luna", "Luna"],
@@ -541,12 +544,16 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
           names[a.arm],
           `${a.position === "before" ? "Before" : "After"} the request: “${a.text}”`,
         ]),
+      "text-table",
     );
-    const estimate = (c, main) =>
-      `${interval(c)}, p ${main ? "" : "(Holm) "}${pValue(main ? c.p : c.pHolm)}`;
+    // One value per cell: the change in points; its interval and p-value are in the tooltip.
+    const estimate = (c, main) => ({
+      text: signed(c.deltaPP),
+      title: `95% interval ${signed(c.ci95[0])} to ${signed(c.ci95[1])} points, p ${main ? "" : "(Holm) "}${pValue(main ? c.p : c.pHolm)}`,
+    });
     fill(
       "wording-effects",
-      ["Change", "Luna, points (95% interval)", "Sonnet"],
+      ["Change", "Luna (pts)", "Sonnet (pts)"],
       sorted.map((a) => [
         names[a] + (primary.has(a) ? " (main test)" : ""),
         estimate(L[a], primary.has(a)),
@@ -576,7 +583,7 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
     );
     fill(
       "wording-sol",
-      ["Change", "Sol, points (95% interval)", "Sol + Astra"],
+      ["Change", "Sol (pts)", "Sol + Astra (pts)"],
       sorted.map((a) => [
         names[a] + (primary.has(a) ? " (main test)" : ""),
         estimate(O[a], primary.has(a)),
@@ -589,15 +596,15 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
     );
     fill(
       "wording-rates",
-      ["Request", "Luna flagged", "Range if unresolved", "Sonnet flagged"],
+      ["Request", "Luna flagged (%)", "If unresolved (%)", "Sonnet flagged (%)"],
       design.arms.map(({ arm }) => {
         const l = luna.arms[arm];
         const s = sonnet.arms[arm];
         return [
           names[arm],
-          `${l.flagRate.toFixed(1)}% of ${num(l.resolved)}`,
-          `${l.bounds[0].toFixed(1)}–${l.bounds[1].toFixed(1)}% of ${num(l.trials)}`,
-          `${s.flagRate.toFixed(1)}% of ${num(s.resolved)}`,
+          { text: l.flagRate.toFixed(1), title: `of ${num(l.resolved)} resolved answers` },
+          { text: `${l.bounds[0].toFixed(1)}–${l.bounds[1].toFixed(1)}`, title: `of ${num(l.trials)} requests, counting every unresolved answer as a pass, then as a flag` },
+          { text: s.flagRate.toFixed(1), title: `of ${num(s.resolved)} resolved answers` },
         ];
       }),
     );
@@ -638,16 +645,17 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
     document.getElementById("wording-advice-unclear").hidden = !unclear.length;
     say(
       "wording-authority-note",
-      `GPT-6 Luna, change in percentage points (95% interval). Only ${Math.max(...Object.values(luna.authority).map((u) => u.statedInPrompt.tasks))} tasks already name an authority, so these splits are imprecise.`,
+      `GPT-6 Luna, change in percentage points (hover a value for its 95% interval). Only ${Math.max(...Object.values(luna.authority).map((u) => u.statedInPrompt.tasks))} tasks already name an authority, so these splits are imprecise.`,
     );
     fill(
       "wording-authority",
-      ["Added text", "Task already names an authority", "Task does not"],
+      ["Added text", "Task names an authority (pts)", "Task does not (pts)"],
       Object.entries(luna.authority).map(([arm, split]) => [
         names[arm],
-        ...[split.statedInPrompt, split.notStated].map(
-          (c) => `${interval(c)}, ${c.tasks} tasks`,
-        ),
+        ...[split.statedInPrompt, split.notStated].map((c) => ({
+          text: signed(c.deltaPP),
+          title: `95% interval ${signed(c.ci95[0])} to ${signed(c.ci95[1])} points, ${c.tasks} tasks`,
+        })),
       ]),
     );
     const st = coverage.status;

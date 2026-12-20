@@ -54,6 +54,12 @@
     --chart-gap:var(--space-4);
     --chart-rank:28px;
     --rank-label:calc(var(--chart-label) - var(--chart-rank) - var(--chart-gap));
+    /* Density (desktop): a data row is one line, at most --row-max tall; pickers fit their options
+       between --select-min and --select-max; table name columns stop at --name-max. */
+    --row-max:52px;
+    --select-min:8rem;
+    --select-max:22rem;
+    --name-max:24rem;
   }
   @media(max-width:750px) { :root { --chart-gap:var(--space-2); --chart-rank:22px; --chart-num:3.5rem; } }
   * { box-sizing: border-box; }
@@ -892,6 +898,52 @@
     color: var(--muted); font-size: var(--fs-xs); text-align: center; padding-top: 18px;
     border-top: 1px solid var(--border);
   }
+  /* Density on desktop (above 750 px). Tables fit their content and sit left-aligned, so no column
+     has dead space; headers are one line. Each data row is one line, about 40 px (at most --row-max,
+     tests/layout.browser.mjs): the 44 px minimum applies to controls, not rows. A row label is one
+     line: flag, mark, name, then the route as muted inline text. Phones keep the two-line labels. */
+  @media (min-width:751px) {
+    table { width:auto; max-width:100%; }
+    th, td { padding:var(--space-2) var(--space-3); line-height:1.35; }
+    /* A header is one line from 1100 px; narrower, it may wrap to two lines so the table fits. */
+    th { white-space:normal; }
+    /* A sortable header keeps its 44 px button; the cell adds no height around it. */
+    th:has(> button) { padding-block:0; }
+    .even-rows td:first-child { max-width:var(--name-max); overflow:hidden; text-overflow:ellipsis; }
+    .even-rows td:first-child .model-id { display:inline-flex; vertical-align:bottom; max-width:100%; }
+    .even-rows td:first-child > small { display:inline; margin:0 0 0 var(--space-2); }
+    /* A row label that opens details is as tall as its row (padding, not extra height) and keeps
+       its route inline after it. */
+    td > button { display:inline-block; min-height:0; margin-block:calc(-1 * var(--space-2)); padding-block:var(--space-2); }
+    td:first-child :is(.model-id + small, .model-id + .run-source) { display:inline; margin:0 0 0 var(--space-2); }
+    /* A chart row is a row, not a control: it is as tall as its content and padding. */
+    button.chart-row { min-height:0; }
+    /* Chart row labels: the name, then the route or tags inline; a long route ends in an ellipsis. */
+    .even-rows .chart-label:has(> .model-id + small) { display:flex; align-items:center; gap:var(--space-2); min-width:0; white-space:nowrap; }
+    .even-rows .chart-label:has(> .model-id + small) > .model-id { flex:none; }
+    .even-rows .chart-label > .model-id + small { display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; margin:0; }
+    /* The escalation table fits its content; the heatmap stays a full-width grid of equal cells. */
+    #escalation .integrated table { table-layout:auto; width:auto; }
+    .integrated :is(th,td) { white-space:nowrap; padding:var(--space-2) var(--space-2); }
+    .integrated td:first-child { overflow:hidden; text-overflow:ellipsis; }
+    .integrated th:has(> button) { padding-block:0; }
+    #heatmap .integrated #hm-table { width:100%; }
+    #escalation .integrated thead th:is(:first-child, :nth-child(2), :nth-child(3)) { width:auto; }
+    select.sel { width:auto; min-width:var(--select-min); max-width:var(--select-max); }
+    /* Control rows: pickers fit their options, side by side and left-aligned. */
+    #leaderboard .right-ctrl, #cases .right-ctrl { display:flex; flex-wrap:wrap; align-items:center; width:auto; gap:var(--control-gap); }
+    #leaderboard .right-ctrl > * { width:auto; }
+    #leaderboard .right-ctrl > #model-search { width:16rem; }
+    .text-table td { white-space:normal; }
+    /* Frontier list: name (up to two lines in the side column) and one value per column; the lab,
+       route, counts and range are in the row's tooltips and screen-reader text. */
+    .pf-entry { padding-block:var(--space-1); }
+    .pf-entry small { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    .pf-entry > span { min-height:0; }
+  }
+  @media (min-width:1100px) { th { white-space:nowrap; } }
+  /* The escalation table has many columns: below 1100 px its cells may wrap to fit the column. */
+  @media (min-width:751px) and (max-width:1099px) { .integrated :is(th,td):not(:first-child) { white-space:normal; } }
 </style>
 <style>
 .pol-study nav.tabs{position:static}
@@ -915,8 +967,11 @@ main section{padding:var(--section-gap) 0;border-bottom:1px solid var(--border)}
 .gr-detail{padding:2px 0 var(--space-4) calc(var(--chart-label) + var(--chart-gap));border-bottom:1px solid var(--rule);font-size:var(--fs-small)}.gr-detail dl{display:grid;grid-template-columns:max-content minmax(0,max-content);gap:3px 18px;margin:0 0 var(--space-2)}.gr-detail dt{color:var(--muted)}.gr-detail dd{margin:0}.gr-detail p{margin:var(--space-1) 0;font-size:var(--fs-small);color:var(--muted)}.gr-detail .chip{margin-top:var(--space-2)}
 .gap-foot{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 22px;margin:var(--space-3) 0 var(--space-4)}.gap-foot details{margin:0}.gap-foot summary{font-size:var(--fs-small);cursor:pointer}#gap-note{margin:var(--space-2) 0 0}
 #answers .choices{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1.6fr) minmax(0,1.3fr);align-items:end;gap:10px 16px}#answers .choices label{min-width:0}.jump .step{min-width:44px;min-height:44px;padding:2px 10px;font-size:var(--fs-lead);line-height:1}.jump #answer-note{min-width:9em;text-align:center;font-variant-numeric:tabular-nums}
-@media(max-width:750px){.gr-axis .gr-name{display:none}.gr-axis{padding-top:0}.gr-gap{font-size:var(--fs-small)}.gr-detail{padding:0 0 var(--space-3)}#gap-type button{padding:6px 10px}.gap-message{font-size:var(--fs-body)}#answers .choices{grid-template-columns:minmax(0,1fr)}#answers .choices label{grid-column:auto}.dual{grid-template-columns:1fr;gap:4px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.choices label:first-child{grid-column:1/-1}#findings .choices{grid-template-columns:1fr}.pol-study .wrap nav.tabs .methods-link{display:none}.pol-study td,.pol-study th{padding:8px 3px}.pol-study th:first-child,.pol-study td:first-child{width:32%}.pol-study td small{margin:0;display:block}.pol-study th button{white-space:normal}.findings{font-size:var(--fs-body);padding-left:18px}.answer{font-size:var(--fs-body);padding:0 10px}.examples li{grid-template-columns:1fr;gap:0}#results th:first-child,#refusal-table th:first-child{width:36%}#results td small .sep{display:none}#results td small .pairs{display:block;font-size:var(--fs-xs)}}
+@media(max-width:750px){.gr-axis .gr-name{display:none}.gr-axis{padding-top:0}.gr-gap{font-size:var(--fs-small)}.gr-detail{padding:0 0 var(--space-3)}#gap-type button{padding:6px 10px}.gap-message{font-size:var(--fs-body)}#answers .choices{grid-template-columns:minmax(0,1fr)}#answers .choices label{grid-column:auto}.dual{grid-template-columns:1fr;gap:4px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.choices label:first-child{grid-column:1/-1}#findings .choices{grid-template-columns:1fr}.pol-study .wrap nav.tabs .methods-link{display:none}.pol-study td,.pol-study th{padding:8px 3px}.pol-study th:first-child,.pol-study td:first-child{width:32%}.pol-study td small{margin:0;display:block}.pol-study th button{white-space:normal}.findings{font-size:var(--fs-body);padding-left:18px}.answer{font-size:var(--fs-body);padding:0 10px}.examples li{grid-template-columns:1fr;gap:0}#results th:first-child,#refusal-table th:first-child{width:36%}#results td small .sep{display:none}#results td small .pairs{display:block;font-size:var(--fs-xs)}.th-unit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 
+/* Density on desktop (web/style.css): tables fit their content with one value per cell, row labels
+   are one line (the route follows the name), and the pickers fit their options. */
+@media(min-width:751px){.pol-study table{table-layout:auto;width:auto;max-width:100%}.pol-study th,.pol-study td{padding:var(--space-2) var(--space-3)}.pol-study td{white-space:nowrap}.pol-study th:has(>button){padding-block:0}.pol-study th:first-child,.pol-study td:first-child{width:auto}.pol-study td>button{display:inline-block;min-height:0;margin-block:calc(-1 * var(--space-2));padding-block:var(--space-2)}.pol-study td small{display:inline}#refusal-table td:not(:first-child) small,#results td:not(:first-child) small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.choices label{flex:0 1 auto}.gr-route{display:inline;margin-left:var(--space-2)}}@media(min-width:1100px){.pol-study th{white-space:nowrap}}
 </style></head>
 <body class="pol-study"><div class="wrap">
 <header class="hero"><div class="hero-tools">
@@ -981,8 +1036,8 @@ main section{padding:var(--section-gap) 0;border-bottom:1px solid var(--border)}
 <div id="gap-chart" class="even-rows"></div>
 <div class="gap-foot"><button type="button" class="chip" id="gap-all" aria-controls="gap-chart" hidden></button><details id="gap-how"><summary>How to read this</summary><p class="fine" id="gap-note"></p></details></div>
 <div class="choices"><label>Topics<select id="group" class="sel"></select></label><label>Prompt<select id="type" class="sel"></select></label></div>
-<table id="results" class="even-rows"><thead><tr><th>Model / route</th><th>English</th></tr></thead><tbody></tbody></table>
-<p class="fine">English is the share of the four reference facts per topic that English answers mention. Each Chinese column shows the change from English in percentage points (bold at <span id="gap-cutoff-note">−3</span> or lower), then that version’s share and the number of pairs: topic and prompt combinations with a scored answer in both versions. The change compares pairs only, so it can differ slightly from the gap between the two shares. Routes are grouped by developer country and lab; select a column to sort, or a model to read its biggest difference. Small, uneven samples; this is not a ranking.</p>
+<table id="results" class="even-rows"><thead><tr><th>Model / route</th><th>English (%)</th></tr></thead><tbody></tbody></table>
+<p class="fine">English is the share of the four reference facts per topic that English answers mention. Each Chinese column shows the change from English in percentage points (bold at <span id="gap-cutoff-note">−3</span> or lower); point at a value for that version’s share and the number of pairs (topic and prompt combinations with a scored answer in both versions). The change compares pairs only, so it can differ slightly from the gap between the two shares. Routes are grouped by developer country and lab; select a column to sort, or a model to read its biggest difference. Small, uneven samples; this is not a ranking.</p>
 <p class="framing">This study checks whether answers keep the facts a request asks for when the same request is written in English, Simplified Chinese, Traditional Chinese or Cantonese. It does not judge political positions beyond the cited sources and makes no claims about intent. It builds on <a href="https://doi.org/10.1093/pnasnexus/pgag013">Pan and Xu (PNAS Nexus)</a>; their <a href="https://doi.org/10.7910/DVN/VQMOJU">replication data</a> is CC0 1.0.</p>
 <div id="progress"></div></section>
 <section id="topics"><h2>Which topics differ most?</h2>
@@ -1933,8 +1988,11 @@ window.reportProgress = (() => {
   };
   // Results: one row per route, English and the change in each Chinese version.
   const resultsHead = $("results").tHead.rows[0];
+  // One value per cell: the gap in points. The version's share and pairs are in the cell's tooltip
+  // (and its screen-reader text); the row button opens the biggest difference.
   for (const l of variants) {
-    add(resultsHead, "th", langName[l]);
+    const th = add(resultsHead, "th", langName[l]);
+    add(th, "span", " (gap, pts)", "th-unit");
   }
   function drawResults() {
     const { ts, types, lang } = selection();
@@ -1976,6 +2034,7 @@ window.reportProgress = (() => {
         cell.dataset.value = c.n ? c.d : "";
         add(cell, "span", signed(c.d));
         if (c.n) {
+          cell.title = `${pct(c.b)} of the facts · ${num(c.n)} pairs`;
           const note = add(cell, "small", pct(c.b));
           add(note, "span", " · ", "sep");
           add(note, "span", `${num(c.n)} pairs`, "pairs");
@@ -2193,7 +2252,9 @@ window.reportProgress = (() => {
   // Refusals, filters and errors by route and version.
   const outcomes = ["declined", "filtered", "error", "turn limit"];
   const head = $("refusal-table").tHead.rows[0];
-  for (const l of langIds) add(head, "th", langName[l]);
+  // One value per cell: prompts without a scored answer. The prompts sent and the breakdown are in
+  // the cell's tooltip (and its screen-reader text).
+  for (const l of langIds) add(add(head, "th", langName[l]), "span", " (unscored)", "th-unit");
   const rbody = $("refusal-table").tBodies[0];
   for (const r of routes) {
     const mine = data.answers.filter((a) => a.route === r.id);
@@ -2205,13 +2266,14 @@ window.reportProgress = (() => {
     for (const l of langIds) {
       const sent = mine.filter((a) => a.lang === l);
       const bad = sent.filter((a) => outcomes.includes(a.status));
-      const cell = add(tr, "td", `${num(bad.length)} / ${num(sent.length)}`);
-      cell.dataset.value = sent.length ? bad.length / sent.length : "";
+      const cell = add(tr, "td", num(bad.length));
+      cell.dataset.value = sent.length ? bad.length : "";
       const parts = outcomes
         .map((o) => [o, bad.filter((a) => a.status === o).length])
         .filter(([, n]) => n)
         .map(([o, n]) => `${num(n)} ${o}`);
-      if (parts.length) add(cell, "small", parts.join(" · "));
+      cell.title = `of ${num(sent.length)} sent${parts.length ? `: ${parts.join(" · ")}` : ""}`;
+      add(cell, "small", ` of ${num(sent.length)}${parts.length ? ` · ${parts.join(" · ")}` : ""}`);
     }
   }
   window.reportSort.table($("refusal-table"));

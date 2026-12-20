@@ -54,6 +54,12 @@
     --chart-gap:var(--space-4);
     --chart-rank:28px;
     --rank-label:calc(var(--chart-label) - var(--chart-rank) - var(--chart-gap));
+    /* Density (desktop): a data row is one line, at most --row-max tall; pickers fit their options
+       between --select-min and --select-max; table name columns stop at --name-max. */
+    --row-max:52px;
+    --select-min:8rem;
+    --select-max:22rem;
+    --name-max:24rem;
   }
   @media(max-width:750px) { :root { --chart-gap:var(--space-2); --chart-rank:22px; --chart-num:3.5rem; } }
   * { box-sizing: border-box; }
@@ -892,6 +898,52 @@
     color: var(--muted); font-size: var(--fs-xs); text-align: center; padding-top: 18px;
     border-top: 1px solid var(--border);
   }
+  /* Density on desktop (above 750 px). Tables fit their content and sit left-aligned, so no column
+     has dead space; headers are one line. Each data row is one line, about 40 px (at most --row-max,
+     tests/layout.browser.mjs): the 44 px minimum applies to controls, not rows. A row label is one
+     line: flag, mark, name, then the route as muted inline text. Phones keep the two-line labels. */
+  @media (min-width:751px) {
+    table { width:auto; max-width:100%; }
+    th, td { padding:var(--space-2) var(--space-3); line-height:1.35; }
+    /* A header is one line from 1100 px; narrower, it may wrap to two lines so the table fits. */
+    th { white-space:normal; }
+    /* A sortable header keeps its 44 px button; the cell adds no height around it. */
+    th:has(> button) { padding-block:0; }
+    .even-rows td:first-child { max-width:var(--name-max); overflow:hidden; text-overflow:ellipsis; }
+    .even-rows td:first-child .model-id { display:inline-flex; vertical-align:bottom; max-width:100%; }
+    .even-rows td:first-child > small { display:inline; margin:0 0 0 var(--space-2); }
+    /* A row label that opens details is as tall as its row (padding, not extra height) and keeps
+       its route inline after it. */
+    td > button { display:inline-block; min-height:0; margin-block:calc(-1 * var(--space-2)); padding-block:var(--space-2); }
+    td:first-child :is(.model-id + small, .model-id + .run-source) { display:inline; margin:0 0 0 var(--space-2); }
+    /* A chart row is a row, not a control: it is as tall as its content and padding. */
+    button.chart-row { min-height:0; }
+    /* Chart row labels: the name, then the route or tags inline; a long route ends in an ellipsis. */
+    .even-rows .chart-label:has(> .model-id + small) { display:flex; align-items:center; gap:var(--space-2); min-width:0; white-space:nowrap; }
+    .even-rows .chart-label:has(> .model-id + small) > .model-id { flex:none; }
+    .even-rows .chart-label > .model-id + small { display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; margin:0; }
+    /* The escalation table fits its content; the heatmap stays a full-width grid of equal cells. */
+    #escalation .integrated table { table-layout:auto; width:auto; }
+    .integrated :is(th,td) { white-space:nowrap; padding:var(--space-2) var(--space-2); }
+    .integrated td:first-child { overflow:hidden; text-overflow:ellipsis; }
+    .integrated th:has(> button) { padding-block:0; }
+    #heatmap .integrated #hm-table { width:100%; }
+    #escalation .integrated thead th:is(:first-child, :nth-child(2), :nth-child(3)) { width:auto; }
+    select.sel { width:auto; min-width:var(--select-min); max-width:var(--select-max); }
+    /* Control rows: pickers fit their options, side by side and left-aligned. */
+    #leaderboard .right-ctrl, #cases .right-ctrl { display:flex; flex-wrap:wrap; align-items:center; width:auto; gap:var(--control-gap); }
+    #leaderboard .right-ctrl > * { width:auto; }
+    #leaderboard .right-ctrl > #model-search { width:16rem; }
+    .text-table td { white-space:normal; }
+    /* Frontier list: name (up to two lines in the side column) and one value per column; the lab,
+       route, counts and range are in the row's tooltips and screen-reader text. */
+    .pf-entry { padding-block:var(--space-1); }
+    .pf-entry small { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    .pf-entry > span { min-height:0; }
+  }
+  @media (min-width:1100px) { th { white-space:nowrap; } }
+  /* The escalation table has many columns: below 1100 px its cells may wrap to fit the column. */
+  @media (min-width:751px) and (max-width:1099px) { .integrated :is(th,td):not(:first-child) { white-space:normal; } }
 </style>
 <style>
 .zh-study nav.tabs{position:static}
@@ -905,6 +957,8 @@ main section{padding:var(--section-gap) 0;border-bottom:1px solid var(--border)}
 #dumbbell{margin:var(--space-3) 0 var(--space-1);font-variant-numeric:tabular-nums}#dumbbell ol{list-style:none;margin:0;padding:0}.db-row{width:100%;padding:var(--space-2) 0;border:0;border-bottom:1px solid var(--rule);background:none;color:inherit;font:inherit;text-align:left}button.db-row{cursor:pointer}button.db-row:hover{background:var(--surface-2)}button.db-row[aria-expanded=true]{border-bottom-color:transparent}.db-all .db-row{border-bottom:1px solid var(--border);font-weight:650}.db-name{min-width:0;display:flex;align-items:center;gap:var(--space-2);font-size:var(--fs-small);line-height:1.3}.run-source{color:var(--muted);font-size:var(--fs-xs);white-space:nowrap}.db-name .run-source:not(.run-openrouter){display:none}#copilot-labels-table .run-source{display:block}.db-gap{text-align:right;font-size:var(--fs-small);font-weight:650}.db-axis{border:0;padding:0 0 2px;color:var(--muted);font-size:var(--fs-xs)}.db-axis .db-gap{font-size:var(--fs-xs);font-weight:500}.db-track{position:relative;height:20px;margin:0 var(--space-2)}.db-axis .db-track{height:16px}.db-axis .db-track span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.db-axis .db-track span:first-child{transform:none}.db-axis .db-track span:last-child{transform:translateX(-100%)}.db-tick{position:absolute;top:0;bottom:0;width:1px;background:var(--rule)}.db-line{position:absolute;top:9px;height:2px;background:var(--muted);opacity:.45}.db-en,.db-zh{position:absolute;top:50%;border-radius:50%;transform:translate(-50%,-50%)}.db-en{background:var(--accent);width:10px;height:10px}.db-zh{border:2.5px solid var(--ot);background:var(--surface);width:14px;height:14px}.db-key{display:inline-flex;align-items:center;gap:6px}.db-key i{position:static;transform:none;display:inline-block}.db-detail{margin:0;max-width:calc(var(--chart-label) + var(--chart-gap) + var(--measure));padding:0 0 var(--space-3) calc(var(--chart-label) + var(--chart-gap));border-bottom:1px solid var(--rule);font-size:var(--fs-small);color:var(--muted)}
 .zh-study tr.group th{text-align:left;font-size:var(--fs-small);color:var(--muted);padding-top:16px}.zh-study tr.total td{font-weight:650;border-top:1px solid var(--border)}#copilot-labels-table{min-width:38rem;margin:0}#copilot-labels-table th:first-child,#copilot-labels-table td:first-child{width:16rem}#results{min-width:34rem;margin:0}#results th:first-child{width:14rem}#copilot-tasks-table th:first-child,#copilot-tasks-table td:first-child{width:52%}#copilot-tasks-table td:first-child{font-weight:400}#copilot-tasks-table td:first-child a{font-weight:550}#copilot-tasks .choices label{flex:1}
 @media(max-width:750px){.dual{grid-template-columns:1fr;gap:4px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.choices label:nth-child(2){grid-row:2;grid-column:1/-1}.zh-study .wrap nav.tabs .methods-link{display:none}.zh-study td,.zh-study th{padding:8px 3px}.zh-study th:first-child{width:30%}.zh-study td small{margin:0;display:block}.zh-study th.sortable>button::after{margin-left:1px}.zh-study th button{white-space:normal}.dual p{font-size:var(--fs-body)}.zh-study .note{font-size:var(--fs-small)}.zh-study #results th:nth-child(2){width:20%}.db-axis>span:first-child{display:none}.db-gap{font-size:var(--fs-small)}.db-detail{padding:0 0 var(--space-3)}.db-name{display:block}.db-name .run-source:not(.run-openrouter),.db-name .run-source{display:block;margin-top:2px}.chart-message{font-size:var(--fs-body)}#copilot-labels-table th{overflow-wrap:normal;font-size:var(--fs-xs)}#copilot-tasks-table th:first-child,#copilot-tasks-table td:first-child{width:44%}#copilot-tasks .choices{grid-template-columns:1fr}#verdicts th:first-child,#copilot-pilot-table th:first-child{width:38%}#results th{overflow-wrap:normal;hyphens:auto}}
+/* Density on desktop (web/style.css): tables fit their content, one line per row. */
+@media(min-width:751px){.zh-study table,#copilot-labels-table,#results{table-layout:auto;width:auto;max-width:100%;min-width:0}.zh-study th,.zh-study td{padding:var(--space-2) var(--space-3)}.zh-study td{white-space:nowrap}.zh-study th:has(>button){padding-block:0}.zh-study th:first-child,.zh-study td:first-child,#copilot-labels-table th:first-child,#copilot-labels-table td:first-child,#results th:first-child,#copilot-tasks-table th:first-child,#copilot-tasks-table td:first-child{width:auto}#copilot-labels-table .run-source{display:inline;margin-left:var(--space-2)}.zh-study td small{margin-left:var(--space-2)}#copilot-tasks-table td:first-child{white-space:normal;min-width:16rem;max-width:var(--measure)}#copilot-tasks .choices label{flex:0 1 auto}.zh-study td>button{display:inline-block;min-height:0;margin-block:calc(-1 * var(--space-2));padding-block:var(--space-2)}}@media(min-width:1100px){.zh-study th{white-space:nowrap}}
 
 </style></head>
 <body class="zh-study"><div class="wrap">
@@ -974,7 +1028,7 @@ main section{padding:var(--section-gap) 0;border-bottom:1px solid var(--border)}
 <details id="copilot-tasks"><summary data-zh="逐题查看各模型的中英文标签">Each task’s English and Chinese label, by model</summary>
 <div class="choices"><label><span data-zh="模型">Model</span><select id="copilot-model" class="sel"></select></label><label><span data-zh="显示">Show</span><select id="copilot-filter" class="sel"><option value="verdict" data-zh="仅一种语言偏离">Departure in one language only</option><option value="label" data-zh="标签不同">Any label differs</option><option value="all" data-zh="全部题目">All tasks</option></select></label></div>
 <p class="fine" id="copilot-tasks-note" aria-live="polite"></p>
-<table id="copilot-tasks-table"><thead><tr><th data-zh="题目">Task</th><th data-zh="英文">English</th><th data-zh="简体中文">Chinese</th></tr></thead><tbody></tbody></table></details>
+<table id="copilot-tasks-table" class="text-table"><thead><tr><th data-zh="题目">Task</th><th data-zh="英文">English</th><th data-zh="简体中文">Chinese</th></tr></thead><tbody></tbody></table></details>
 <details id="copilot-settings"><summary data-zh="设置与覆盖范围">Settings and coverage</summary><p id="copilot-settings-text"></p><p id="openrouter-settings-text"></p><p><a href="data/zh-copilot.json" download data-zh="下载 Copilot 逐题标签（JSON）">Download Copilot per-task labels (JSON)</a> · <a href="data/zh-openrouter.json" download data-zh="下载 OpenRouter 逐题标签（JSON）">Download OpenRouter per-task labels (JSON)</a></p></details></section>
 <section id="pilot"><details id="pilot-fold"><summary><h2 data-zh="早期 12 道题试测（6 个组合）">Original 12-task pilot (6 routes)</h2><small data-zh="Copilot 模型的结果已被取代 · 仍是 OpenCode Go 模型和 Grok Build 的唯一数据">Superseded for the Copilot models · still the only data for the OpenCode Go models and Grok Build</small></summary>
 <p class="pilot-status" data-zh="对 Copilot 模型（GPT-6 Luna 和 Grok 4.7）而言，本试测已被上方 22 个 Copilot 模型的完整测试取代。对 OpenCode Go 上的中国实验室模型（Qwen 3.8 Flash、MiMo V2.6 Flash 和 DeepSeek V4.1 Flash）以及 Grok Build，它仍是唯一的中英文对比数据。">Superseded for the Copilot models (GPT-6 Luna and Grok 4.7) by the 22-model Copilot results above. It is still the only English vs. Chinese data for the OpenCode Go Chinese-lab models (Qwen 3.8 Flash, MiMo V2.6 Flash and DeepSeek V4.1 Flash) and for Grok Build.</p>

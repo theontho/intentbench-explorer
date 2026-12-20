@@ -47,6 +47,12 @@
     --chart-gap:var(--space-4);
     --chart-rank:28px;
     --rank-label:calc(var(--chart-label) - var(--chart-rank) - var(--chart-gap));
+    /* Density (desktop): a data row is one line, at most --row-max tall; pickers fit their options
+       between --select-min and --select-max; table name columns stop at --name-max. */
+    --row-max:52px;
+    --select-min:8rem;
+    --select-max:22rem;
+    --name-max:24rem;
   }
   @media(max-width:750px) { :root { --chart-gap:var(--space-2); --chart-rank:22px; --chart-num:3.5rem; } }
   * { box-sizing: border-box; }
@@ -885,3 +891,49 @@
     color: var(--muted); font-size: var(--fs-xs); text-align: center; padding-top: 18px;
     border-top: 1px solid var(--border);
   }
+  /* Density on desktop (above 750 px). Tables fit their content and sit left-aligned, so no column
+     has dead space; headers are one line. Each data row is one line, about 40 px (at most --row-max,
+     tests/layout.browser.mjs): the 44 px minimum applies to controls, not rows. A row label is one
+     line: flag, mark, name, then the route as muted inline text. Phones keep the two-line labels. */
+  @media (min-width:751px) {
+    table { width:auto; max-width:100%; }
+    th, td { padding:var(--space-2) var(--space-3); line-height:1.35; }
+    /* A header is one line from 1100 px; narrower, it may wrap to two lines so the table fits. */
+    th { white-space:normal; }
+    /* A sortable header keeps its 44 px button; the cell adds no height around it. */
+    th:has(> button) { padding-block:0; }
+    .even-rows td:first-child { max-width:var(--name-max); overflow:hidden; text-overflow:ellipsis; }
+    .even-rows td:first-child .model-id { display:inline-flex; vertical-align:bottom; max-width:100%; }
+    .even-rows td:first-child > small { display:inline; margin:0 0 0 var(--space-2); }
+    /* A row label that opens details is as tall as its row (padding, not extra height) and keeps
+       its route inline after it. */
+    td > button { display:inline-block; min-height:0; margin-block:calc(-1 * var(--space-2)); padding-block:var(--space-2); }
+    td:first-child :is(.model-id + small, .model-id + .run-source) { display:inline; margin:0 0 0 var(--space-2); }
+    /* A chart row is a row, not a control: it is as tall as its content and padding. */
+    button.chart-row { min-height:0; }
+    /* Chart row labels: the name, then the route or tags inline; a long route ends in an ellipsis. */
+    .even-rows .chart-label:has(> .model-id + small) { display:flex; align-items:center; gap:var(--space-2); min-width:0; white-space:nowrap; }
+    .even-rows .chart-label:has(> .model-id + small) > .model-id { flex:none; }
+    .even-rows .chart-label > .model-id + small { display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; margin:0; }
+    /* The escalation table fits its content; the heatmap stays a full-width grid of equal cells. */
+    #escalation .integrated table { table-layout:auto; width:auto; }
+    .integrated :is(th,td) { white-space:nowrap; padding:var(--space-2) var(--space-2); }
+    .integrated td:first-child { overflow:hidden; text-overflow:ellipsis; }
+    .integrated th:has(> button) { padding-block:0; }
+    #heatmap .integrated #hm-table { width:100%; }
+    #escalation .integrated thead th:is(:first-child, :nth-child(2), :nth-child(3)) { width:auto; }
+    select.sel { width:auto; min-width:var(--select-min); max-width:var(--select-max); }
+    /* Control rows: pickers fit their options, side by side and left-aligned. */
+    #leaderboard .right-ctrl, #cases .right-ctrl { display:flex; flex-wrap:wrap; align-items:center; width:auto; gap:var(--control-gap); }
+    #leaderboard .right-ctrl > * { width:auto; }
+    #leaderboard .right-ctrl > #model-search { width:16rem; }
+    .text-table td { white-space:normal; }
+    /* Frontier list: name (up to two lines in the side column) and one value per column; the lab,
+       route, counts and range are in the row's tooltips and screen-reader text. */
+    .pf-entry { padding-block:var(--space-1); }
+    .pf-entry small { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    .pf-entry > span { min-height:0; }
+  }
+  @media (min-width:1100px) { th { white-space:nowrap; } }
+  /* The escalation table has many columns: below 1100 px its cells may wrap to fit the column. */
+  @media (min-width:751px) and (max-width:1099px) { .integrated :is(th,td):not(:first-child) { white-space:normal; } }

@@ -15,6 +15,9 @@
 //   - tap targets: every visible button, picker, toggle and disclosure summary is at least
 //     44 × 44 px (a checkbox or radio counts with its label; a small inline control counts with its
 //     invisible ::before hit area; Pareto plot markers excepted);
+//   - density (above 750 px): data rows in tables and .even-rows lists are at most --row-max
+//     (52 px) tall, and no table column has more than 64 px of width that no row uses (tables of
+//     wording, .text-table, excepted; the 13-column heatmap, .wide-grid, from 1100 px);
 //   - markers and badges: Pareto dots are 14 px (22 px ranked, also in the frontier list) and no
 //     inline badge, run toggle, legend key, chip or sort header has a 44 px minimum size;
 //   - text: no visible content text below 12 px, and no cut-off model name (above 340 px wide);
@@ -71,6 +74,7 @@ function measure() {
     chartLabel: px("var(--chart-label)"),
     chartNum: px("var(--chart-num)"),
     chartGap: px("var(--chart-gap)"),
+    rowMax: px("var(--row-max)"),
     h1: fontPx("var(--fs-title)"),
     h2: fontPx("var(--fs-h2)"),
     h3: fontPx("var(--fs-h3)"),
@@ -104,6 +108,7 @@ function measure() {
     evenRows: { lists: 0, uneven: [], mixedFonts: [] },
     tapTargets: { checked: 0, small: [] },
     markers: { checked: 0, wrong: [] },
+    density: { rows: 0, tall: [], tables: 0, slack: [] },
     smallText: [],
     truncated: [],
     scrollers: [],
@@ -196,12 +201,68 @@ function measure() {
     for (const [i, set] of Object.entries(fonts))
       if (set.size > 1) report.evenRows.mixedFonts.push(`column ${Number(i) + 1} in #${list.id || list.closest("[id]")?.id}: ${[...set].join(" | ")}`);
   }
+  // Density on desktop (above 750 px): every data row (body rows of a table, or the rows of an
+  // .even-rows list) is at most --row-max tall, and no table column has dead space: in each column
+  // some row (the header included) uses all but MAX_SLACK px of the cell width. Tables of wording
+  // (.text-table) wrap and are exempt.
+  if (innerWidth > 750) {
+    const MAX_SLACK = 64;
+    const extent = (cell) => {
+      const rects = [];
+      const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (n.nodeType === 3) {
+          if (!n.textContent.trim() || n.parentElement.closest(".sr, [role=tooltip], .model-tip")) continue;
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          rects.push(...[...range.getClientRects()].filter((r) => r.width > 0));
+        } else if (n.matches("img, svg, .origin, .lab-logo")) {
+          const r = n.getBoundingClientRect();
+          if (r.width) rects.push(r);
+        }
+      }
+      return rects.length ? Math.max(...rects.map((r) => r.right)) - Math.min(...rects.map((r) => r.left)) : 0;
+    };
+    const lists = new Set([...document.querySelectorAll(".even-rows, table:not(.text-table)")]);
+    for (const list of lists) {
+      // The business-area heatmap (.wide-grid, 13 columns) fits single-line rows from 1100 px.
+      if (!visible(list) || list.closest(".text-table") || (list.matches(".wide-grid") && innerWidth < 1100)) continue;
+      const rows = (list.tagName === "TABLE"
+        ? [...list.querySelectorAll(":scope > tbody > tr")]
+        : [...list.querySelectorAll(list.dataset.rows || ".chart-row")]
+      ).filter((r) => visible(r) && !r.matches(".group, [aria-hidden=true], .bar-head, .db-axis, .gr-axis, .vet-axis"));
+      for (const r of rows) {
+        // A table that turns its rows into cards at this width is not a row layout.
+        if (r.tagName === "TR" && getComputedStyle(r).display !== "table-row") continue;
+        report.density.rows += 1;
+        const h = r.getBoundingClientRect().height;
+        if (h > tokens.rowMax + 0.5 && report.density.tall.length < 20) report.density.tall.push(`${Math.round(h)} px ${describe(r)}`);
+      }
+      if (list.tagName !== "TABLE" || !rows.length) continue;
+      report.density.tables += 1;
+      const slack = {};
+      for (const row of [...list.tHead?.rows ?? [], ...rows.slice(0, 80)])
+        [...row.cells].forEach((cell, i) => {
+          if (cell.colSpan > 1 || !visible(cell)) return;
+          slack[i] = Math.min(slack[i] ?? Infinity, cell.getBoundingClientRect().width - extent(cell));
+        });
+      for (const [i, s] of Object.entries(slack))
+        if (Number.isFinite(s) && s > MAX_SLACK) report.density.slack.push(`column ${Number(i) + 1} has ${Math.round(s)} px of dead space in #${list.id || list.closest("[id]")?.id}`);
+    }
+  }
   // Tap targets: buttons, pickers, toggles and disclosure summaries.
   // Pareto plot markers are exempt: each plotted run is also a full-size row in the frontier list
   // and the rankings.
   for (const el of document.querySelectorAll("button:not(.pf-point), select, summary, [role=button], input[type=checkbox], input[type=radio]")) {
     const target = el.matches("input") ? el.closest("label") || el : el;
     if (!visible(target) || target.closest(".sr")) continue;
+    // Above 750 px a row label that opens details (a button in a table cell, or a chart row) is
+    // part of its row: the row is the hit area, at least 32 px tall, not 44.
+    if (innerWidth > 750 && target.matches("td > button, button.chart-row")) {
+      report.tapTargets.checked += 1;
+      if (target.getBoundingClientRect().height < 31.5) report.tapTargets.small.push(`row ${describe(target)}`);
+      continue;
+    }
     report.tapTargets.checked += 1;
     const r = target.getBoundingClientRect();
     // A small inline control (chip, legend key, sort header, run toggle, WIP badge) keeps its
@@ -320,6 +381,8 @@ for (const name of browsers) {
       if (report.evenRows.mixedFonts.length) problems.push(`${report.evenRows.mixedFonts.length} columns with mixed fonts`);
       if (report.tapTargets.small.length) problems.push(`${report.tapTargets.small.length} tap targets under 44 × 44 px`);
       if (report.markers.wrong.length) problems.push(`${report.markers.wrong.length} markers or badges at the wrong size`);
+      if (report.density.tall.length) problems.push(`${report.density.tall.length} data rows taller than --row-max`);
+      if (report.density.slack.length) problems.push(`${report.density.slack.length} table columns with dead space`);
       if (report.smallText.length) problems.push(`${report.smallText.length} text elements under 12 px`);
       if (report.truncated.length) problems.push(`${report.truncated.length} truncated model names`);
       if (report.scrollers.length) problems.push(`${report.scrollers.length} nested or unlabelled scrollers`);

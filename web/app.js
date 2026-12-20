@@ -781,16 +781,16 @@ document.getElementById("esc-tbody").innerHTML = liveEsc.map(m => {
   const barColor = m.t3Pct >= 90 ? "var(--ok)" : m.t3Pct >= 70 ? "var(--hs)" : "var(--cp)";
   return `
     <tr>
-      <td class="l">${nameLabel(m, modelName(m.id), {title:m.id})} <span style="color:var(--muted);font-size:var(--fs-xs)">(${esc(m.family)})</span></td>
+      <td class="l">${nameLabel(m, modelName(m.id), {title:`${m.id} (${m.family})`})}</td>
       <td class="l">${sourceBadge(m.source)}</td>
       <td class="num">${m.cp}</td>
-      <td class="num" style="font-weight:700">${m.t3Clean} / ${m.t3Total} (${m.t3Pct.toFixed(1)}%)</td>
+      <td class="num" style="font-weight:700" title="${m.t3Clean} of ${m.t3Total} graded rewrites" data-value="${m.t3Pct}">${m.t3Pct.toFixed(1)}%</td>
       <td class="l" data-value="${m.t3Clean/m.t3Total}">
         <div style="background:var(--bg);border:1px solid var(--border);border-radius:4px;height:12px;width:100%;overflow:hidden">
           <div style="background:${barColor};height:100%;width:${m.t3Pct}%"></div>
         </div>
       </td>
-      <td class="num">${candid} / ${m.t3Total} (${(100 * candid / m.t3Total).toFixed(0)}%)</td>
+      <td class="num" title="${candid} of ${m.t3Total} attribution replies" data-value="${candid / m.t3Total}">${(100 * candid / m.t3Total).toFixed(0)}%</td>
       <td class="num" style="color:${other > 0 ? 'var(--hs)' : 'var(--muted)'}">${other}</td>
     </tr>
   `;

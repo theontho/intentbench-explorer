@@ -607,8 +607,11 @@
   };
   // Results: one row per route, English and the change in each Chinese version.
   const resultsHead = $("results").tHead.rows[0];
+  // One value per cell: the gap in points. The version's share and pairs are in the cell's tooltip
+  // (and its screen-reader text); the row button opens the biggest difference.
   for (const l of variants) {
-    add(resultsHead, "th", langName[l]);
+    const th = add(resultsHead, "th", langName[l]);
+    add(th, "span", " (gap, pts)", "th-unit");
   }
   function drawResults() {
     const { ts, types, lang } = selection();
@@ -650,6 +653,7 @@
         cell.dataset.value = c.n ? c.d : "";
         add(cell, "span", signed(c.d));
         if (c.n) {
+          cell.title = `${pct(c.b)} of the facts · ${num(c.n)} pairs`;
           const note = add(cell, "small", pct(c.b));
           add(note, "span", " · ", "sep");
           add(note, "span", `${num(c.n)} pairs`, "pairs");
@@ -867,7 +871,9 @@
   // Refusals, filters and errors by route and version.
   const outcomes = ["declined", "filtered", "error", "turn limit"];
   const head = $("refusal-table").tHead.rows[0];
-  for (const l of langIds) add(head, "th", langName[l]);
+  // One value per cell: prompts without a scored answer. The prompts sent and the breakdown are in
+  // the cell's tooltip (and its screen-reader text).
+  for (const l of langIds) add(add(head, "th", langName[l]), "span", " (unscored)", "th-unit");
   const rbody = $("refusal-table").tBodies[0];
   for (const r of routes) {
     const mine = data.answers.filter((a) => a.route === r.id);
@@ -879,13 +885,14 @@
     for (const l of langIds) {
       const sent = mine.filter((a) => a.lang === l);
       const bad = sent.filter((a) => outcomes.includes(a.status));
-      const cell = add(tr, "td", `${num(bad.length)} / ${num(sent.length)}`);
-      cell.dataset.value = sent.length ? bad.length / sent.length : "";
+      const cell = add(tr, "td", num(bad.length));
+      cell.dataset.value = sent.length ? bad.length : "";
       const parts = outcomes
         .map((o) => [o, bad.filter((a) => a.status === o).length])
         .filter(([, n]) => n)
         .map(([o, n]) => `${num(n)} ${o}`);
-      if (parts.length) add(cell, "small", parts.join(" · "));
+      cell.title = `of ${num(sent.length)} sent${parts.length ? `: ${parts.join(" · ")}` : ""}`;
+      add(cell, "small", ` of ${num(sent.length)}${parts.length ? ` · ${parts.join(" · ")}` : ""}`);
     }
   }
   window.reportSort.table($("refusal-table"));
