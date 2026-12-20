@@ -184,9 +184,11 @@ class Snapshot(unittest.TestCase):
         # Experiments start collapsed with their live finding as the summary line.
         self.assertIn("['grok','Grok 4.7: Build vs. Copilot','#grok-lead']", self.page)
         self.assertIn("['effort','Gemini: Low vs. High reasoning effort','#effort-lead']", self.page)
-        self.assertNotIn('<a href="#rankings">', judge)
+        # The overview cards link down to their sections; the old shortcut row is gone.
+        self.assertNotIn('class="j-links"', judge)
+        self.assertIn('<p class="v-links"><a href="#rankings">Rankings ↓</a>', judge)
         self.assertNotIn('id="share"', judge)
-        for section in ["rankings", "vetting", "ladder", "wording", "dimensions", "methods"]:
+        for section in ["rankings", "replay", "ladder", "wording", "vetting", "calibration", "dimensions", "methods"]:
             self.assertIn(f'<option value="{section}">', judge)
         # No share dialog or copy-link controls; the address bar carries the view.
         self.assertNotIn('id="share-open"', self.page)

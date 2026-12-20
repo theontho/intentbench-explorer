@@ -67,7 +67,7 @@
   grid-template-columns: 1.15fr 1fr;
   gap: 26px 46px;
 }
-.j-overview h2 {
+.j-overview h3 {
   font-size: 20px !important;
 }
 .j-overview strong {
@@ -537,7 +537,7 @@
   .j-overview {
     gap: 16px;
   }
-  .j-overview h2 {
+  .j-overview h3 {
     font-size: 18px !important;
   }
   .j-overview strong {

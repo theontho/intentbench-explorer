@@ -54,7 +54,7 @@ const sites = {
     prose: { lead: ".skim-lead", "paid fills": "#fill-list li", "long drafts": "#cav-long-list li", "blank replies": "#cav-t2-list", "run status": "#queue-list li" },
   },
   "judge32.html": {
-    open: ["#vetting", "#ladder", "#wording", "#dimensions"],
+    open: ["#judge33", "#judge34", "#vetting", "#dimensions"],
     rows: {
       rankings: "#rank-list .j-run .name",
       "answers by run": "#case-list summary",
@@ -62,7 +62,7 @@ const sites = {
       "ladder runs": "#ladder-runs tbody tr > td:first-child",
     },
     pickers: { "#profile": "#profile-picked" },
-    prose: { headline: "#headline", "deliberate changes": "#context-line", "wording design": "#wording-design", callout: ".j-callout" },
+    prose: { "version overview": "#overview p", headline: "#headline", "deliberate changes": "#context-line", "wording design": "#wording-design", callout: ".j-callout" },
   },
   "chinese.html": {
     open: ["#copilot-pilot", "#copilot-labels", "#copilot-tasks"],

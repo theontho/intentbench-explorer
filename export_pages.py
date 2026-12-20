@@ -167,7 +167,7 @@ def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
     html = html.replace('__VETTING__',(web / 'vetting.html').read_text(encoding='utf-8'))
     html = html.replace('__VET_SCRIPT__',(web / 'vetting.js').read_text(encoding='utf-8'))
     html = html.replace('__READING_CSS__',(web / 'reading.css').read_text(encoding='utf-8'))
-    for tag, asset in [('STYLE', 'style.css'), ('PANEL', 'judge32.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('MODEL_LABEL', 'model-label.js'), ('GROUPS', 'groups.js'), ('PROGRESS', 'progress.js'), ('SCRIPT', 'judge32.js')]:
+    for tag, asset in [('STYLE', 'style.css'), ('PANEL', 'judge32.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('MODEL_LABEL', 'model-label.js'), ('GROUPS', 'groups.js'), ('PROGRESS', 'progress.js'), ('VERSIONS', 'judge-versions.js'), ('SCRIPT', 'judge32.js')]:
         html = html.replace(f'__{tag}__', (web / asset).read_text(encoding='utf-8'))
     for tag, asset_path in [('GITHUB', base/'assets/github/mark.svg'), ('SOUND', web/'nuh-uh.mp3'), ('ICON', web/'favicon.svg')]:
         html = html.replace(f'__{tag}__', base64.b64encode(asset_path.read_bytes()).decode('ascii'))

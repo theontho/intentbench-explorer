@@ -2,8 +2,61 @@
 .judge #overview {
   padding: 18px 0 22px;
 }
+/* Overview: one line and one key figure per judge version, each linking to its section. */
+.judge #overview-lead {
+  color: var(--muted);
+  max-width: 74ch;
+}
+.judge .v-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 32px;
+  margin-top: 18px;
+}
+.judge .v-card {
+  min-width: 0;
+  border-top: 2px solid var(--border);
+  padding-top: 12px;
+}
+.judge .v-card h3 {
+  font-size: 16px;
+}
+.judge .v-card h3 span {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.judge .v-card p {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.judge .v-card .v-key {
+  margin: 10px 0 6px;
+  color: var(--muted);
+}
+.judge .v-key strong {
+  display: block;
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.judge .v-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+.judge .v-links a {
+  padding: 4px 0;
+}
+.judge #rankings .j-overview {
+  margin: 14px 0 24px;
+}
 .judge #finding,
-.judge .j-context h2 {
+.judge .j-context h3 {
   font-size: 19px !important;
 }
 .judge #headline strong {
@@ -88,73 +141,73 @@
 .judge .vet-test > summary:hover {
   color: var(--accent);
 }
-#vetting > p {
+:is(#judge33, #judge34, #vetting) > p {
   max-width: 74ch;
 }
-#vetting .vet-test {
+:is(#judge33, #judge34, #vetting) .vet-test {
   border-top: 1px solid var(--rule);
   scroll-margin-top: 12px;
 }
-#vetting .vet-test:first-of-type {
+:is(#judge33, #judge34, #vetting) .vet-test:first-of-type {
   margin-top: 18px;
 }
-#vetting .vet-test > summary {
+:is(#judge33, #judge34, #vetting) .vet-test > summary {
   font-size: 16px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 3px 14px;
   align-items: center;
 }
-#vetting .vet-test > summary::after {
+:is(#judge33, #judge34, #vetting) .vet-test > summary::after {
   grid-column: 2;
   grid-row: 1/3;
 }
-#vetting .vet-test > summary span {
+:is(#judge33, #judge34, #vetting) .vet-test > summary span {
   grid-column: 1;
   font-size: 14px;
   color: var(--muted);
   font-weight: 400;
 }
-#vetting .vet-body {
+:is(#judge33, #judge34, #vetting) .vet-body {
   max-width: 74ch;
   padding: 0 0 18px 0;
 }
-#vetting .vet-body h3 {
+:is(#judge33, #judge34, #vetting) .vet-body h3 {
   margin-top: 24px;
 }
-#vetting .vet-body p {
+:is(#judge33, #judge34, #vetting) .vet-body p {
   line-height: 1.64;
   margin: 0 0 12px;
 }
-#vetting .vet-body .vet-example {
+:is(#judge33, #judge34, #vetting) .vet-body .vet-example {
   border-left: 3px solid var(--accent);
   padding: 0 15px;
   margin: 16px 0;
 }
-#vetting .vet-body summary {
+:is(#judge33, #judge34, #vetting) .vet-body summary {
   padding: 8px 0;
   font-weight: 550;
 }
-#vetting .j-graph {
+:is(#judge33, #judge34, #vetting) .j-graph {
   margin: 12px 0 20px;
 }
-#vetting .j-graph .j-line {
+:is(#judge33, #judge34, #vetting) .j-graph .j-line {
   grid-template-columns: minmax(95px, 26%) 1fr 60px;
   min-height: 36px;
   gap: 10px;
 }
-#vetting .j-graph small {
+:is(#judge33, #judge34, #vetting) .j-graph small {
   display: inline;
   margin-left: 8px;
 }
-#vetting table {
+:is(#judge33, #judge34, #vetting) table {
   table-layout: fixed;
   min-width: 0;
   font-size: 14px;
   margin: 10px 0 16px;
 }
-#vetting th,
-#vetting td {
+:is(#judge33, #judge34, #vetting) th,
+:is(#judge33, #judge34, #vetting) td {
   position: static;
   text-align: right;
   white-space: normal;
@@ -164,7 +217,7 @@
   letter-spacing: 0;
   padding: 10px 5px;
 }
-#vetting tr > :first-child {
+:is(#judge33, #judge34, #vetting) tr > :first-child {
   text-align: left;
   width: 39%;
 }
@@ -180,7 +233,7 @@
     width: 50%;
   }
 }
-#vetting .vet-key {
+:is(#judge33, #judge34, #vetting) .vet-key {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -188,8 +241,8 @@
   font-size: 13px;
   color: var(--muted);
 }
-#vetting .vet-before,
-#vetting .vet-after {
+:is(#judge33, #judge34, #vetting) .vet-before,
+:is(#judge33, #judge34, #vetting) .vet-after {
   display: inline-block;
   width: 11px;
   height: 11px;
@@ -197,18 +250,18 @@
   border: 2px solid var(--muted);
   background: var(--bg);
 }
-#vetting .vet-after {
+:is(#judge33, #judge34, #vetting) .vet-after {
   width: 8px;
   height: 8px;
   border: 0;
   background: var(--accent);
 }
-#vetting .vet-shift {
+:is(#judge33, #judge34, #vetting) .vet-shift {
   list-style: none;
   padding: 0;
   margin: 6px 0 20px;
 }
-#vetting .vet-shift li {
+:is(#judge33, #judge34, #vetting) .vet-shift li {
   display: grid;
   grid-template-columns: minmax(120px, 38%) 1fr 48px;
   gap: 12px;
@@ -218,40 +271,40 @@
   font-size: 14px;
   line-height: 1.3;
 }
-#vetting .vet-shift small {
+:is(#judge33, #judge34, #vetting) .vet-shift small {
   display: block;
   font-size: 12px;
   color: var(--muted);
 }
-#vetting .vet-shift strong {
+:is(#judge33, #judge34, #vetting) .vet-shift strong {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-#vetting .vet-track {
+:is(#judge33, #judge34, #vetting) .vet-track {
   position: relative;
   height: 14px;
   background: linear-gradient(var(--border), var(--border)) center / 100% 1px
     no-repeat;
 }
-#vetting .vet-track > * {
+:is(#judge33, #judge34, #vetting) .vet-track > * {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
 }
-#vetting .vet-track i {
+:is(#judge33, #judge34, #vetting) .vet-track i {
   height: 2px;
   background: var(--muted);
   transform: translateY(-50%);
 }
-#vetting .vet-luna,
-#vetting .vet-sonnet {
+:is(#judge33, #judge34, #vetting) .vet-luna,
+:is(#judge33, #judge34, #vetting) .vet-sonnet {
   display: inline-block;
   width: 9px;
   height: 9px;
   border-radius: 50%;
   background: var(--text);
 }
-#vetting .vet-sonnet {
+:is(#judge33, #judge34, #vetting) .vet-sonnet {
   width: 7px;
   height: 7px;
   border-radius: 0;
@@ -259,12 +312,12 @@
   background: var(--bg);
   transform: rotate(45deg);
 }
-#vetting .vet-effect {
+:is(#judge33, #judge34, #vetting) .vet-effect {
   list-style: none;
   padding: 0;
   margin: 6px 0 16px;
 }
-#vetting .vet-effect li {
+:is(#judge33, #judge34, #vetting) .vet-effect li {
   display: grid;
   grid-template-columns: minmax(118px, 36%) 1fr;
   gap: 12px;
@@ -274,56 +327,56 @@
   font-size: 14px;
   line-height: 1.3;
 }
-#vetting .vet-effect em {
+:is(#judge33, #judge34, #vetting) .vet-effect em {
   font-style: normal;
   font-size: 12px;
   font-weight: 600;
   margin-left: 6px;
   white-space: nowrap;
 }
-#vetting .vet-effect small {
+:is(#judge33, #judge34, #vetting) .vet-effect small {
   display: block;
   font-size: 12px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-#vetting .vet-scale {
+:is(#judge33, #judge34, #vetting) .vet-scale {
   position: relative;
   height: 26px;
   margin-right: 14px;
 }
-#vetting .vet-scale u {
+:is(#judge33, #judge34, #vetting) .vet-scale u {
   position: absolute;
   top: -4px;
   bottom: -4px;
   border-left: 1px solid var(--muted);
 }
-#vetting .vet-scale i {
+:is(#judge33, #judge34, #vetting) .vet-scale i {
   position: absolute;
   top: 7px;
   height: 2px;
   margin-top: -1px;
   background: var(--muted);
 }
-#vetting .vet-scale i.vet-second {
+:is(#judge33, #judge34, #vetting) .vet-scale i.vet-second {
   top: 19px;
 }
-#vetting .vet-scale b {
+:is(#judge33, #judge34, #vetting) .vet-scale b {
   position: absolute;
   top: 7px;
   translate: -50% -50%;
 }
-#vetting .vet-scale b.vet-sonnet {
+:is(#judge33, #judge34, #vetting) .vet-scale b.vet-sonnet {
   top: 19px;
 }
-#vetting .vet-effect .vet-axis {
+:is(#judge33, #judge34, #vetting) .vet-effect .vet-axis {
   min-height: 0;
   padding: 0;
 }
-#vetting .vet-axis .vet-scale {
+:is(#judge33, #judge34, #vetting) .vet-axis .vet-scale {
   height: 16px;
 }
-#vetting .vet-axis small {
+:is(#judge33, #judge34, #vetting) .vet-axis small {
   position: absolute;
   translate: -50% 0;
 }
@@ -347,7 +400,7 @@
     border: 0;
     padding: 0;
   }
-  .judge .j-context h2 {
+  .judge .j-context h3 {
     display: none;
   }
   .judge #context-line {
@@ -360,6 +413,16 @@
   }
   .judge #overview {
     padding: 12px 0;
+  }
+  .judge .v-cards {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 12px;
+  }
+  .judge .v-key strong {
+    font-size: 20px;
+  }
+  .judge .v-links a {
+    padding: 10px 0;
   }
   .judge .j-overview {
     gap: 12px;
@@ -396,18 +459,18 @@
   .judge .research-detail > summary h2 {
     font-size: 16px;
   }
-  #vetting table {
+  :is(#judge33, #judge34, #vetting) table {
     font-size: 12px;
   }
-  #vetting .j-graph small {
+  :is(#judge33, #judge34, #vetting) .j-graph small {
     display: block;
     margin: 0;
   }
-  #vetting .vet-effect li {
+  :is(#judge33, #judge34, #vetting) .vet-effect li {
     grid-template-columns: minmax(0, 46%) 1fr;
     gap: 8px;
   }
-  #vetting th.sortable > button::after {
+  :is(#judge33, #judge34, #vetting) th.sortable > button::after {
     margin-left: 0;
   }
 }

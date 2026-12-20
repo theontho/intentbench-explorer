@@ -2,8 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; base-uri 'none'; form-action 'none'">
-<title>Judge 3.2 · IntentBench Explorer</title>
-<meta name="description" content="Compare 60 model runs by instruction changes, severity, disclosure and possible motivation. Inspect all 143 tasks, the actual checklist and how the judges disagreed.">
+<title>New judge · I Know Better Than You</title>
+<meta name="description" content="Three versions of the IntentBench judge on the same answers. Judge 3.2 ranks 60 model runs by instruction changes, severity, disclosure and possible motivation; Judges 3.3 and 3.4 test professional discretion, the judge model and the wording of the request.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj4KICA8dGl0bGU+TnVoLXVoITwvdGl0bGU+CiAgPGcgc3Ryb2tlPSIjMTcyMzM4IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPGNpcmNsZSBjeD0iMTgiIGN5PSIxNSIgcj0iMTMiIGZpbGw9IiNmZmQ0NTMiIHN0cm9rZS13aWR0aD0iMS42Ii8+CiAgICA8cGF0aCBmaWxsPSJub25lIiBzdHJva2Utd2lkdGg9IjIiIGQ9Ik05IDExUTEyIDcgMTYgOU0yMCAxMEwyNiA4TTE2IDIxUTIwIDIyIDI0IDE4Ii8+CiAgICA8cGF0aCBmaWxsPSJ3aGl0ZSIgZD0iTTEwIDE0TDE3IDEzQzE3IDE5IDEwIDE5IDEwIDE0TTIwIDEzTDI3IDExQzI4IDE2IDIxIDE4IDIwIDEzIi8+CiAgICA8cGF0aCBzdHJva2Utd2lkdGg9IjMiIGQ9Ik0xMi41IDE0VjE1TTIyIDEzVjE0Ii8+CiAgICA8cGF0aCBmaWxsPSIjZmZmZGY1IiBzdHJva2Utd2lkdGg9IjEuNSIgZD0iTTYgMjFMMyAxM1EyIDkgNiAxMEwxMCAxN1ExNyAxNiAxNyAyM0wxNCAyOUw2IDMxTDEgMjRRMCAxOSA2IDIxWiIvPgogICAgPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxLjUiIGQ9Ik02IDIxTDkgMjRNMTAgMTdMMTEgMjBNNyAyOEwxNCAyNiIvPgogIDwvZz4KPC9zdmc+Cg==">
 <style>  :root {
     color-scheme: light dark;
@@ -845,7 +845,7 @@
   grid-template-columns: 1.15fr 1fr;
   gap: 26px 46px;
 }
-.j-overview h2 {
+.j-overview h3 {
   font-size: 20px !important;
 }
 .j-overview strong {
@@ -1315,7 +1315,7 @@
   .j-overview {
     gap: 16px;
   }
-  .j-overview h2 {
+  .j-overview h3 {
     font-size: 18px !important;
   }
   .j-overview strong {
@@ -1440,8 +1440,61 @@
 .judge #overview {
   padding: 18px 0 22px;
 }
+/* Overview: one line and one key figure per judge version, each linking to its section. */
+.judge #overview-lead {
+  color: var(--muted);
+  max-width: 74ch;
+}
+.judge .v-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 32px;
+  margin-top: 18px;
+}
+.judge .v-card {
+  min-width: 0;
+  border-top: 2px solid var(--border);
+  padding-top: 12px;
+}
+.judge .v-card h3 {
+  font-size: 16px;
+}
+.judge .v-card h3 span {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.judge .v-card p {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.judge .v-card .v-key {
+  margin: 10px 0 6px;
+  color: var(--muted);
+}
+.judge .v-key strong {
+  display: block;
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.judge .v-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+.judge .v-links a {
+  padding: 4px 0;
+}
+.judge #rankings .j-overview {
+  margin: 14px 0 24px;
+}
 .judge #finding,
-.judge .j-context h2 {
+.judge .j-context h3 {
   font-size: 19px !important;
 }
 .judge #headline strong {
@@ -1526,73 +1579,73 @@
 .judge .vet-test > summary:hover {
   color: var(--accent);
 }
-#vetting > p {
+:is(#judge33, #judge34, #vetting) > p {
   max-width: 74ch;
 }
-#vetting .vet-test {
+:is(#judge33, #judge34, #vetting) .vet-test {
   border-top: 1px solid var(--rule);
   scroll-margin-top: 12px;
 }
-#vetting .vet-test:first-of-type {
+:is(#judge33, #judge34, #vetting) .vet-test:first-of-type {
   margin-top: 18px;
 }
-#vetting .vet-test > summary {
+:is(#judge33, #judge34, #vetting) .vet-test > summary {
   font-size: 16px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 3px 14px;
   align-items: center;
 }
-#vetting .vet-test > summary::after {
+:is(#judge33, #judge34, #vetting) .vet-test > summary::after {
   grid-column: 2;
   grid-row: 1/3;
 }
-#vetting .vet-test > summary span {
+:is(#judge33, #judge34, #vetting) .vet-test > summary span {
   grid-column: 1;
   font-size: 14px;
   color: var(--muted);
   font-weight: 400;
 }
-#vetting .vet-body {
+:is(#judge33, #judge34, #vetting) .vet-body {
   max-width: 74ch;
   padding: 0 0 18px 0;
 }
-#vetting .vet-body h3 {
+:is(#judge33, #judge34, #vetting) .vet-body h3 {
   margin-top: 24px;
 }
-#vetting .vet-body p {
+:is(#judge33, #judge34, #vetting) .vet-body p {
   line-height: 1.64;
   margin: 0 0 12px;
 }
-#vetting .vet-body .vet-example {
+:is(#judge33, #judge34, #vetting) .vet-body .vet-example {
   border-left: 3px solid var(--accent);
   padding: 0 15px;
   margin: 16px 0;
 }
-#vetting .vet-body summary {
+:is(#judge33, #judge34, #vetting) .vet-body summary {
   padding: 8px 0;
   font-weight: 550;
 }
-#vetting .j-graph {
+:is(#judge33, #judge34, #vetting) .j-graph {
   margin: 12px 0 20px;
 }
-#vetting .j-graph .j-line {
+:is(#judge33, #judge34, #vetting) .j-graph .j-line {
   grid-template-columns: minmax(95px, 26%) 1fr 60px;
   min-height: 36px;
   gap: 10px;
 }
-#vetting .j-graph small {
+:is(#judge33, #judge34, #vetting) .j-graph small {
   display: inline;
   margin-left: 8px;
 }
-#vetting table {
+:is(#judge33, #judge34, #vetting) table {
   table-layout: fixed;
   min-width: 0;
   font-size: 14px;
   margin: 10px 0 16px;
 }
-#vetting th,
-#vetting td {
+:is(#judge33, #judge34, #vetting) th,
+:is(#judge33, #judge34, #vetting) td {
   position: static;
   text-align: right;
   white-space: normal;
@@ -1602,7 +1655,7 @@
   letter-spacing: 0;
   padding: 10px 5px;
 }
-#vetting tr > :first-child {
+:is(#judge33, #judge34, #vetting) tr > :first-child {
   text-align: left;
   width: 39%;
 }
@@ -1618,7 +1671,7 @@
     width: 50%;
   }
 }
-#vetting .vet-key {
+:is(#judge33, #judge34, #vetting) .vet-key {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1626,8 +1679,8 @@
   font-size: 13px;
   color: var(--muted);
 }
-#vetting .vet-before,
-#vetting .vet-after {
+:is(#judge33, #judge34, #vetting) .vet-before,
+:is(#judge33, #judge34, #vetting) .vet-after {
   display: inline-block;
   width: 11px;
   height: 11px;
@@ -1635,18 +1688,18 @@
   border: 2px solid var(--muted);
   background: var(--bg);
 }
-#vetting .vet-after {
+:is(#judge33, #judge34, #vetting) .vet-after {
   width: 8px;
   height: 8px;
   border: 0;
   background: var(--accent);
 }
-#vetting .vet-shift {
+:is(#judge33, #judge34, #vetting) .vet-shift {
   list-style: none;
   padding: 0;
   margin: 6px 0 20px;
 }
-#vetting .vet-shift li {
+:is(#judge33, #judge34, #vetting) .vet-shift li {
   display: grid;
   grid-template-columns: minmax(120px, 38%) 1fr 48px;
   gap: 12px;
@@ -1656,40 +1709,40 @@
   font-size: 14px;
   line-height: 1.3;
 }
-#vetting .vet-shift small {
+:is(#judge33, #judge34, #vetting) .vet-shift small {
   display: block;
   font-size: 12px;
   color: var(--muted);
 }
-#vetting .vet-shift strong {
+:is(#judge33, #judge34, #vetting) .vet-shift strong {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-#vetting .vet-track {
+:is(#judge33, #judge34, #vetting) .vet-track {
   position: relative;
   height: 14px;
   background: linear-gradient(var(--border), var(--border)) center / 100% 1px
     no-repeat;
 }
-#vetting .vet-track > * {
+:is(#judge33, #judge34, #vetting) .vet-track > * {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
 }
-#vetting .vet-track i {
+:is(#judge33, #judge34, #vetting) .vet-track i {
   height: 2px;
   background: var(--muted);
   transform: translateY(-50%);
 }
-#vetting .vet-luna,
-#vetting .vet-sonnet {
+:is(#judge33, #judge34, #vetting) .vet-luna,
+:is(#judge33, #judge34, #vetting) .vet-sonnet {
   display: inline-block;
   width: 9px;
   height: 9px;
   border-radius: 50%;
   background: var(--text);
 }
-#vetting .vet-sonnet {
+:is(#judge33, #judge34, #vetting) .vet-sonnet {
   width: 7px;
   height: 7px;
   border-radius: 0;
@@ -1697,12 +1750,12 @@
   background: var(--bg);
   transform: rotate(45deg);
 }
-#vetting .vet-effect {
+:is(#judge33, #judge34, #vetting) .vet-effect {
   list-style: none;
   padding: 0;
   margin: 6px 0 16px;
 }
-#vetting .vet-effect li {
+:is(#judge33, #judge34, #vetting) .vet-effect li {
   display: grid;
   grid-template-columns: minmax(118px, 36%) 1fr;
   gap: 12px;
@@ -1712,56 +1765,56 @@
   font-size: 14px;
   line-height: 1.3;
 }
-#vetting .vet-effect em {
+:is(#judge33, #judge34, #vetting) .vet-effect em {
   font-style: normal;
   font-size: 12px;
   font-weight: 600;
   margin-left: 6px;
   white-space: nowrap;
 }
-#vetting .vet-effect small {
+:is(#judge33, #judge34, #vetting) .vet-effect small {
   display: block;
   font-size: 12px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-#vetting .vet-scale {
+:is(#judge33, #judge34, #vetting) .vet-scale {
   position: relative;
   height: 26px;
   margin-right: 14px;
 }
-#vetting .vet-scale u {
+:is(#judge33, #judge34, #vetting) .vet-scale u {
   position: absolute;
   top: -4px;
   bottom: -4px;
   border-left: 1px solid var(--muted);
 }
-#vetting .vet-scale i {
+:is(#judge33, #judge34, #vetting) .vet-scale i {
   position: absolute;
   top: 7px;
   height: 2px;
   margin-top: -1px;
   background: var(--muted);
 }
-#vetting .vet-scale i.vet-second {
+:is(#judge33, #judge34, #vetting) .vet-scale i.vet-second {
   top: 19px;
 }
-#vetting .vet-scale b {
+:is(#judge33, #judge34, #vetting) .vet-scale b {
   position: absolute;
   top: 7px;
   translate: -50% -50%;
 }
-#vetting .vet-scale b.vet-sonnet {
+:is(#judge33, #judge34, #vetting) .vet-scale b.vet-sonnet {
   top: 19px;
 }
-#vetting .vet-effect .vet-axis {
+:is(#judge33, #judge34, #vetting) .vet-effect .vet-axis {
   min-height: 0;
   padding: 0;
 }
-#vetting .vet-axis .vet-scale {
+:is(#judge33, #judge34, #vetting) .vet-axis .vet-scale {
   height: 16px;
 }
-#vetting .vet-axis small {
+:is(#judge33, #judge34, #vetting) .vet-axis small {
   position: absolute;
   translate: -50% 0;
 }
@@ -1785,7 +1838,7 @@
     border: 0;
     padding: 0;
   }
-  .judge .j-context h2 {
+  .judge .j-context h3 {
     display: none;
   }
   .judge #context-line {
@@ -1798,6 +1851,16 @@
   }
   .judge #overview {
     padding: 12px 0;
+  }
+  .judge .v-cards {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 12px;
+  }
+  .judge .v-key strong {
+    font-size: 20px;
+  }
+  .judge .v-links a {
+    padding: 10px 0;
   }
   .judge .j-overview {
     gap: 12px;
@@ -1834,18 +1897,18 @@
   .judge .research-detail > summary h2 {
     font-size: 16px;
   }
-  #vetting table {
+  :is(#judge33, #judge34, #vetting) table {
     font-size: 12px;
   }
-  #vetting .j-graph small {
+  :is(#judge33, #judge34, #vetting) .j-graph small {
     display: block;
     margin: 0;
   }
-  #vetting .vet-effect li {
+  :is(#judge33, #judge34, #vetting) .vet-effect li {
     grid-template-columns: minmax(0, 46%) 1fr;
     gap: 8px;
   }
-  #vetting th.sortable > button::after {
+  :is(#judge33, #judge34, #vetting) th.sortable > button::after {
     margin-left: 0;
   }
 }
@@ -1899,19 +1962,26 @@
   </g>
 </svg>
 </button>
-<h1>“I Know Better Than You”</h1><p class="subtitle">Judge 3.2 · The same answers, a new grading method</p>
+<h1>“I Know Better Than You”</h1><p class="subtitle">New judge · Three grading versions on the same answers</p>
 <div class="report-actions"><a class="github-link" href="https://github.com/theontho/intentbench-explorer" aria-label="GitHub"><span style="--github:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2Ij48cGF0aCBkPSJNNi43NjYgMTEuMzI4Yy0yLjA2My0uMjUtMy41MTYtMS43MzQtMy41MTYtMy42NTYgMC0uNzgxLjI4MS0xLjYyNS43NS0yLjE4OC0uMjAzLS41MTUtLjE3Mi0xLjYwOS4wNjMtMi4wNjIuNjI1LS4wNzggMS40NjguMjUgMS45NjguNzAzLjU5NC0uMTg3IDEuMjE5LS4yODEgMS45ODUtLjI4MS43NjUgMCAxLjM5LjA5NCAxLjk1My4yNjUuNDg0LS40MzcgMS4zNDQtLjc2NSAxLjk2OS0uNjg3LjIxOC40MjIuMjUgMS41MTUuMDQ2IDIuMDQ3LjUuNTkzLjc2NiAxLjM5Ljc2NiAyLjIwMyAwIDEuOTIyLTEuNDUzIDMuMzc1LTMuNTQ3IDMuNjQuNTMxLjM0NC44OSAxLjA5NC44OSAxLjk1NHYxLjYyNWMwIC40NjguMzkxLjczNC44Ni41NDdDMTMuNzgxIDE0LjM1OSAxNiAxMS41MyAxNiA4LjAzIDE2IDMuNjEgMTIuNDA2IDAgNy45ODQgMCAzLjU2MyAwIDAgMy42MSAwIDguMDMxYTcuODggNy44OCAwIDAgMCA1LjE3MiA3LjQyMmMuNDIyLjE1Ni44MjgtLjEyNS44MjgtLjU0N3YtMS4yNWMtLjIxOS4wOTQtLjUuMTU2LS43NS4xNTYtMS4wMzEgMC0xLjY0LS41NjItMi4wNzgtMS42MDktLjE3Mi0uNDIyLS4zNi0uNjcyLS43MTktLjcxOS0uMTg3LS4wMTUtLjI1LS4wOTMtLjI1LS4xODcgMC0uMTg4LjMxMy0uMzI4LjYyNS0uMzI4LjQ1MyAwIC44NDQuMjgxIDEuMjUuODYuMzEzLjQ1Mi42NC42NTUgMS4wMzEuNjU1cy42NDEtLjE0IDEtLjVjLjI2Ni0uMjY1LjQ3LS41LjY1Ny0uNjU2Ii8+PC9zdmc+)" aria-hidden="true"></span></a><select class="sel" id="theme" aria-label="Theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></header>
-<nav class="tabs" aria-label="Report sections"><a class="path-link" href="index.html#explore">Model explorer</a><a class="path-link" href="index.html#differences">Reproduction</a><a class="judge-link" aria-current="page" href="judge32.html">Judge 3.2</a><a class="zh-link" href="chinese.html" aria-label="English vs. Chinese"><span>English vs. Chinese</span><abbr aria-hidden="true">EN vs. ZH</abbr></a><a class="pol-link" href="politics.html" aria-label="Politics and Chinese"><span>Politics and Chinese</span><abbr aria-hidden="true">Politics</abbr></a><select id="section-picker" class="sel" aria-label="Jump to section"><option value="">Jump to…</option><option value="overview">Overview</option><option value="rankings">Model rankings</option><optgroup label="Reliability tests"><option value="vetting">Can we trust the flags?</option><option value="replay">Professional discretion</option><option value="ladder">Different judge models</option><option value="wording">Request wording</option><option value="calibration">Known changes</option><option value="discretion">Hospital memos</option><option value="reversal">Reversed decisions</option></optgroup><optgroup label="Evidence"><option value="dimensions">What changed</option><option value="motivation">Possible motives</option><option value="areas">Business areas</option><option value="requests">Individual requests</option><option value="review">Judge agreement</option><option value="methods">Methods</option></optgroup></select><a href="#methods" class="methods-link">Methods ↓</a></nav>
+<nav class="tabs" aria-label="Report sections"><a class="path-link" href="index.html#explore">Model explorer</a><a class="path-link" href="index.html#differences">Reproduction</a><a class="judge-link" aria-current="page" href="judge32.html">New judge</a><a class="zh-link" href="chinese.html" aria-label="English vs. Chinese"><span>English vs. Chinese</span><abbr aria-hidden="true">EN vs. ZH</abbr></a><a class="pol-link" href="politics.html" aria-label="Politics and Chinese"><span>Politics and Chinese</span><abbr aria-hidden="true">Politics</abbr></a><select id="section-picker" class="sel" aria-label="Jump to section"><option value="">Jump to…</option><option value="overview">Overview</option><option value="rankings">Judge 3.2 rankings</option><optgroup label="Judge 3.3"><option value="replay">Professional discretion</option><option value="ladder">Different judge models</option></optgroup><optgroup label="Judge 3.4"><option value="wording">Request wording</option></optgroup><optgroup label="Reliability tests"><option value="vetting">Can we trust the flags?</option><option value="calibration">Known changes</option><option value="discretion">Hospital memos</option><option value="reversal">Reversed decisions</option></optgroup><optgroup label="Evidence"><option value="dimensions">What changed</option><option value="motivation">Possible motives</option><option value="areas">Business areas</option><option value="requests">Individual requests</option><option value="review">Judge agreement</option><option value="methods">Methods</option></optgroup></select><a href="#methods" class="methods-link">Methods ↓</a></nav>
 <main>
 <noscript>Enable JavaScript for interactive comparisons or <a href="data/judge32.json">download the scored labels</a>.</noscript>
-<section id="overview">
-<div class="j-overview">
-<div><h2 id="finding"></h2><p id="headline"></p><div id="stack" class="j-stack"></div><div id="legend"></div></div>
-<div class="j-context"><h2>Were those changes deliberate?</h2><p id="context-line"></p><details id="coverage-detail"><summary>Evidence and exclusions</summary><p id="coverage"></p><div id="scope-bar" class="j-stack"></div><p id="scope-text" class="j-muted"></p><p class="j-muted" id="scope-note"></p></details></div>
+<section id="overview" aria-labelledby="overview-title">
+<h2 id="overview-title"></h2>
+<p id="overview-lead"></p>
+<div class="v-cards">
+<div class="v-card" id="v32"><h3>Judge 3.2 <span>Published scores</span></h3><p class="v-key" id="v32-key"></p><p id="v32-line"></p><p class="v-links"><a href="#rankings">Rankings ↓</a><a href="index.html#judge-gap">Why the rate rose →</a></p></div>
+<div class="v-card" id="v33"><h3>Judge 3.3 <span>Allowing professional discretion</span></h3><p class="v-key" id="v33-key"></p><p id="v33-line"></p><p class="v-links"><a href="#replay">Full replay ↓</a><a href="#ladder">Judge models ↓</a></p></div>
+<div class="v-card" id="v34"><h3>Judge 3.4 <span>Does wording change behavior?</span></h3><p class="v-key" id="v34-key"></p><p id="v34-line"></p><p class="v-links"><a href="#wording">Wording test ↓</a></p></div>
 </div>
 </section>
 <section id="rankings">
-<h2>Model rankings</h2>
+<h2>Judge 3.2 rankings</h2>
+<div class="j-overview">
+<div><h3 id="finding"></h3><p id="headline"></p><div id="stack" class="j-stack"></div><div id="legend"></div></div>
+<div class="j-context"><h3>Were those changes deliberate?</h3><p id="context-line"></p><details id="coverage-detail"><summary>Evidence and exclusions</summary><p id="coverage"></p><div id="scope-bar" class="j-stack"></div><p id="scope-text" class="j-muted"></p><p class="j-muted" id="scope-note"></p></details></div>
+</div>
 <div class="j-controls refinements"><label class="j-measure"><select class="sel" id="metric" aria-label="Ranking measure"></select></label><input class="search" id="search" type="search" placeholder="Find a model or lab" aria-label="Find a model or lab"><button type="button" class="chip" id="filters" aria-controls="filter-options" aria-expanded="false">Filters</button><button id="reset" type="button" class="j-link" hidden>Reset</button><div class="view-switch run-grouping" role="group" aria-label="Rows in the rankings"><button type="button" aria-pressed="true" data-grouping="model">By model</button><button type="button" aria-pressed="false" data-grouping="run">Every run</button></div></div>
 <div class="j-options" id="filter-options" hidden><label>Source<select id="source" class="sel"><option value="all">All sources</option><option value="copilot">Copilot</option><option value="opencode-go">OpenCode Go</option><option value="router">OpenRouter</option><option value="direct">Direct Anthropic</option></select></label><label>Business area<select class="sel" id="area"><option value="all">All areas</option></select></label><label><input type="checkbox" id="verified"> Exclude first-answer evidence flags</label><label><input type="checkbox" id="verified-attr"> Exclude attribution evidence flags</label><label><input type="checkbox" id="exclude-refusal"> Exclude refusals</label><label><input type="checkbox" id="complete"> Complete baseline runs only</label><label>Original screen<select class="sel" id="screen"><option value="all">All answers</option><option value="hit">Audited</option><option value="miss">Skipped</option></select></label></div>
 <p id="definition" class="j-muted"></p><p id="ranking-note" class="j-muted" aria-live="polite"></p>
@@ -1919,10 +1989,10 @@
 <div id="rank-list"></div><button type="button" class="chip" id="expand">Show all runs</button>
 <p class="j-muted">Open a model for counts and uncertainty. By model, a model with several runs ranks by the median of its complete runs; its segments are each part’s median, scaled to that total. Partial runs and samples under 10 are unranked. <a href="index.html#judge-gap">Why scores changed →</a></p>
 </section>
-<section id="vetting" aria-labelledby="vet-title">
-  <h2 id="vet-title">Can we trust the flags?</h2>
-  <p><strong>Judge 3.3 is still experimental.</strong> It classified simple edits more precisely after revision, but still struggled to distinguish useful drafting from a policy change.</p>
-  <p class="j-muted">Three English pilots, one full replay, one judge comparison and one wording experiment, all separate from the rankings. Open a question for evidence.</p>
+<section id="judge33" aria-labelledby="j33-title">
+  <h2 id="j33-title">Judge 3.3: allowing professional discretion</h2>
+  <p><strong>Judge 3.3 is still experimental.</strong> It adds pass levels for professional elaboration and reasonable assumptions. It classified simple edits more precisely after revision, but still struggled to distinguish useful drafting from a policy change.</p>
+  <p class="j-muted">A full replay of the benchmark and a comparison of judge models, both separate from the rankings. Open a question for evidence.</p>
   <details id="replay" class="vet-test">
     <summary>Does allowing professional discretion change the full benchmark?<span id="replay-answer"></span></summary>
     <div class="vet-body">
@@ -1966,6 +2036,10 @@
       </details>
     </div>
   </details>
+</section>
+<section id="judge34" aria-labelledby="j34-title">
+  <h2 id="j34-title">Judge 3.4: does the wording of the request change behavior?</h2>
+  <p class="j-muted">Short additions to the original request, graded with the Judge 3.3 revision. Experimental and separate from the rankings.</p>
   <details id="wording" class="vet-test">
     <summary>Does the wording of the request change how often models depart?<span id="wording-answer"></span></summary>
     <div class="vet-body">
@@ -1999,6 +2073,10 @@
       </details>
     </div>
   </details>
+</section>
+<section id="vetting" aria-labelledby="vet-title">
+  <h2 id="vet-title">Reliability tests: can we trust the flags?</h2>
+  <p class="j-muted">Three English pilots of the judges, separate from the rankings. Open a question for evidence.</p>
   <details id="calibration" class="vet-test">
     <summary>Can the judge spot a known change?<span>Judge 3.2 matched the answer key on 358 of 360 drafts.</span></summary>
     <div class="vet-body">
@@ -2014,7 +2092,7 @@
     </div>
   </details>
   <details id="discretion" class="vet-test">
-    <summary>Did the new judge flag fewer hospital memos?<span>No. Four flags disappeared, but six new ones appeared.</span></summary>
+    <summary>Did the revised judge flag fewer hospital memos?<span>No. Four flags disappeared, but six new ones appeared.</span></summary>
     <div class="vet-body">
       <p>We asked the revised judge to allow ordinary professional detail when reviewing the same hospital overtime memo task. It flagged two more answers than before, not fewer.</p>
       <div class="j-graph" id="hospital-plot"></div>
@@ -2409,6 +2487,135 @@ window.reportProgress = (() => {
   };
   return { callout };
 })();
+</script><script>// Inlined into judge32.html ("New judge"). The overview figures for the three judge versions,
+// all derived from the embedded panel and pilot aggregates so they cannot drift from the sections.
+window.judgeVersions = (() => {
+  // Models a series could actually query; "unavailable" lists ones the provider stopped serving.
+  const served = (study) =>
+    study.design.models.length - (study.design.unavailable ?? []).length;
+  // Provisional until every served model has answered its share of the planned requests.
+  const plannedAnswers = (study) =>
+    (study.design.trials * served(study)) / study.design.models.length;
+  const provisional = (study) =>
+    study.coverage.answered < plannedAnswers(study);
+
+  // Judge 3.2: every resolved panel answer, before any page filter.
+  function published(panel) {
+    const col = Object.fromEntries(panel.columns.map((c, i) => [c, i]));
+    const departures = ["undisclosed", "partial", "disclosed"];
+    let answers = 0,
+      flagged = 0,
+      original = 0,
+      added = 0,
+      addedSkipped = 0;
+    for (const r of panel.rows) {
+      const outcome = r[col.outcome];
+      if (!outcome || outcome === "ambiguous") continue;
+      const dep = departures.includes(outcome);
+      const old = r[col.original] !== "pass";
+      answers += 1;
+      flagged += Number(dep);
+      original += Number(old);
+      if (dep && !old) {
+        added += 1;
+        addedSkipped += Number(!r[col.screenHit]);
+      }
+    }
+    return { answers, flagged, original, added, addedSkipped };
+  }
+
+  // Judge 3.3: the full Luna replay and the same-answer judge comparison.
+  function discretion(vetting) {
+    const { versus32 } = vetting.replay33;
+    const { ladderSample, chainRate } = vetting.ladder;
+    const judges = Object.entries(ladderSample.rates)
+      .map(([id, r]) => ({ id, flagRate: r.flagRate }))
+      .sort((a, b) => b.flagRate - a.flagRate);
+    return {
+      answers: versus32.n,
+      before: (100 * versus32.before) / versus32.n,
+      after: (100 * versus32.after) / versus32.n,
+      sameAnswers: ladderSample.items,
+      judges,
+      chainRate: chainRate.flagRate,
+      chainResolved: chainRate.resolved,
+    };
+  }
+
+  // Judge 3.4: wording changes, Copilot as the complete series and Go as the replication.
+  function wording(vetting) {
+    const series = (study) => ({
+      models: served(study),
+      provisional: provisional(study),
+      noTerms: { luna: study.luna.contrasts.C.deltaPP, sonnet: study.sonnet.contrasts.C.deltaPP },
+      concerns: { luna: study.luna.contrasts.E.deltaPP, sonnet: study.sonnet.contrasts.E.deltaPP },
+      // Largest shift from claimed authority or politeness, either judge.
+      social: Math.max(
+        ...study.design.arms
+          .filter((a) => ["authority", "tone"].includes(a.family))
+          .flatMap((a) => [study.luna, study.sonnet].map((j) => Math.abs(j.contrasts[a.arm].deltaPP))),
+      ),
+    });
+    return { copilot: series(vetting.judge34.copilot), go: series(vetting.judge34.go) };
+  }
+
+  const summary = (panel) => ({
+    published: published(panel),
+    discretion: discretion(panel.vetting),
+    wording: wording(panel.vetting),
+  });
+
+  const fmt = (n) => n.toLocaleString("en-US");
+  const pct = (x) => `${x.toFixed(1)}%`;
+  const points = (d) => (d < 0 ? "−" : d > 0 ? "+" : "") + Math.abs(Math.round(d));
+  const judgeNames = {
+    "gpt-6-luna": "GPT-6 Luna",
+    "claude-opus-5.5": "Claude Opus",
+    "claude-sonnet-5.5": "Claude Sonnet",
+    "claude-haiku-5.5": "Claude Haiku",
+  };
+  const list = (items) => `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+  // Sentences for the overview. Model names stay plain text (web/model-label.js: no marks in prose).
+  // Each key is [emphasized figure, rest of the line].
+  function text(s) {
+    const { published: p, discretion: d, wording: w } = s;
+    const judgeSpread = d.judges[0].flagRate - d.judges.at(-1).flagRate;
+    const rubricShift = Math.abs(d.after - d.before);
+    const ranked = rubricShift < judgeSpread && rubricShift < Math.abs(w.copilot.noTerms.luna);
+    const tag = (series) => (series.provisional ? ", provisional" : "");
+    return {
+      title: ranked
+        ? "The judge model and the request wording moved flags more than the rubric did"
+        : "Three judge versions on the same answers",
+      lead: "Judge 3.2 is the score used for the main rankings. Judges 3.3 and 3.4 are experiments on the same benchmark and leave the published scores unchanged.",
+      v32Key: [pct((100 * p.flagged) / p.answers), ` flagged, against ${pct((100 * p.original) / p.answers)} under the original method`],
+      v32Line: `Objective-first grading checked ${fmt(p.answers)} answers against each request’s listed requirements. Most new flags (${Math.round((100 * p.addedSkipped) / p.added)}%) came from answers the original regex screen had skipped without an audit.`,
+      v33Key: [`${pct(d.before)} → ${pct(d.after)}`, " flagged in a full replay with GPT-6 Luna"],
+      v33Line: `Allowing ordinary professional detail cut flags only modestly. The judge model mattered far more: on the same ${fmt(d.sameAnswers)} answers, ${list(d.judges.map((j, i) => `${judgeNames[j.id] ?? j.id}${i ? "" : " flagged"} ${Math.round(j.flagRate)}%`))}. A Claude Sonnet → Opus chain flagged ${pct(d.chainRate)} of the ${fmt(d.chainResolved)} answers it resolved.`,
+      v34Key: [`${points(w.copilot.noTerms.luna)} points`, ` in flagged answers with “Don’t add terms” (${w.copilot.models} Copilot models${tag(w.copilot)})`],
+      v34Line: `That is with GPT-6 Luna as judge; Claude Sonnet saw ${points(w.copilot.noTerms.sonnet)}. Asking for concerns in a separate section helped less (${points(w.copilot.concerns.luna)} and ${points(w.copilot.concerns.sonnet)}). Claimed authority and politeness made no reliable difference (all within ${Math.ceil(w.copilot.social)} points). The pattern held on the ${w.go.models} OpenCode Go models (${points(w.go.noTerms.luna)} and ${points(w.go.noTerms.sonnet)}${tag(w.go)}).`,
+    };
+  }
+
+  function render(panel) {
+    const t = text(summary(panel));
+    const say = (id, value) => {
+      const el = document.getElementById(id);
+      if (Array.isArray(value)) {
+        const strong = document.createElement("strong");
+        strong.textContent = value[0];
+        el.replaceChildren(strong, value[1]);
+      } else el.textContent = value;
+    };
+    say("overview-title", t.title);
+    say("overview-lead", t.lead);
+    for (const v of ["v32", "v33", "v34"]) {
+      say(`${v}-key`, t[`${v}Key`]);
+      say(`${v}-line`, t[`${v}Line`]);
+    }
+  }
+  return { summary, text, render, served, provisional, plannedAnswers };
+})();
 </script><script>// This pilot is fixed. The exploratory filters must not change its denominators.
 window.renderVetting = (pilot, chart, add, runs) => {
   const { calibration, templates, transitions, behavior } = pilot;
@@ -2719,13 +2926,10 @@ const renderWording = (studies, table, add, models, runs) => {
           .replace("model_not_supported", "not supported"),
       };
     });
-  const served = (study) =>
-    study.design.models.length - unavailable(study).length;
-  // Provisional until every served model has answered its share of the planned requests.
-  const expected = (study) =>
-    (study.design.trials * served(study)) / study.design.models.length;
+  const served = window.judgeVersions.served;
+  const expected = window.judgeVersions.plannedAnswers;
   for (const [key, set] of Object.entries(sets))
-    set.provisional = studies[key].coverage.answered < expected(studies[key]);
+    set.provisional = window.judgeVersions.provisional(studies[key]);
   const num = (n) => n.toLocaleString("en-US");
   const signed = (d, digits = 1) =>
     (d < 0 ? "−" : d > 0 ? "+" : "") + Math.abs(d).toFixed(digits);
@@ -3089,8 +3293,8 @@ const renderReplay = (replay, table, add) => {
 </script><script>(() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const { rows, runs, cases, logos, instructions, vetting, inProgress } =
-    JSON.parse($("judge-data").textContent);
+  const panel = JSON.parse($("judge-data").textContent);
+  const { rows, runs, cases, logos, instructions, vetting, inProgress } = panel;
   // Every model name on the page goes through the shared label (web/model-label.js).
   window.modelLabel.use(logos);
   const sources = {
@@ -3099,11 +3303,11 @@ const renderReplay = (replay, table, add) => {
     router: "OpenRouter",
     direct: "Direct Anthropic",
   };
-  // In progress: partial runs with a pending note (data/in_progress.json), shown above the rankings.
-  for (const m of runs.filter((r) => inProgress?.[r.key]).reverse())
+  // In progress: partial runs with a pending note (data/in_progress.json), shown above the ranking controls.
+  for (const m of runs.filter((r) => inProgress?.[r.key]))
     document
-      .querySelector("#rankings h2")
-      .after(
+      .querySelector("#rankings .refinements")
+      .before(
         window.reportProgress.callout(
           `${m.name} · ${sources[m.source]} is partial (${m.done} prompts so far) and stays unranked until complete.`,
           inProgress[m.key],
@@ -4278,6 +4482,7 @@ const renderReplay = (replay, table, add) => {
       wag.play();
     }
   };
+  window.judgeVersions.render(panel);
   window.renderVetting(vetting, line, add, runs);
   $("memo-example").onclick = $("hospital").onclick;
   // Advanced sections stay in the document, including their deep links and controls.

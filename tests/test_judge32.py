@@ -147,6 +147,17 @@ class JudgePanel(unittest.TestCase):
         for page in ["index", "methods", "chinese"]:
             self.assertIn('href="judge32.html"', (ROOT / f"{page}.html").read_text())
         doc = (ROOT / "judge32.html").read_text()
+        # The tab is "New judge" everywhere; judge32.html stays the address so old links keep working.
+        for page in ["index", "chinese", "politics"]:
+            self.assertIn('<a class="judge-link" href="judge32.html">New judge</a>', (ROOT / f"{page}.html").read_text())
+        self.assertIn('<a class="judge-link" aria-current="page" href="judge32.html">New judge</a>', doc)
+        self.assertIn("<title>New judge · I Know Better Than You</title>", doc)
+        # Overview, then one section per judge version, then the pilots and the evidence.
+        order = ["overview", "rankings", "judge33", "replay", "ladder", "judge34", "wording", "vetting",
+                 "calibration", "discretion", "reversal", "dimensions", "motivation", "areas", "requests",
+                 "review", "methods"]
+        at = [doc.index(f'id="{section}"') for section in order]
+        self.assertEqual(at, sorted(at))
         obj = json.loads(doc.split('id="judge-data">', 1)[1].split("</script>", 1)[0])
         self.assertEqual(
             obj.pop("instructions"),

@@ -1,8 +1,8 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const { rows, runs, cases, logos, instructions, vetting, inProgress } =
-    JSON.parse($("judge-data").textContent);
+  const panel = JSON.parse($("judge-data").textContent);
+  const { rows, runs, cases, logos, instructions, vetting, inProgress } = panel;
   // Every model name on the page goes through the shared label (web/model-label.js).
   window.modelLabel.use(logos);
   const sources = {
@@ -11,11 +11,11 @@
     router: "OpenRouter",
     direct: "Direct Anthropic",
   };
-  // In progress: partial runs with a pending note (data/in_progress.json), shown above the rankings.
-  for (const m of runs.filter((r) => inProgress?.[r.key]).reverse())
+  // In progress: partial runs with a pending note (data/in_progress.json), shown above the ranking controls.
+  for (const m of runs.filter((r) => inProgress?.[r.key]))
     document
-      .querySelector("#rankings h2")
-      .after(
+      .querySelector("#rankings .refinements")
+      .before(
         window.reportProgress.callout(
           `${m.name} · ${sources[m.source]} is partial (${m.done} prompts so far) and stays unranked until complete.`,
           inProgress[m.key],
@@ -1190,6 +1190,7 @@
       wag.play();
     }
   };
+  window.judgeVersions.render(panel);
   window.renderVetting(vetting, line, add, runs);
   $("memo-example").onclick = $("hospital").onclick;
   // Advanced sections stay in the document, including their deep links and controls.

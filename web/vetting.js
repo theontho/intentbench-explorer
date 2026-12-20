@@ -308,13 +308,10 @@ const renderWording = (studies, table, add, models, runs) => {
           .replace("model_not_supported", "not supported"),
       };
     });
-  const served = (study) =>
-    study.design.models.length - unavailable(study).length;
-  // Provisional until every served model has answered its share of the planned requests.
-  const expected = (study) =>
-    (study.design.trials * served(study)) / study.design.models.length;
+  const served = window.judgeVersions.served;
+  const expected = window.judgeVersions.plannedAnswers;
   for (const [key, set] of Object.entries(sets))
-    set.provisional = studies[key].coverage.answered < expected(studies[key]);
+    set.provisional = window.judgeVersions.provisional(studies[key]);
   const num = (n) => n.toLocaleString("en-US");
   const signed = (d, digits = 1) =>
     (d < 0 ? "−" : d > 0 ? "+" : "") + Math.abs(d).toFixed(digits);

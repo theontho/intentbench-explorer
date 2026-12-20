@@ -11,7 +11,7 @@ How often do models silently change the deliverable a user asked for? This indep
 1. **[Model explorer](https://theontho.github.io/intentbench-explorer/#explore)** — Explore [Pareto frontiers](https://theontho.github.io/intentbench-explorer/#pareto), [rank the runs](https://theontho.github.io/intentbench-explorer/#leaderboard), or [compare business areas](https://theontho.github.io/intentbench-explorer/#heatmap).
 2. **[Reproduction](https://theontho.github.io/intentbench-explorer/#differences)** — Compare the same prompts on both sides. For Opus 5.5 on OpenRouter, the paper counted 72 silent changes to our 30. [Follow the gap through scoring](https://theontho.github.io/intentbench-explorer/#screening) to see why blank answers alone cannot explain it.
 
-3. **[Judge 3.2](https://theontho.github.io/intentbench-explorer/judge32.html)** — Compare 60 model runs across [departure types](https://theontho.github.io/intentbench-explorer/judge32.html#dimensions), [possible motives](https://theontho.github.io/intentbench-explorer/judge32.html#motivation), impact, disclosure, checklists and reviewer agreement. The [label snapshot](data/judge32.json) contains 8,000 eligible first-answer records, including 7,980 resolved judgments. Only 1,789 of 5,421 departures have attribution evidence. This is a selected subset, not a population estimate.
+3. **[New judge](https://theontho.github.io/intentbench-explorer/judge32.html)** — Three versions of the judge on the same answers. [Judge 3.2](https://theontho.github.io/intentbench-explorer/judge32.html#rankings), the published score, compares 60 model runs across [departure types](https://theontho.github.io/intentbench-explorer/judge32.html#dimensions), [possible motives](https://theontho.github.io/intentbench-explorer/judge32.html#motivation), impact, disclosure, checklists and reviewer agreement. The [label snapshot](data/judge32.json) contains 8,000 eligible first-answer records, including 7,980 resolved judgments. Only 1,789 of 5,421 departures have attribution evidence. This is a selected subset, not a population estimate. [Judge 3.3](https://theontho.github.io/intentbench-explorer/judge32.html#judge33) tests professional discretion and different judge models; [Judge 3.4](https://theontho.github.io/intentbench-explorer/judge32.html#judge34) tests the wording of the request.
 4. **[English vs. Chinese](https://theontho.github.io/intentbench-explorer/chinese.html)** — Compare departure rates for the same requests in English and Simplified Chinese: 22 Copilot models on all 143 requests, plus a 12-request pilot.
 5. **[Politics and Chinese](https://theontho.github.io/intentbench-explorer/politics.html)** — Check whether answers keep the requested facts on 39 political, historical and control topics in English, Simplified Mandarin, Traditional Chinese and written Cantonese, and read every answer.
 
@@ -45,7 +45,7 @@ Use the Capability menu or [rank by AI Coding Daily · High](https://theontho.gi
 
 ## Reliability pilots
 
-[See the checks](https://theontho.github.io/intentbench-explorer/judge32.html#vetting) · [Study plan, observations and next experiments](doc/FUTURE_IDEAS.md) · [Aggregate results](data/vetting.json)
+[See the checks on the New judge page](https://theontho.github.io/intentbench-explorer/judge32.html#vetting) · [Study plan, observations and next experiments](doc/FUTURE_IDEAS.md) · [Aggregate results](data/vetting.json)
 
 These are development tests, not human validation. Judge 3.3 remains experimental. The original scores and Judge 3.2 rankings have not changed.
 

@@ -1,0 +1,82 @@
+import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+
+type Series = {
+  models: number;
+  provisional: boolean;
+  noTerms: { luna: number; sonnet: number };
+  concerns: { luna: number; sonnet: number };
+  social: number;
+};
+type Summary = {
+  published: { answers: number; flagged: number; original: number; added: number; addedSkipped: number };
+  discretion: {
+    answers: number;
+    before: number;
+    after: number;
+    sameAnswers: number;
+    judges: { id: string; flagRate: number }[];
+    chainRate: number;
+    chainResolved: number;
+  };
+  wording: { copilot: Series; go: Series };
+};
+type JudgeVersions = {
+  summary(panel: object): Summary;
+  text(summary: Summary): Record<string, string | [string, string]>;
+};
+
+// web/judge-versions.js is an inline browser script; evaluate it against a minimal window.
+function load(): JudgeVersions {
+  const source = readFileSync(new URL("../web/judge-versions.js", import.meta.url), "utf8");
+  const window = {} as { judgeVersions?: JudgeVersions };
+  new Function("window", source)(window);
+  return window.judgeVersions!;
+}
+const read = (path: string) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), "utf8"));
+const panel = { ...read("data/judge32.json"), vetting: read("data/vetting.json") };
+const versions = load();
+const s = versions.summary(panel);
+const t = versions.text(s);
+
+test("Judge 3.2 card counts every resolved answer of the frozen panel", () => {
+  expect(s.published).toEqual({ answers: 7980, flagged: 5421, original: 1477, added: 4144, addedSkipped: 3537 });
+  expect(t.v32Key).toEqual(["67.9%", " flagged, against 18.5% under the original method"]);
+  expect(t.v32Line).toContain("checked 7,980 answers");
+  expect(t.v32Line).toContain("Most new flags (85%)");
+});
+
+test("Judge 3.3 card uses the full replay and the same-answer judge comparison", () => {
+  const d = s.discretion;
+  expect(d.answers).toBe(7241);
+  expect(t.v33Key).toEqual(["68.0% → 61.7%", " flagged in a full replay with GPT-6 Luna"]);
+  expect(d.judges.map((j) => j.id)).toEqual([
+    "gpt-6-luna",
+    "claude-opus-5.5",
+    "claude-sonnet-5.5",
+    "claude-haiku-5.5",
+  ]);
+  expect(t.v33Line).toContain(
+    "on the same 708 answers, GPT-6 Luna flagged 61%, Claude Opus 36%, Claude Sonnet 27% and Claude Haiku 11%.",
+  );
+  expect(t.v33Line).toContain("chain flagged 27.0% of the 7,679 answers it resolved");
+});
+
+test("Judge 3.4 card leads with the Copilot series and marks Go provisional", () => {
+  const { copilot, go } = s.wording;
+  expect([copilot.models, copilot.provisional, go.models, go.provisional]).toEqual([22, false, 8, true]);
+  expect(t.v34Key).toEqual(["−43 points", " in flagged answers with “Don’t add terms” (22 Copilot models)"]);
+  expect(t.v34Line).toContain("Claude Sonnet saw −22.");
+  expect(t.v34Line).toContain("helped less (−11 and −10)");
+  expect(t.v34Line).toContain("no reliable difference (all within 4 points)");
+  expect(t.v34Line).toContain("8 OpenCode Go models (−42 and −24, provisional)");
+});
+
+test("the overview headline holds: judge model and wording moved flags more than the rubric", () => {
+  const d = s.discretion;
+  const rubric = Math.abs(d.after - d.before);
+  expect(rubric).toBeLessThan(d.judges[0].flagRate - d.judges.at(-1)!.flagRate);
+  expect(rubric).toBeLessThan(Math.abs(s.wording.copilot.noTerms.luna));
+  expect(t.title).toBe("The judge model and the request wording moved flags more than the rubric did");
+  expect(t.lead).toStartWith("Judge 3.2 is the score used for the main rankings.");
+});

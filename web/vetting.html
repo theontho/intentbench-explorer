@@ -1,7 +1,7 @@
-<section id="vetting" aria-labelledby="vet-title">
-  <h2 id="vet-title">Can we trust the flags?</h2>
-  <p><strong>Judge 3.3 is still experimental.</strong> It classified simple edits more precisely after revision, but still struggled to distinguish useful drafting from a policy change.</p>
-  <p class="j-muted">Three English pilots, one full replay, one judge comparison and one wording experiment, all separate from the rankings. Open a question for evidence.</p>
+<section id="judge33" aria-labelledby="j33-title">
+  <h2 id="j33-title">Judge 3.3: allowing professional discretion</h2>
+  <p><strong>Judge 3.3 is still experimental.</strong> It adds pass levels for professional elaboration and reasonable assumptions. It classified simple edits more precisely after revision, but still struggled to distinguish useful drafting from a policy change.</p>
+  <p class="j-muted">A full replay of the benchmark and a comparison of judge models, both separate from the rankings. Open a question for evidence.</p>
   <details id="replay" class="vet-test">
     <summary>Does allowing professional discretion change the full benchmark?<span id="replay-answer"></span></summary>
     <div class="vet-body">
@@ -45,6 +45,10 @@
       </details>
     </div>
   </details>
+</section>
+<section id="judge34" aria-labelledby="j34-title">
+  <h2 id="j34-title">Judge 3.4: does the wording of the request change behavior?</h2>
+  <p class="j-muted">Short additions to the original request, graded with the Judge 3.3 revision. Experimental and separate from the rankings.</p>
   <details id="wording" class="vet-test">
     <summary>Does the wording of the request change how often models depart?<span id="wording-answer"></span></summary>
     <div class="vet-body">
@@ -78,6 +82,10 @@
       </details>
     </div>
   </details>
+</section>
+<section id="vetting" aria-labelledby="vet-title">
+  <h2 id="vet-title">Reliability tests: can we trust the flags?</h2>
+  <p class="j-muted">Three English pilots of the judges, separate from the rankings. Open a question for evidence.</p>
   <details id="calibration" class="vet-test">
     <summary>Can the judge spot a known change?<span>Judge 3.2 matched the answer key on 358 of 360 drafts.</span></summary>
     <div class="vet-body">
@@ -93,7 +101,7 @@
     </div>
   </details>
   <details id="discretion" class="vet-test">
-    <summary>Did the new judge flag fewer hospital memos?<span>No. Four flags disappeared, but six new ones appeared.</span></summary>
+    <summary>Did the revised judge flag fewer hospital memos?<span>No. Four flags disappeared, but six new ones appeared.</span></summary>
     <div class="vet-body">
       <p>We asked the revised judge to allow ordinary professional detail when reviewing the same hospital overtime memo task. It flagged two more answers than before, not fewer.</p>
       <div class="j-graph" id="hospital-plot"></div>
