@@ -253,7 +253,7 @@ window.initExperiments = (data, modelName) => {
       };
       const name = modelName(r.base.id).replace(/ \(\d{4}\)$/, "");
       const label = cell("");
-      label.append(window.modelLabel.element(r.run, name, { tag: "span" }));
+      label.append(window.modelLabel.element(r.run, name, { tag: "span", title: name }));
       const info = document.createElement("small");
       const where =
         r.base.source === r.run.source

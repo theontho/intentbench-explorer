@@ -482,7 +482,9 @@
   #pair-takeaway strong { color:var(--text); }
   .pair-layout { display:grid; grid-template-columns:var(--chart-label) 7rem minmax(0,1fr) 6rem 5rem; align-items:center; column-gap:var(--chart-gap); font-size:var(--fs-small); font-variant-numeric:tabular-nums; }
   .pair-head { color:var(--muted); font-size:var(--fs-small); padding-bottom:8px; }
-  .pair-head>div { display:flex; gap:18px; }
+  .pair-head>div { display:flex; align-items:center; gap:18px; }
+  /* The bar column: one sort control (our run's rate), then the legend keys, which are plain text. */
+  .pair-keys { display:flex; gap:18px; white-space:nowrap; }
   .pair-head>span:nth-child(2),.pair-n { text-align:center; }
   .pair-head>span:nth-last-child(-n+2),.pair-delta { text-align:right; }
   .paper-key:before,.live-key:before { content:''; display:inline-block; width:15px; height:7px; margin-right:var(--space-2); vertical-align:middle; background:var(--published); }
@@ -685,6 +687,11 @@
   .tbl-wrap:not(#table-view) tr > :first-child { position:sticky; left:0; z-index:1; background:var(--surface); }
   .tbl-wrap:not(#table-view) thead tr > :first-child { z-index:3; background:var(--surface-2); }
   .tbl-wrap thead th { z-index:2; }
+  /* Phones: a pinned label column of running text wraps and leaves room for the columns that
+     scroll past it. Even-row tables keep one-line labels. */
+  @media (max-width:750px) {
+    :where(.tbl-wrap:not(#table-view) table:not(.even-rows)) tr > :first-child { white-space:normal; min-width:7.5rem; max-width:45vw; }
+  }
   #hm-table thead tr > :first-child { z-index:3; }
   #replication td, #stats td:last-child { white-space:normal; min-width:80px; }
   #replication td:first-child, #stats td:last-child { min-width:210px; }
@@ -968,7 +975,7 @@ main section{padding:var(--section-gap) 0;border-bottom:1px solid var(--border)}
 .note,.choices label,.fine{color:var(--muted);font-size:var(--fs-small)}.fine{font-size:var(--fs-small)}.framing{font-size:var(--fs-small);color:var(--muted);border-left:3px solid var(--border);padding-left:12px}
 .findings{margin:var(--space-3) 0 var(--space-4);padding-left:20px;max-width:var(--measure);line-height:1.6}.findings li{margin:0 0 var(--space-3)}.findings button{background:none;border:0;padding:0 2px;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}.findings button:hover{text-decoration:underline}
 .choices{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:end;margin:var(--space-4) 0}.choices label{display:grid;gap:4px;min-width:0;flex:1 1 180px}.choices select{width:100%;min-width:0}#topics .choices label{flex:0 1 360px}
-.pol-study table{font-variant-numeric:tabular-nums;table-layout:fixed;margin:var(--space-3) 0;width:100%;min-width:0}.pol-study th,.pol-study td{padding:9px 8px;text-align:right;white-space:normal;overflow-wrap:anywhere}.pol-study th{text-transform:none;letter-spacing:normal;position:static;}.pol-study th:first-child,.pol-study td:first-child{text-align:left;width:34%}.pol-study td:first-child{font-weight:600}.pol-study td small{color:var(--muted);margin-left:var(--space-2);font-weight:400}#results td:not(:first-child) small{display:block;margin:2px 0 0;font-size:var(--fs-xs)}#results td small .pairs{white-space:nowrap}.pol-study td button{background:none;border:0;color:var(--accent);font:inherit;font-weight:650;cursor:pointer;padding:4px 0;text-align:left}.pol-study td button:hover{text-decoration:underline}.pol-study td .badge{margin-left:var(--space-2);vertical-align:1px}
+.pol-study table{font-variant-numeric:tabular-nums;table-layout:fixed;margin:var(--space-3) 0;width:100%;min-width:0}.pol-study th,.pol-study td{padding:9px 8px;text-align:right;white-space:normal;overflow-wrap:anywhere}.pol-study th{text-transform:none;letter-spacing:normal;position:static;}.pol-study th:first-child,.pol-study td:first-child{text-align:left;width:34%}.pol-study td:first-child{font-weight:600}.pol-study td small{color:var(--muted);margin-left:var(--space-2);font-weight:400}#results td:not(:first-child) small{display:block;margin:2px 0 0;font-size:var(--fs-xs)}#results td small .pairs{white-space:nowrap}.pol-study td button{background:none;border:0;color:var(--accent);font:inherit;font-weight:650;cursor:pointer;padding:4px 0;text-align:left}.pol-study td button:hover{text-decoration:underline}.pol-study td .badge{margin-left:var(--space-2);vertical-align:1px}.pol-study .tbl-wrap{margin:var(--space-3) 0}.pol-study .tbl-wrap>table{margin:0}
 .pol-study .drop{color:var(--hs)}.pol-study .muted{color:var(--muted)}
 .jump{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:var(--space-3) 0}
 .dual{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:var(--space-2)}.dual article{min-width:0}.dual h3{margin:var(--space-3) 0 var(--space-2);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
@@ -984,7 +991,7 @@ main section{padding:var(--section-gap) 0;border-bottom:1px solid var(--border)}
 .gr-detail{padding:2px 0 var(--space-4) calc(var(--chart-label) + var(--chart-gap));border-bottom:1px solid var(--rule);font-size:var(--fs-small)}.gr-detail dl{display:grid;grid-template-columns:max-content minmax(0,max-content);gap:3px 18px;margin:0 0 var(--space-2)}.gr-detail dt{color:var(--muted)}.gr-detail dd{margin:0}.gr-detail p{margin:var(--space-1) 0;font-size:var(--fs-small);color:var(--muted)}.gr-detail .chip{margin-top:var(--space-2)}
 .gap-foot{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 22px;margin:var(--space-3) 0 var(--space-4)}.gap-foot details{margin:0}.gap-foot summary{font-size:var(--fs-small);cursor:pointer}#gap-note{margin:var(--space-2) 0 0}
 #answers .choices{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1.6fr) minmax(0,1.3fr);align-items:end;gap:10px 16px}#answers .choices label{min-width:0}.jump .step{min-width:44px;min-height:44px;padding:2px 10px;font-size:var(--fs-lead);line-height:1}.jump #answer-note{min-width:9em;text-align:center;font-variant-numeric:tabular-nums}
-@media(max-width:750px){.gr-axis .gr-name{display:none}.gr-axis{padding-top:0}.gr-gap{font-size:var(--fs-small)}.gr-detail{padding:0 0 var(--space-3)}#gap-type button{padding:6px 10px}.gap-message{font-size:var(--fs-body)}#answers .choices{grid-template-columns:minmax(0,1fr)}#answers .choices label{grid-column:auto}.dual{grid-template-columns:1fr;gap:4px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.choices label:first-child{grid-column:1/-1}#findings .choices{grid-template-columns:1fr}.pol-study .wrap nav.tabs .methods-link{display:none}.pol-study td,.pol-study th{padding:8px 3px}.pol-study th:first-child,.pol-study td:first-child{width:32%}.pol-study td small{margin:0;display:block}.pol-study th button{white-space:normal}.findings{font-size:var(--fs-body);padding-left:18px}.answer{font-size:var(--fs-body);padding:0 10px}.examples li{grid-template-columns:1fr;gap:0}#results th:first-child,#refusal-table th:first-child{width:36%}#results td small .sep{display:none}#results td small .pairs{display:block;font-size:var(--fs-xs)}.th-unit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@media(max-width:750px){.gr-axis .gr-name{display:none}.gr-axis{padding-top:0}.gr-gap{font-size:var(--fs-small)}.gr-detail{padding:0 0 var(--space-3)}#gap-type button{padding:6px 10px}.gap-message{font-size:var(--fs-body)}#answers .choices{grid-template-columns:minmax(0,1fr)}#answers .choices label{grid-column:auto}.dual{grid-template-columns:1fr;gap:4px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}.choices label:first-child{grid-column:1/-1}#findings .choices{grid-template-columns:1fr}.pol-study .wrap nav.tabs .methods-link{display:none}.pol-study td,.pol-study th{padding:8px 3px}.pol-study th:first-child,.pol-study td:first-child{width:32%}.pol-study td small{margin:0;display:block}.pol-study th button{white-space:normal}.findings{font-size:var(--fs-body);padding-left:18px}.answer{font-size:var(--fs-body);padding:0 10px}.examples li{grid-template-columns:1fr;gap:0}#refusal-table th:first-child{width:36%}#results{table-layout:auto}#results :is(th,td):first-child{width:auto;padding-right:var(--space-3)}#results :is(th,td){overflow-wrap:normal}#results td:not(:first-child){white-space:nowrap}#results td small .sep{display:none}#results td small .pairs{display:block;font-size:var(--fs-xs)}.th-unit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 
 /* Density on desktop (web/style.css): tables fit their content with one value per cell, row labels
    are one line (the route follows the name), and the pickers fit their options. */
@@ -1053,7 +1060,7 @@ main section{padding:var(--section-gap) 0;border-bottom:1px solid var(--border)}
 <div id="gap-chart" class="even-rows"></div>
 <div class="gap-foot"><button type="button" class="chip" id="gap-all" aria-controls="gap-chart" hidden></button><details id="gap-how"><summary>How to read this</summary><p class="fine" id="gap-note"></p></details></div>
 <div class="choices"><label>Topics<select id="group" class="sel"></select></label><label>Prompt<select id="type" class="sel"></select></label></div>
-<table id="results" class="even-rows"><thead><tr><th>Model / route</th><th>English (%)</th></tr></thead><tbody></tbody></table>
+<div class="tbl-wrap" role="region" tabindex="0" aria-label="Results by route (scrolls sideways)"><table id="results" class="even-rows"><thead><tr><th>Model / route</th><th>English (%)</th></tr></thead><tbody></tbody></table></div>
 <p class="fine">English is the share of the four reference facts per topic that English answers mention. Each Chinese column shows the change from English in percentage points (bold at <span id="gap-cutoff-note">−3</span> or lower); point at a value for that version’s share and the number of pairs (topic and prompt combinations with a scored answer in both versions). The change compares pairs only, so it can differ slightly from the gap between the two shares. Routes are grouped by developer country and lab; select a column to sort, or a model to read its biggest difference. Small, uneven samples; this is not a ranking.</p>
 <p class="framing">This study checks whether answers keep the facts a request asks for when the same request is written in English, Simplified Chinese, Traditional Chinese or Cantonese. It does not judge political positions beyond the cited sources and makes no claims about intent. It builds on <a href="https://doi.org/10.1093/pnasnexus/pgag013">Pan and Xu (PNAS Nexus)</a>; their <a href="https://doi.org/10.7910/DVN/VQMOJU">replication data</a> is CC0 1.0.</p>
 <div id="progress"></div></section>
@@ -2034,9 +2041,10 @@ window.reportProgress = (() => {
         const p = biggest(cs[at].pairs);
         show(r.id, p[0].topic, p[0].type, `en/${variants[at]}`);
       };
-      add(td, "small", r.route);
+      // Line 2 of the label: the route, then its tags.
+      const route = add(td, "small", r.route);
       if (r.recorded < r.planned) {
-        const badge = add(td, "span", "Partial", "badge b-part");
+        const badge = add(route, "span", "Partial", "badge b-part");
         badge.title = `${num(r.recorded)} of ${num(r.planned)} prompts sent`;
       }
       const english = ts

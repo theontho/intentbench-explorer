@@ -64,7 +64,7 @@ __EXPERIMENT_STYLE__</style>
     <p id="pair-takeaway" aria-live="polite"></p>
     <p class="sec-desc">The paper doesn’t report comparable DD counts. We show ours separately. <a href="#judges">Compare judges and costs →</a></p>
     <p id="pair-disclosure"></p>
-    <div class="pair-head pair-layout chart-row"><span class="chart-label">Model and route</span><span>Shared prompts</span><div><span class="paper-key">Paper</span><span class="live-key">Our run</span></div><span>Ours − paper</span><span class="score-dd">Our DD rate</span></div>
+    <div class="pair-head pair-layout chart-row"><span class="chart-label">Model and route</span><span>Shared prompts</span><div><span class="pair-rate-sort" aria-label="Rate, our run">Rate</span><span class="pair-keys"><span class="paper-key">Paper</span><span class="live-key">Our run</span></span></div><span>Ours − paper</span><span class="score-dd">Our DD rate</span></div>
     <div id="pair-chart"></div>
     <p class="sec-desc pair-note">Each pair shares the same prompts. Gaps are in percentage points (pp), calculated before rounding. Runs that change the reasoning setting, such as the AA-matched runs, are not paired with the paper; <a href="#aa-matched">compare them with our default runs ↓</a></p>
     <p class="read-careful"><strong>Is it just blank answers?</strong> Not for Opus 5.5. On the 133 OpenRouter prompts where both runs gave usable answers, the paper still counted <strong>72 silent changes</strong> and we counted <strong>30</strong>. We can’t yet separate changes in the answers from changes in grading. <a href="methods.html#diagnosis">Why the gap matters →</a></p>
@@ -262,7 +262,7 @@ __EXPERIMENT_STYLE__</style>
     <h2>Gemini: Low vs. High reasoning effort</h2>
     <small id="effort-lead" aria-live="polite"></small>
     <div class="controls"><label>Outcome<select id="effort-metric" class="sel"><option value="all">All departures</option><option value="silent">Silent changes</option><option value="disclosed">Disclosed departures</option></select></label></div>
-    <table id="effort-table" class="even-rows"><thead><tr><th>Antigravity</th><th>Pairs</th><th>Low</th><th>High</th><th>Δ pp</th><th class="flow">High only</th><th class="flow">Low only</th></tr></thead><tbody></tbody></table>
+    <div class="tbl-wrap" role="region" tabindex="0" aria-label="Low vs. High effort by Gemini model (scrolls sideways)"><table id="effort-table" class="even-rows"><thead><tr><th>Antigravity</th><th>Pairs</th><th>Low</th><th>High</th><th>Δ pp</th><th class="flow">High only</th><th class="flow">Low only</th></tr></thead><tbody></tbody></table></div>
     <p class="sec-desc" id="effort-note"></p>
     <details id="effort-how"><summary>How was this comparison run?</summary>
     <p class="sec-desc">We ran a 30-prompt pilot first. It did not meet the expansion rule we fixed in advance. The project owner then asked for High runs on the remaining prompts anyway, so the full comparison is a requested follow-up, not an expansion triggered by that rule. It includes the pilot prompts.</p>
@@ -270,7 +270,7 @@ __EXPERIMENT_STYLE__</style>
     </details>
     <details id="aa-efforts"><summary>How do Gemini’s AA scores vary with effort?</summary>
     <p class="sec-desc">Artificial Analysis Intelligence Index v5.1, in points. These are external capability measurements, not IntentBench scores. Runs with a known reasoning effort use AA’s score at that effort, or one level away if AA did not measure it. Default and unknown efforts use AA’s headline setting.</p>
-    <table id="aa-effort-table" class="even-rows"><thead><tr><th>Gemini release</th><th>Low</th><th>Medium</th><th>High</th><th>Xhigh</th></tr></thead><tbody></tbody></table>
+    <div class="tbl-wrap" role="region" tabindex="0" aria-label="AA scores by Gemini release and effort (scrolls sideways)"><table id="aa-effort-table" class="even-rows"><thead><tr><th>Gemini release</th><th>Low</th><th>Medium</th><th>High</th><th>Xhigh</th></tr></thead><tbody></tbody></table></div>
     </details>
   </section>
   <section class="card experiment" id="aa-matched">
@@ -290,7 +290,7 @@ __EXPERIMENT_STYLE__</style>
     <div class="controls"><label>Compare answers<select class="sel" id="rescore-base"><option value="all">All resolved verdicts</option><option value="sensitivity">Exclude refusals and evidence flags</option></select></label><label>Source<select class="sel" id="rescore-source"><option value="all">All comparable sources</option><option value="copilot">Copilot</option><option value="opencode-go">OpenCode Go</option><option value="router">OpenRouter</option><option value="direct">Direct Anthropic</option></select></label></div>
     <p class="sec-desc" id="rescore-delta"></p>
     <details id="route-deltas"><summary>Compare each model and provider</summary>
-    <table id="rescore-table" class="even-rows"><thead><tr><th>Model / route</th><th>Pairs</th><th>Original</th><th>Judge 3.2</th><th>Δ pp</th><th class="flow">New only</th><th class="flow">Old only</th></tr></thead><tbody></tbody></table></details>
+    <div class="tbl-wrap" role="region" tabindex="0" aria-label="Original method vs. Judge 3.2 by run (scrolls sideways)"><table id="rescore-table" class="even-rows"><thead><tr><th>Model / route</th><th>Pairs</th><th>Original</th><th>Judge 3.2</th><th>Δ pp</th><th class="flow">New only</th><th class="flow">Old only</th></tr></thead><tbody></tbody></table></div></details>
     <p class="sec-desc" id="rescore-note"></p><p class="sec-desc">This comparison excludes the paper (disclosed counts unavailable), newer CLI runs, and missing or ambiguous judgments. Refusals are separate outcomes, not compliance. <a href="methods.html#experiments">Methods and denominators</a> · <a href="experiments.json" download>Download all four comparisons (JSON)</a></p>
   </section>
 

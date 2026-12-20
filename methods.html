@@ -485,7 +485,9 @@
   #pair-takeaway strong { color:var(--text); }
   .pair-layout { display:grid; grid-template-columns:var(--chart-label) 7rem minmax(0,1fr) 6rem 5rem; align-items:center; column-gap:var(--chart-gap); font-size:var(--fs-small); font-variant-numeric:tabular-nums; }
   .pair-head { color:var(--muted); font-size:var(--fs-small); padding-bottom:8px; }
-  .pair-head>div { display:flex; gap:18px; }
+  .pair-head>div { display:flex; align-items:center; gap:18px; }
+  /* The bar column: one sort control (our run's rate), then the legend keys, which are plain text. */
+  .pair-keys { display:flex; gap:18px; white-space:nowrap; }
   .pair-head>span:nth-child(2),.pair-n { text-align:center; }
   .pair-head>span:nth-last-child(-n+2),.pair-delta { text-align:right; }
   .paper-key:before,.live-key:before { content:''; display:inline-block; width:15px; height:7px; margin-right:var(--space-2); vertical-align:middle; background:var(--published); }
@@ -688,6 +690,11 @@
   .tbl-wrap:not(#table-view) tr > :first-child { position:sticky; left:0; z-index:1; background:var(--surface); }
   .tbl-wrap:not(#table-view) thead tr > :first-child { z-index:3; background:var(--surface-2); }
   .tbl-wrap thead th { z-index:2; }
+  /* Phones: a pinned label column of running text wraps and leaves room for the columns that
+     scroll past it. Even-row tables keep one-line labels. */
+  @media (max-width:750px) {
+    :where(.tbl-wrap:not(#table-view) table:not(.even-rows)) tr > :first-child { white-space:normal; min-width:7.5rem; max-width:45vw; }
+  }
   #hm-table thead tr > :first-child { z-index:3; }
   #replication td, #stats td:last-child { white-space:normal; min-width:80px; }
   #replication td:first-child, #stats td:last-child { min-width:210px; }

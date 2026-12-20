@@ -57,6 +57,26 @@
 .experiment td:nth-child(4) i {
   background: var(--ot);
 }
+/* The Gemini effort and judge tables keep each model name on one line and scroll sideways in a labelled
+   region, the name pinned, when a phone is too narrow. */
+.experiment .tbl-wrap {
+  margin: var(--space-3) 0;
+}
+.experiment .tbl-wrap > table {
+  margin: 0;
+}
+:is(#effort-table, #aa-effort-table, #rescore-table) {
+  table-layout: auto;
+}
+:is(#effort-table, #aa-effort-table, #rescore-table) tr > :first-child {
+  width: auto;
+}
+:is(#effort-table, #aa-effort-table, #rescore-table) th {
+  overflow-wrap: normal;
+}
+:is(#effort-table, #aa-effort-table, #rescore-table) td:not(:first-child) {
+  white-space: nowrap;
+}
 /* AA-matched vs. default: one key number (the change) per row, a two-marker track, and a tag only
    where valid answers moved; every count is in the row's tooltip. */
 #aa-matched-table tr > :first-child {
@@ -171,7 +191,7 @@
     width: 100%;
   }
   #aa-matched-table tr > :first-child {
-    width: 50%;
+    width: 56%;
   }
   #aa-matched-table tr > :last-child {
     width: 3.6rem;

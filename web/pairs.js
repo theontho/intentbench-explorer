@@ -62,7 +62,11 @@ window.initPairs = function initPairs(data, esc, byName) {
         <span class="pair-dd score-dd">${dd}</span>
       </div>`;
     }).join('');
-    window.reportSort.chart(chart,document.querySelectorAll('.pair-head span'),'.pair-row',ranked.map(r=>[`${r.model} ${r.source}`,r.n,r.paper,r.live,r.diff,r.liveDD==null?null:r.liveDD/r.n]));
+    // One sort control per column. The bar column sorts by our run's rate; its Paper and Our run
+    // keys are a plain legend, not controls.
+    const head=document.querySelector('.pair-head');
+    const sorters=[...head.children].map(c=>c.querySelector(':scope > .pair-rate-sort')||c);
+    window.reportSort.chart(chart,sorters,'.pair-row',ranked.map(r=>[`${r.model} ${r.source}`,r.n,r.live,r.diff,r.liveDD==null?null:r.liveDD/r.n]));
     const heads=data.verticalOrder.map(v=>`<th title="${esc(v)}">${esc(data.shortVertical[v])}</th>`).join('');
     map.innerHTML=`<thead><tr><th class="l">Model / route</th><th>Overall</th>${heads}</tr></thead><tbody>` + ranked.map(r=>{
       const cells=['Overall',...data.verticalOrder].map(v=>{

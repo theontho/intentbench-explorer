@@ -434,6 +434,15 @@
 #wording-rates th {
   overflow-wrap: normal;
 }
+/* Phones: these tables keep whole words and numbers and scroll sideways in their labelled
+   region (web/vetting.html), the request column pinned. */
+:is(#wording-advice, #wording-rates) table {
+  table-layout: auto;
+  margin: 0;
+}
+:is(#wording-advice, #wording-rates) td:not(:first-child) {
+  white-space: nowrap;
+}
 @media (max-width: 750px) {
   .judge .j-context {
     border: 0;

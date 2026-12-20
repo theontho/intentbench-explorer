@@ -636,9 +636,10 @@
         const p = biggest(cs[at].pairs);
         show(r.id, p[0].topic, p[0].type, `en/${variants[at]}`);
       };
-      add(td, "small", r.route);
+      // Line 2 of the label: the route, then its tags.
+      const route = add(td, "small", r.route);
       if (r.recorded < r.planned) {
-        const badge = add(td, "span", "Partial", "badge b-part");
+        const badge = add(route, "span", "Partial", "badge b-part");
         badge.title = `${num(r.recorded)} of ${num(r.planned)} prompts sent`;
       }
       const english = ts
