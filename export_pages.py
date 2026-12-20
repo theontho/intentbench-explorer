@@ -160,7 +160,7 @@ def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
     web = base / 'web'
     file = base / 'data/judge32.json'
     panel = json.loads(file.read_text(encoding='utf-8'))
-    if panel['version'] != '3.2' or len(panel['rows']) != 8004:
+    if panel['version'] != '3.2' or len(panel['rows']) != 8010:
         raise ValueError('Unexpected Judge 3.2 panel')
     # Run metadata must match the main report (bench.judge32_release), so a run completed later
     # is never labeled partial here.

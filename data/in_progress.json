@@ -6,9 +6,6 @@
   },
   "agy_gemini_4_carbon_high": {
    "note": "The remaining prompts resume after the Gemini weekly quota resets."
-  },
-  "direct_opus": {
-   "note": "Blocked on Anthropic API credit."
   }
  },
  "pages": {

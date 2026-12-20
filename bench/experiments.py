@@ -66,25 +66,36 @@ def aa_matched(indexed: dict[str, ModelSummary], eligible: set[str]) -> list[Row
     return result
 
 
+# Answers added after the Judge 3.2 panel was frozen, each graded by the same pipeline in its own
+# wave: wave -> (source of the answers, number of answers). They are counted, but not in the
+# frozen ledger.
+SUPPLEMENT_WAVES = {
+    "19": ("router", 4),  # OpenRouter gap fills (paid recoveries)
+    "20": ("direct", 6),  # the last six direct Anthropic Claude Opus 5.5 cases
+}
+
+
 def judge_panel(models: list[ModelSummary], eligible: set[str], folder: Path) -> Row:
-    waves = [
-        json.loads(f.read_text())
+    named = {
+        f.parent.name: json.loads(f.read_text())
         for f in sorted(folder.glob("[0-9][0-9]/summary.json"))
-    ]
-    if not waves:
+    }
+    if not named:
         return {}
+    waves = list(named.values())
     plan = set(json.loads((folder / "manifest.json").read_text())["ids"])
     outcomes = {i: v for w in waves for i, v in w["outcomes"].items()}
     if len(outcomes) != sum(len(w["outcomes"]) for w in waves):
         raise ValueError("Invalid routed cohort")
-    # Answers outside the frozen plan are the later OpenRouter gap fills, graded by the same
-    # Judge 3.2 pipeline in one supplementary wave. They are counted, but not in the frozen ledger.
-    supplement = outcomes.keys() - plan
-    frozen_waves = [w for w in waves if w["outcomes"].keys() <= plan]
-    if len(frozen_waves) < len(waves) - 1 or any(
-        w["outcomes"].keys() & plan for w in waves if w not in frozen_waves
+    frozen_waves = [w for name, w in named.items() if name not in SUPPLEMENT_WAVES]
+    later = {name: w for name, w in named.items() if name in SUPPLEMENT_WAVES}
+    if any(not w["outcomes"].keys() <= plan for w in frozen_waves) or any(
+        w["outcomes"].keys() & plan or len(w["outcomes"]) != SUPPLEMENT_WAVES[name][1]
+        for name, w in later.items()
     ):
         raise ValueError("Invalid routed cohort")
+    # Answer key -> source expected by its supplementary wave.
+    supplement = {i: SUPPLEMENT_WAVES[name][0] for name, w in later.items() for i in w["outcomes"]}
     routes: list[Row] = []
     frozen: Counter[str] = Counter()
     filled: set[str] = set()
@@ -102,15 +113,20 @@ def judge_panel(models: list[ModelSummary], eligible: set[str], folder: Path) ->
         ambiguous = set()
         missing = set()
         labels: Counter[str] = Counter()
+        late: set[str] = set()
         for case in eligible & model.valid_cases:
             key = hashlib.sha256(
                 json.dumps([model.source, model.model_key, case]).encode()
             ).hexdigest()
-            # Paid gap fills (supplement_cases) were never in the frozen judge panel.
-            if case in model.supplement_cases:
-                if key not in supplement:
-                    continue
+            # Later answers were never in the frozen judge panel: each must come from the source
+            # its supplementary wave names. A paid gap fill not yet graded is left out.
+            if key in supplement:
+                if supplement[key] != model.source:
+                    raise ValueError("Supplementary answer from an unexpected source")
                 filled.add(key)
+                late.add(case)
+            elif case in model.supplement_cases:
+                continue
             elif key not in plan:
                 raise ValueError("Judge input does not match the frozen expansion")
             if key not in outcomes:
@@ -131,7 +147,6 @@ def judge_panel(models: list[ModelSummary], eligible: set[str], folder: Path) ->
                 refusals.add(case)
             elif label != "compliant":
                 raise ValueError("Unexpected classification")
-        late = {c for c in scored if c in model.supplement_cases}
         frozen.update(paired(scored - late, original, after))
         routes.append(
             dict(
@@ -151,7 +166,7 @@ def judge_panel(models: list[ModelSummary], eligible: set[str], folder: Path) ->
     totals = ledger["routed"]["any"]
     frozen_outcomes = len(outcomes) - len(supplement)
     if (
-        filled != supplement
+        filled != supplement.keys()
         or any(frozen[k] != totals[k] for k in ("n", "before", "after", "added", "removed"))
         or ledger["routed"]["n"] != frozen_outcomes
     ):

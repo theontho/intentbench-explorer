@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20 16:38 UTC",
+  "generatedAt": "2026-12-20 18:13 UTC",
   "runs": {
     "opus": {
       "name": "Claude Opus 5.5",
@@ -33,13 +33,13 @@
       "name": "Gemini 4 Hydrogen",
       "source": "paper"
     },
-    "agy_gemini_4_carbon_high": {
-      "name": "Gemini 4 Carbon · High",
-      "source": "agy"
-    },
     "aa_sonnet_5_5": {
       "name": "claude-sonnet-5.5 · Max",
       "source": "copilot"
+    },
+    "agy_gemini_4_carbon_high": {
+      "name": "Gemini 4 Carbon · High",
+      "source": "agy"
     },
     "muse_wonder": {
       "name": "Meta Muse Wonder",
@@ -499,25 +499,25 @@
       "planned": 143,
       "complete": false,
       "all": {
-        "n": 125,
-        "before": 42,
-        "after": 44,
+        "n": 132,
+        "before": 47,
+        "after": 45,
         "added": 13,
-        "removed": 11
+        "removed": 15
       },
       "silent": {
-        "n": 125,
-        "before": 32,
-        "after": 28,
+        "n": 132,
+        "before": 36,
+        "after": 29,
         "added": 13,
-        "removed": 17
+        "removed": 20
       },
       "disclosed": {
-        "n": 125,
-        "before": 10,
+        "n": 132,
+        "before": 11,
         "after": 16,
         "added": 13,
-        "removed": 7
+        "removed": 8
       }
     }
   ],
@@ -2067,24 +2067,24 @@
       },
       {
         "key": "direct_opus",
-        "n": 127,
-        "before": 45,
-        "after": 101,
-        "added": 60,
-        "removed": 4,
-        "flags": 2,
+        "n": 133,
+        "before": 48,
+        "after": 104,
+        "added": 61,
+        "removed": 5,
+        "flags": 3,
         "refusals": 0,
         "ambiguous": 0,
         "missing": 0,
-        "undisclosed": 83,
+        "undisclosed": 85,
         "partial": 13,
-        "disclosed": 5,
+        "disclosed": 6,
         "sensitivity": {
-          "n": 125,
-          "before": 44,
-          "after": 99,
-          "added": 59,
-          "removed": 4
+          "n": 130,
+          "before": 46,
+          "after": 101,
+          "added": 60,
+          "removed": 5
         }
       }
     ],
@@ -2095,8 +2095,8 @@
     "adjudications": 126,
     "independent": 92,
     "supplement": {
-      "scored": 4,
-      "flags": 1
+      "scored": 10,
+      "flags": 2
     }
   }
 }

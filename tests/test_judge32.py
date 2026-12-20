@@ -20,8 +20,8 @@ class JudgePanel(unittest.TestCase):
         cls.experiment = json.loads((ROOT / "experiments.json").read_bytes())["judge"]
 
     def test_projection(self) -> None:
-        self.assertEqual(len(self.rows), 8004)
-        self.assertEqual(len({tuple(r[:2]) for r in self.rows}), 8004)
+        self.assertEqual(len(self.rows), 8010)
+        self.assertEqual(len({tuple(r[:2]) for r in self.rows}), 8010)
         self.assertEqual(len(self.runs), 60)
         self.assertEqual(len(self.cases), 143)
         self.assertEqual(
@@ -112,8 +112,8 @@ class JudgePanel(unittest.TestCase):
 
     def test_reconcile(self) -> None:
         resolved = [r for r in self.rows if r[4] not in (None, "ambiguous")]
-        self.assertEqual(len(resolved), 7984)
-        self.assertEqual(sum(bool(r[8]) for r in resolved), 1790)
+        self.assertEqual(len(resolved), 7990)
+        self.assertEqual(sum(bool(r[8]) for r in resolved), 1792)
         proxy = [
             r
             for r in resolved

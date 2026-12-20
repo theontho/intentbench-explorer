@@ -226,9 +226,9 @@ class Snapshot(unittest.TestCase):
             self.assertEqual(t[key], sum(r[key] for r in routes))
             self.assertEqual(t[key], sum(r[key] for r in gap["screen"].values()))
         self.assertEqual(gap["screen"]["skipped"]["before"], 0)
-        self.assertEqual(gap["screen"]["skipped"]["added"], 3540)
-        self.assertEqual(gap["screen"]["audited"]["after"], 1885)
-        self.assertEqual(t["after"] - t["onlyAdditions"], 2525)
+        self.assertEqual(gap["screen"]["skipped"]["added"], 3541)
+        self.assertEqual(gap["screen"]["audited"]["after"], 1887)
+        self.assertEqual(t["after"] - t["onlyAdditions"], 2528)
         self.assertEqual(
             t["addedOnlyAdditions"],
             sum(r["addedOnlyAdditions"] for r in gap["screen"].values()),
@@ -286,7 +286,7 @@ class Snapshot(unittest.TestCase):
         self.assertEqual(len({r["key"] for r in routes}), 60)
         self.assertEqual(
             [sum(r[k] for r in routes) for k in ("n", "before", "after")],
-            [7984, 1478, 5425],
+            [7990, 1481, 5428],
         )
         for row in routes:
             self.assertIn(

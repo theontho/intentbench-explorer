@@ -53,13 +53,18 @@ class HeadlineCounts(unittest.TestCase):
             f"{sources['copilot']} Copilot, {sources['opencode-go']} OpenCode Go, {sources['router']} OpenRouter, "
             f"{WORDS[sources['direct']]} direct Anthropic, {WORDS[agy['low']]} Antigravity Low, "
             f"{WORDS[agy['high']]} Antigravity High and {WORDS[sources['build']]} Grok Build. {complete} are complete",
-            f"The {sum(m['done'] for m in self.models):,} completed scenarios",
             f"the {c['sharedPrompts']} prompts completed by all runs",
         )
         self.assertEqual(c["totalSessions"], sum(m["done"] for m in self.models))
+        # A partial run that is finished as far as it will go states its count; a run that is still
+        # running is named without a count, which would go stale as it progresses.
         for m in self.models:
             if not m["complete"]:
-                self.assertIn(f"{m['done']} of {m['planned']}", self.readme, m["key"])
+                self.assertTrue(
+                    f"{m['done']} of {m['planned']}" in self.readme or f"{m['id']} (still running;" in self.readme,
+                    m["key"],
+                )
+        self.assertNotRegex(self.readme, r"The [\d,]+ completed scenarios")
         page = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn(f'<span id="h1-count">{total}</span> model runs', page)
 
