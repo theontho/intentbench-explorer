@@ -11,16 +11,19 @@
     router: "OpenRouter",
     direct: "Direct Anthropic",
   };
-  // In progress: partial runs with a pending note (data/in_progress.json), shown above the ranking controls.
-  for (const m of runs.filter((r) => inProgress?.[r.key]))
-    document
-      .querySelector("#rankings .refinements")
-      .before(
-        window.reportProgress.callout(
-          `${m.name} · ${sources[m.source]} is partial (${m.done} prompts so far) and stays unranked until complete.`,
-          inProgress[m.key],
-        ),
-      );
+  // Partial runs are unranked; one collapsed list at the bottom of the rankings names them, with
+  // the pending note (data/in_progress.json). Their rows keep the partial badge.
+  const partialRuns = window.reportProgress.partialRuns(
+    runs
+      .filter((r) => !r.complete)
+      .map((r) => ({
+        name: `${r.name} · ${sources[r.source]}`,
+        done: r.done,
+        planned: cases.length,
+        note: inProgress?.[r.key],
+      })),
+  );
+  if (partialRuns) $("rankings").append(partialRuns);
   const fmt = (n) => n.toLocaleString("en-US");
   const pct = (a, b) => (b ? ((100 * a) / b).toFixed(1) + "%" : "—");
   const count = (rs, p) => rs.reduce((s, r) => s + Number(Boolean(p(r))), 0);

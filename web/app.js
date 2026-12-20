@@ -931,21 +931,11 @@ const qItems = [
 ];
 document.getElementById("queue-list").innerHTML = qItems.join("");
 window.initExperiments(DATA, modelName);
-// In progress callouts: incomplete runs that have a pending note (data/in_progress.json).
-// The leaderboard lists them all; each note also names the sections it affects.
-const inProgress=DATA.models.filter(m=>!m.complete&&m.pending);
-const progressLine=m=>`${modelName(m.id)} · ${sourceNames[m.source]} has ${m.done} of ${m.planned} prompts and stays unranked until complete.`;
-if(inProgress.length) {
-  const board=document.querySelector('#leaderboard h2');
-  board.after(window.reportProgress.callout(
-    inProgress.length===1 ? progressLine(inProgress[0]) : `${inProgress.length} runs are partial and unranked: ${inProgress.map(m=>`${modelName(m.id)} · ${sourceNames[m.source]} (${m.done}/${m.planned})`).join(', ')}.`,
-    inProgress.map(m=>inProgress.length===1?m.pending.note:`${modelName(m.id)}: ${m.pending.note.replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())}`).join(' ')));
-  for(const m of inProgress) for(const id of m.pending.sections) {
-    const heading=document.querySelector(`#${id} h2`);
-    const anchor=heading.nextElementSibling?.matches('small[id]') ? heading.nextElementSibling : heading;
-    anchor.after(window.reportProgress.callout(progressLine(m), m.pending.note));
-  }
-}
+// Partial runs are unranked; list them once, collapsed, at the bottom of the rankings, with each
+// run's pending note (data/in_progress.json). Their rows keep their Partial badges.
+const partialRuns=window.reportProgress.partialRuns(DATA.models.filter(m=>!m.complete).map(m=>(
+  {name:`${modelName(m.id)} · ${sourceNames[m.source]}`, done:m.done, planned:m.planned, note:m.pending?.note})));
+if(partialRuns) document.getElementById('aa-footnote').after(partialRuns);
 // Two reading paths. Preserve existing section IDs so shared links still open the right evidence.
 const paths = [
   {name:'Model explorer', sections:[
@@ -1015,10 +1005,11 @@ for(const [id,key] of [['grok','grok_4_7'],['effort','agy_gemini_4_neon']]) {
   if(heading && run) heading.insertAdjacentHTML('afterbegin', developerMark(run)+' ');
 }
 function openPath(hash, scroll) {
-  const detail=['#screening','#pair-breakdown','#judge-gap'].includes(hash) ? document.getElementById(hash.slice(1)) : null;
+  const detail=['#screening','#pair-breakdown','#judge-gap','#partial-runs'].includes(hash) ? document.getElementById(hash.slice(1)) : null;
   if(detail && !detail.hidden) detail.open=true;
   // #explore was the Model explorer shortcut row; old links open the first explorer section.
-  const sectionHash = hash==='#judge-gap' ? '#rescore' : detail ? '#differences' : hash==='#explore' ? '#pareto' : hash;
+  // #partial-runs (the WIP note's link) is the list under the rankings.
+  const sectionHash = hash==='#judge-gap' ? '#rescore' : hash==='#partial-runs' ? '#leaderboard' : detail ? '#differences' : hash==='#explore' ? '#pareto' : hash;
   const target=routes.get(sectionHash) || routes.get('#pareto');
   if(!target) return;
   for(const {section,index} of routes.values()) section.hidden=index!==target.index;

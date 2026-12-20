@@ -509,7 +509,17 @@
   .in-progress svg { flex:none; margin-top:3px; color:var(--hs); }
   .in-progress p { margin:0; max-width:none; font-size:inherit; line-height:inherit; }
   .in-progress strong { font-weight:650; }
-  .in-progress span { color:var(--muted); }
+  details.in-progress { display:block; }
+  details.in-progress > summary { display:flex; gap:9px; align-items:flex-start; color:var(--text); font-size:inherit; }
+  details.in-progress > summary:hover { text-decoration:none; }
+  details.in-progress > summary::-webkit-details-marker { display:none; }
+  details.in-progress > summary::after { content:'+'; margin-left:auto; padding-left:8px; color:var(--hs); font-weight:650; }
+  details.in-progress[open] > summary::after { content:'−'; }
+  details.in-progress > summary + p { margin:6px 0 0 25px; color:var(--muted); }
+  /* Partial runs (web/progress.js): one quiet disclosure under a ranking, never a banner. */
+  .partial-runs { margin:12px 0 0; font-size:14px; }
+  .partial-runs ul { margin:8px 0 0; padding-left:20px; color:var(--muted); line-height:1.5; }
+  .partial-runs strong { color:var(--text); font-weight:600; }
   .bar-track { position:relative; height:22px; min-width:0; }
   .bar-stack { height:12px; display:flex; overflow:hidden; border-radius:3px; background:light-dark(#eff3f8,#1c2535); }
   .seg { height:100%; flex:none; }

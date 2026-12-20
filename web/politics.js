@@ -118,27 +118,33 @@
       null,
     );
 
-  // In progress: unsent prompts per route, and groups that ran on some routes only.
-  const progress = $("progress");
-  for (const r of routes)
-    if (r.recorded < r.planned)
-      progress.append(
-        window.reportProgress.callout(
-          `${nameOf(r.id)} has ${num(r.recorded)} of ${num(r.planned)} prompts. Its results below are partial.`,
-          `${r.stopped} ${num(r.planned - r.recorded)} prompts not yet sent.`,
-        ),
-      );
-  for (const [g, name] of Object.entries(groups)) {
-    const served = servedBy([g]);
-    if (served.length < routes.length)
-      progress.append(
-        window.reportProgress.callout(
-          `${name} (${inGroups([g]).length} topics) ran on ${count(served.length)} of ${count(routes.length)} routes: ${served.map((r) => r.model).join(", ")}.`,
-          "Use the core topics to compare all routes.",
-          "Partial coverage",
-        ),
-      );
-  }
+  // Partial runs and topic groups that ran on some routes only: one collapsed list under the
+  // results table. This page has no ranking, so the summary does not say "not ranked".
+  const partialItems = [
+    ...routes
+      .filter((r) => r.recorded < r.planned)
+      .map((r) => [
+        nameOf(r.id),
+        window.reportProgress.runLine({
+          done: num(r.recorded),
+          planned: num(r.planned),
+          note: `${r.stopped} ${num(r.planned - r.recorded)} prompts not yet sent, so its results are partial.`,
+        }),
+      ]),
+    ...Object.entries(groups)
+      .filter(([g]) => servedBy([g]).length < routes.length)
+      .map(([g, name]) => {
+        const served = servedBy([g]);
+        return [
+          `${name} (${inGroups([g]).length} topics)`,
+          `ran on ${count(served.length)} of ${count(routes.length)} routes: ${served.map((r) => r.model).join(", ")}. Use the core topics to compare all routes.`,
+        ];
+      }),
+  ];
+  if (partialItems.length)
+    $("progress").append(
+      window.reportProgress.disclosure(`Partial runs and coverage (${partialItems.length})`, partialItems),
+    );
 
   // Headline findings: computed for the core topics and all prompt types.
   const lead = $("lead");

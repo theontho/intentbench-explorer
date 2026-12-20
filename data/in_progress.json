@@ -1,13 +1,11 @@
 {
- "about": "Pending work shown as In progress callouts. A run note appears only while that run is incomplete; delete a page note once its data is published.",
+ "about": "Pending work. A run note explains a partial run in the Partial runs list under the rankings and in its Partial badge, only while that run is incomplete. A page note marks a section whose whole result is provisional; delete it once its data is published.",
  "runs": {
   "agy_gemini_4_carbon_high": {
-   "note": "The remaining prompts resume after the Gemini weekly quota resets.",
-   "sections": ["effort"]
+   "note": "The remaining prompts resume after the Gemini weekly quota resets."
   },
   "direct_opus": {
-   "note": "Blocked on Anthropic API credit.",
-   "sections": ["router"]
+   "note": "Blocked on Anthropic API credit."
   }
  },
  "pages": {}

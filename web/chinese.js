@@ -18,12 +18,13 @@
     $("lang").textContent = "English";
     $("lang").lang = "en";
   }
-  // In progress: a page note from data/in_progress.json, removed once its data is published.
+  // In progress: a page note from data/in_progress.json for a provisional result, removed once
+  // its data is published. Collapsed when it has a detail (web/progress.js).
   const pending = JSON.parse($("progress-data").textContent);
   if (pending) {
     const note = english ? pending.en : pending.zh;
     document
-      .querySelector("#pilot h2")
+      .querySelector("#copilot h2")
       .after(
         window.reportProgress.callout(
           note.text,

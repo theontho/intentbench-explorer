@@ -88,7 +88,7 @@ def in_progress(base: Path) -> dict[str, Any]:
     if set(notes) != {'about', 'runs', 'pages'}:
         raise ValueError('Unexpected in-progress notes')
     for key, run in notes['runs'].items():
-        if key not in RUN_EFFORTS or set(run) != {'note', 'sections'}:
+        if key not in RUN_EFFORTS or set(run) != {'note'}:
             raise ValueError(f'Unknown in-progress run {key}')
     return notes
 
@@ -253,7 +253,7 @@ def export(site: Path, snapshot: Path | None = None) -> None:
         assert isinstance(archive, dict)
         for field in ('aa502', 'aa_combined'):
             model['capabilities'][field] = archive[field]
-    # Pending-work notes become In progress callouts while their run stays incomplete.
+    # Pending-work notes explain partial runs (badges and the Partial runs list) while they stay incomplete.
     runs_pending = in_progress(Path(__file__).resolve().parent)['runs']
     for model in payload['models']:
         model.pop('pending', None)
