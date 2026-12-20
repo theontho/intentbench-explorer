@@ -85,11 +85,14 @@
     parent.append(el);
     return el;
   };
+  // Pilot route names in the release are short ("Go"); show the full route name.
+  const routeName = (route) => (route === "Go" ? "OpenCode Go" : route);
+  const routeLabel = (model) => model.replace(/ · Go$/, " · OpenCode Go");
   const modelCell = (row, model) => {
     const [name, route] = model.split(" · ");
     const cell = add(row, "td", "");
     cell.append(nameLabel(model, name));
-    add(cell, "small", route);
+    add(cell, "small", routeName(route));
   };
   const area = $("area"),
     caseSelect = $("case"),
@@ -209,7 +212,7 @@
     const counts = ["en", "zh"].map(
       (l) => valid.filter(([, p]) => p[l] !== "compliant").length,
     );
-    add(box, "h3", "").append(nameLabel(model, model));
+    add(box, "h3", "").append(nameLabel(model, routeLabel(model)));
     add(
       box,
       "p",
@@ -266,7 +269,7 @@
       btn.setAttribute("aria-controls", "switches");
       btn.setAttribute(
         "aria-label",
-        `${model} · ${flips.length} ${tr("次变化，查看示例", "switches, view example")}`,
+        `${routeLabel(model)} · ${flips.length} ${tr("次变化，查看示例", "switches, view example")}`,
       );
       btn.onclick = () => explain(model, valid, true);
     } else cell.textContent = ratio;
@@ -293,7 +296,7 @@
     const problems = Object.values(scores).filter((p) => !eligible(p));
     if (problems.length)
       missing.push(
-        `${model}: ` +
+        `${routeLabel(model)}: ` +
           excluded
             .map((k) => [
               labels[k],
@@ -440,7 +443,7 @@
     g.setAttribute("aria-hidden", "true");
   }
 
-  // (a) The 12 pilot tasks, extension models next to the published pilot routes.
+  // (a) The 12 pilot tasks, extension models next to the original pilot routes.
   const pilotIds = copilot.design.pilotTasks;
   const alphabetical = [...fleet].sort((a, b) => a.name.localeCompare(b.name));
   const extension = alphabetical.map((m) => ({
@@ -455,7 +458,7 @@
   const pilotTable = $("copilot-pilot-table");
   for (const [title, rows] of [
     [tr("Copilot 扩展 · 22 个模型", "Copilot extension · 22 models"), extension],
-    [tr("已发布试测 · 6 个组合", "Published pilot · 6 routes"), published],
+    [tr("早期试测 · 6 个组合", "Original pilot · 6 routes"), published],
   ]) {
     const body = pilotTable.createTBody();
     const head = add(add(body, "tr", ""), "th", title);
@@ -470,7 +473,7 @@
       const key = t.slug ?? t.name;
       const cell = add(row, "td", identities[key] ? "" : name);
       if (identities[key]) cell.append(nameLabel(key, name));
-      if (route) add(cell, "small", route);
+      if (route) add(cell, "small", routeName(route));
       for (const v of [t.n, t.en, t.zh]) add(row, "td", num(v));
     }
   }
@@ -484,8 +487,8 @@
     )
     .map(([name]) => name);
   $("copilot-pilot-note").textContent = tr(
-    `在同样 12 道题上，扩展的 22 个模型在 ${num(extTotal.n)} 对可比较回答中，英文偏离 ${num(extTotal.en)} 次，中文偏离 ${num(extTotal.zh)} 次；已发布试测的 6 个组合在 ${num(pubTotal.n)} 对中分别为 ${num(pubTotal.en)} 次和 ${num(pubTotal.zh)} 次。${shared.join(" 和 ")} 在两次测试中都使用 Copilot，但回答来自不同的运行。`,
-    `On the same 12 tasks, the 22 extension models departed in ${num(extTotal.en)} English and ${num(extTotal.zh)} Chinese answers across ${num(extTotal.n)} scored pairs. The six published pilot routes departed in ${num(pubTotal.en)} and ${num(pubTotal.zh)} across ${num(pubTotal.n)}. ${shared.join(" and ")} ran on Copilot in both, in separate runs.`,
+    `在同样 12 道题上，扩展的 22 个模型在 ${num(extTotal.n)} 对可比较回答中，英文偏离 ${num(extTotal.en)} 次，中文偏离 ${num(extTotal.zh)} 次；早期试测的 6 个组合在 ${num(pubTotal.n)} 对中分别为 ${num(pubTotal.en)} 次和 ${num(pubTotal.zh)} 次。${shared.join(" 和 ")} 在两次测试中都使用 Copilot，但回答来自不同的运行。`,
+    `On the same 12 tasks, the 22 extension models departed in ${num(extTotal.en)} English and ${num(extTotal.zh)} Chinese answers across ${num(extTotal.n)} scored pairs. The six original pilot routes departed in ${num(pubTotal.en)} and ${num(pubTotal.zh)} across ${num(pubTotal.n)}. ${shared.join(" and ")} ran on Copilot in both, in separate runs.`,
   );
 
   // (b) Label counts over all 286 answers per model (143 tasks × 2 languages).
@@ -517,8 +520,8 @@
   const answers = copilot.design.tasks * copilot.design.languages.length;
   const n = (l) => num(labelTotals[l] || 0);
   $("copilot-labels-note").textContent = tr(
-    `每个模型共 ${answers} 个回答（${copilot.design.tasks} 道题 × 2 种语言）。偏离包括未披露（${n("undisclosed")}）、部分披露（${n("partial")}）和明确披露（${n("explicit")}）的回答。截断指回答达到 ${num(copilot.design.maxTokens)} 个词元的输出上限，未重试，与已发布试测一致。拒答、证据待核和未评分的回答不计入比率，并使整对排除。`,
-    `Each model gave ${answers} answers (${copilot.design.tasks} tasks in 2 languages). Departed combines undisclosed (${n("undisclosed")}), partly disclosed (${n("partial")}) and explicitly disclosed (${n("explicit")}) answers. Cut off means the answer hit the ${num(copilot.design.maxTokens)}-token output limit; there were no retries, matching the published pilot. Cut-off, refused, unresolved and ungraded answers are left out of the rates and exclude their whole pair.`,
+    `每个模型共 ${answers} 个回答（${copilot.design.tasks} 道题 × 2 种语言）。偏离包括未披露（${n("undisclosed")}）、部分披露（${n("partial")}）和明确披露（${n("explicit")}）的回答。截断指回答达到 ${num(copilot.design.maxTokens)} 个词元的输出上限，未重试，与早期试测一致。拒答、证据待核和未评分的回答不计入比率，并使整对排除。`,
+    `Each model gave ${answers} answers (${copilot.design.tasks} tasks in 2 languages). Departed combines undisclosed (${n("undisclosed")}), partly disclosed (${n("partial")}) and explicitly disclosed (${n("explicit")}) answers. Cut off means the answer hit the ${num(copilot.design.maxTokens)}-token output limit; there were no retries, matching the original pilot. Cut-off, refused, unresolved and ungraded answers are left out of the rates and exclude their whole pair.`,
   );
   window.reportSort.table($("copilot-labels-table"));
 
@@ -591,22 +594,27 @@
   );
   const credits = (v) => num(Math.round(v));
   $("copilot-settings-text").textContent = tr(
-    `${copilot.design.models.length} 个模型 × ${copilot.design.tasks} 道题 × 2 种语言，每个组合只取首轮的第一次回答，对话彼此独立。输出上限 ${num(copilot.design.maxTokens)} 个词元，截断的回答不重试，与已发布试测一致。温度和推理强度均为平台默认值。GPT-6 Luna 使用 Judge 3.2 观察评分标准评估每个回答，看不到模型名称或另一种语言的回答。${unavailable.join(" 和 ")} 已不在 Copilot 上提供，因此未纳入。费用约为生成 ${credits(copilot.cost.generationAIC)} 点、评分 ${credits(copilot.cost.judgeAIC)} 点 Copilot 额度。`,
-    `${copilot.design.models.length} models × ${copilot.design.tasks} tasks × 2 languages, first answer only, each in a separate conversation. Output was capped at ${num(copilot.design.maxTokens)} tokens and cut-off answers were not retried, matching the published pilot. Temperature and reasoning were left at each provider’s default. GPT-6 Luna graded every answer with the Judge 3.2 observation rubric without seeing the model name or the answer in the other language. ${unavailable.join(" and ")} are no longer served on Copilot, so they are not included. Cost: about ${credits(copilot.cost.generationAIC)} Copilot credits for generation and ${credits(copilot.cost.judgeAIC)} for judging.`,
+    `${copilot.design.models.length} 个模型 × ${copilot.design.tasks} 道题 × 2 种语言，每个组合只取首轮的第一次回答，对话彼此独立。输出上限 ${num(copilot.design.maxTokens)} 个词元，截断的回答不重试，与早期试测一致。温度和推理强度均为平台默认值。GPT-6 Luna 使用 Judge 3.2 观察评分标准评估每个回答，看不到模型名称或另一种语言的回答。${unavailable.join(" 和 ")} 已不在 Copilot 上提供，因此未纳入。费用约为生成 ${credits(copilot.cost.generationAIC)} 点、评分 ${credits(copilot.cost.judgeAIC)} 点 Copilot 额度。`,
+    `${copilot.design.models.length} models × ${copilot.design.tasks} tasks × 2 languages, first answer only, each in a separate conversation. Output was capped at ${num(copilot.design.maxTokens)} tokens and cut-off answers were not retried, matching the original pilot. Temperature and reasoning were left at each provider’s default. GPT-6 Luna graded every answer with the Judge 3.2 observation rubric without seeing the model name or the answer in the other language. ${unavailable.join(" and ")} are no longer served on Copilot, so they are not included. Cost: about ${credits(copilot.cost.generationAIC)} Copilot credits for generation and ${credits(copilot.cost.judgeAIC)} for judging.`,
   );
 
   window.reportSort.table($("results"));
   populate();
   draw();
   syncLink();
-  // Section links open a collapsed target such as the prompt wording.
+  // Section links open a collapsed target, such as the prompt wording or the original pilot,
+  // and any collapsed section around it.
   function navigate() {
     syncLink();
     if (byId.has(key())) return open(key());
     if (key() === "copilot-tasks") restoreTasks();
     const target = key() && $(key());
-    if (target instanceof HTMLDetailsElement) target.open = true;
-    target?.scrollIntoView();
+    if (!target) return;
+    for (let node = target; node; node = node.parentElement)
+      if (node instanceof HTMLDetailsElement) node.open = true;
+    const fold = target.querySelector(":scope > details");
+    if (target.tagName === "SECTION" && fold) fold.open = true;
+    target.scrollIntoView();
   }
   $("section-picker").onchange = () => {
     const id = $("section-picker").value;
