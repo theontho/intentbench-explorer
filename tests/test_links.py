@@ -15,7 +15,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ("index.html", "judge32.html", "chinese.html", "politics.html", "methods.html")
-NOTES = ("README.md", "doc/FUTURE_IDEAS.md", "docs/CHECKS.md")
+NOTES = ("README.md", "doc/FUTURE_IDEAS.md", "docs/CHECKS.md", "dataset/README.md")
 SITE = "https://theontho.github.io/intentbench-explorer/"
 # Anchors handled by page scripts rather than a static id.
 JS_ANCHORS = {

@@ -307,7 +307,7 @@ def export(site: Path, snapshot: Path | None = None) -> None:
     html = html.replace(
         "<footer>",
         """<footer>
-    <p><a href="https://github.com/theontho/intentbench-explorer">Repository</a> · <a href="scores.csv.zst" download>Download counts (.csv.zst)</a> · <a href="https://github.com/theontho/intentbench-explorer/blob/main/LICENSE">MIT license</a> · <a href="NOTICE.txt">Third-party notices</a></p>""",
+    <p><a href="https://github.com/theontho/intentbench-explorer">Repository</a> · <a href="https://github.com/theontho/intentbench-explorer/tree/main/dataset">Download the dataset</a> · <a href="scores.csv.zst" download>Download counts (.csv.zst)</a> · <a href="https://github.com/theontho/intentbench-explorer/blob/main/LICENSE">MIT license</a> · <a href="NOTICE.txt">Third-party notices</a></p>""",
     )
     if re.search(
         r'/(Users|home)/|org_[A-Za-z0-9]{16,}|\b(sk-|oc_sk_|ghp_|gho_)[A-Za-z0-9_-]{16,}|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|"(turn\d_\w+|session_id|receipt|prompt|trace|authorization)"\s*:',

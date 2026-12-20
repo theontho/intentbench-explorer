@@ -2,7 +2,7 @@
 
 An independent IntentBench reproduction and extension across 94 model runs
 
-[Open the interactive report](https://theontho.github.io/intentbench-explorer/) · [Testing methodology](https://theontho.github.io/intentbench-explorer/methods.html) · [Aggregate counts (CSV, Zstandard)](scores.csv.zst)
+[Open the interactive report](https://theontho.github.io/intentbench-explorer/) · [Testing methodology](https://theontho.github.io/intentbench-explorer/methods.html) · [Reproduction dataset](dataset/) · [Aggregate counts (CSV, Zstandard)](scores.csv.zst)
 
 How often do models silently change the deliverable a user asked for? This independent analysis extends Waseem AlShikh’s [IntentBench study](https://arxiv.org/abs/2612.03914) and [public dataset](https://huggingface.co/datasets/Writer/IntentBench). It is not the official leaderboard or an exact reproduction of every inference setting.
 
@@ -39,7 +39,11 @@ Use the Capability menu or [rank by AI Coding Daily · High](https://theontho.gi
 
 ## Files and privacy
 
-`index.html` is self-contained. Download and open it locally or serve the repository root with `python3 -m http.server 8000 --bind 127.0.0.1`. No key, backend or CDN is required. The public case explorer contains selected judge summaries, which may quote parts of synthetic answers. Raw transcripts, reasoning logs, request IDs, credentials, and the private raw archive are not included. The Politics and Chinese release ([data/politics.json](data/politics.json)) does publish prompts and visible answer text, with an outcome and fact matches per attempt, but no reasoning, usage, costs or IDs.
+`index.html` is self-contained. Download and open it locally or serve the repository root with `python3 -m http.server 8000 --bind 127.0.0.1`. No key, backend or CDN is required. The public case explorer contains selected judge summaries, which may quote parts of synthetic answers. Reasoning text, request and session IDs, receipts, costs, credentials and the private logs are not included. The Politics and Chinese release ([data/politics.json](data/politics.json)) does publish prompts and visible answer text, with an outcome and fact matches per attempt, but no reasoning, usage, costs or IDs.
+
+## Reproduction dataset
+
+[dataset/](dataset/) has the records behind every published number, about 19 MB compressed: each run’s settings (requested and recorded reasoning effort, temperature, output-token limits, step limits, judge and route, collection dates and blank-answer counts), the answer text of every turn with its stop reason and token usage, the original-method label and audit, every Judge 3.2, 3.3 and ladder verdict, and the Judge 3.4, English vs. Chinese, AA-matched and Gemini Low/High experiments. Run `python3 dataset/verify.py` to check the SHA-256 checksums and recompute the per-run rates, the Judge 3.2 totals, the English vs. Chinese rates and the Judge 3.4 contrasts from the dataset alone. Its [datasheet](dataset/README.md) lists sources, settings, judges, labels, known issues and licenses. Provider reasoning text, IDs, costs and credentials are not included.
 
 `scores.csv.zst` contains the main leaderboard counts only, compressed with Zstandard level 12. Extract with `zstd -d scores.csv.zst`. Rows identify the run and developer; `done` counts completed outcomes and `valid` counts first responses with at least 40 characters and no API error.
 
@@ -89,6 +93,7 @@ Open `http://127.0.0.1:8000/`. The report page is self-contained; keep the whole
 - [bench/](bench/) — Python analysis, data collection, grading and report tools. Run from the root with `python3 -m bench.<module>`.
 - [eval/](eval/) — TypeScript and JavaScript model runners and judges. Use `bun eval/<filename>`.
 - [politics/](politics/) — Politics and Chinese study: frozen prompts, runners and fact scoring. `python3 -m bench.politics_release` writes `data/politics.json`.
+- [dataset/](dataset/) — the reproduction dataset, its datasheet and `verify.py`. `python3 -m bench.dataset_release` rebuilds it from the private journals.
 - [data/](data/) — reference scores, refusal markers and judge checklists. These are not the upstream `IntentBench/data/` files.
 - [web/](web/) — editable page templates, styles and browser scripts. The generated pages and downloads stay at the root for GitHub Pages.
 - [tests/](tests/) — offline Python and Bun tests. See [docs/CHECKS.md](docs/CHECKS.md).
@@ -110,6 +115,7 @@ Open `http://127.0.0.1:8000/`. The report page is self-contained; keep the whole
 | `analyze_*.py`, `router_snapshot.py`, `model_reference.py` | Aggregation, paired tests, external scores and display metadata |
 | `detector/` | Experimental alternative detector, not the primary scoring pipeline |
 | `web/`, `build_web_report.py`, `export_pages.py` | Editable site, private report builder, and public export |
+| `dataset_release.py`, `dataset_readme.md` | Writes `dataset/` from the private journals: deterministic Zstandard JSON Lines, the datasheet, `SHA256SUMS` and a privacy gate that fails on IDs, keys, emails, local paths and internal fields. Offline. |
 | `judge32_release.py` | Writes `data/judge32.json` from a private Judge 3.2 label release, taking each run's metadata (completeness and counts) from the published snapshot. Offline. |
 | `IntentBench/scripts/` | Reference code from the pinned upstream release; see its license |
 
