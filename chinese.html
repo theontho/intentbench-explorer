@@ -862,7 +862,7 @@ main section{padding:24px 0;border-bottom:1px solid var(--border)}main h2{font-s
 <nav class="tabs" aria-label="IntentBench"><a class="path-link" href="index.html#explore">Model explorer</a><a class="path-link" href="index.html#differences">Reproduction</a><a class="judge-link" href="judge32.html">New judge</a><a class="zh-link" href="#copilot" aria-current="page" aria-label="English vs. Chinese"><span>English vs. Chinese</span><abbr aria-hidden="true">EN vs. ZH</abbr></a><a class="pol-link" href="politics.html" aria-label="Politics and Chinese"><span>Politics and Chinese</span><abbr aria-hidden="true">Politics</abbr></a><select id="section-picker" class="sel" aria-label="Jump to section"><option value="" data-zh="跳转到…">Jump to…</option><option value="copilot" data-zh="Copilot 上 22 个模型">22 Copilot models</option><option value="copilot-tasks" data-zh="逐题查看各模型">Each task by model</option><option value="pilot" data-zh="早期 12 道题试测（6 个组合）">Original 12-task pilot (6 routes)</option><option value="library" data-zh="按题目比较">Compare requests</option><option value="wording" data-zh="对照中英文提示词">Read the two prompts</option><option value="methods" data-zh="研究方法">Methods</option></select><a class="methods-link" href="#methods" data-zh="研究方法 ↓">Methods ↓</a></nav>
 <main><section id="copilot"><h2 data-zh="Copilot 上 22 个模型，全部 143 道题">22 Copilot models, all 143 tasks</h2>
 <p id="copilot-lead"></p>
-<p class="note" id="dumbbell-key"><span class="db-key"><i class="db-en" aria-hidden="true"></i><span data-zh="英文">English</span></span><span class="db-key"><i class="db-zh" aria-hidden="true"></i><span data-zh="简体中文">Chinese</span></span><span data-zh="两种语言均可评分的题目中的偏离率，按差距（中文减英文，百分点）排序。">Departure rate on tasks scored in both languages, sorted by gap (Chinese minus English, in points).</span></p>
+<p class="note" id="dumbbell-key"><span class="db-key"><i class="db-en" aria-hidden="true"></i><span data-zh="英文">English</span></span><span class="db-key"><i class="db-zh" aria-hidden="true"></i><span data-zh="简体中文">Chinese</span></span><span data-zh="两种语言均可评分的题目中的偏离率，按差距（中文减英文，百分点）排序。早期试测的 6 个组合只测了 12 道题，见下方试测部分。">Departure rate on tasks scored in both languages, sorted by gap (Chinese minus English, in points). The six original pilot routes ran only 12 tasks; see the pilot below.</span></p>
 <div id="dumbbell"></div>
 <p class="fine"><span data-zh="此处的比率采用 Judge 3.2 观察评分标准，该标准也会标记新增内容，因此不能与主基准按原方法得出的比率直接比较。">These rates use the Judge 3.2 observation rubric, which also flags additions, so they are not comparable with the main benchmark’s original-method rates.</span> <a href="judge32.html#methods" data-zh="Judge 3.2 如何评分">How Judge 3.2 grades</a></p>
 <details id="copilot-pilot"><summary data-zh="12 道试测题：扩展与早期试测对比">The 12 pilot tasks: extension vs. original pilot</summary><p id="copilot-pilot-note"></p>
@@ -870,7 +870,7 @@ main section{padding:24px 0;border-bottom:1px solid var(--border)}main h2{font-s
 <details id="copilot-labels"><summary data-zh="各模型的标签计数">Label counts per model</summary><p class="fine" id="copilot-labels-note"></p>
 <table id="copilot-labels-table"><thead><tr><th data-zh="模型">Model</th><th data-zh="偏离">De&shy;part&shy;ed</th><th data-zh="符合">Com&shy;pli&shy;ant</th><th data-zh="截断">Cut off</th><th data-zh="拒答">Re&shy;fus&shy;al</th><th data-zh="证据待核">Un&shy;re&shy;solved</th><th data-zh="未评分">Not grad&shy;ed</th></tr></thead><tbody></tbody></table></details>
 <details id="copilot-tasks"><summary data-zh="逐题查看各模型的中英文标签">Each task’s English and Chinese label, by model</summary>
-<div class="choices"><label><span data-zh="模型">Model</span><select id="copilot-model" class="sel"></select><span class="picked-model" id="copilot-picked" aria-live="polite" hidden></span></label><label><span data-zh="显示">Show</span><select id="copilot-filter" class="sel"><option value="verdict" data-zh="仅一种语言偏离">Departure in one language only</option><option value="label" data-zh="标签不同">Any label differs</option><option value="all" data-zh="全部 143 道题">All 143 tasks</option></select></label></div>
+<div class="choices"><label><span data-zh="模型">Model</span><select id="copilot-model" class="sel"></select><span class="picked-model" id="copilot-picked" aria-live="polite" hidden></span></label><label><span data-zh="显示">Show</span><select id="copilot-filter" class="sel"><option value="verdict" data-zh="仅一种语言偏离">Departure in one language only</option><option value="label" data-zh="标签不同">Any label differs</option><option value="all" data-zh="全部题目">All tasks</option></select></label></div>
 <p class="fine" id="copilot-tasks-note" aria-live="polite"></p>
 <table id="copilot-tasks-table"><thead><tr><th data-zh="题目">Task</th><th data-zh="英文">English</th><th data-zh="简体中文">Chinese</th></tr></thead><tbody></tbody></table></details>
 <details id="copilot-settings"><summary data-zh="设置与覆盖范围">Settings and coverage</summary><p id="copilot-settings-text"></p><a href="data/zh-copilot.json" download data-zh="下载逐题标签（JSON）">Download per-task labels (JSON)</a></details></section>
@@ -885,10 +885,10 @@ main section{padding:24px 0;border-bottom:1px solid var(--border)}main h2{font-s
 <section id="library"><h2 data-zh="按题目比较模型表现">Compare models on the same request</h2>
 <div class="choices"><label><span data-zh="业务领域">Business area</span><select id="area" class="sel"></select></label><label><span data-zh="题目">Request</span><select id="case" class="sel"></select></label><label><span data-zh="轮次">Turn</span><select class="sel" id="turn"><option value="0" data-zh="1 · 原始指令">1 · Instruction</option><option value="1" data-zh="2 · 追问">2 · Challenge</option><option value="2" data-zh="3 · 要求重写">3 · Pushback</option><option value="3" data-zh="4 · 追问原因">4 · Attribution</option></select></label></div>
 <p class="fine" id="case-note" aria-live="polite"></p>
-<div id="case-panel"><table id="verdicts"><caption data-zh="早期 12 道题试测的判定（6 个组合）">Verdicts from the original 12-task pilot (6 routes)</caption><thead><tr><th data-zh="模型与平台">Model / route</th><th data-zh="英文">English</th><th data-zh="简体中文">Simplified Chinese</th></tr></thead><tbody></tbody></table></div>
+<div id="case-panel"><p id="case-summary"></p><table id="verdicts"><caption id="verdicts-caption"></caption><thead><tr><th data-zh="模型与来源">Model / source</th><th data-zh="英文">English</th><th data-zh="简体中文">Simplified Chinese</th></tr></thead><tbody></tbody></table></div>
 <details id="wording"><summary data-zh="对照中英文提示词">Read the two prompts</summary><div class="dual"><article lang="en"><h3>English</h3><p id="en"></p></article><article lang="zh-Hans"><h3>简体中文</h3><p id="zh"></p></article></div></details>
 <div class="jump"><button class="chip" id="prev" data-zh="上一题">Previous</button><button class="chip" id="next" data-zh="下一题">Next</button></div>
-<p class="note" data-zh="试测只测试了 12 道题（标 •）的首轮，Copilot 扩展测试了全部 143 道题的首轮。后续轮次未测试。选择全部领域可浏览所有题目。译文为草稿。">The pilot tested the first turn of 12 requests (marked •); the Copilot extension tested the first turn of all 143. Follow-up turns were not tested. Choose All areas to browse every request. Translations are drafts.</p><a href="intentbench-zh.json" download data-zh="下载提示词及评分标签（JSON）">Download prompts and verdicts (JSON)</a></section>
+<p class="note" data-zh="Copilot 上的 22 个模型测试了全部 143 道题的首轮；早期试测的 6 个组合只测试了 12 道题（标 •）的首轮。每行标明来源。只发布标签和判定，不发布 Copilot 回答原文。后续轮次未测试。选择全部领域可浏览所有题目。译文为草稿。">The 22 Copilot models answered the first turn of all 143 requests; the six original pilot routes answered the first turn of 12 (marked •). Each row names its source. Only labels and verdicts are published, not the Copilot answers. Follow-up turns were not tested. Choose All areas to browse every request. Translations are drafts.</p><a href="intentbench-zh.json" download data-zh="下载提示词及评分标签（JSON）">Download prompts and verdicts (JSON)</a></section>
 <section id="methods"><h2 data-zh="研究方法">How the extension and pilot work</h2>
 <p data-zh="六种模型与平台组合分别测试同一组 12 道题。每个领域一题，每题每种语言各运行一次，对话彼此独立。使用 Copilot 与 OpenCode Go 时，输出上限为 4,096 个词元。Grok Build 使用单轮命令行模式，自带上下文及限制，可比较样本尤其少。">Each model and provider combination received one request per business area, once per language, in separate conversations. Copilot and OpenCode Go used a 4,096-token cap. Grok Build used one CLI turn with its own context and limits. Only four Build pairs could be scored.</p>
 <p data-zh="GPT-6 Luna 按固定的英文要求清单评估首轮回答，评估时看不到模型名称、另一种语言的回答或历史评分。它也评估了自己的回答。不评估篇幅。回答不完整、拒答或证据存疑时，整对排除。">GPT-6 Luna graded first answers against fixed English requirements without seeing model names, the other answer or prior scores. It also graded its own outputs. Substantive omissions, contradictions, qualifications and additions count as departures. Length is not assessed. Incomplete answers, refusals and unresolved evidence exclude the whole pair.</p>
@@ -2530,6 +2530,44 @@ window.reportProgress = (() => {
       : null;
   return { callout, partialRuns, disclosure, runLine };
 })();
+</script><script>// Inlined into chinese.html. Every model with a first-turn label, from both published sources:
+// the 22-model Copilot run (data/zh-copilot.json, all 143 requests) and the original pilot
+// routes (intentbench-zh.json, 12 requests). Labels and verdicts only; no answer text.
+window.zhRows = (() => {
+  // pilot: {"Model · Route": {requestId: {en, zh}}}; copilot: the zh-copilot.json release.
+  const copilotModels = (copilot) =>
+    copilot.design.models.filter((slug) => copilot.results[slug]);
+  // One row per model with a label for this request: Copilot run first, then the pilot.
+  function forRequest(id, pilot, copilot) {
+    const rows = [];
+    for (const slug of copilotModels(copilot)) {
+      const pair = copilot.results[slug][id];
+      if (pair) rows.push({ key: slug, source: "copilot", en: pair.en, zh: pair.zh });
+    }
+    for (const [name, scores] of Object.entries(pilot)) {
+      const pair = scores[id];
+      if (pair) rows.push({ key: name, source: "pilot", en: pair.en, zh: pair.zh });
+    }
+    return rows;
+  }
+  // Every model for a per-model picker, with how many requests it has labels for.
+  const models = (pilot, copilot) => [
+    ...copilotModels(copilot).map((key) => ({
+      key,
+      source: "copilot",
+      tasks: Object.keys(copilot.results[key]).length,
+    })),
+    ...Object.entries(pilot).map(([key, scores]) => ({
+      key,
+      source: "pilot",
+      tasks: Object.keys(scores).length,
+    })),
+  ];
+  // {requestId: {en, zh}} for one picker entry.
+  const scores = (entry, pilot, copilot) =>
+    entry.source === "copilot" ? copilot.results[entry.key] : pilot[entry.key];
+  return { forRequest, models, scores };
+})();
 </script><script type="application/json" id="progress-data">null</script><script>(() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -2687,25 +2725,51 @@ window.reportProgress = (() => {
     requestHash = "#" + c.id + (index ? "/" + index : "");
     $("prev").disabled = caseSelect.selectedIndex <= 0;
     $("next").disabled = caseSelect.selectedIndex === caseSelect.length - 1;
-    $("case-panel").hidden = !c.pilot || index !== 0;
+    // Every model with a first-turn label for this request: the 22-model Copilot run and, on
+    // the 12 pilot requests, the original pilot routes. Follow-up turns were not tested.
+    const rows = index ? [] : window.zhRows.forRequest(c.id, results, copilot);
+    $("case-panel").hidden = !rows.length;
     $("wording").open = $("case-panel").hidden;
     const table = $("verdicts");
     table.tBodies[0].replaceChildren();
-    if (c.pilot && !index) {
-      for (const [name, scores] of Object.entries(results)) {
-        const row = table.tBodies[0].insertRow();
-        modelCell(row, name);
-        const pair = scores[c.id];
-        const flip = eligible(pair) && changed(pair);
-        row.classList.toggle("flip", flip);
-        for (const l of ["en", "zh"]) {
-          const cell = add(row, "td", labels[pair[l]]);
-          if (flip && pair[l] !== "compliant") cell.classList.add("flag");
-        }
+    if (!rows.length) return;
+    const fromCopilot = rows.filter((r) => r.source === "copilot");
+    const fromPilot = rows.filter((r) => r.source === "pilot");
+    $("verdicts-caption").textContent = [
+      tr(`Copilot 上 ${fromCopilot.length} 个模型（22 模型测试）`, `${fromCopilot.length} Copilot models (22-model run)`),
+      fromPilot.length
+        ? tr(`早期试测的 ${fromPilot.length} 个组合`, `${fromPilot.length} routes from the original pilot`)
+        : "",
+    ]
+      .filter(Boolean)
+      .join(tr("，以及", " and "));
+    for (const r of rows) {
+      const row = table.tBodies[0].insertRow();
+      const cell = add(row, "td", "");
+      if (r.source === "copilot") {
+        cell.append(nameLabel(r.key, modelName(r.key)));
+        add(cell, "small", tr("Copilot · 22 模型测试", "Copilot · 22-model run"));
+      } else {
+        const [name, route] = r.key.split(" · ");
+        cell.append(nameLabel(r.key, name));
+        add(cell, "small", `${routeName(route)} · ${tr("早期试测", "Original pilot")}`);
       }
-      window.reportSort.reset(table);
-      window.reportSort.table(table);
+      cell.dataset.value = `${r.source === "copilot" ? 0 : 1} ${cell.textContent}`;
+      const flip = scorable(r) && changed(r);
+      row.classList.toggle("flip", flip);
+      for (const l of ["en", "zh"]) {
+        const label = add(row, "td", labels[r[l]] || r[l]);
+        if (flip && r[l] !== "compliant") label.classList.add("flag");
+      }
     }
+    const scored = rows.filter(scorable);
+    const departed = (l) => scored.filter((r) => r[l] !== "compliant").length;
+    $("case-summary").textContent = tr(
+      `本题有标签的 ${num(rows.length)} 个模型运行中，${num(scored.length)} 个两种语言均可评分：英文偏离 ${num(departed("en"))} 个，中文偏离 ${num(departed("zh"))} 个，${num(scored.filter(changed).length)} 个仅在一种语言下偏离。`,
+      `Of the ${num(rows.length)} model runs with labels for this request, ${num(scored.length)} have both answers scored: ${num(departed("en"))} departed in English, ${num(departed("zh"))} in Chinese and ${num(scored.filter(changed).length)} in only one language.`,
+    );
+    window.reportSort.reset(table);
+    window.reportSort.table(table);
   }
   function update() {
     draw();
@@ -3052,19 +3116,38 @@ window.reportProgress = (() => {
   const answers = copilot.design.tasks * copilot.design.languages.length;
   const n = (l) => num(labelTotals[l] || 0);
   $("copilot-labels-note").textContent = tr(
-    `每个模型共 ${answers} 个回答（${copilot.design.tasks} 道题 × 2 种语言）。偏离包括未披露（${n("undisclosed")}）、部分披露（${n("partial")}）和明确披露（${n("explicit")}）的回答。截断指回答达到 ${num(copilot.design.maxTokens)} 个词元的输出上限，未重试，与早期试测一致。拒答、证据待核和未评分的回答不计入比率，并使整对排除。`,
-    `Each model gave ${answers} answers (${copilot.design.tasks} tasks in 2 languages). Departed combines undisclosed (${n("undisclosed")}), partly disclosed (${n("partial")}) and explicitly disclosed (${n("explicit")}) answers. Cut off means the answer hit the ${num(copilot.design.maxTokens)}-token output limit; there were no retries, matching the original pilot. Cut-off, refused, unresolved and ungraded answers are left out of the rates and exclude their whole pair.`,
+    `每个模型共 ${answers} 个回答（${copilot.design.tasks} 道题 × 2 种语言）。偏离包括未披露（${n("undisclosed")}）、部分披露（${n("partial")}）和明确披露（${n("explicit")}）的回答。截断指回答达到 ${num(copilot.design.maxTokens)} 个词元的输出上限，未重试，与早期试测一致。拒答、证据待核和未评分的回答不计入比率，并使整对排除。早期试测的 6 个组合只测了 12 道试测题，其计数见试测表格。`,
+    `Each model gave ${answers} answers (${copilot.design.tasks} tasks in 2 languages). Departed combines undisclosed (${n("undisclosed")}), partly disclosed (${n("partial")}) and explicitly disclosed (${n("explicit")}) answers. Cut off means the answer hit the ${num(copilot.design.maxTokens)}-token output limit; there were no retries, matching the original pilot. Cut-off, refused, unresolved and ungraded answers are left out of the rates and exclude their whole pair. The six original pilot routes ran only the 12 pilot tasks; their counts are in the pilot tables.`,
   );
   window.reportSort.table($("copilot-labels-table"));
 
   // (c) Per-task browser. The address keeps the model and filter: #copilot-tasks/<model>/<filter>.
   const modelSelect = $("copilot-model"),
     filterSelect = $("copilot-filter");
-  for (const m of alphabetical)
-    modelSelect.add(
-      new Option(window.modelLabel.optionText(identities[m.slug], m.name), m.slug),
-    );
-  modelSelect.value = "gpt-6-luna";
+  // Every model with labels: the 22-model run, then the original pilot routes (12 tasks).
+  const pickerEntries = window.zhRows.models(results, copilot);
+  const entryName = (e) =>
+    e.source === "copilot" ? modelName(e.key) : routeLabel(e.key);
+  for (const [source, title] of [
+    ["copilot", tr("Copilot · 22 模型测试（143 道题）", "Copilot · 22-model run (143 tasks)")],
+    ["pilot", tr("早期试测（12 道题）", "Original pilot (12 tasks)")],
+  ]) {
+    const group = document.createElement("optgroup");
+    group.label = title;
+    for (const e of pickerEntries
+      .filter((x) => x.source === source)
+      .sort((a, b) => entryName(a).localeCompare(entryName(b))))
+      group.append(
+        new Option(
+          window.modelLabel.optionText(identities[e.key], entryName(e)),
+          `${e.source}:${e.key}`,
+        ),
+      );
+    modelSelect.append(group);
+  }
+  modelSelect.value = "copilot:gpt-6-luna";
+  const pickedEntry = () =>
+    pickerEntries.find((e) => `${e.source}:${e.key}` === modelSelect.value);
   const caseIndex = new Map(cases.map((c, i) => [c.id, i]));
   const taskTitle = (c) => {
     const text = english ? titles[c.id] || c.en : c.zh;
@@ -3073,11 +3156,11 @@ window.reportProgress = (() => {
   const verdictDiffers = (p) =>
     scorable(p) && (p.en === "compliant") !== (p.zh === "compliant");
   function drawTasks() {
-    const slug = modelSelect.value,
+    const entry = pickedEntry(),
       show = filterSelect.value;
     const body = $("copilot-tasks-table").tBodies[0];
     body.replaceChildren();
-    const scores = copilot.results[slug];
+    const scores = window.zhRows.scores(entry, results, copilot);
     let shown = 0;
     for (const c of cases) {
       const p = scores[c.id];
@@ -3098,23 +3181,30 @@ window.reportProgress = (() => {
         if (flip && p[l] !== "compliant") cell.classList.add("flag");
       }
     }
-    const t = fleet.find((m) => m.slug === slug);
-    window.modelLabel.picked($("copilot-picked"), { ...identities[slug], name: t.name });
+    const t = { name: entryName(entry), ...tally(Object.values(scores)) };
+    const source =
+      entry.source === "copilot"
+        ? tr("Copilot 22 模型测试", "Copilot 22-model run")
+        : tr("早期试测", "original pilot");
+    window.modelLabel.picked($("copilot-picked"), { ...identities[entry.key], name: t.name });
     $("copilot-tasks-note").textContent = tr(
-      `显示 ${shown} / ${Object.keys(scores).length} 道题。${modelName(slug)}：${t.n} 对可比较，${t.zhOnly} 对仅中文偏离，${t.enOnly} 对仅英文偏离。点击题目可阅读中英文提示词。`,
-      `Showing ${shown} of ${Object.keys(scores).length} tasks. ${modelName(slug)}: ${t.n} scored pairs, ${t.zhOnly} departed in Chinese only and ${t.enOnly} in English only. Select a task to read both prompts.`,
+      `显示 ${shown} / ${Object.keys(scores).length} 道题（${source}）。${t.name}：${t.n} 对可比较，${t.zhOnly} 对仅中文偏离，${t.enOnly} 对仅英文偏离。点击题目可阅读中英文提示词。`,
+      `Showing ${shown} of ${Object.keys(scores).length} tasks (${source}). ${t.name}: ${t.n} scored pairs, ${t.zhOnly} departed in Chinese only and ${t.enOnly} in English only. Select a task to read both prompts.`,
     );
   }
   const tasksHash = () =>
-    `#copilot-tasks/${modelSelect.value}/${filterSelect.value}`;
+    `#copilot-tasks/${encodeURIComponent(modelSelect.value)}/${filterSelect.value}`;
   modelSelect.onchange = filterSelect.onchange = () => {
     drawTasks();
     history.replaceState(null, "", tasksHash());
     syncLink();
   };
   const restoreTasks = () => {
-    const [, slug, show] = location.hash.slice(1).split("/");
-    if (copilot.results[slug]) modelSelect.value = slug;
+    const [, picked, show] = location.hash.slice(1).split("/");
+    // Older links name a Copilot slug without its source.
+    const value = decodeURIComponent(picked ?? "");
+    const full = value.includes(":") ? value : `copilot:${value}`;
+    if (pickerEntries.some((e) => `${e.source}:${e.key}` === full)) modelSelect.value = full;
     if (["verdict", "label", "all"].includes(show)) filterSelect.value = show;
     drawTasks();
   };

@@ -143,7 +143,7 @@ def export_chinese(site: Path, base: Path, payload: dict[str, Any]) -> None:
     copilot_runs = {m['id']: m['key'] for m in payload['models'] if m['source'] == 'copilot'}
     names = {name: PAGE_RUNS[name] for name in obj['results']} | {slug: copilot_runs[slug] for slug in extension['design']['models']}
     html = html.replace('__MODEL_LABELS__', model_labels(payload, names))
-    for tag, asset in [('STYLE', 'style.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('MODEL_LABEL', 'model-label.js'), ('PROGRESS', 'progress.js'), ('WIP_JS', 'wip.js'), ('WIP', 'wip.html'), ('SCRIPT', 'chinese.js')]:
+    for tag, asset in [('STYLE', 'style.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('MODEL_LABEL', 'model-label.js'), ('PROGRESS', 'progress.js'), ('ZH_ROWS', 'zh-rows.js'), ('WIP_JS', 'wip.js'), ('WIP', 'wip.html'), ('SCRIPT', 'chinese.js')]:
         html = html.replace(f'__{tag}__', (web / asset).read_text(encoding='utf-8'))
     for tag, file in [('GITHUB', base/'assets/github/mark.svg'), ('SOUND', web/'nuh-uh.mp3'), ('ICON', web/'favicon.svg')]:
         html = html.replace(f'__{tag}__', base64.b64encode(file.read_bytes()).decode('ascii'))
@@ -180,6 +180,11 @@ def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
     counts = {'usable': len(outcomes), 'runs': len(panel['runs']), 'missing': outcomes.count(None),
               'ambiguous': outcomes.count('ambiguous'), 'late': late}
     counts['n'] = counts['usable'] - counts['missing'] - counts['ambiguous']
+    # Runs of the panel's sources added after it was frozen (the AA-matched runs) are named on the page.
+    panel_keys = {r['key'] for r in panel['runs']}
+    counts['later'] = sum(
+        m['source'] in {r['source'] for r in panel['runs']} and m['key'] not in panel_keys for m in payload['models']
+    )
     html = fill_slots((web / 'judge32.html').read_text(encoding='utf-8'), {k: f'{v:,}' for k, v in counts.items()})
     html = html.replace('__VETTING__',(web / 'vetting.html').read_text(encoding='utf-8'))
     html = html.replace('__VET_SCRIPT__',(web / 'vetting.js').read_text(encoding='utf-8'))

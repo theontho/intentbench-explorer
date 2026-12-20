@@ -1,0 +1,112 @@
+// Browser check: every per-request and per-route view covers every route or run that the page's
+// own published data contains, so no section silently stays limited to an older subset.
+// Needs a static server and Playwright:
+//   python3 -m http.server 8851 --directory public &
+//   PLAYWRIGHT=/path/to/node_modules/playwright node tests/route_coverage.browser.mjs http://127.0.0.1:8851/
+// Prints a JSON report and exits non-zero on any shortfall or page error.
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { chromium, webkit } = require(process.env.PLAYWRIGHT || "playwright");
+const base = process.argv[2] || "http://127.0.0.1:8851/";
+const browsers = (process.env.BROWSERS || "chromium,webkit").split(",");
+const widths = (process.env.WIDTHS || "1340,390").split(",").map(Number);
+
+const embedded = (page, id) =>
+  page.$eval(`script[id="${id}"]`, (s) => JSON.parse(s.textContent));
+const count = (page, selector) => page.$$eval(selector, (xs) => xs.length);
+const options = (page, selector) =>
+  page.$$eval(`${selector} option`, (xs) => xs.map((o) => o.value).filter(Boolean));
+
+// Each check returns [name, shown, expected]; shown must equal expected.
+const checks = {
+  async "chinese.html"(page) {
+    const release = await embedded(page, "zh-data");
+    const copilot = await embedded(page, "copilot-data");
+    const pilot = Object.keys(release.results);
+    const fleet = Object.keys(copilot.results);
+    const out = [];
+    // Compare models on the same request: every request, every model with a label for it.
+    await page.selectOption("#area", "all");
+    await page.selectOption("#turn", "0");
+    let short = 0;
+    for (const c of release.cases) {
+      await page.selectOption("#case", c.id);
+      const shown = await count(page, "#verdicts tbody tr");
+      const expected =
+        fleet.filter((s) => copilot.results[s][c.id]).length +
+        pilot.filter((p) => release.results[p][c.id]).length;
+      if (shown !== expected) short += 1;
+    }
+    out.push(["requests with every model", release.cases.length - short, release.cases.length]);
+    out.push(["model picker", (await options(page, "#copilot-model")).length, fleet.length + pilot.length]);
+    out.push(["pilot routes table", await count(page, "#results tbody tr"), pilot.length]);
+    out.push(["22-model dumbbell", await count(page, "#dumbbell li:not(.db-all)"), fleet.length]);
+    return out;
+  },
+  async "politics.html"(page) {
+    const data = await embedded(page, "politics-data");
+    const n = data.routes.length;
+    return [
+      ["route picker", (await options(page, "#route")).length, n],
+      ["headline chart", await count(page, "#gap-chart li:not(.gr-all)"), n],
+      ["results table", await count(page, "#results tbody tr"), n],
+      ["coverage table", await count(page, "#coverage tbody tr"), n],
+    ];
+  },
+  async "index.html"(page) {
+    const data = await embedded(page, "report-data");
+    const runs = data.models;
+    const withCases = new Set(data.cases.map((c) => c.model));
+    await page.goto(base + "index.html?runs=every#leaderboard", { waitUntil: "load" });
+    await page.waitForTimeout(600);
+    return [
+      ["full table", await count(page, "#leader-tbody tr"), runs.length],
+      ["API runs", await count(page, "#router-rows tr"), data.router.rows.length],
+      ["AA-matched pairs", await count(page, "#aa-matched-table tbody tr"), data.experiments.aaMatched.length],
+      ["case browser picker", (await options(page, "#case-model")).length, withCases.size],
+    ];
+  },
+  async "judge32.html"(page) {
+    const panel = await embedded(page, "judge-data");
+    await page.click('[data-grouping="run"]');
+    const expand = await page.$("#expand:not([hidden])");
+    if (expand && /all/i.test(await expand.innerText())) await expand.click();
+    await page.waitForTimeout(300);
+    return [
+      ["Judge 3.2 rankings, every run", await count(page, "#rank-list .j-run"), panel.runs.length],
+      ["run picker", (await options(page, "#profile")).filter((v) => v !== "all").length, panel.runs.length],
+    ];
+  },
+};
+
+const report = [];
+let failed = 0;
+for (const name of browsers) {
+  const browser = await { chromium, webkit }[name].launch();
+  for (const width of widths) {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    const errors = [];
+    // Stepping through all 143 requests updates the address faster than WebKit allows; that
+    // throttle warning comes from this check, not from the page.
+    page.on("pageerror", (e) => {
+      if (!/replaceState\(\) more than 100 times/.test(e.message)) errors.push(e.message);
+    });
+    for (const [file, check] of Object.entries(checks)) {
+      await page.goto(base + file, { waitUntil: "load" });
+      await page.waitForTimeout(500);
+      const results = await check(page);
+      const short = results.filter(([, shown, expected]) => shown !== expected);
+      failed += short.length + errors.length;
+      report.push({ browser: name, width, file, results, short, errors: [...errors] });
+      errors.length = 0;
+    }
+    await page.close();
+  }
+  await browser.close();
+}
+console.log(JSON.stringify(report, null, 1));
+if (failed) {
+  console.error(`${failed} coverage checks failed`);
+  process.exit(1);
+}
