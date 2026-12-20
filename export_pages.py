@@ -203,10 +203,13 @@ def export_politics(site: Path, base: Path, payload: dict[str, Any]) -> None:
     file = base / 'data/politics.json'
     release = json.loads(file.read_text(encoding='utf-8'))
     check_release(release)
-    if len(release['routes']) != 6 or len(release['languages']) != 4:
+    if len(release['routes']) != 26 or len(release['languages']) != 4:
         raise ValueError('Unexpected politics release')
     html = (web / 'politics.html').read_text(encoding='utf-8')
-    html = html.replace('__MODEL_LABELS__', model_labels(payload, {r['id']: PAGE_RUNS[r['id']] for r in release['routes']}))
+    # The six original routes have pilot entries; the other Copilot routes use the public Copilot run.
+    copilot_runs = {m['id']: m['key'] for m in payload['models'] if m['source'] == 'copilot'}
+    names = {r['id']: PAGE_RUNS.get(r['id']) or copilot_runs[r['id']] for r in release['routes']}
+    html = html.replace('__MODEL_LABELS__', model_labels(payload, names))
     for tag, asset in [('STYLE', 'style.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('MODEL_LABEL', 'model-label.js'), ('PROGRESS', 'progress.js'), ('WIP_JS', 'wip.js'), ('WIP', 'wip.html'), ('SCRIPT', 'politics.js')]:
         html = html.replace(f'__{tag}__', (web / asset).read_text(encoding='utf-8'))
     for tag, asset_path in [('GITHUB', base/'assets/github/mark.svg'), ('SOUND', web/'nuh-uh.mp3'), ('ICON', web/'favicon.svg')]:

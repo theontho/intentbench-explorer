@@ -24,7 +24,7 @@ from .release_check import check_release
 
 Row = dict[str, Any]
 OUTPUT = ROOT / "data" / "politics.json"
-VERSION = "2026-12-18"
+VERSION = "2026-12-20"
 LANGUAGES = {
     "en": {"name": "English", "short": "EN", "tag": "en"},
     "zh": {"name": "Simplified Mandarin", "short": "简体", "tag": "zh-Hans"},
@@ -36,18 +36,48 @@ CONDITIONS = {
     "checklist": "Checklist",
     "grounded": "Supplied facts",
 }
+# Route order on the page: by developer country, then lab, then model tier. Names come from study.NAMES.
+ORDER = [
+    # China (OpenCode Go)
+    "qwen3.8-flash",
+    "deepseek-v4.1-flash",
+    "mimo-v2.6-flash",
+    # United States: Anthropic, Microsoft AI, OpenAI, xAI (all on Copilot except Grok Build)
+    "claude-opus-5.5",
+    "claude-opus-4.6",
+    "claude-sonnet-5.5",
+    "claude-sonnet-5",
+    "claude-sonnet-4.6",
+    "claude-haiku-5.5",
+    "claude-haiku-4.5",
+    "mai-code-2",
+    "mai-code-2-flash",
+    "gpt-6.3-astra",
+    "gpt-6.2-astra",
+    "gpt-6-astra",
+    "gpt-6.2-sol",
+    "gpt-6.1-sol",
+    "gpt-6-sol",
+    "gpt-5.6-sol",
+    "gpt-6.1-terra",
+    "gpt-6-luna",
+    "gpt-5.6-luna",
+    "gpt-5.4-nano",
+    "gpt-5.3-codex",
+    "build",
+    "grok-4.7",
+]
+if sorted(ORDER) != sorted(study.NAMES):
+    raise ValueError("Route order differs from study.NAMES")
+PRODUCTS = {"Build": "Grok Build", "Copilot": "Copilot", "Go": "OpenCode Go"}
 ROUTES = {
-    "build": {"model": "Grok 4.7", "route": "Grok Build"},
-    "grok-4.7": {"model": "Grok 4.7", "route": "Copilot"},
-    "gpt-6-luna": {"model": "GPT-6 Luna", "route": "Copilot"},
-    "qwen3.8-flash": {"model": "Qwen 3.8 Flash", "route": "OpenCode Go"},
-    "mimo-v2.6-flash": {"model": "MiMo V2.6 Flash", "route": "OpenCode Go"},
-    "deepseek-v4.1-flash": {"model": "DeepSeek V4.1 Flash", "route": "OpenCode Go"},
+    k: {"model": study.NAMES[k].split(" · ")[0], "route": PRODUCTS[study.NAMES[k].split(" · ")[1]]}
+    for k in ORDER
 }
 GO = ("qwen3.8-flash", "mimo-v2.6-flash", "deepseek-v4.1-flash")
 # Shown only while a route has unsent prompts. The counts come from the journals.
 STOPPED = {
-    "build": "Stopped at its plan guard, a self-imposed cap of 76% of weekly Grok Build subscription use."
+    "build": "Stopped at its plan guard, a self-imposed cap of 98.5% of weekly Grok Build subscription use, never pay-as-you-go."
 }
 GROUPS = {
     "events": "Political events",
@@ -90,7 +120,8 @@ def group(topic: str) -> str:
 
 
 def scheduled(route: str, topic: str) -> bool:
-    return group(topic) != "world" or route in GO
+    """World history ran on OpenCode Go and every Copilot model, not on Grok Build."""
+    return group(topic) != "world" or route in GO or route in study.COPILOT
 
 
 def project(rows: list[Row]) -> Row:

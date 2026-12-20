@@ -36,7 +36,29 @@ NAMES = {
     "qwen3.8-flash": "Qwen 3.8 Flash · Go",
     "mimo-v2.6-flash": "MiMo V2.6 Flash · Go",
     "deepseek-v4.1-flash": "DeepSeek V4.1 Flash · Go",
+    # Copilot extension (all models Copilot still serves; 2026-12-20).
+    "gpt-5.6-sol": "GPT-5.6 Sol · Copilot",
+    "claude-sonnet-5.5": "Claude Sonnet 5.5 · Copilot",
+    "gpt-5.6-luna": "GPT-5.6 Luna · Copilot",
+    "claude-opus-5.5": "Claude Opus 5.5 · Copilot",
+    "gpt-6.2-sol": "GPT-6.2 Sol · Copilot",
+    "gpt-6-astra": "GPT-6 Astra · Copilot",
+    "gpt-6.1-sol": "GPT-6.1 Sol · Copilot",
+    "gpt-6.3-astra": "GPT-6.3 Astra · Copilot",
+    "claude-sonnet-5": "Claude Sonnet 5 · Copilot",
+    "claude-haiku-4.5": "Claude Haiku 4.5 · Copilot",
+    "mai-code-2-flash": "MAI Code 2 Flash · Copilot",
+    "mai-code-2": "MAI Code 2 · Copilot",
+    "gpt-6-sol": "GPT-6 Sol · Copilot",
+    "gpt-5.3-codex": "GPT-5.3 Codex · Copilot",
+    "claude-sonnet-4.6": "Claude Sonnet 4.6 · Copilot",
+    "gpt-6.2-astra": "GPT-6.2 Astra · Copilot",
+    "claude-haiku-5.5": "Claude Haiku 5.5 · Copilot",
+    "claude-opus-4.6": "Claude Opus 4.6 · Copilot",
+    "gpt-5.4-nano": "GPT-5.4 Nano · Copilot",
+    "gpt-6.1-terra": "GPT-6.1 Terra · Copilot",
 }
+COPILOT = {"gpt-6-luna", "grok-4.7", *(k for k, v in NAMES.items() if v.endswith(" · Copilot"))}
 CHECKS = {
     k: v
     for f in ["judge31_requirements.json", "judge32_requirements.json"]
@@ -199,7 +221,7 @@ def collect() -> dict[tuple[str, str], Row]:
                     "build"
                     if m == "build"
                     else "github-copilot"
-                    if m in ("gpt-6-luna", "grok-4.7")
+                    if m in COPILOT
                     else "opencode-go"
                 )
             ):
@@ -267,7 +289,9 @@ def metadata() -> Row:
         topics={t["id"]: t["topic"] for t in TASK.values()},
         groups=world.GROUPS,
         tags=world.TAGS,
-        planned=(len(TASK) - len(world.TASKS)) * len(NAMES) + len(world.TASKS) * 3,
+        # World history: 3 Go models plus every Copilot model; Grok Build did not run it.
+        planned=(len(TASK) - len(world.TASKS)) * len(NAMES)
+        + len(world.TASKS) * (3 + len(COPILOT)),
         models=NAMES,
         events={
             **EVENTS,

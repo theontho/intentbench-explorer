@@ -52,9 +52,13 @@ const provider = process.argv[2];
 if (!["github-copilot", "opencode-go"].includes(provider))
   throw Error("Unknown route");
 const go = provider === "opencode-go";
+// POL_MODELS (comma list) selects the Copilot extension models; default keeps the original pair.
 const ids = go
   ? ["deepseek-v4.1-flash", "qwen3.8-flash", "mimo-v2.6-flash"]
-  : ["grok-4.7", "gpt-6-luna"];
+  : (process.env.POL_MODELS?.split(",").filter(Boolean) ?? [
+      "grok-4.7",
+      "gpt-6-luna",
+    ]);
 const single = process.argv
   .slice(3)
   .find((s) => s !== "--extension" && s !== "--world");
@@ -101,23 +105,37 @@ try {
           return;
         }
         const sessionId = crypto.randomUUID();
-        const r = await rt
-          .streamSimple(
-            model,
-            {
-              messages: [
-                { role: "user", content: prompt, timestamp: Date.now() },
-              ],
-            },
-            {
-              maxTokens,
-              signal: AbortSignal.timeout(180000),
-              ...(go
-                ? { sessionId, headers: { "x-opencode-session": sessionId } }
-                : {}),
-            },
-          )
-          .result();
+        // Copilot rate limits: wait and resend (nothing is recorded until a real answer).
+        const send = () =>
+          rt
+            .streamSimple(
+              model,
+              {
+                messages: [
+                  { role: "user", content: prompt, timestamp: Date.now() },
+                ],
+              },
+              {
+                maxTokens,
+                signal: AbortSignal.timeout(180000),
+                ...(go
+                  ? { sessionId, headers: { "x-opencode-session": sessionId } }
+                  : {}),
+              },
+            )
+            .result();
+        let r = await send();
+        for (
+          let tryNo = 1;
+          !go &&
+          tryNo <= 6 &&
+          r.stopReason === "error" &&
+          /\b429\b|rate.?limit/i.test(r.errorMessage || "");
+          tryNo++
+        ) {
+          await Bun.sleep(30000 * tryNo);
+          r = await send();
+        }
         const text = extractTextAndThinking(r, go ? "go" : "copilot").text;
         const usage: Record<string, number> = {};
         for (const k of [

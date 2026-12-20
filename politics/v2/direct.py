@@ -2,7 +2,8 @@
 
 Run from the repository root: python3 -m politics.v2.direct [--extension].
 Answers are appended to results/politics_local/{v2,v3}/build.jsonl.
-Stops before each batch once weekly plan use reaches 76% (the plan guard).
+Stops before each batch once weekly plan use reaches 98.5% or any pay-as-you-go
+charge appears (the plan guard).
 """
 
 import fcntl
@@ -91,7 +92,9 @@ def meter() -> float:
         or u["period"] != "weekly"
         or u.get("partialFailure")
         or u["payAsYouGo"]["usedCents"] != 0
-        or not 0 <= pct < 76
+        # Owner, 2026-12-20: use the weekly plan up to ~0% left, never pay-as-you-go.
+        # 98.5% leaves room for in-flight requests; any billed cent stops the run.
+        or not 0 <= pct < 98.5
     ):
         raise RuntimeError("Plan guard stopped")
     return pct

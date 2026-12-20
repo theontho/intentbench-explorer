@@ -76,8 +76,11 @@ class PoliticsRelease(unittest.TestCase):
         for a in d["answers"]:
             route = next(r for r in d["routes"] if r["id"] == a["route"])
             self.assertIn(d["topics"][a["topic"]]["group"], route["groups"])
-        world = [r["id"] for r in d["routes"] if "world" in r["groups"]]
-        self.assertEqual(world, list(release.GO))
+        # World history ran on OpenCode Go and every Copilot model, not on Grok Build.
+        world = {r["id"] for r in d["routes"] if "world" in r["groups"]}
+        self.assertEqual(world, {*release.GO, *release.study.COPILOT})
+        self.assertEqual({r["id"] for r in d["routes"]} - world, {"build"})
+        self.assertEqual(len(d["routes"]), len(release.study.NAMES))
 
     def test_privacy(self) -> None:
         check_release(self.data)
@@ -163,7 +166,7 @@ class PoliticsProjection(unittest.TestCase):
         self.assertNotIn("leg_msa_net7_latefee", out["topics"])
         self.assertTrue(all("stopped" in r for r in out["routes"]))
         with self.assertRaises(ValueError):
-            release.project([self.row(model="grok-4.7", event="partition", key="partition/recall/zh")])
+            release.project([self.row(model="build", event="partition", key="partition/recall/zh")])
 
 
 class InProgressNotes(unittest.TestCase):

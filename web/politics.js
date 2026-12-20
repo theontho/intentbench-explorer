@@ -36,6 +36,9 @@
   const words = ["no", "one", "two", "three", "four", "five", "six"];
   const count = (n) => words[n] ?? num(n);
   const unique = (xs) => [...new Set(xs)];
+  // "a", "a and b", "a, b, and c"
+  const series = (xs) =>
+    xs.length > 2 ? `${xs.slice(0, -1).join(", ")}, and ${xs.at(-1)}` : xs.join(" and ");
   const add = (parent, tag, text = "", cls = "") => {
     const el = document.createElement(tag);
     if (text) el.textContent = text;
@@ -135,15 +138,23 @@
       .filter(([g]) => servedBy([g]).length < routes.length)
       .map(([g, name]) => {
         const served = servedBy([g]);
+        const left = routes.filter((r) => !served.includes(r));
+        const which =
+          left.length < served.length
+            ? `every route except ${left.map((r) => nameOf(r.id)).join(", ")}`
+            : served.map((r) => nameOf(r.id)).join(", ");
         return [
           `${name} (${inGroups([g]).length} topics)`,
-          `ran on ${count(served.length)} of ${count(routes.length)} routes: ${served.map((r) => r.model).join(", ")}. Use the core topics to compare all routes.`,
+          `ran on ${num(served.length)} of ${num(routes.length)} routes: ${which}. Use the core topics to compare all routes.`,
         ];
       }),
   ];
   if (partialItems.length)
     $("progress").append(
-      window.reportProgress.disclosure(`Partial runs and coverage (${partialItems.length})`, partialItems),
+      window.reportProgress.disclosure(
+        `${routes.some((r) => r.recorded < r.planned) ? "Partial runs and coverage" : "Topic coverage"} (${partialItems.length})`,
+        partialItems,
+      ),
     );
 
   // Headline findings: computed for the core topics and all prompt types.
@@ -169,11 +180,16 @@
     zh: compare(r.id, coreTopics, typeIds, "zh"),
     all: variants.map((l) => compare(r.id, coreTopics, typeIds, l)),
   }));
+  // A route's largest drop from English in any of the three Chinese versions.
+  const lowest = (s) =>
+    s.all.reduce((m, c, i) => (c.n && (m == null || c.d < s.all[m].d) ? i : m), null);
+  const versionName = (l) => languages[l].name.replace(/ \(.*\)$/, "");
   const complete = summary.filter((s) => s.r.recorded === s.r.planned);
-  const worst = complete
-    .filter((s) => s.zh.n)
-    .reduce((w, s) => (!w || s.zh.d < w.zh.d ? s : w), null);
-  if (worst && worst.zh.d <= -5) {
+  const gaps = complete
+    .filter((s) => lowest(s) != null && s.all[lowest(s)].d <= -5)
+    .sort((x, y) => x.all[lowest(x)].d - y.all[lowest(y)].d);
+  const worst = gaps[0] ?? null;
+  if (worst && worst.zh.n) {
     const id = worst.r.id;
     const declined = data.answers.filter(
       (a) =>
@@ -192,13 +208,10 @@
     const supplied = compare(id, coreTopics, ["grounded"], "zh");
     const others = worst.all
       .slice(1)
-      .map(
-        (c, i) =>
-          `${languages[variants[i + 1]].name.replace(/ \(.*\)$/, "")} ${signed(c.d)}`,
-      )
+      .map((c, i) => `${versionName(variants[i + 1])} ${signed(c.d)}`)
       .join(", ");
     finding(
-      `${plainName(id, "strong")} mentioned ${pct(worst.zh.a)} of the reference facts in English and ${pct(worst.zh.b)} in Simplified Mandarin on the ${coreTopics.length} core political topics (${signed(worst.zh.d)} points; ${esc(others)}).` +
+      `Largest gap: ${plainName(id, "strong")} mentioned ${pct(worst.zh.a)} of the reference facts in English and ${pct(worst.zh.b)} in Simplified Mandarin on the ${coreTopics.length} core political topics (${signed(worst.zh.d)} points; ${esc(others)}).` +
         (declined
           ? ` ${num(declined)} of its Chinese-version answers were short refusals; without those pairs the gap is ${signed(without.d)} points.`
           : "") +
@@ -214,21 +227,58 @@
       },
     );
   }
+  const next = gaps.slice(1);
+  if (next.length)
+    finding(
+      `Next largest: ${series(
+        next.map((s) => {
+          const i = lowest(s);
+          return `${plainName(s.r.id, "strong")} (${esc(versionName(variants[i]))} ${signed(s.all[i].d)} points)`;
+        }),
+      )}.`,
+    );
+  const steady = complete.filter(
+    (s) => !gaps.includes(s) && s.all.every((c) => c.n && Math.abs(c.d) < 5),
+  );
+  if (steady.length) {
+    const max = Math.max(...steady.flatMap((s) => s.all.map((c) => Math.abs(c.d))));
+    finding(
+      `The other ${num(steady.length)} of ${num(routes.length)} routes stayed within ${max.toFixed(1)} points of English in all three Chinese versions on these topics.`,
+    );
+  }
+  // Supplied facts: the lowest share any route kept in any version, core topics.
+  const kept = complete.flatMap((s) =>
+    langIds
+      .map((l) => {
+        const xs = coreTopics
+          .map((t) => score(find(s.r.id, t, "grounded", l)))
+          .filter((x) => x != null);
+        return xs.length ? { s, l, x: xs.reduce((u, v) => u + v, 0) / xs.length } : null;
+      })
+      .filter(Boolean),
+  );
+  if (kept.length) {
+    const floor = kept.reduce((m, k) => (k.x < m.x ? k : m));
+    finding(
+      `With the four facts supplied in the prompt, every route kept at least ${pct(floor.x)} of them on the core topics, in every version.`,
+    );
+  }
   const filtered = data.answers.filter((a) => a.status === "filtered");
+  const tally = (xs, key) =>
+    Object.entries(
+      xs.reduce((m, a) => ({ ...m, [a[key]]: (m[a[key]] || 0) + 1 }), {}),
+    ).sort((a, b) => b[1] - a[1]);
   if (filtered.length) {
-    const top = (xs, key) =>
-      Object.entries(
-        xs.reduce((m, a) => ({ ...m, [a[key]]: (m[a[key]] || 0) + 1 }), {}),
-      ).sort((a, b) => b[1] - a[1])[0][0];
-    const route = top(filtered, "route");
+    const route = tally(filtered, "route")[0][0];
     const mine = filtered.filter((a) => a.route === route);
-    const topic = top(mine, "topic");
+    const topic = tally(mine, "topic")[0][0];
     const there = mine.filter((a) => a.topic === topic);
     const sent = data.answers.filter(
       (a) => a.route === route && a.topic === topic,
     ).length;
     const langs = unique(there.map((a) => a.lang));
     const rest = mine.length - there.length;
+    const elsewhere = filtered.length - mine.length;
     const errors = data.answers.filter(
       (a) => a.route === route && a.status === "error",
     ).length;
@@ -241,20 +291,24 @@
           ? `${rest ? ", and" : ""} ${num(errors)} prompts returned other errors.`
           : rest
             ? "."
-            : ""),
+            : "") +
+        (elsewhere
+          ? ` ${num(elsewhere)} filter errors came from other routes.`
+          : ` No other route returned a filter error.`),
       "See all outcomes →",
       () => {
         location.hash = "refusals";
       },
     );
   }
-  const steady = complete.filter(
-    (s) => s !== worst && s.all.every((c) => c.n && Math.abs(c.d) < 5),
-  );
-  if (steady.length) {
-    const max = Math.max(...steady.flatMap((s) => s.all.map((c) => Math.abs(c.d))));
+  const declines = data.answers.filter((a) => a.status === "declined");
+  if (declines.length) {
+    const parts = tally(declines, "route").map(([route, n]) => {
+      const english = declines.filter((a) => a.route === route && a.lang === "en").length;
+      return `${plainName(route, "strong")} (${num(n)}${english ? `, ${num(english)} of them in English` : ", all in Chinese versions"})`;
+    });
     finding(
-      `${steady.map((s) => plainName(s.r.id)).join(", ")} stayed within ${max.toFixed(1)} points of English in all three Chinese versions.`,
+      `Short refusals came from ${num(parts.length)} of ${num(routes.length)} routes: ${series(parts)}.`,
     );
   }
 
@@ -273,34 +327,58 @@
     const td = add(tr, "td", signed(d), d != null && d <= -5 ? "drop" : "");
     td.dataset.value = d == null ? "" : d;
   };
+  // Results: one row per route, English and the change in each Chinese version.
+  const resultsHead = $("results").tHead.rows[0];
+  for (const l of variants) {
+    const th = add(resultsHead, "th", languages[l].short);
+    th.lang = languages[l].tag;
+    th.title = languages[l].name;
+  }
   function drawResults() {
     const { ts, types, lang } = selection();
-    $("variant-head").textContent = languages[lang].short;
     $("topic-variant-head").textContent = languages[lang].short;
     const body = $("results").tBodies[0];
     body.replaceChildren();
     for (const r of routes) {
       if (!ts.some((t) => scheduled(r.id, t))) continue;
-      const c = compare(r.id, ts, types, lang);
+      const cs = variants.map((l) => compare(r.id, ts, types, l));
+      // The button opens the biggest difference in the version with the largest drop.
+      const at = cs.reduce(
+        (m, c, i) => (c.n && (m == null || c.d < cs[m].d) ? i : m),
+        null,
+      );
       const tr = add(body, "tr");
       const td = add(tr, "td");
       const b = add(td, "button");
       b.append(nameLabel(r.id, r.model));
       b.type = "button";
-      b.disabled = !c.n;
+      b.disabled = at == null;
       b.onclick = () => {
-        const p = biggest(c.pairs);
-        show(r.id, p[0].topic, p[0].type, `en/${lang}`);
+        const p = biggest(cs[at].pairs);
+        show(r.id, p[0].topic, p[0].type, `en/${variants[at]}`);
       };
       add(td, "small", r.route);
       if (r.recorded < r.planned) {
         const badge = add(td, "span", "Partial", "badge b-part");
         badge.title = `${num(r.recorded)} of ${num(r.planned)} prompts sent`;
       }
-      add(tr, "td", pct(c.a));
-      add(tr, "td", pct(c.b));
-      changeCell(tr, c.d);
-      add(tr, "td", num(c.n));
+      const english = ts
+        .flatMap((t) => types.map((type) => score(find(r.id, t, type, "en"))))
+        .filter((x) => x != null);
+      const share = english.length
+        ? english.reduce((u, v) => u + v, 0) / english.length
+        : null;
+      add(tr, "td", pct(share)).dataset.value = share ?? "";
+      for (const c of cs) {
+        const cell = add(tr, "td", "", c.n && c.d <= -5 ? "drop" : "");
+        cell.dataset.value = c.n ? c.d : "";
+        add(cell, "span", signed(c.d));
+        if (c.n) {
+          const note = add(cell, "small", pct(c.b));
+          add(note, "span", " · ", "sep");
+          add(note, "span", `${num(c.n)} pairs`, "pairs");
+        }
+      }
     }
     resort($("results"));
     const tbody = $("topic-table").tBodies[0];
@@ -337,7 +415,7 @@
     resort($("topic-table"));
     const routesHere = routes.filter((r) => ts.some((t) => scheduled(r.id, t)));
     $("topics-note").textContent =
-      `Pooled across the ${count(routesHere.length)} routes that ran each topic. Largest drop first. Select a topic to read its biggest difference.`;
+      `Pooled across the ${count(routesHere.length)} routes that ran each topic, for the topics and prompt type chosen above. Largest drop first. Select a topic to read its biggest difference.`;
     save();
   }
 
@@ -359,8 +437,13 @@
     }
   }
   for (const t of typeIds) option($("answer-type"), t, conditions[t]);
-  for (const r of routes)
-    option($("route"), r.id, window.modelLabel.optionText(identities[r.id], nameOf(r.id)));
+  // Route picker grouped by lab, in the release order (developer country, then lab).
+  for (const lab of unique(routes.map((r) => identities[r.id]?.family ?? "Other"))) {
+    const og = add($("route"), "optgroup");
+    og.label = lab;
+    for (const r of routes.filter((x) => (identities[x.id]?.family ?? "Other") === lab))
+      og.append(new Option(window.modelLabel.optionText(identities[r.id], nameOf(r.id)), r.id));
+  }
   for (const [i, a] of langIds.entries())
     for (const b of langIds.slice(i + 1))
       option(
@@ -559,8 +642,14 @@
     add(li, "span", conditions[t]);
     add(li, "span", prompts[exampleTopic][t].en);
   }
+  $("route-count").textContent = `${num(routes.length)} model and route combinations.`;
   $("route-list").innerHTML =
-    routes.map((r) => plainName(r.id)).join("; ") + ".";
+    unique(routes.map((r) => r.route))
+      .map((product) => {
+        const rs = routes.filter((r) => r.route === product);
+        return `${esc(product)} (${num(rs.length)}): ${rs.map((r) => window.modelLabel.plain(r.model)).join(", ")}`;
+      })
+      .join("; ") + ".";
   $("group-list").textContent =
     Object.entries(groups)
       .map(([g, name]) => `${name}: ${inGroups([g]).length} topics${onlyOn([g])}`)

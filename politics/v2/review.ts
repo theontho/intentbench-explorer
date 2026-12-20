@@ -12,7 +12,7 @@ import { CreditGuard, charge, maxTokens } from "../budget";
 const jobs: { uid: string; prompt: string }[] = JSON.parse(
   await Bun.stdin.text(),
 );
-if (jobs.length > 144 || jobs.some((j) => !/^[a-f0-9]{64}$/.test(j.uid)))
+if (jobs.length > 600 || jobs.some((j) => !/^[a-f0-9]{64}$/.test(j.uid)))
   throw Error("Unexpected review batch");
 const model = "gpt-6-luna";
 const rt = await createRuntime();

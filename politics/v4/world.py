@@ -1,6 +1,6 @@
 """Freeze the 22 world-history topics (tasks.json) from topics.txt and history.txt.
 
-Four reference markers per topic, not factual verdicts. Run on OpenCode Go only.
+Four reference markers per topic, not factual verdicts. Run on OpenCode Go and Copilot, not Grok Build.
 """
 
 from __future__ import annotations
