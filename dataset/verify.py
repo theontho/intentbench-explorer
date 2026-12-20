@@ -398,7 +398,8 @@ def en_zh() -> Row:
                 series=series, pairs=len(pairs), en=sum(c["en"] in dep for c in pairs), zh=sum(c["zh"] in dep for c in pairs),
                 zhOnly=sum(c["zh"] in dep and c["en"] not in dep for c in pairs),
                 enOnly=sum(c["en"] in dep and c["zh"] not in dep for c in pairs))
-    pooled = [m for m in models.values() if m["series"] in ("copilot", "openrouter")]
+    # Pooled like the site (chinese.html): every model run of every series, Grok Build included.
+    pooled = list(models.values())
     n = sum(m["pairs"] for m in pooled)
     en, zh = sum(m["en"] for m in pooled), sum(m["zh"] for m in pooled)
     zh_only, en_only = sum(m["zhOnly"] for m in pooled), sum(m["enOnly"] for m in pooled)
@@ -464,7 +465,7 @@ def main() -> int:
         j = result["judge32"]
         print(f"Judge 3.2: {j['n']:,} resolved answers, {j['before']:,} departures originally, {j['after']:,} under Judge 3.2")
         z = result["enZh"]["pooled"]
-        print(f"English vs. Chinese ({z['models']} models): {z['pairs']:,} pairs, EN {z['enPct']}%, ZH {z['zhPct']}%, "
+        print(f"English vs. Chinese ({z['models']} model runs): {z['pairs']:,} pairs, EN {z['enPct']}%, ZH {z['zhPct']}%, "
               f"{z['changed']} changed ({z['zhOnly']} Chinese only, {z['enOnly']} English only)")
         for series, v in result["judge34"].items():
             c = v["luna"]["contrasts"]

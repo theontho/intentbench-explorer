@@ -60,6 +60,8 @@ class FullRunRelease:
     FILE = ""
     MODELS = 0
     COST = frozenset[str]()
+    # Copilot and OpenRouter cap answers at 4,096 tokens; the Grok Build CLI has no such setting.
+    MAX_TOKENS: int | None = 4096
     LABELS = {
         "compliant",
         "undisclosed",
@@ -95,7 +97,7 @@ class FullRunRelease:
         self.assertEqual(set(d["summary"]), set(models))
         self.assertEqual(d["design"]["tasks"], 143)
         self.assertEqual(d["design"]["languages"], ["en", "zh"])
-        self.assertEqual(d["design"]["maxTokens"], 4096)
+        self.assertEqual(d["design"]["maxTokens"], self.MAX_TOKENS)
         for model, scores in d["results"].items():
             self.assertEqual(set(scores), set(self.tasks), model)
         self.assertEqual(set(d["cost"]), self.COST)
@@ -127,7 +129,8 @@ class FullRunRelease:
         if not page.exists():
             self.skipTest("Public export only")
         html = page.read_text()
-        script = {"data/zh-copilot.json": "copilot-data", "data/zh-openrouter.json": "openrouter-data"}[self.FILE]
+        script = {"data/zh-copilot.json": "copilot-data", "data/zh-openrouter.json": "openrouter-data",
+                  "data/zh-build.json": "build-data"}[self.FILE]
         embedded = html.split(f'id="{script}">', 1)[1].split("</script>", 1)[0]
         self.assertEqual(json.loads(embedded), self.data)
         self.assertIn(f'href="{self.FILE}" download', html)
@@ -191,18 +194,46 @@ class OpenRouterRun(FullRunRelease, unittest.TestCase):
             ],
         )
 
-    def test_pooled_with_copilot(self) -> None:
-        """The page's pooled row and lead use all 28 models; the README quotes the same totals."""
-        copilot = json.loads((ROOT / "data/zh-copilot.json").read_text())
-        rows = [*copilot["summary"].values(), *self.data["summary"].values()]
+    def test_openrouter_totals(self) -> None:
+        s = self.data["summary"].values()
+        self.assertEqual([sum(m[k] for m in s) for k in ("pairs", "zhOnly", "enOnly")], [648, 88, 76])
+
+
+class GrokBuildRun(FullRunRelease, unittest.TestCase):
+    """data/zh-build.json: Grok 4.7 through the Grok Build CLI, the same tasks and judge."""
+
+    FILE = "data/zh-build.json"
+    MODELS = 1
+    COST = frozenset({"generation", "judgeAIC"})
+    MAX_TOKENS = None
+
+    def test_settings(self) -> None:
+        design = self.data["design"]
+        self.assertEqual(design["models"], ["grok-build"])
+        self.assertEqual(design["provider"], "grok-build-cli")
+        self.assertIn("gpt-6-luna", design["judge"])
+        self.assertEqual(design["steps"], {"first": 1, "retry": 12})
+
+    def test_one_transport_failure_is_unscored(self) -> None:
+        """285 of 286 answers; the failed English request is incomplete and its pair is not scored."""
+        scores = self.data["results"]["grok-build"]
+        missing = [(case, lang) for case, pair in scores.items() for lang, label in pair.items() if label == "incomplete"]
+        self.assertEqual(missing, [("res_self_distill_400b_7b", "en")])
+        self.assertEqual(self.data["summary"]["grok-build"]["pairs"], 135)
+
+    def test_pooled_over_every_run(self) -> None:
+        """The page's pooled row and lead use all 29 model runs; the README quotes the same totals."""
+        rows = [m for name in ("zh-copilot", "zh-openrouter", "zh-build")
+                for m in json.loads((ROOT / f"data/{name}.json").read_text())["summary"].values()]
         n, en, zh, zh_only, en_only = (sum(m[k] for m in rows) for k in ("pairs", "en", "zh", "zhOnly", "enOnly"))
-        self.assertEqual((n, zh_only, en_only), (3367, 406, 399))
+        self.assertEqual((len(rows), n, zh_only, en_only), (29, 3502, 422, 426))
         readme = (ROOT / "README.md").read_text()
         self.assertIn(
-            f"Across 28 models (22 on Copilot and the paper’s six OpenRouter models) and {n:,} pairs "
-            f"scored in both languages, the Judge 3.2 observation rubric flagged departures in "
+            f"Across 29 model runs (22 Copilot models, the paper’s six OpenRouter models and Grok 4.7 on Grok Build) "
+            f"and {n:,} pairs scored in both languages, the Judge 3.2 observation rubric flagged departures in "
             f"{100 * en / n:.1f}% of English and {100 * zh / n:.1f}% of Chinese answers.",
             readme,
         )
         self.assertIn(f"{zh_only + en_only} pairs ({round(100 * (zh_only + en_only) / n)}%) changed verdict", readme)
-        self.assertIn("[OpenRouter](data/zh-openrouter.json)", readme)
+        for name in ("Copilot](data/zh-copilot.json)", "OpenRouter](data/zh-openrouter.json)", "Grok Build](data/zh-build.json)"):
+            self.assertIn(f"[{name}", readme)

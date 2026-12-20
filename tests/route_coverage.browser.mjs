@@ -24,9 +24,11 @@ const checks = {
     const release = await embedded(page, "zh-data");
     const copilot = await embedded(page, "copilot-data");
     const openrouterRun = await embedded(page, "openrouter-data");
+    const buildRun = await embedded(page, "build-data");
     const pilot = Object.keys(release.results);
     const openrouter = Object.keys(openrouterRun.results);
-    const fleet = [...Object.keys(copilot.results), ...openrouter];
+    const build = Object.keys(buildRun.results);
+    const fleet = [...Object.keys(copilot.results), ...openrouter, ...build];
     const out = [];
     // Compare models on the same request: every request, every model with a label for it.
     await page.selectOption("#area", "all");
@@ -36,7 +38,7 @@ const checks = {
       await page.selectOption("#case", c.id);
       const shown = await count(page, "#verdicts tbody tr");
       const expected =
-        fleet.filter((s) => (copilot.results[s] ?? openrouterRun.results[s])[c.id]).length +
+        fleet.filter((s) => (copilot.results[s] ?? openrouterRun.results[s] ?? buildRun.results[s])[c.id]).length +
         pilot.filter((p) => release.results[p][c.id]).length;
       if (shown !== expected) short += 1;
     }
@@ -45,6 +47,7 @@ const checks = {
     out.push(["pilot routes table", await count(page, "#results tbody tr"), pilot.length]);
     out.push(["dumbbell, every 143-task model", await count(page, "#dumbbell li:not(.db-all)"), fleet.length]);
     out.push(["dumbbell OpenRouter tags", await count(page, "#dumbbell li .run-openrouter"), openrouter.length]);
+    out.push(["dumbbell Grok Build tags", await count(page, "#dumbbell li .run-build"), build.length]);
     out.push(["label counts", await count(page, "#copilot-labels-table tbody tr"), fleet.length]);
     return out;
   },

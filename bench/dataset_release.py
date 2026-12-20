@@ -911,8 +911,7 @@ def lang_files(checklist_rows: list[Row]) -> tuple[dict[str, bytes], Row]:
     d = RESULTS / "lang"
     tasks = {t["key"]: t for t in json.loads((d / "tasks.json").read_bytes())}
     files: dict[str, bytes] = {}
-    published = {"copilot": json.loads((ROOT / "data/zh-copilot.json").read_bytes())["results"],
-                 "openrouter": json.loads((ROOT / "data/zh-openrouter.json").read_bytes())["results"]}
+    published = {series: json.loads((ROOT / f"data/zh-{series}.json").read_bytes())["results"] for series in LANG_SERIES}
     rubric = None
     manifests = {}
     summary: Row = {}

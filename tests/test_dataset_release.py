@@ -150,14 +150,15 @@ class Dataset(unittest.TestCase):
     def test_english_chinese_pooled_rates_match_the_site(self) -> None:
         pooled = self.out["enZh"]["pooled"]
         published = {}
-        for name in ("zh-copilot", "zh-openrouter"):
+        for name in ("zh-copilot", "zh-openrouter", "zh-build"):
             published.update(json.loads((ROOT / f"data/{name}.json").read_bytes())["summary"])
-        mine = {k.split("/", 1)[1]: v for k, v in self.out["enZh"]["models"].items() if not k.startswith("build/")}
+        mine = {k.split("/", 1)[1]: v for k, v in self.out["enZh"]["models"].items()}
+        self.assertEqual(set(mine), set(published))
         for model, row in published.items():
             for field in ("pairs", "en", "zh", "zhOnly", "enOnly"):
                 self.assertEqual(mine[model][field], row[field], f"{model} {field}")
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn(f"Across {pooled['models']} models", readme)
+        self.assertIn(f"Across {pooled['models']} model runs", readme)
         self.assertIn(f"{pooled['pairs']:,} pairs scored in both languages", readme)
         self.assertIn(f"departures in {pooled['enPct']}% of English and {pooled['zhPct']}% of Chinese answers", readme)
         self.assertIn(f"{pooled['changed']} pairs", readme)

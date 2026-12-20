@@ -3,9 +3,9 @@ import { readFileSync } from "node:fs";
 
 type Pair = { en: string; zh: string };
 type Release = { design: { models: string[] }; results: Record<string, Record<string, Pair>> };
-type Runs = { copilot: Release; openrouter: Release };
+type Runs = { copilot: Release; openrouter: Release; build: Release };
 type Pilot = Record<string, Record<string, Pair>>;
-type Row = Pair & { key: string; source: "copilot" | "openrouter" | "pilot" };
+type Row = Pair & { key: string; source: "copilot" | "openrouter" | "build" | "pilot" };
 type ZhRows = {
   sources: string[];
   forRequest(id: string, pilot: Pilot, runs: Runs): Row[];
@@ -25,36 +25,41 @@ const release = embedded("zh-data") as { cases: { id: string; pilot: boolean }[]
 const runs: Runs = {
   copilot: embedded("copilot-data") as Release,
   openrouter: embedded("openrouter-data") as Release,
+  build: embedded("build-data") as Release,
 };
 
-test("every request lists every model that has a label for it, from all three sources", () => {
+test("every request lists every model that has a label for it, from all four sources", () => {
   expect(release.cases.length).toBe(143);
-  expect(zh.sources).toEqual(["copilot", "openrouter"]);
+  expect(zh.sources).toEqual(["copilot", "openrouter", "build"]);
   for (const c of release.cases) {
     const rows = zh.forRequest(c.id, release.results, runs);
     const expected = [
       ...Object.keys(runs.copilot.results).filter((slug) => runs.copilot.results[slug]![c.id]),
       ...Object.keys(runs.openrouter.results).filter((slug) => runs.openrouter.results[slug]![c.id]),
+      ...Object.keys(runs.build.results).filter((slug) => runs.build.results[slug]![c.id]),
       ...Object.keys(release.results).filter((name) => release.results[name]![c.id]),
     ];
     expect(rows.map((r) => r.key).sort()).toEqual(expected.sort());
-    // 22 Copilot and 6 OpenRouter models on every request; the six pilot routes on the 12
-    // pilot requests.
+    // 22 Copilot and 6 OpenRouter models and Grok 4.7 on Grok Build on every request; the six
+    // pilot routes on the 12 pilot requests.
     expect(rows.filter((r) => r.source === "copilot").length).toBe(22);
     expect(rows.filter((r) => r.source === "openrouter").length).toBe(6);
+    expect(rows.filter((r) => r.source === "build").length).toBe(1);
     expect(rows.filter((r) => r.source === "pilot").length).toBe(c.pilot ? 6 : 0);
     for (const r of rows) expect(Object.keys(r).sort()).toEqual(["en", "key", "source", "zh"]);
   }
 });
 
-test("the per-model picker offers every model from all three sources", () => {
+test("the per-model picker offers every model from all four sources", () => {
   const entries = zh.models(release.results, runs);
   expect(entries.length).toBe(
     Object.keys(runs.copilot.results).length +
       Object.keys(runs.openrouter.results).length +
+      Object.keys(runs.build.results).length +
       Object.keys(release.results).length,
   );
   expect(entries.filter((e) => e.source === "openrouter").length).toBe(6);
+  expect(entries.filter((e) => e.source === "build").length).toBe(1);
   expect(entries.filter((e) => e.source !== "pilot").every((e) => e.tasks === 143)).toBe(true);
   expect(entries.filter((e) => e.source === "pilot").every((e) => e.tasks === 12)).toBe(true);
   for (const e of entries) expect(Object.keys(zh.scores(e, release.results, runs)).length).toBe(e.tasks);

@@ -238,6 +238,11 @@ ZH_OPENROUTER_RUNS = {
 }
 
 
+# The English vs. Chinese Grok Build series: Grok 4.7 through the Grok Build CLI, shown as the
+# public Grok Build run of the same release, tagged Grok Build.
+ZH_BUILD_RUNS = {'grok-build': 'build_grok_4_7'}
+
+
 def zh_release(file: Path, models: int) -> dict[str, Any]:
     """A per-task label release of the English vs. Chinese study: every model on all 143 tasks."""
     release = json.loads(file.read_text(encoding='utf-8'))
@@ -268,6 +273,10 @@ def export_chinese(site: Path, base: Path, payload: dict[str, Any]) -> None:
     openrouter = zh_release(openrouter_file, 6)
     if set(openrouter['design']['models']) != set(ZH_OPENROUTER_RUNS):
         raise ValueError('Unexpected OpenRouter models in the English vs. Chinese release')
+    build_file = base / 'data/zh-build.json'
+    build = zh_release(build_file, 1)
+    if set(build['design']['models']) != set(ZH_BUILD_RUNS):
+        raise ValueError('Unexpected Grok Build models in the English vs. Chinese release')
     # Judge 3.4 repeat runs: how often identical prompts changed verdict (Luna, Sonnet judges).
     repeat = json.loads((base / 'data/vetting.json').read_text(encoding='utf-8'))['judge34']['copilot']
     flip_rates = [repeat[judge]['repeatability']['flipRate'] for judge in ('luna', 'sonnet')]
@@ -278,35 +287,40 @@ def export_chinese(site: Path, base: Path, payload: dict[str, Any]) -> None:
     # OpenRouter slugs are shown with the name of the public run of the same release.
     run_names = {m['key']: m['id'] for m in payload['models']}
     html = html.replace('__OPENROUTER_NAMES__', safe_json({slug: run_names[key] for slug, key in ZH_OPENROUTER_RUNS.items()}))
+    # The Grok Build run is named without its route ("Grok 4.7"); the page tags it Grok Build.
+    html = html.replace('__BUILD__', safe_json(build))
+    html = html.replace('__BUILD_NAMES__', safe_json({slug: run_names[key].removesuffix(' · Build') for slug, key in ZH_BUILD_RUNS.items()}))
     copilot_runs = {m['id']: m['key'] for m in payload['models'] if m['source'] == 'copilot'}
     names = ({name: PAGE_RUNS[name] for name in obj['results']} | {slug: copilot_runs[slug] for slug in extension['design']['models']}
-             | ZH_OPENROUTER_RUNS)
+             | ZH_OPENROUTER_RUNS | ZH_BUILD_RUNS)
     html = html.replace('__MODEL_LABELS__', model_labels(payload, names))
     for tag, asset in [('STYLE', 'style.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('MODEL_LABEL', 'model-label.js'), ('PROGRESS', 'progress.js'), ('ZH_ROWS', 'zh-rows.js'), ('WIP_JS', 'wip.js'), ('WIP', 'wip.html'), ('SCRIPT', 'chinese.js')]:
         html = html.replace(f'__{tag}__', (web / asset).read_text(encoding='utf-8'))
     for tag, file in [('GITHUB', base/'assets/github/mark.svg'), ('SOUND', web/'nuh-uh.mp3'), ('ICON', web/'favicon.svg')]:
         html = html.replace(f'__{tag}__', base64.b64encode(file.read_bytes()).decode('ascii'))
     html = html.replace('__BILINGUAL__', data.replace('<', '\\u003c'))
-    rows = [*extension['summary'].values(), *openrouter['summary'].values()]
+    # Pooled over every 143-task run: Grok 4.7 runs on Copilot and on Grok Build, so runs, not models.
+    rows = [*extension['summary'].values(), *openrouter['summary'].values(), *build['summary'].values()]
     pairs, en, zh = (sum(r[k] for r in rows) for k in ('pairs', 'en', 'zh'))
     same = abs(en - zh) / pairs < 0.01
     description = (f"English and Chinese answers departed at {'almost the same rate' if same else 'different rates'}: "
-                   f"{pct(en, pairs)} and {pct(zh, pairs)} of {pairs:,} answer pairs from {len(rows)} models.")
+                   f"{pct(en, pairs)} and {pct(zh, pairs)} of {pairs:,} answer pairs from {len(rows)} model runs.")
     html = html.replace('<!--social-->', social_meta(
         'chinese.html', 'English vs. Chinese · IntentBench Explorer', description, 'share-chinese.png',
-        f"Departures in {pairs:,} English and Simplified Chinese answer pairs from {len(rows)} models: English {pct(en, pairs)}, Chinese {pct(zh, pairs)}.",
+        f"Departures in {pairs:,} English and Simplified Chinese answer pairs from {len(rows)} model runs: English {pct(en, pairs)}, Chinese {pct(zh, pairs)}.",
         alternate='zh_CN'), 1)
     (site / 'share-chinese.png').write_bytes(share_card(
         'English vs. Chinese', 'The same requests in English and Simplified Chinese',
-        f'Departures in {pairs:,} answer pairs from {len(rows)} models',
+        f'Departures in {pairs:,} answer pairs from {len(rows)} model runs',
         [('English', en / pairs, pct(en, pairs)), ('Simplified Chinese', zh / pairs, pct(zh, pairs))],
-        f'{len(rows)} models'))
+        f'{len(rows)} model runs'))
     (site / 'chinese.html').write_text(html, encoding='utf-8')
     if site.resolve() != base:
         (site / 'intentbench-zh.json').write_text(data, encoding='utf-8')
         (site / 'data').mkdir(exist_ok=True)
         (site / 'data/zh-copilot.json').write_bytes(extension_file.read_bytes())
         (site / 'data/zh-openrouter.json').write_bytes(openrouter_file.read_bytes())
+        (site / 'data/zh-build.json').write_bytes(build_file.read_bytes())
 
 
 def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
