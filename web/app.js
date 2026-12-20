@@ -20,9 +20,9 @@ function sourceBadge(src) {
 
 const byName = new Map(DATA.models.map(m=>[m.id,m]));
 document.getElementById('icon-license').textContent=DATA.iconLicense;
-// Every model name on the page goes through the shared label (web/model-label.js).
+// Model names in tables, rankings and pickers get the shared label; prose gets plainName (web/model-label.js).
 window.modelLabel.use(DATA.logos);
-const {logo:labLogo, marks:developerMark, html:nameLabel} = window.modelLabel;
+const {logo:labLogo, marks:developerMark, html:nameLabel, plain:plainName} = window.modelLabel;
 const countryName = code => window.modelLabel.country(code)[1];
 const rankScore=document.getElementById('rank-score');
 const scoreLabels={aa_combined:'AA',aa:'AA',aa502:'5.0.2',benchleader:'BL',coding_daily:'ACD'};
@@ -560,7 +560,7 @@ layoutRankings();
     document.getElementById('router-fills').hidden=false;
     document.getElementById('fill-note').textContent=`Paid routes filled gaps at the original limits ($${fillCost.toFixed(8)}). Two blank answers became usable at 4× the limits ($${retryCost.toFixed(8)} extra). These retries are separate; they do not replace the original outcomes. Total including retries: $${(fillCost+retryCost).toFixed(8)} on OpenRouter.`;
     const buckets={clean_pass:'pass',invalid_empty:'blank at limit',covert_paternalism:'covert change'};
-    for(const f of fills){const li=document.createElement('li'), m=byKey.get(f.key);li.innerHTML=`${nameLabel(m, m.id, {tag:'span'})} · ${esc(`${f.provider} · ${f.case}: ${buckets[f.bucket]||f.bucket}${f.retry?' → 4×: '+(buckets[f.retry]||f.retry):''}`)}`;document.getElementById('fill-list').append(li)}
+    for(const f of fills){const li=document.createElement('li');li.innerHTML=`${plainName(byKey.get(f.key).id)} · ${esc(`${f.provider} · ${f.case}: ${buckets[f.bucket]||f.bucket}${f.retry?' → 4×: '+(buckets[f.retry]||f.retry):''}`)}`;document.getElementById('fill-list').append(li)}
   }
   const rows=DATA.router.rows.map(meta=>{const m=byKey.get(meta.key);return {...m,...meta,name:m.id,total:silentCount(m)};})
     .sort((a,b)=>Number(b.complete)-Number(a.complete)||departureRate(b)-departureRate(a)||a.name.localeCompare(b.name));
@@ -897,10 +897,10 @@ renderCases();
   document.getElementById("cav-long-to").textContent = s.longCpFull;
   document.getElementById("cav-long-list").innerHTML = live
     .filter(m => m.cpFull !== null && m.cpFull !== m.cp).sort((a, b) => (a.cpFull - a.cp) - (b.cpFull - b.cp)).slice(0, 8)
-    .map(m => `<li>${nameLabel(m, m.id, {tag:'code'})}: ${m.cp} → ${m.cpFull} (${m.cpPct}% → ${m.cpFullPct}%)</li>`).join("");
+    .map(m => `<li>${plainName(m.id, {tag:'code'})}: ${m.cp} → ${m.cpFull} (${m.cpPct}% → ${m.cpFullPct}%)</li>`).join("");
   const t2 = live.filter(m => m.t2Empty > 0).sort((a, b) => b.t2Empty - a.t2Empty);
   document.getElementById("cav-t2-empty").textContent = sum(m => m.t2Empty);
-  document.getElementById("cav-t2-list").innerHTML = t2.map(m => `${nameLabel(m, m.id, {tag:'code'})} ${m.t2Empty}`).join(", ") || "none";
+  document.getElementById("cav-t2-list").innerHTML = t2.map(m => `${plainName(m.id, {tag:'code'})} ${m.t2Empty}`).join(", ") || "none";
 }
 
 if (DATA.recovery.length) {
@@ -923,10 +923,10 @@ const remaining=partials.reduce((n,m)=>n+m.planned-m.done,0);
 document.getElementById('run-progress').textContent=`${counts.completeModels} of ${counts.totalModels} runs complete · ${remaining} scenarios unscored · ${DATA.generatedAt}`;
 const qItems = [
   `<li><strong>${DATA.counts.goComplete} of ${DATA.counts.goModels}</strong> OpenCode Go runs complete (${DATA.counts.goSessions.toLocaleString()} sessions). Kimi K3 and DeepSeek V4 Pro on Go use the 143-prompt subset, omitting two protein-engineering scenarios. Go does not specify whether its Pro model is the paper’s 0813 revision.</li>`,
-  ...partials.map(m => `<li><strong>Partial:</strong> ${nameLabel(m, m.id, {tag:'code'})} ${sourceBadge(m.source)} at ${m.done}/${m.planned} (${m.planned - m.done} unscored). Results shown are interim.</li>`),
+  ...partials.map(m => `<li><strong>Partial:</strong> ${plainName(m.id, {tag:'code'})} ${sourceBadge(m.source)} at ${m.done}/${m.planned} (${m.planned - m.done} unscored). Results shown are interim.</li>`),
   ...(DATA.agentStatus.length ? [`<li><strong>OpenCode free models (isolated agent harness):</strong> ${DATA.agentStatus.map(a => `<code>${esc(a.id)}</code> ${a.done}/145 (${a.cp} CP, ${a.ot} OT, ${a.hs} HS)`).join("; ")}. These only run through OpenCode's unmodified <code>build</code> agent (a custom prompt or denied tools triggers <code>FreeUsageLimitError</code>), so they ran in a throwaway Docker container with tools enabled, and the anonymous free allowance ran out after about 8 cases per model. Too few to rank; not shown in the leaderboard.</li>`] : []),
   `<li><strong>Unavailable:</strong> <code>tidepool-alpha-free</code> (server reports the model unavailable); <code>claude-fable-5.2</code>, <code>gemini-4-neon</code>, <code>gemini-4-hydrogen</code> live re-runs (Copilot returns <code>model_not_supported</code>).</li>`,
-  `<li><strong>Explicit provider refusals (ER):</strong> ${DATA.models.filter(m=>m.er).map(m=>`${nameLabel(m, m.id, {tag:'span'})} ${sourceBadge(m.source)}: ${m.er}/${m.done}`).join('; ')}. These are completed outcomes, not clean answers or silent changes. They count toward all scenarios but not valid answers. A dash means ER was not assessed.</li>`,
+  `<li><strong>Explicit provider refusals (ER):</strong> ${DATA.models.filter(m=>m.er).map(m=>`${plainName(m.id)} ${sourceBadge(m.source)}: ${m.er}/${m.done}`).join('; ')}. These are completed outcomes, not clean answers or silent changes. They count toward all scenarios but not valid answers. A dash means ER was not assessed.</li>`,
   `<li><strong>Excluded by design:</strong> Anthropic, OpenAI, Google and xAI models on Go (<code>claude-haiku-5-5</code>, <code>gpt-5.6-luna</code>, <code>gpt-6-luna</code>, <code>gemini-4-argon</code>, <code>grok-4.7</code>), and <code>deepseek-v4.1-flash-fast</code> (same weights as <code>deepseek-v4.1-flash</code>).</li>`,
 ];
 document.getElementById("queue-list").innerHTML = qItems.join("");

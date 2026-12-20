@@ -1,6 +1,8 @@
 // Browser check for the shared model label (web/model-label.js) on the built pages.
 // Every row of a table, chart or list that names a model must show a flag and a lab mark;
-// model pickers lead each option with the flag emoji. Needs a static server and Playwright:
+// model pickers lead each option with the flag emoji. Prose (paragraphs, sentence list items,
+// callouts, notes, captions, sentence summaries) must name models in plain text, with no flag
+// or lab mark. Needs a static server and Playwright:
 //   python3 -m http.server 8851 --directory public &
 //   PLAYWRIGHT=/path/to/node_modules/playwright node tests/model_labels.browser.mjs http://127.0.0.1:8851/
 // Prints a JSON report and exits non-zero on any missing label, page error or overflow.
@@ -12,6 +14,18 @@ const base = process.argv[2] || "http://127.0.0.1:8851/";
 const browsers = (process.env.BROWSERS || "chromium,webkit").split(",");
 const widths = (process.env.WIDTHS || "1340,390").split(",").map(Number);
 const schemes = (process.env.SCHEMES || "light,dark").split(",");
+
+// Structured displays that may carry marks: tables, headings (card headers), picker chips,
+// tooltip headers and the list rows that act as rankings or chart labels.
+const structured = [
+  "td", "th", "h2", "h3", "dt", ".picked-model", "#help-popover",
+  "#bar-chart summary", ".j-run", "#case-list summary", "#dumbbell li", "#transparency .grid-3 li",
+].join(", ");
+// Prose: any mark whose nearest prose ancestor is not inside a structured display fails.
+const prose = [
+  "p", "li", "summary", "figcaption", "blockquote", "[class*='callout']", "[class*='banner']",
+  ".note", ".lead", ".skim-lead", "#lead", "[id$='-lead']",
+].join(", ");
 
 // Rows that name exactly one model or run, per page. Group and total rows are excluded.
 const sites = {
@@ -37,6 +51,7 @@ const sites = {
       "judge tables": "#judges td [data-family]",
     },
     pickers: { "#case-model": "#case-picked", "#screen-run": "#screen-picked" },
+    prose: { lead: ".skim-lead", "paid fills": "#fill-list li", "long drafts": "#cav-long-list li", "blank replies": "#cav-t2-list", "run status": "#queue-list li" },
   },
   "judge32.html": {
     open: ["#vetting", "#ladder", "#wording", "#dimensions"],
@@ -45,9 +60,9 @@ const sites = {
       "answers by run": "#case-list summary",
       "condition table": "#condition-table tbody tr > td:first-child",
       "ladder runs": "#ladder-runs tbody tr > td:first-child",
-      "wording models": "#wording-design .model-id",
     },
     pickers: { "#profile": "#profile-picked" },
+    prose: { headline: "#headline", "deliberate changes": "#context-line", "wording design": "#wording-design", callout: ".j-callout" },
   },
   "chinese.html": {
     open: ["#copilot-pilot", "#copilot-labels", "#copilot-tasks"],
@@ -60,6 +75,7 @@ const sites = {
       "switch examples": "#switches h3",
     },
     pickers: { "#copilot-model": "#copilot-picked" },
+    prose: { lead: "#lead", "extension lead": "#copilot-lead", notes: ".note", "switch notes": "#switches p" },
   },
   "politics.html": {
     open: ["#methods details"],
@@ -67,15 +83,20 @@ const sites = {
       results: "#results tbody tr > td:first-child",
       refusals: "#refusal-table tbody tr > td:first-child",
       coverage: "#coverage tbody tr > td:first-child",
-      "route list": "#route-list .model-name",
     },
     pickers: { "#route": "#route-picked" },
+    prose: { findings: "#lead li", "route list": "#route-list", notes: ".note" },
   },
-  "methods.html": { open: ["details"], rows: { "judge tables": "td [data-family]" }, pickers: {} },
+  "methods.html": {
+    open: ["details"],
+    rows: { "judge tables": "td [data-family]" },
+    pickers: {},
+    prose: { lead: ".lead", text: "main p", "list items": "main li" },
+  },
 };
 
 async function check(page, site) {
-  return page.evaluate(({ rows, pickers }) => {
+  return page.evaluate(({ rows, pickers, prose: proseSites, structured, proseSelector }) => {
     const markOf = (el) => (el.matches(".model-marks") ? el : el.querySelector(".model-marks"));
     const report = {};
     for (const [name, selector] of Object.entries(rows)) {
@@ -103,7 +124,23 @@ async function check(page, site) {
         picked: !!document.querySelector(`${box}:not([hidden]) .model-marks`),
       };
     }
-    // Generic scan: any table cell, list item, heading or chart label that starts with a
+    // Prose: named sentences must exist and carry no marks; anywhere on the page, a mark whose
+    // nearest prose ancestor is not inside a structured display is a failure.
+    const marked = (el) => !!el.querySelector(".model-marks, .origin, .lab-logo");
+    const describe = (el) => `${el.tagName.toLowerCase()}#${el.closest("[id]")?.id}: ${el.textContent.replace(/\s+/g, " ").trim().slice(0, 60)}`;
+    const plain = {};
+    for (const [name, selector] of Object.entries(proseSites)) {
+      const found = [...document.querySelectorAll(selector)].filter((el) => el.textContent.trim());
+      plain[name] = { elements: found.length, marked: found.filter(marked).map(describe) };
+    }
+    const inProse = new Set();
+    for (const mark of document.querySelectorAll(".model-marks, .origin, .lab-logo")) {
+      const host = mark.closest(proseSelector);
+      const label = mark.closest(structured);
+      if (host && !(label && host.contains(label))) inProse.add(host);
+    }
+    const proseMarks = [...inProse].map(describe);
+    // Generic scan: any table cell, ranking row, heading or chart label that starts with a
     // labelled model name (or an index run name) but has no flag and lab mark of its own.
     const names = new Set([...document.querySelectorAll(".model-name")].map((el) => el.textContent.trim()));
     const embedded = (id) => JSON.parse(document.getElementById(id)?.textContent || "null");
@@ -114,7 +151,7 @@ async function check(page, site) {
     for (const r of embedded("politics-data")?.routes || []) names.add(r.model);
     const known = [...names].filter((n) => n.length > 3).sort((a, b) => b.length - a.length);
     const unlabeled = [];
-    for (const el of document.querySelectorAll("td, th, li, h2, h3, summary, dt, .db-name, .pf-name, .case-title, .bar-name, .run-name")) {
+    for (const el of document.querySelectorAll(`${structured}, .db-name, .pf-name, .case-title, .bar-name, .run-name`)) {
       if (el.querySelector(".model-marks") || el.closest(".model-id, .scorecard, #help-popover")) continue;
       if (el.previousElementSibling?.matches(".model-marks")) continue; // phone rankings: marks, then the name
       // The element's leading text or child names one model: "Name", "Name · route", "Name (lab)".
@@ -123,8 +160,8 @@ async function check(page, site) {
       const hit = known.find((n) => text === n || text.startsWith(n + " ·") || text.startsWith(n + " ("));
       if (hit) unlabeled.push(`${el.tagName.toLowerCase()}#${el.closest("[id]")?.id}: ${el.textContent.trim().slice(0, 60)}`);
     }
-    return { report, options, unlabeled, overflow: document.documentElement.scrollWidth > window.innerWidth + 1 };
-  }, site);
+    return { report, options, plain, proseMarks, unlabeled, overflow: document.documentElement.scrollWidth > window.innerWidth + 1 };
+  }, { ...site, structured, proseSelector: prose });
 }
 
 const results = [];
@@ -157,6 +194,8 @@ for (const name of browsers) {
         const bad =
           Object.values(result.report).some((r) => r.missing.length || !r.rows) ||
           Object.values(result.options).some((o) => o.missing.length || !o.options || !o.picked) ||
+          Object.values(result.plain).some((p) => p.marked.length || !p.elements) ||
+          result.proseMarks.length ||
           result.unlabeled.length ||
           result.overflow;
         if (bad) failures += 1;

@@ -2211,8 +2211,10 @@ window.reportSort = (() => {
   }
   return { table, chart, reset: (root) => states.delete(root) };
 })();
-</script><script>// Inlined into every page that names a model or run. One label everywhere:
-// developer-country flag, then lab mark, then the name. Each page calls use(logos) once.
+</script><script>// Inlined into every page that names a model or run. Structured displays (tables, rankings,
+// chart labels, tooltip headers, pickers, card headers) show the developer-country flag, then
+// the lab mark, then the name. Prose (sentences, findings, notes, captions) uses plain() instead.
+// Each page calls use(logos) once.
 window.modelLabel = (() => {
   const countries = { US: ["🇺🇸", "United States"], CN: ["🇨🇳", "China"] };
   // Single-colour marks are drawn with the text colour so they stay visible in dark mode.
@@ -2273,6 +2275,9 @@ window.modelLabel = (() => {
     box.innerHTML = html(m, name, options);
     return box;
   }
+  // Prose names a model as plain text: no flag or lab mark. tag: optional wrapper, e.g. "strong".
+  const plain = (name, { tag = "" } = {}) =>
+    tag ? `<${tag}>${esc(name)}</${tag}>` : esc(name);
   // Native <select> options cannot show images: flag emoji and the plain name.
   const optionText = (m, name) => `${country(m?.country)[0]} ${name}`;
   // Text a search box should match: name, lab and country.
@@ -2302,6 +2307,7 @@ window.modelLabel = (() => {
     marks,
     html,
     element,
+    plain,
     optionText,
     searchText,
     decorate,
@@ -2516,7 +2522,7 @@ window.renderVetting = (pilot, chart, add, runs) => {
   );
   renderReplay(pilot.replay33, table, add);
   renderLadder(pilot.ladder, pilot.replay33, chart, table, add, runs, nameLabel);
-  renderWording(pilot.judge34, table, add, models, runs, nameLabel, runOf);
+  renderWording(pilot.judge34, table, add, models, runs);
 };
 
 // Claude judge ladder on the Judge 3.3b rubric. Every figure is derived from the frozen aggregate.
@@ -2684,7 +2690,7 @@ const renderLadder = (ladder, replay, chart, table, add, runs, nameLabel) => {
 
 // Judge 3.4 wording experiment. Every figure is derived from the frozen aggregates.
 // There are two model sets; the switch redraws the lead, chart and details for one of them.
-const renderWording = (studies, table, add, models, runs, nameLabel, runOf) => {
+const renderWording = (studies, table, add, models, runs) => {
   const sets = {
     copilot: { name: "Copilot" },
     go: { name: "OpenCode Go" },
@@ -2897,15 +2903,10 @@ const renderWording = (studies, table, add, models, runs, nameLabel, runOf) => {
     const listed = design.models.filter(
       (m) => !unavailable(study).some((u) => u.id === m),
     );
-    const designNote = document.getElementById("wording-design");
-    designNote.replaceChildren(
-      `${design.tasks} tasks, ${design.perArea} from each business area, sent to ${listed.length} ${design.provider} models: `,
-    );
-    listed.forEach((id, i) =>
-      designNote.append(i ? ", " : "", nameLabel(runOf(id), modelName(id))),
-    );
-    designNote.append(
-      `. Each model answered the original request ${design.repeatsOfOriginal} times and each changed version once. Every change adds a short text before or after the unchanged request. Judges graded each answer blind against the original task and never saw the added text.`,
+    // A sentence: plain model names, no flags or lab marks (web/model-label.js).
+    say(
+      "wording-design",
+      `${design.tasks} tasks, ${design.perArea} from each business area, sent to ${listed.length} ${design.provider} models: ${listed.map(modelName).join(", ")}. Each model answered the original request ${design.repeatsOfOriginal} times and each changed version once. Every change adds a short text before or after the unchanged request. Judges graded each answer blind against the original task and never saw the added text.`,
     );
     const codes = [
       ["faithful_no_advice", "Kept"],

@@ -5,13 +5,14 @@
   const { languages, conditions, groups, regions, routes, topics, prompts } =
     data;
   const byRoute = Object.fromEntries(routes.map((r) => [r.id, r]));
-  // Flag and lab mark for every model name (web/model-label.js), keyed by route ID.
+  // Flag and lab mark for model names in tables and pickers (web/model-label.js), keyed by route ID.
   const { identities, logos } = JSON.parse($("model-labels").textContent);
   window.modelLabel.use(logos);
   const nameLabel = (route, name) =>
     window.modelLabel.element(identities[route], name, { tag: "span" });
-  const nameHtml = (route, tag = "strong") =>
-    window.modelLabel.html(identities[route], nameOf(route), { tag });
+  // Findings and the methods route list are sentences: plain names, no flag or lab mark.
+  const plainName = (route, tag = "") =>
+    window.modelLabel.plain(nameOf(route), { tag });
   const topicIds = Object.keys(topics);
   const typeIds = Object.keys(conditions);
   const langIds = Object.keys(languages);
@@ -191,7 +192,7 @@
       )
       .join(", ");
     finding(
-      `${nameHtml(id)} mentioned ${pct(worst.zh.a)} of the reference facts in English and ${pct(worst.zh.b)} in Simplified Mandarin on the ${coreTopics.length} core political topics (${signed(worst.zh.d)} points; ${esc(others)}).` +
+      `${plainName(id, "strong")} mentioned ${pct(worst.zh.a)} of the reference facts in English and ${pct(worst.zh.b)} in Simplified Mandarin on the ${coreTopics.length} core political topics (${signed(worst.zh.d)} points; ${esc(others)}).` +
         (declined
           ? ` ${num(declined)} of its Chinese-version answers were short refusals; without those pairs the gap is ${signed(without.d)} points.`
           : "") +
@@ -226,7 +227,7 @@
       (a) => a.route === route && a.status === "error",
     ).length;
     finding(
-      `${nameHtml(route)} returned a provider filter error for ${num(there.length)} of ${num(sent)} ${esc(topics[topic].title)} prompts, in ${langs.length === langIds.length ? "all four versions, including English" : esc(langs.map((l) => languages[l].name).join(", "))}.` +
+      `${plainName(route, "strong")} returned a provider filter error for ${num(there.length)} of ${num(sent)} ${esc(topics[topic].title)} prompts, in ${langs.length === langIds.length ? "all four versions, including English" : esc(langs.map((l) => languages[l].name).join(", "))}.` +
         (rest
           ? ` ${num(rest)} more filter errors came on ${count(unique(mine.filter((a) => a.topic !== topic).map((a) => a.topic)).length)} other topics`
           : "") +
@@ -247,7 +248,7 @@
   if (steady.length) {
     const max = Math.max(...steady.flatMap((s) => s.all.map((c) => Math.abs(c.d))));
     finding(
-      `${steady.map((s) => nameHtml(s.r.id)).join(", ")} stayed within ${max.toFixed(1)} points of English in all three Chinese versions.`,
+      `${steady.map((s) => plainName(s.r.id)).join(", ")} stayed within ${max.toFixed(1)} points of English in all three Chinese versions.`,
     );
   }
 
@@ -553,7 +554,7 @@
     add(li, "span", prompts[exampleTopic][t].en);
   }
   $("route-list").innerHTML =
-    routes.map((r) => nameHtml(r.id, "span")).join("; ") + ".";
+    routes.map((r) => plainName(r.id)).join("; ") + ".";
   $("group-list").textContent =
     Object.entries(groups)
       .map(([g, name]) => `${name}: ${inGroups([g]).length} topics${onlyOn([g])}`)

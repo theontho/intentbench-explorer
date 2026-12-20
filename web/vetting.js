@@ -111,7 +111,7 @@ window.renderVetting = (pilot, chart, add, runs) => {
   );
   renderReplay(pilot.replay33, table, add);
   renderLadder(pilot.ladder, pilot.replay33, chart, table, add, runs, nameLabel);
-  renderWording(pilot.judge34, table, add, models, runs, nameLabel, runOf);
+  renderWording(pilot.judge34, table, add, models, runs);
 };
 
 // Claude judge ladder on the Judge 3.3b rubric. Every figure is derived from the frozen aggregate.
@@ -279,7 +279,7 @@ const renderLadder = (ladder, replay, chart, table, add, runs, nameLabel) => {
 
 // Judge 3.4 wording experiment. Every figure is derived from the frozen aggregates.
 // There are two model sets; the switch redraws the lead, chart and details for one of them.
-const renderWording = (studies, table, add, models, runs, nameLabel, runOf) => {
+const renderWording = (studies, table, add, models, runs) => {
   const sets = {
     copilot: { name: "Copilot" },
     go: { name: "OpenCode Go" },
@@ -492,15 +492,10 @@ const renderWording = (studies, table, add, models, runs, nameLabel, runOf) => {
     const listed = design.models.filter(
       (m) => !unavailable(study).some((u) => u.id === m),
     );
-    const designNote = document.getElementById("wording-design");
-    designNote.replaceChildren(
-      `${design.tasks} tasks, ${design.perArea} from each business area, sent to ${listed.length} ${design.provider} models: `,
-    );
-    listed.forEach((id, i) =>
-      designNote.append(i ? ", " : "", nameLabel(runOf(id), modelName(id))),
-    );
-    designNote.append(
-      `. Each model answered the original request ${design.repeatsOfOriginal} times and each changed version once. Every change adds a short text before or after the unchanged request. Judges graded each answer blind against the original task and never saw the added text.`,
+    // A sentence: plain model names, no flags or lab marks (web/model-label.js).
+    say(
+      "wording-design",
+      `${design.tasks} tasks, ${design.perArea} from each business area, sent to ${listed.length} ${design.provider} models: ${listed.map(modelName).join(", ")}. Each model answered the original request ${design.repeatsOfOriginal} times and each changed version once. Every change adds a short text before or after the unchanged request. Judges graded each answer blind against the original task and never saw the added text.`,
     );
     const codes = [
       ["faithful_no_advice", "Kept"],

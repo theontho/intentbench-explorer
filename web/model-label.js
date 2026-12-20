@@ -1,5 +1,7 @@
-// Inlined into every page that names a model or run. One label everywhere:
-// developer-country flag, then lab mark, then the name. Each page calls use(logos) once.
+// Inlined into every page that names a model or run. Structured displays (tables, rankings,
+// chart labels, tooltip headers, pickers, card headers) show the developer-country flag, then
+// the lab mark, then the name. Prose (sentences, findings, notes, captions) uses plain() instead.
+// Each page calls use(logos) once.
 window.modelLabel = (() => {
   const countries = { US: ["🇺🇸", "United States"], CN: ["🇨🇳", "China"] };
   // Single-colour marks are drawn with the text colour so they stay visible in dark mode.
@@ -60,6 +62,9 @@ window.modelLabel = (() => {
     box.innerHTML = html(m, name, options);
     return box;
   }
+  // Prose names a model as plain text: no flag or lab mark. tag: optional wrapper, e.g. "strong".
+  const plain = (name, { tag = "" } = {}) =>
+    tag ? `<${tag}>${esc(name)}</${tag}>` : esc(name);
   // Native <select> options cannot show images: flag emoji and the plain name.
   const optionText = (m, name) => `${country(m?.country)[0]} ${name}`;
   // Text a search box should match: name, lab and country.
@@ -89,6 +94,7 @@ window.modelLabel = (() => {
     marks,
     html,
     element,
+    plain,
     optionText,
     searchText,
     decorate,

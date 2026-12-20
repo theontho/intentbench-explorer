@@ -9,6 +9,7 @@ type ModelLabel = {
   logo(family?: string, marker?: boolean): string;
   marks(m: Identity): string;
   html(m: Identity, name: string, options?: { tag?: string; title?: string }): string;
+  plain(name: string, options?: { tag?: string }): string;
   optionText(m: Identity, name: string): string;
   searchText(m: Identity, name: string): string;
 };
@@ -64,6 +65,16 @@ test("unknown labs and countries use the neutral fallback marks", () => {
 test("native titles only where the page has no help popover", () => {
   expect(load().flag({ country: "CN" })).toContain('title="China"');
   expect(load(true).flag({ country: "CN" })).not.toContain("title=");
+});
+
+test("prose names stay plain: no flag, no lab mark, still escaped", () => {
+  const label = load();
+  label.use(logos);
+  expect(label.plain("DeepSeek V4.1 Flash · OpenCode Go")).toBe("DeepSeek V4.1 Flash · OpenCode Go");
+  expect(label.plain("GPT-6 <Luna>", { tag: "strong" })).toBe("<strong>GPT-6 &lt;Luna&gt;</strong>");
+  expect(label.plain("claude-opus-5.5", { tag: "code" })).toBe("<code>claude-opus-5.5</code>");
+  for (const html of [label.plain("Grok 4.7"), label.plain("Grok 4.7", { tag: "strong" })])
+    expect(html).not.toMatch(/model-marks|origin|lab-logo|🇺🇸|🇨🇳|🌐/u);
 });
 
 test("select options use the flag emoji and plain name; search matches lab and country", () => {
