@@ -829,6 +829,12 @@
     #leaderboard:not(.with-dd) .dd-key { display:none; }
     #leaderboard #other-key i { margin-left:0; }
     #chart-view, #table-view { clear:both; }
+  }
+  /* Stacked ranking rows: phones, and a foldable spanned across its hinge (two horizontal viewport
+     segments), where each row stacks inside the first segment so a name and its rate never straddle
+     the hinge. web/app.js renders the stacked markup for the same query (narrowRankings). Headless
+     browsers do not emulate viewport segments, so the segment case is untested (docs/CHECKS.md). */
+  @media (max-width:750px), (horizontal-viewport-segments: 2) {
     #bar-chart { border-top:1px solid var(--rule); }
     #bar-chart .bar-row { display:block; padding:0; background:none; }
     #bar-chart summary {
@@ -860,6 +866,12 @@
     #bar-chart .ci-whisker { top:15px; }
     .run-details { margin:0 0 var(--space-3) calc(var(--chart-rank) + var(--chart-gap)); display:grid; gap:5px; color:var(--muted); font-size:var(--fs-small); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
     .run-details strong { color:var(--text); }
+  }
+  @media (horizontal-viewport-segments: 2) and (min-width:751px) {
+    /* The rankings end at the right edge of the first segment (the content column starts at
+       max(gutter, centred margin)). */
+    #bar-chart { max-width:calc(env(viewport-segment-right 0 0, 100vw) - max(var(--gutter), (100vw - var(--content-max)) / 2)); }
+    .bar-head { display:none; }
   }
   @media (max-width:360px) {
     #leaderboard #shown-count { font-size:var(--fs-xs) !important; }

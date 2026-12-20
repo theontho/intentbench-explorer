@@ -50,7 +50,10 @@ checks themselves are offline. Do not copy `.venv/`, `node_modules/`, or caches.
   691–750 px band and 1340 px. It also fails on uneven rows or mixed column fonts in any
   `.even-rows` list or table, tap targets under 44 × 44 px, text under 12 px, cut-off model names,
   nested or unlabelled scrollers, sticky chrome on small screens and header overlaps. Usage is at
-  the top of each file.
+  the top of each file. Not covered: a foldable spanned across its hinge. `web/style.css` and
+  `web/app.js` stack each ranking row inside the first segment under
+  `@media (horizontal-viewport-segments: 2)`, but headless Chromium and WebKit do not emulate
+  viewport segments, so check it by hand on a device or with DevTools' dual-screen emulation.
 - `dataset/verify.py` (standard library plus Zstandard: `compression.zstd` on Python 3.14+, otherwise the
   `zstandard` package that `uv sync` installs) checks `dataset/SHA256SUMS` and recomputes the published
   numbers from the dataset alone. `tests/test_dataset_release.py` runs it and compares its output with the

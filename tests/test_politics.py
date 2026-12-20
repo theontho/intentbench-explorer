@@ -108,20 +108,27 @@ class PoliticsRelease(unittest.TestCase):
         order = [html.index(f'id="{i}"') for i in ("lead", "gap-type", "gap-chart", "results")]
         self.assertEqual(order, sorted(order))
 
-    def test_headline_chart_cutoff(self) -> None:
-        """The headline chart pools routes with a gap under 3 points. The cutoff is one named
-        constant; every chart string (lead, pooled row, Show only, How to read this) uses it."""
+    def test_gap_cutoff(self) -> None:
+        """One 3-point cutoff for the whole page: the headline chart pools routes under it, the
+        findings name routes at or beyond it and the tables bold cells at or beyond it. Every chart
+        string (lead, pooled row, Show only, How to read this) and the table note use the constant."""
         script = (ROOT / "web/politics.js").read_text()
-        self.assertEqual(re.findall(r"const chartCutoff = (\d+);", script), ["3"])
+        self.assertEqual(re.findall(r"const (\w*[cC]utoff|notable) = (\d+);", script), [("gapCutoff", "3")])
         for text in (
-            "are ${chartCutoff} or more points lower in Chinese",
-            "within ${chartCutoff} points",
-            "Show only gaps of ${chartCutoff} points or more",
-            "rows with a gap under ${chartCutoff} points are pooled",
+            "are ${gapCutoff} or more points lower in Chinese",
+            "within ${gapCutoff} points",
+            "Show only gaps of ${gapCutoff} points or more",
+            "rows with a gap under ${gapCutoff} points are pooled",
+            "Math.abs(g.worst.d) >= gapCutoff",
+            "s.all[lowest(s)].d <= -gapCutoff",
+            "Math.abs(c.d) < gapCutoff",
+            'd <= -gapCutoff ? "drop" : ""',
+            'c.d <= -gapCutoff ? "drop" : ""',
+            '"gap-cutoff-note").textContent = `−${gapCutoff}`',
         ):
             self.assertIn(text, script)
-        self.assertIn("Math.abs(g.worst.d) >= chartCutoff", script)
         self.assertNotRegex(script, r"(within|of|are) [0-9]+ (or more )?points")
+        self.assertIn('bold at <span id="gap-cutoff-note">', (ROOT / "web/politics.html").read_text())
 
 
 class PoliticsProjection(unittest.TestCase):

@@ -131,7 +131,8 @@ const {comparison, paired: pairedRuns} = window.initPairs(DATA, esc, byName);
 
 // Leaderboard filter & sort
 // Phones use the stacked rankings at the layout system's single breakpoint (web/style.css).
-const narrowRankings = window.matchMedia('(max-width:750px)');
+// Stacked ranking rows on phones and on a foldable spanned across its hinge (web/style.css).
+const narrowRankings = window.matchMedia('(max-width:750px), (horizontal-viewport-segments: 2)');
 const runFilter = document.getElementById('run-filter');
 let activeFilter = "all";
 const sortSelect=document.getElementById('sort-select');
