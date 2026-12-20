@@ -105,6 +105,9 @@ class PoliticsRelease(unittest.TestCase):
         self.assertNotIn("Local only", html)
         for other in ("index", "judge32", "chinese"):
             self.assertIn('class="pol-link" href="politics.html"', (ROOT / f"{other}.html").read_text())
+        # The headline chart sits right after the lead findings and before the results table.
+        order = [html.index(f'id="{i}"') for i in ("lead", "gap-type", "gap-chart", "results")]
+        self.assertEqual(order, sorted(order))
 
 
 class PoliticsProjection(unittest.TestCase):

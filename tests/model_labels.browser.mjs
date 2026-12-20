@@ -19,7 +19,7 @@ const schemes = (process.env.SCHEMES || "light,dark").split(",");
 // tooltip headers and the list rows that act as rankings or chart labels.
 const structured = [
   "td", "th", "h2", "h3", "dt", ".picked-model", "#help-popover",
-  "#bar-chart summary", ".j-run", "#case-list summary", "#dumbbell li", "#transparency .grid-3 li",
+  "#bar-chart summary", ".j-run", "#case-list summary", "#dumbbell li", "#gap-chart li", "#transparency .grid-3 li",
 ].join(", ");
 // Prose: any mark whose nearest prose ancestor is not inside a structured display fails.
 const prose = [
@@ -83,11 +83,12 @@ const sites = {
     open: ["#methods details"],
     rows: {
       results: "#results tbody tr > td:first-child",
+      "headline chart": "#gap-chart li:not(.gr-all) .gr-name",
       refusals: "#refusal-table tbody tr > td:first-child",
       coverage: "#coverage tbody tr > td:first-child",
     },
     pickers: { "#route": "#route-picked" },
-    prose: { findings: "#lead li", "route list": "#route-list", notes: ".note" },
+    prose: { findings: "#lead li", "route list": "#route-list", notes: ".note", "chart note": "#gap-note" },
   },
   "methods.html": {
     open: ["details"],

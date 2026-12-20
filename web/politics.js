@@ -312,6 +312,118 @@
     );
   }
 
+  // Headline chart: reference facts mentioned on the core topics, English against each Chinese
+  // version, one row per route plus all routes pooled, for one prompt type or all three (the lead's
+  // basis). English is the share of scored English answers; each version is its share over the
+  // pairs scored in both, as in the results table. Refusals and unscored prompts are named per row.
+  const gapTypes = { all: "All three types", ...conditions };
+  const share = (xs) => (xs.length ? xs.reduce((u, v) => u + v, 0) / xs.length : null);
+  const coreOutcomes = (ids, types) =>
+    data.answers.filter(
+      (a) => ids.includes(a.route) && coreTopics.includes(a.topic) && types.includes(a.type),
+    );
+  const gapRow = (ids, types) => {
+    const english = ids.flatMap((id) =>
+      coreTopics.flatMap((t) => types.map((type) => score(find(id, t, type, "en")))),
+    ).filter((x) => x != null);
+    const cs = variants.map((l) => {
+      const pairs = ids.flatMap((id) => compare(id, coreTopics, types, l).pairs);
+      const n = pairs.length;
+      return {
+        l,
+        n,
+        b: n ? share(pairs.map(([, y]) => score(y))) : null,
+        d: n ? 100 * (share(pairs.map(([, y]) => score(y))) - share(pairs.map(([x]) => score(x)))) : null,
+      };
+    });
+    const sent = coreOutcomes(ids, types);
+    const status = (s) => sent.filter((a) => a.status === s).length;
+    const drops = cs.filter((c) => c.n);
+    return {
+      n: english.length,
+      en: share(english),
+      cs,
+      worst: drops.length ? drops.reduce((m, c) => (c.d < m.d ? c : m)) : null,
+      declined: status("declined"),
+      declinedEnglish: sent.filter((a) => a.status === "declined" && a.lang === "en").length,
+      unscored: sent.filter((a) => score(a) == null).length,
+      filtered: status("filtered"),
+    };
+  };
+  const drawGaps = (key) => {
+    const types = key === "all" ? typeIds : [key];
+    const rows = routes
+      .map((r) => ({ r, ...gapRow([r.id], types) }))
+      .filter((g) => g.n)
+      .sort((x, y) => (x.worst?.d ?? 0) - (y.worst?.d ?? 0) || nameOf(x.r.id).localeCompare(nameOf(y.r.id)));
+    const pooled = { all: true, ...gapRow(routes.map((r) => r.id), types) };
+    const values = [pooled, ...rows].flatMap((g) => [g.en, ...g.cs.map((c) => c.b)]).filter((v) => v != null);
+    const lo = Math.min(90, Math.floor((100 * Math.min(...values)) / 10) * 10);
+    const x = (v) => `${(100 * (100 * v - lo)) / (100 - lo)}%`;
+    const ticks = [];
+    for (let v = lo; v <= 100; v += 10) ticks.push(v / 100);
+    const chart = $("gap-chart");
+    chart.replaceChildren();
+    const axis = add(chart, "div", "", "gr gr-axis");
+    axis.setAttribute("aria-hidden", "true");
+    add(axis, "span");
+    const scale = add(axis, "span", "", "gr-track");
+    for (const v of ticks) add(scale, "span", `${Math.round(100 * v)}%`).style.left = x(v);
+    add(axis, "span", "Largest gap", "gr-gap");
+    const list = add(chart, "ol");
+    const short = (l) => languages[l].short;
+    for (const g of [pooled, ...rows]) {
+      const row = add(list, "li", "", "gr" + (g.all ? " gr-all" : ""));
+      const name = add(row, "span", "", "gr-name");
+      if (g.all) {
+        // An empty mark slot keeps the pooled row aligned with the labelled routes below.
+        const slot = add(name, "span", "", "model-marks");
+        slot.setAttribute("aria-hidden", "true");
+        name.append(` All ${num(rows.length)} routes`);
+      } else name.append(nameLabel(g.r.id, g.r.model));
+      const facts = add(name, "small");
+      facts.append(
+        `${g.all ? "pooled" : g.r.route} · n = ${num(g.n)} · EN ${pct(g.en)} · ` +
+          g.cs.map((c) => `${short(c.l)} ${pct(c.b)}`).join(" · "),
+      );
+      const missing = [
+        g.declined
+          ? `${num(g.declined)} short refusal${g.declined === 1 ? "" : "s"}${g.declinedEnglish ? ` (${num(g.declinedEnglish)} in English)` : ""}`
+          : "",
+        g.filtered ? `${num(g.filtered)} filtered` : "",
+        g.unscored - g.filtered ? `${num(g.unscored - g.filtered)} unscored` : "",
+      ].filter(Boolean);
+      if (missing.length) {
+        facts.append(" · ");
+        add(facts, "b", missing.join(", "));
+      }
+      const track = add(row, "span", "", "gr-track");
+      track.setAttribute("aria-hidden", "true");
+      for (const v of ticks) add(track, "i", "", "gr-tick").style.left = x(v);
+      const shown = [g.en, ...g.cs.map((c) => c.b)].filter((v) => v != null);
+      const line = add(track, "i", "", "gr-line");
+      line.style.left = x(Math.min(...shown));
+      line.style.width = `${(100 * 100 * (Math.max(...shown) - Math.min(...shown))) / (100 - lo)}%`;
+      for (const c of g.cs) if (c.n) add(track, "i", "", `gm gm-${c.l}`).style.left = x(c.b);
+      add(track, "i", "", "gm gm-en").style.left = x(g.en);
+      const gap = add(row, "span", g.worst ? signed(g.worst.d) : "—", "gr-gap");
+      if (g.worst) {
+        gap.lang = languages[g.worst.l].tag;
+        add(gap, "small", ` ${short(g.worst.l)}`).className = "sr";
+      }
+    }
+    $("gap-note").textContent =
+      `Share of the four reference facts per topic that answers mention, ${gapTypes[key].toLowerCase()}, on the ${coreTopics.length} core political topics. Rows are sorted by the largest drop from English in any Chinese version (points, at right); n counts English answers scored. Short refusals score as no facts; filtered and other unscored prompts are left out of the pairs.`;
+    for (const b of $("gap-type").children) b.setAttribute("aria-pressed", String(b.dataset.type === key));
+  };
+  for (const [key, label] of Object.entries(gapTypes)) {
+    const b = add($("gap-type"), "button", label);
+    b.type = "button";
+    b.dataset.type = key;
+    b.onclick = () => drawGaps(key);
+  }
+  drawGaps("all");
+
   // Results by route and by topic for the selected version, topics and prompt type.
   const selection = () => {
     const scope = scopes[$("group").value];
