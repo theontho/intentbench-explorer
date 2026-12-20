@@ -74,7 +74,6 @@ ROUTES = {
     k: {"model": study.NAMES[k].split(" · ")[0], "route": PRODUCTS[study.NAMES[k].split(" · ")[1]]}
     for k in ORDER
 }
-GO = ("qwen3.8-flash", "mimo-v2.6-flash", "deepseek-v4.1-flash")
 # Shown only while a route has unsent prompts. The counts come from the journals.
 STOPPED = {
     "build": "Stopped at its plan guard, a self-imposed cap of 98.5% of weekly Grok Build subscription use, never pay-as-you-go."
@@ -120,8 +119,8 @@ def group(topic: str) -> str:
 
 
 def scheduled(route: str, topic: str) -> bool:
-    """World history ran on OpenCode Go and every Copilot model, not on Grok Build."""
-    return group(topic) != "world" or route in GO or route in study.COPILOT
+    """Every route ran every topic group, world history included (Grok Build finished it on Dec 20)."""
+    return group(topic) in GROUPS
 
 
 def project(rows: list[Row]) -> Row:

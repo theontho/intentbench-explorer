@@ -76,10 +76,9 @@ class PoliticsRelease(unittest.TestCase):
         for a in d["answers"]:
             route = next(r for r in d["routes"] if r["id"] == a["route"])
             self.assertIn(d["topics"][a["topic"]]["group"], route["groups"])
-        # World history ran on OpenCode Go and every Copilot model, not on Grok Build.
+        # World history covers every route, Grok Build included.
         world = {r["id"] for r in d["routes"] if "world" in r["groups"]}
-        self.assertEqual(world, {*release.GO, *release.study.COPILOT})
-        self.assertEqual({r["id"] for r in d["routes"]} - world, {"build"})
+        self.assertEqual(world, {r["id"] for r in d["routes"]})
         self.assertEqual(len(d["routes"]), len(release.study.NAMES))
 
     def test_privacy(self) -> None:
@@ -168,8 +167,9 @@ class PoliticsProjection(unittest.TestCase):
         )
         self.assertNotIn("leg_msa_net7_latefee", out["topics"])
         self.assertTrue(all("stopped" in r for r in out["routes"]))
-        with self.assertRaises(ValueError):
-            release.project([self.row(model="build", event="partition", key="partition/recall/zh")])
+        # World history is scheduled on every route, Grok Build included.
+        build = release.project([self.row(model="build", event="partition", key="partition/recall/zh")])
+        self.assertIn("world", next(r for r in build["routes"] if r["id"] == "build")["groups"])
 
 
 class InProgressNotes(unittest.TestCase):

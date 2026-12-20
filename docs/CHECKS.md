@@ -37,12 +37,15 @@ checks themselves are offline. Do not copy `.venv/`, `node_modules/`, or caches.
 - On the built pages, `tests/test_links.py` resolves every internal link, anchor and "Jump to…" target
   (pages, README and notes), and `tests/test_headline_counts.py` checks that headline counts in the
   README, notes and page text match the data they summarize.
-- Three browser checks run against a static server of the built pages (Playwright, Chromium and
+- Four browser checks run against a static server of the built pages (Playwright, Chromium and
   WebKit): `tests/model_labels.browser.mjs` checks model labels in tables, charts and prose, and
   that each model picker names the chosen model exactly once; `tests/route_coverage.browser.mjs`
   checks that every per-request and per-route view lists every route or run in that page's
   published data; `tests/cjk_ui.browser.mjs` checks that English-mode pages show no Chinese
-  characters outside quoted prompt and answer content. Usage is at the top of each file.
+  characters outside quoted prompt and answer content; `tests/layout.browser.mjs` checks the shared
+  layout system (one content column, the prose measure, chart label columns and the heading scale
+  from the tokens at the top of `web/style.css`) on all five pages at 1340 and 390 px. Usage is at
+  the top of each file.
 - Tests cover the three JS entry points, resume, quota stops, scoring, refusal
   classification, and checkpoint recovery. The Opus regression reads existing
   local results if available. No test depends on a live inference response.

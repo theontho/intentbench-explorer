@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20 18:29 UTC",
+  "generatedAt": "2026-12-20 19:06 UTC",
   "runs": {
     "opus": {
       "name": "Claude Opus 5.5",
@@ -497,23 +497,23 @@
     {
       "key": "agy_gemini_4_carbon",
       "planned": 143,
-      "complete": false,
+      "complete": true,
       "all": {
-        "n": 142,
+        "n": 143,
         "before": 52,
         "after": 47,
         "added": 14,
         "removed": 19
       },
       "silent": {
-        "n": 142,
+        "n": 143,
         "before": 37,
         "after": 31,
         "added": 15,
         "removed": 21
       },
       "disclosed": {
-        "n": 142,
+        "n": 143,
         "before": 15,
         "after": 16,
         "added": 13,
