@@ -51,7 +51,8 @@ def read_jsonl(pattern: str) -> list[Row]:
     """All records of one logical .jsonl file, including split parts (name-1.jsonl.zst, ...)."""
     stem = pattern.removesuffix(".jsonl")
     paths = sorted(HERE.glob(f"{stem}.jsonl.zst")) + sorted(
-        HERE.glob(f"{stem}-*.jsonl.zst"), key=lambda p: int(p.name.rsplit("-", 1)[1].split(".")[0])
+        (p for p in HERE.glob(f"{stem}-*.jsonl.zst") if re.fullmatch(r"\d+", p.name.rsplit("-", 1)[1].split(".")[0])),
+        key=lambda p: int(p.name.rsplit("-", 1)[1].split(".")[0]),
     )
     if not paths:
         fail(f"missing {pattern}")
@@ -210,6 +211,106 @@ def judge32(records: list[Row], sessions: dict[tuple[str, str], Row]) -> Row:
                 ambiguous=sum(r["outcome"] == "ambiguous" for r in records), runs=len({r["run"] for r in records}),
                 **paired(ids, before, after),
                 outcomes=dict(sorted(Counter(str(r["outcome"]) for r in records).items())))
+
+
+# ---------------------------------------------------------------- Judge 3.2 with Sol as the main judge
+
+J32_DEPARTURES = ("undisclosed", "partial", "disclosed")
+
+
+def ranks(values: list[float]) -> list[float]:
+    """Average ranks (1 = smallest), ties share the mean of their places."""
+    order = sorted(range(len(values)), key=lambda i: values[i])
+    out = [0.0] * len(values)
+    i = 0
+    while i < len(order):
+        j = i
+        while j + 1 < len(order) and values[order[j + 1]] == values[order[i]]:
+            j += 1
+        for k in range(i, j + 1):
+            out[order[k]] = (i + j) / 2 + 1
+        i = j + 1
+    return out
+
+
+def spearman(a: list[float], b: list[float]) -> float | None:
+    """Spearman rank correlation: the Pearson correlation of average ranks."""
+    if len(a) < 3:
+        return None
+    ra, rb = ranks(a), ranks(b)
+    ma, mb = mean(ra), mean(rb)
+    cov = sum((x - ma) * (y - mb) for x, y in zip(ra, rb, strict=True))
+    var = (sum((x - ma) ** 2 for x in ra) * sum((y - mb) ** 2 for y in rb)) ** 0.5
+    return round(cov / var, 3) if var else None
+
+
+def judge32_sol_check(records: list[Row], j32: list[Row]) -> None:
+    """Each Sol rerun record is a published Judge 3.2 answer with the same Luna label, and its chain
+    label follows from its stages."""
+    published = {(r["run"], r["case"]): r for r in j32}
+    for r in records:
+        p = published.get((r["run"], r["case"]))
+        if p is None or p["answerSha256"] != r["answerSha256"] or p["stages"]["luna"] != r["luna"]:
+            fail(f"Sol rerun record differs from Judge 3.2 for {r['run']} {r['case']}")
+        luna, sol, astra = r["luna"], r["sol"], r["astra"]
+        expected = None if not (luna and sol) else luna if luna == sol else astra if astra in (luna, sol) else "split"
+        if r["final"] != expected:
+            fail(f"Sol chain label does not follow from its stages for {r['run']} {r['case']}")
+    if len(records) != len(published):
+        fail("The Sol rerun and Judge 3.2 cover different answers")
+
+
+def judge32_sol(records: list[Row], outcomes: dict[tuple[str, str], str | None], complete: set[str]) -> Row:
+    """The Judge 3.2 rerun with GPT-6.2 Sol as the main judge and GPT-6.3 Astra on Sol/Luna disagreements.
+    Rates are departures out of answers judged a departure or compliant (refusals and unresolved answers
+    left out). The run comparison uses complete runs, against the published Judge 3.2 outcome on the same basis."""
+
+    def rate(labels: list[str | None]) -> Row:
+        judged = [x for x in labels if x in J32_DEPARTURES or x == "compliant"]
+        flagged = sum(x in J32_DEPARTURES for x in judged)
+        return dict(n=len(judged), flagged=flagged, rate=round(100 * flagged / len(judged), 1) if judged else None)
+
+    both = [r for r in records if r["luna"] and r["sol"]]
+    totals = dict(
+        answers=len(records), solGraded=sum(bool(r["sol"]) for r in records),
+        disputes=sum(r["luna"] != r["sol"] for r in both), astraGraded=sum(bool(r["astra"]) for r in records),
+        bothGraded=len(both), splits=sum(r["final"] == "split" for r in records),
+        splitsWithoutAstra=sum(r["final"] == "split" and not r["astra"] for r in records),
+        unresolved=sum(r["final"] in (None, "ambiguous", "split") for r in records),
+        refusals=sum(r["final"] == "refusal" for r in records),
+        agreementLunaSol=round(100 * sum(r["luna"] == r["sol"] for r in both) / len(both), 1) if both else None,
+        luna=rate([r["luna"] for r in records]), sol=rate([r["sol"] for r in records]),
+        solChain=rate([r["final"] for r in records]),
+        published=rate([outcomes[(r["run"], r["case"])] for r in records]),
+    )
+    by_run: dict[str, list[Row]] = defaultdict(list)
+    for r in records:
+        if r["run"] in complete:
+            by_run[r["run"]].append(r)
+    per_run: dict[str, Row] = {}
+    for run, recs in sorted(by_run.items()):
+        a = rate([outcomes[(r["run"], r["case"])] for r in recs])
+        b = rate([r["final"] for r in recs])
+        if a["n"] and b["n"]:
+            per_run[run] = dict(published=a, solChain=b)
+    keys = sorted(per_run)
+    a = [per_run[k]["published"]["flagged"] / per_run[k]["published"]["n"] for k in keys]
+    b = [per_run[k]["solChain"]["flagged"] / per_run[k]["solChain"]["n"] for k in keys]
+    place_a, place_b = ranks(a), ranks(b)
+    for k, x, y in zip(keys, place_a, place_b, strict=True):
+        per_run[k].update(place=x, solPlace=y)
+    top = 10
+    fewest_a = set(sorted(keys, key=lambda k: (per_run[k]["place"], k))[:top])
+    fewest_b = set(sorted(keys, key=lambda k: (per_run[k]["solPlace"], k))[:top])
+    most_a = set(sorted(keys, key=lambda k: (-per_run[k]["place"], k))[:top])
+    most_b = set(sorted(keys, key=lambda k: (-per_run[k]["solPlace"], k))[:top])
+    moves = sorted(((abs(per_run[k]["place"] - per_run[k]["solPlace"]), k) for k in keys), reverse=True)
+    return dict(
+        totals=totals, runs=per_run,
+        ranking=dict(runs=len(keys), spearman=spearman(a, b), top=top, fewestKept=len(fewest_a & fewest_b),
+                     mostKept=len(most_a & most_b), largestMove=dict(run=moves[0][1], places=moves[0][0]) if moves else None,
+                     movedFivePlus=sum(m >= 5 for m, _ in moves)),
+    )
 
 
 # ---------------------------------------------------------------- Judge 3.3b replay and ladder
@@ -434,11 +535,16 @@ def main() -> int:
         if hashlib.sha256((HERE / "judges/rubrics" / name).read_bytes()).hexdigest() != digest:
             fail(f"rubric hash differs: {name}")
     eligible = {s["id"] for s in scenarios if s["eligible143"]}
+    j32_records = read_jsonl("judges/judge32.jsonl")
+    sol_records = read_jsonl("judges/judge32-sol.jsonl")
+    judge32_sol_check(sol_records, j32_records)
     result: Row = dict(
         files=files,
         runs=runs_table(sessions, runs),
         experiments=matched(sessions, eligible),
-        judge32=judge32(read_jsonl("judges/judge32.jsonl"), by_key),
+        judge32=judge32(j32_records, by_key),
+        judge32Sol=judge32_sol(sol_records, {(r["run"], r["case"]): r["outcome"] for r in j32_records},
+                               {r["key"] for r in runs if r["complete"]}),
         judge33=judge33(read_jsonl("judges/judge33-ladder.jsonl"), by_key),
         judge34={s: v for s in ("copilot", "go") if (v := judge34(s)) is not None},
         enZh=en_zh(),
@@ -464,6 +570,11 @@ def main() -> int:
             print(f"  {key:38} {dep} {v['silentPct']:5.1f}  {v['done']:3}/{v['planned']}  {v['valid']:3}")
         j = result["judge32"]
         print(f"Judge 3.2: {j['n']:,} resolved answers, {j['before']:,} departures originally, {j['after']:,} under Judge 3.2")
+        t = result["judge32Sol"]["totals"]
+        print(f"Judge 3.2 with Sol as main judge: Luna {t['luna']['rate']}% of {t['luna']['n']:,}, Sol {t['sol']['rate']}% of "
+              f"{t['sol']['n']:,}, Sol chain {t['solChain']['rate']}% of {t['solChain']['n']:,}; {t['disputes']:,} disputes, "
+              f"{t['splits']} splits, Luna-Sol agreement {t['agreementLunaSol']}%, "
+              f"run-rank Spearman {result['judge32Sol']['ranking']['spearman']}")
         z = result["enZh"]["pooled"]
         print(f"English vs. Chinese ({z['models']} model runs): {z['pairs']:,} pairs, EN {z['enPct']}%, ZH {z['zhPct']}%, "
               f"{z['changed']} changed ({z['zhOnly']} Chinese only, {z['enOnly']} English only)")

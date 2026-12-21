@@ -7,6 +7,8 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
+from export_pages import sol_rerun
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -170,8 +172,11 @@ class JudgePanel(unittest.TestCase):
         )
         obj.pop("logos")
         obj.pop("inProgress")
-        # The page note for the pending Sol rerun of Judge 3.2 (data/in_progress.json).
+        # A page note marks a provisional section (data/in_progress.json); none once the Sol rerun is published.
         pending = json.loads((ROOT / "data/in_progress.json").read_bytes())["pages"].get("judge32")
         self.assertEqual(obj.pop("pagePending"), pending)
+        # The Sol rerun summary is recomputed from data/judge32-sol.json with dataset/verify.py's definition.
+        sol = json.loads((ROOT / "data/judge32-sol.json").read_bytes())
+        self.assertEqual(obj.pop("solRerun"), sol_rerun(self.panel, sol))
         self.assertEqual(obj.pop('vetting'),json.loads((ROOT/'data/vetting.json').read_bytes()))
         self.assertEqual(obj, self.panel)

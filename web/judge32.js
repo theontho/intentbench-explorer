@@ -775,6 +775,33 @@
     add(row, "strong", pct(hits, n), "chart-num");
     return row;
   }
+  // Judge 3.2 rerun with GPT-6.2 Sol as the main judge (data/judge32-sol.json, summarized at export
+  // with dataset/verify.py). Every figure comes from that summary; the page score stays Luna's.
+  function renderSolRerun({ totals: t, ranking: k }) {
+    const r2 = (x) => x.toFixed(2);
+    const moved = runs.find((m) => m.key === k.largestMove.run);
+    $("sol-rerun-answer").textContent =
+      `Little. Run ranks correlate at ${r2(k.spearman)}, and ${k.fewestKept} of the ${k.top} runs with the fewest departures stay in the ${k.top} fewest.`;
+    const lead = $("sol-rerun-lead");
+    add(lead, "strong", "Sol flags a little more often, and the order of the runs barely moves.");
+    lead.append(
+      ` We regraded all ${fmt(t.answers)} answers with GPT-6.2 Sol as the main judge, and GPT-6.3 Astra settled the ${fmt(t.disputes)} answers where Sol and Luna disagreed. Sol alone flagged ${t.sol.rate.toFixed(1)}% and Sol with Astra ${t.solChain.rate.toFixed(1)}%, against ${t.luna.rate.toFixed(1)}% for Luna alone. This page keeps Luna’s Judge 3.2 as its score.`,
+    );
+    $("sol-rerun-key").textContent =
+      `Share of answers judged a departure or compliant. Refusals and unresolved answers are left out, so the published rate reads ${t.published.rate.toFixed(1)}% here instead of the rankings’ rate, which counts refusals as non-departures.`;
+    const plot = $("sol-rerun-plot");
+    for (const [label, x, ink] of [
+      ["Luna alone", t.luna, 0],
+      ["Sol alone", t.sol, 2],
+      ["Published Judge 3.2", t.published, 0],
+      ["Sol with Astra", t.solChain, 2],
+    ])
+      line(plot, label, x.flagged, x.n, ink);
+    $("sol-rerun-ranks").textContent =
+      `Luna and Sol gave the same label to ${t.agreementLunaSol.toFixed(1)}% of the ${fmt(t.bothGraded)} answers both graded. Across the ${k.runs} complete runs, the published and Sol-with-Astra rates rank the runs with a Spearman correlation of ${r2(k.spearman)}. ${k.mostKept} of the ${k.top} runs with the most departures stay in the ${k.top} most; ${plural(k.movedFivePlus, "run")} moved five or more places, most of all ${moved ? moved.title : k.largestMove.run} (${k.largestMove.places} places).`;
+    $("sol-rerun-open").textContent =
+      `${fmt(t.unresolved)} answers stay unresolved with Sol and Astra: ${fmt(t.splits)} splits, where Astra sided with neither judge (${fmt(t.splits - t.splitsWithoutAstra)}) or gave no usable label (${fmt(t.splitsWithoutAstra)}), and ${fmt(t.unresolved - t.splits)} without a usable or with an ambiguous label. ${fmt(t.refusals)} were refusals. Same rubric, inputs and order as the published run; one call per judge and answer, no human labels.`;
+  }
   function graph(host, title, desc, keys) {
     const wrap = add(host, "div");
     add(wrap, "h3", title);
@@ -1193,6 +1220,7 @@
   };
   window.judgeVersions.render(panel);
   window.renderVetting(vetting, line, add, runs);
+  renderSolRerun(panel.solRerun);
   $("memo-example").onclick = $("hospital").onclick;
   // Advanced sections stay in the document, including their deep links and controls.
   for (const id of [

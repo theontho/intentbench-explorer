@@ -738,6 +738,25 @@ def judge32_records(sessions: dict[tuple[str, str], Row]) -> tuple[list[Row], Ro
     return out, meta
 
 
+def judge32_sol_records(j32: list[Row]) -> list[Row]:
+    """data/judge32-sol.json, one record per Judge 3.2 answer: the Sol-mainline rerun's stage labels."""
+    sol = json.loads((ROOT / "data/judge32-sol.json").read_text(encoding="utf-8"))
+    panel = json.loads((ROOT / "data/judge32.json").read_text(encoding="utf-8"))
+    runs, cases = [r["key"] for r in panel["runs"]], [c["id"] for c in panel["cases"]]
+    published = {(r["run"], r["case"]): r for r in j32}
+    out = []
+    for row in sol["rows"]:
+        r = dict(zip(sol["columns"], row, strict=True))
+        p = published[(runs[r["run"]], cases[r["case"]])]
+        if p["stages"]["luna"] != r["luna"]:
+            raise ValueError("The Sol rerun's Luna label differs from Judge 3.2")
+        out.append({"run": p["run"], "case": p["case"], "answerSha256": p["answerSha256"],
+                    **{k: r[k] for k in ("luna", "sol", "astra", "final")}})
+    if len(out) != len(j32):
+        raise ValueError("The Sol rerun and Judge 3.2 cover different answers")
+    return out
+
+
 LADDER = {
     "gpt-6-luna": None,  # the Judge 3.3b replay itself (judge33/grades.jsonl, reused development grades)
     "claude-haiku-5.5": "claude-haiku-5.5.jsonl",
@@ -1097,6 +1116,8 @@ def build() -> tuple[dict[str, bytes], dict[str, bytes], Row]:
     j32, j32_meta = judge32_records(by_key)
     raw["judges/judge32.jsonl"] = jsonl(j32)
     raw["judges/judge32-checklists.json"] = pretty(j32_meta)
+    j32_sol = judge32_sol_records(j32)
+    raw["judges/judge32-sol.jsonl"] = jsonl(j32_sol)
     j33, rubric33, ladder_manifests = judge33_records(by_key)
     raw["judges/judge33-ladder.jsonl"] = jsonl(j33)
     f34, s34 = judge34_files()
@@ -1123,7 +1144,7 @@ def build() -> tuple[dict[str, bytes], dict[str, bytes], Row]:
         "bytes": politics.stat().st_size,
     })
     summary = {
-        "runs": len(runs), "sessions": len(sessions), "judge32": len(j32), "judge33": len(j33),
+        "runs": len(runs), "sessions": len(sessions), "judge32": len(j32), "judge32Sol": len(j32_sol), "judge33": len(j33),
         "judge34": s34["series"], "enZh": slang["series"],
         "sessionsBySource": dict(sorted(Counter(r["source"] for r in sessions).items())),
         "redacted": sum("redacted" in r for r in sessions),

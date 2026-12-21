@@ -6,6 +6,7 @@ import argparse
 import base64
 import csv
 import html as html_text
+import importlib.util
 import io
 import json
 import re
@@ -323,6 +324,27 @@ def export_chinese(site: Path, base: Path, payload: dict[str, Any]) -> None:
         (site / 'data/zh-build.json').write_bytes(build_file.read_bytes())
 
 
+def verify_module() -> Any:
+    """dataset/verify.py, the dataset's own recomputation, so the pages and the dataset share one definition."""
+    spec = importlib.util.spec_from_file_location("dataset_verify", Path(__file__).resolve().parent / "dataset/verify.py")
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def sol_rerun(panel: dict[str, Any], sol: dict[str, Any]) -> dict[str, Any]:
+    """The Judge 3.2 rerun with Sol as the main judge (data/judge32-sol.json), summarized with the same
+    function as dataset/verify.py: rates, agreement and how the run ranking moves."""
+    runs, cases, cols = [r["key"] for r in panel["runs"]], [c["id"] for c in panel["cases"]], panel["columns"]
+    outcomes = {(runs[r[0]], cases[r[1]]): r[cols.index("outcome")] for r in panel["rows"]}
+    records = [dict(zip(sol["columns"], row, strict=True)) for row in sol["rows"]]
+    for r in records:
+        r["run"], r["case"] = runs[r["run"]], cases[r["case"]]
+    summary = verify_module().judge32_sol(records, outcomes, {r["key"] for r in panel["runs"] if r["complete"]})
+    return {"totals": summary["totals"], "ranking": summary["ranking"]}
+
+
 def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
     """Standalone label explorer. Never embed an inference journal or an evidence quote."""
     web = base / 'web'
@@ -343,6 +365,8 @@ def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
     pending = in_progress(base)['runs']
     panel['inProgress'] = {r['key']: pending[r['key']]['note'] for r in panel['runs'] if not r['complete'] and r['key'] in pending}
     panel['pagePending'] = in_progress(base)['pages'].get('judge32')
+    sol_file = base / 'data/judge32-sol.json'
+    panel['solRerun'] = sol_rerun(panel, json.loads(sol_file.read_text(encoding='utf-8')))
     outcomes = [r[panel['columns'].index('outcome')] for r in panel['rows']]
     late = payload['experiments']['judge']['supplement']['scored']
     counts = {'usable': len(outcomes), 'runs': len(panel['runs']), 'missing': outcomes.count(None),
@@ -378,6 +402,7 @@ def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
     if site.resolve() != base:
         (site / 'data').mkdir(exist_ok=True)
         (site / 'data/judge32.json').write_bytes(file.read_bytes())
+        (site / 'data/judge32-sol.json').write_bytes(sol_file.read_bytes())
         (site / 'data/vetting.json').write_bytes(vetting.read_bytes())
         (site / 'doc').mkdir(exist_ok=True)
         (site / 'doc/FUTURE_IDEAS.md').write_bytes((base / 'doc/FUTURE_IDEAS.md').read_bytes())

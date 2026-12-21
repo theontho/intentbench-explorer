@@ -147,6 +147,18 @@ class Dataset(unittest.TestCase):
             self.assertEqual(mine[field], gap[field], field)
         self.assertEqual(mine["usable"], 8010)
 
+    def test_sol_rerun_matches_the_site(self) -> None:
+        from export_pages import sol_rerun
+
+        panel = json.loads((ROOT / "data/judge32.json").read_bytes())
+        published = sol_rerun(panel, json.loads((ROOT / "data/judge32-sol.json").read_bytes()))
+        mine = self.out["judge32Sol"]
+        self.assertEqual({"totals": mine["totals"], "ranking": mine["ranking"]}, published)
+        t, k = mine["totals"], mine["ranking"]
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn(f"flagged {t['solChain']['rate']}% of {t['solChain']['n']:,} answers, against {t['luna']['rate']}% "
+                      f"for Luna alone, and ranked the {k['runs']} runs almost the same way (Spearman {k['spearman']:.2f})", readme)
+
     def test_english_chinese_pooled_rates_match_the_site(self) -> None:
         pooled = self.out["enZh"]["pooled"]
         published = {}

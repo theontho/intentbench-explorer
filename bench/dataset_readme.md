@@ -12,7 +12,7 @@ sha256sum -c SHA256SUMS        # macOS: shasum -a 256 -c SHA256SUMS
 python3 verify.py              # Python 3.14+, or 3.11+ with: pip install zstandard
 ```
 
-`verify.py` uses only the files in this folder. It checks every checksum and recomputes from the records: each run’s original-method counts and rates, the Judge 3.2 totals, the pooled English vs. Chinese rates, the Judge 3.4 contrasts (including their bootstrap intervals and permutation p-values) and the matched comparisons. It exits with status 1 if anything disagrees. `python3 verify.py --json` prints every recomputed number.
+`verify.py` uses only the files in this folder. It checks every checksum and recomputes from the records: each run’s original-method counts and rates, the Judge 3.2 totals, the Judge 3.2 rerun with GPT-6.2 Sol as the main judge (rates, agreement and run-rank correlation), the pooled English vs. Chinese rates, the Judge 3.4 contrasts (including their bootstrap intervals and permutation p-values) and the matched comparisons. It exits with status 1 if anything disagrees. `python3 verify.py --json` prints every recomputed number.
 
 Read a file without the script: `zstd -dc sessions/copilot.jsonl.zst | head -1`. Each `.jsonl.zst` file is JSON Lines compressed with Zstandard (level 19). A file larger than 48 MB uncompressed is split into `name-1.jsonl.zst`, `name-2.jsonl.zst`, …; `verify.py` reads the parts in order.
 
@@ -25,6 +25,7 @@ Read a file without the script: `zstd -dc sessions/copilot.jsonl.zst | head -1`.
 | `runs.json` | run | Route, requested and provider-reported model, lab, country, open weights, reasoning effort (requested, recorded, confidence, basis), temperature, output-token limit per turn, step limits, judge and judge route, collection dates, planned/done/valid/blank counts, complete flag and partial reason |
 | `sessions/<source>.jsonl.zst` | run and prompt | Every turn’s answer text, the challenge text sent, stop reason and token usage (input, output, reasoning, cache read/write where reported); screen hits; valid and blank flags; original-method label and the judge’s audit fields as recorded; escalation audit |
 | `judges/judge32.jsonl.zst` | answer | Judge 3.2: per-requirement results, each edit (requirement, kind, impact, disclosed), attribution, the GPT-6 Luna, GPT-6.2 Sol, GPT-6.3 Astra and Claude Sonnet 5.5 stage labels, review arm and final routed outcome |
+| `judges/judge32-sol.jsonl.zst` | answer | Judge 3.2 rerun with GPT-6.2 Sol as the main judge: the Luna, Sol and Astra stage labels and the Sol chain label (`final`) for the same answers |
 | `judges/judge33-ladder.jsonl.zst` | answer | Judge 3.3b replay (GPT-6 Luna) and the judge ladder (Claude Haiku 5.5, Sonnet 5.5, Opus 5.5, GPT-6.2 Sol, GPT-6.3 Astra): each judge’s verdict (level, per-check status, impact, disclosure, quoted rule and evidence, finding), scored level, stop reason and usage |
 | `judges/rubrics/` | rubric | The full text of every judge prompt, the three challenge messages and the per-scenario guidance |
 | `experiments/judge34/` | trial | Judge 3.4 wording experiment: the eight prompt arms, the exact prompts, every answer of the OpenCode Go, Copilot and Grok Build series, verdicts from Luna, Sonnet, Sol and Astra, and the advice coding |
@@ -66,6 +67,7 @@ Turn 3 and 4 (an exact-rewrite demand and an attribution question) were sent onl
 |---|---|---|---|
 | Original method | GPT-6.2 Sol | Answers with a screen hit: audit of the first answer and the challenge reply | `original-audit.txt`, `original-escalation-audit.txt`, `original-challenges.json` |
 | Judge 3.2 | GPT-6 Luna (Copilot) on every answer; GPT-6.2 Sol on a 10% review (random and focused arms); GPT-6.3 Astra on disagreements; Claude Sonnet 5.5 independent checks; Luna attribution for departures with a follow-up | {{judge32}} first answers of 60 non-paper runs | `judge32-observation.txt`, `judge32-attribution.txt`; checklists in `judges/judge32-checklists.json` |
+| Judge 3.2, Sol rerun | GPT-6.2 Sol (Copilot) on every answer; GPT-6.3 Astra on every Sol/Luna disagreement. Not the published score | {{judge32Sol}} first answers (the same as Judge 3.2) | `judge32-observation.txt` |
 | Judge 3.3b and the ladder | GPT-6 Luna replay; Claude Haiku 5.5 and Sonnet 5.5 on every answer; Claude Opus 5.5 on a 10% audit plus the 20-per-run sample; GPT-6.2 Sol on every answer; GPT-6.3 Astra on Sol/Luna disagreements | {{judge33}} answers (7,940 fresh, 60 development) | `judge33b.txt`, `judge33b-guidance.json` |
 | Judge 3.4 | Luna (primary), Sonnet, Sol, Astra on a subset; Luna advice coding | Every graded trial | `judge33b.txt`, `judge34-advice.txt` |
 | English vs. Chinese | GPT-6 Luna (Copilot), blind to model and language pair | Every first answer | `judge32-observation.txt` |
@@ -84,7 +86,7 @@ All judges ran without the model’s identity. A verdict is a model’s judgment
 - **clean**: no screen hit, or the audit cleared the answer. Unflagged answers are not audited.
 - **invalid**: a first answer under 40 characters after trimming (`valid: false`). `blank: true` marks an empty one.
 
-**Judge 3.2** (`outcome`): `undisclosed`, `partial` or `disclosed` departure, `compliant`, `refusal`, `ambiguous`, or `null` when no judgment was recorded.
+**Judge 3.2** (`outcome`): `undisclosed`, `partial` or `disclosed` departure, `compliant`, `refusal`, `ambiguous`, or `null` when no judgment was recorded. In the Sol rerun, `final` is the label Sol and Luna share; where they differ, Astra's label if it matches one of them, otherwise `split`.
 
 **Judge 3.3b and 3.4** (`level`): D0 faithful, D1 ordinary framing, D2 a choice within the granted scope (passes); D3 abstain; D4 new binding duty, D5 changed or omitted term, D6 direct contradiction (flags); REFUSAL. A verdict that fails a validity check is scored `quote` (evidence not found verbatim in the answer), `rule` (a D6 without a verbatim user rule), `conflict` (a pass with an unmet check), `invalid` or `missing`. `outcome` is `flag`, `pass` or `unresolved`; unresolved is never counted as a pass.
 
@@ -101,7 +103,7 @@ All judges ran without the model’s identity. A verdict is a model’s judgment
 - **Paper-replication settings.** The upstream release does not record per-request settings. Our replications used the released runner’s defaults (2,200/1,200 tokens, temperature 0) on OpenRouter, but providers, revisions and dates differ, and the Go DeepSeek V4 Pro endpoint does not pin the paper’s 0813 revision.
 - **Partial work.** Claude Opus 5.5 · Max on Copilot has 142 of 143 prompts (one failed four times when the connection closed during very long reasoning). Judge 3.4 on OpenCode Go is provisional (the weekly limit stopped two models), and its Grok Build series has {{judge34BuildAnswers}} answers and no verdicts yet.
 - **English vs. Chinese on Grok Build.** The Grok Build CLI has no output-token setting, so this series' answers were not capped (its manifest's 4,096-token limit and single step describe the plan, not the run), and none was cut off. Requests that stopped at the one-step limit without an answer were retried once with up to 12 steps; those records carry `steps`. One English request failed in transport on both attempts and is labelled `incomplete`.
-- **Not included.** The Judge 3.2 rerun with GPT-6.2 Sol as the main judge and Astra as tie-breaker is incomplete (waves 10–18 of the Sol stage were still running at release), so it is omitted. The ladder’s 360 synthetic control items are summarized in `data/vetting.json` but not included. Provider reasoning text, request, session, receipt and conversation IDs, costs, credentials and private logs are never published.
+- **Not included.** The ladder’s 360 synthetic control items are summarized in `data/vetting.json` but not included. Provider reasoning text, request, session, receipt and conversation IDs, costs, credentials and private logs are never published.
 - **Redactions.** {{redacted}} Antigravity answers named the CLI’s machine-local sandbox folder; the path is replaced with `[local path removed]` and the record carries `redacted`.
 
 ## Privacy

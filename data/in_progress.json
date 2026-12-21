@@ -5,10 +5,5 @@
       "note": "One prompt failed 4 times when the connection closed during very long reasoning; it is left unscored."
     }
   },
-  "pages": {
-    "judge32": {
-      "text": "Judge 3.2 with GPT-6.2 Sol as the main judge is still running.",
-      "detail": "The rankings below use GPT-6 Luna as the main judge, as published. The Sol version is not included yet."
-    }
-  }
+  "pages": {}
 }
