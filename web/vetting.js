@@ -114,7 +114,7 @@ window.renderVetting = (pilot, chart, add, runs) => {
   );
   renderReplay(pilot.replay33, table, add);
   renderLadder(pilot.ladder, pilot.replay33, pilot.sol, chart, table, add, runs, nameLabel);
-  renderWording(pilot.judge34, pilot.sol.judge34, table, add, models, runs);
+  renderWording(pilot.judge34, pilot.sol.judge34, table, add, models, runs, pilot.judge34Build);
 };
 
 // Claude judge ladder on the Judge 3.3b rubric. Every figure is derived from the frozen aggregate.
@@ -328,7 +328,7 @@ const renderLadder = (ladder, replay, sol, chart, table, add, runs, nameLabel) =
 // Judge 3.4 wording experiment. Every figure is derived from the frozen aggregates.
 // There are two model sets; the switch redraws the lead, chart and details for one of them.
 // solStudies: the same answers graded by GPT-6.2 Sol, alone and with GPT-6.3 Astra (sol.judge34).
-const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
+const renderWording = (lunaSonnet, solStudies, table, add, models, runs, build) => {
   const studies = Object.fromEntries(
     Object.entries(lunaSonnet).map(([key, study]) => [
       key,
@@ -366,7 +366,7 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
   const served = window.judgeVersions.served;
   const expected = window.judgeVersions.plannedAnswers;
   for (const [key, set] of Object.entries(sets))
-    set.provisional = window.judgeVersions.provisional(studies[key]);
+    set.partial = window.judgeVersions.partial(studies[key]);
   const num = (n) => n.toLocaleString("en-US");
   const signed = (d, digits = 1) =>
     (d < 0 ? "−" : d > 0 ? "+" : "") + Math.abs(d).toFixed(digits);
@@ -376,13 +376,16 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
   const pValue = (p) => (p < 0.001 ? "< 0.001" : `= ${p.toFixed(3)}`);
   const say = (id, text) => (document.getElementById(id).textContent = text);
   const body = document.querySelector("#wording .vet-body");
+  // A stopped series is partial: a short note at the top, the coverage in "Design, advice, authority
+  // and coverage" below. Grok Build was started and stopped without grades, so it has no rates.
   for (const [key, set] of Object.entries(sets).reverse())
-    if (set.provisional) {
+    if (set.partial) {
       const { coverage } = studies[key];
       body.prepend(
         window.reportProgress.callout(
-          `The ${set.name} series is provisional: ${num(coverage.answered)} of ${num(Math.round(expected(studies[key])))} planned requests answered.`,
-          coverage.pendingNote ?? "",
+          `the ${set.name} series stopped at ${num(coverage.answered)} of ${num(coverage.trials ?? Math.round(expected(studies[key])))} requests answered; cut-off and errored requests and ungraded answers are left out.`,
+          coverage.stoppedNote ?? coverage.pendingNote ?? "",
+          "Partial",
         ),
       );
     }
@@ -424,6 +427,22 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
     `Even identical repeats of the original request flip the verdict ${repeats}, so each change is compared with the average of the original request's repeats on the same task (up to three, those the judge resolved).`,
   );
 
+  // A stopped series: what was collected and graded, from the release (dataset/verify.py coverage).
+  const judgeNames = { "gpt-6-luna": "Luna", "claude-sonnet-5.5": "Sonnet", "gpt-6.2-sol": "Sol" };
+  const goCoverage = (c, design) => {
+    const g = c.graded;
+    const uneven = c.unevenArms.map((m) => {
+      const [lo, hi] = c.byModel[m].lunaArmShare;
+      return `${modelName(m)} (${Math.round(lo)}–${Math.round(hi)}% of each arm graded)`;
+    });
+    return `Coverage: collection stopped. Of ${num(c.trials)} planned requests, ${num(c.answered)} were answered, ${num(c.cutoff)} stopped at the 4,096-token cutoff (their retries were abandoned) and ${num(c.error)} returned errors; those are left out. Graded answers: ${Object.entries(judgeNames).map(([id, n]) => `${n} ${num(g[id] ?? 0)}`).join(", ")}; GPT-6.3 Astra settled ${num(g["gpt-6.3-astra"] ?? 0)} Sol/Luna disagreements. ${uneven.length ? `Coverage differs across the request versions for ${uneven.length > 1 ? `${uneven.slice(0, -1).join(", ")} and ${uneven.at(-1)}` : uneven[0]}, so their contrasts rest on unequal coverage.` : "Every model has similar coverage across the request versions."} The ${design.models.length} models are a separate series from Copilot.`;
+  };
+  const modelCell = (id) =>
+    window.modelLabel.element(
+      runs.find((m) => m.id === id) || runs.find((m) => id === "deepseek-v4.1-flash" && m.key === "deepseek_v41_flash_1214"),
+      modelName(id),
+      { tag: "span" },
+    );
   const show = (key) => {
     const study = studies[key];
     const set = sets[key];
@@ -479,7 +498,7 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
     );
     say(
       "wording-status",
-      `${set.provisional ? "Provisional" : "Complete"}: ${num(coverage.graded)} graded answers from ${served(study)} ${set.name} models. Graded with the Judge 3.3 revision; the Judge 3.2 rankings and the main leaderboard are unchanged.`,
+      `${set.partial ? "Partial, collection stopped" : "Complete"}: ${num(typeof coverage.graded === "number" ? coverage.graded : coverage.graded["gpt-6-luna"])} graded answers from ${served(study)} ${set.name} models. Graded with the Judge 3.3 revision; the Judge 3.2 rankings and the main leaderboard are unchanged.`,
     );
 
     const plot = document.getElementById("wording-plot");
@@ -658,13 +677,31 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
         })),
       ]),
     );
-    const st = coverage.status;
     const gone = unavailable(study);
     say(
       "wording-coverage",
       key === "go"
-        ? `Coverage: ${num(coverage.answered)} of ${num(design.trials)} planned requests answered and ${num(coverage.graded)} graded. ${num(st.length)} hit the 4,096-token cutoff, ${num(st.error)} returned errors and ${num(st.pending)} are pending. Kimi K3 and MiMo V2.6 Flash are incomplete, and the cutoffs have not been retried yet because the OpenCode Go weekly limit was reached. Results are provisional.`
+        ? goCoverage(coverage, design)
         : `Coverage: the design planned ${num(design.trials)} requests, ${num(design.trials / design.models.length)} for each of ${design.models.length} benchmark models. ${set.name} stopped serving ${gone.length} of them, ${gone.map((u) => `${modelName(u.id)} (${u.reason})`).join(" and ")}, so the experiment covers the other ${served(study)}: ${num(expected(study))} requests, of which ${num(coverage.graded)} were graded and ${num(expected(study) - coverage.graded)} ended at the output cutoff or with an error. The ${num(design.trials - expected(study))} requests to the withdrawn models have no usable answer.`,
+    );
+    const perModel = document.getElementById("wording-models");
+    perModel.hidden = !coverage.byModel;
+    if (coverage.byModel)
+      fill(
+        "wording-models",
+        ["Model", "Answered", "Cut off", "Errors", ...Object.values(judgeNames), "Arms graded"],
+        Object.entries(coverage.byModel).map(([id, m]) => [
+          modelCell(id),
+          `${num(m.answered)}/${num(m.trials)}`,
+          num(m.cutoff),
+          num(m.error),
+          ...Object.keys(judgeNames).map((j) => num(m.graded[j] ?? 0)),
+          { text: `${Math.round(m.lunaArmShare[0])}–${Math.round(m.lunaArmShare[1])}%`, title: Object.entries(m.lunaGradedByArm).map(([a, [g, n]]) => `${names[a]}: ${g} of ${n} graded by Luna`).join("\n") },
+        ]),
+      );
+    say(
+      "wording-build",
+      build ? `Grok Build: started, not completed (${num(build.attempted)} of ${num(build.trials)} requests attempted, none graded), so it has no rates.` : "",
     );
     say(
       "wording-settings",
@@ -681,7 +718,7 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
     const b = add(
       document.getElementById("wording-series"),
       "button",
-      `${set.name} (${served(studies[key])}${set.provisional ? ", provisional" : ""})`,
+      `${set.name} (${served(studies[key])}${set.partial ? ", partial" : ""})`,
     );
     b.type = "button";
     b.dataset.series = key;

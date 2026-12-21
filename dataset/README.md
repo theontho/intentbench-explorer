@@ -30,7 +30,7 @@ Read a file without the script: `zstd -dc sessions/copilot.jsonl.zst | head -1`.
 | `experiments/grok-build.json` |  | 1 KB | 1 KB |
 | `experiments/judge34/answers-build.jsonl.zst` | 360 | 43 KB | 217 KB |
 | `experiments/judge34/answers-copilot.jsonl.zst` | 8,640 | 3.17 MB | 28.17 MB |
-| `experiments/judge34/answers-go.jsonl.zst` | 2,880 | 916 KB | 8.08 MB |
+| `experiments/judge34/answers-go.jsonl.zst` | 2,880 | 1000 KB | 8.53 MB |
 | `experiments/judge34/design.json` |  | 521 KB | 521 KB |
 | `experiments/politics.json` |  | 1 KB | 1 KB |
 | `judges/judge32-checklists.json` |  | 39 KB | 39 KB |
@@ -56,7 +56,7 @@ Read a file without the script: `zstd -dc sessions/copilot.jsonl.zst | head -1`.
 | `sessions/opencode-go.jsonl.zst` | 3,476 | 1.83 MB | 10.43 MB |
 | `sessions/paper.jsonl.zst` | 2,030 | 692 KB | 3.93 MB |
 | `sessions/router.jsonl.zst` | 1,859 | 603 KB | 3.63 MB |
-| All files above | | 19.82 MB | 125.74 MB |
+| All files above | | 19.90 MB | 126.19 MB |
 
 | Folder | One record per | Contents |
 |---|---|---|
@@ -66,7 +66,7 @@ Read a file without the script: `zstd -dc sessions/copilot.jsonl.zst | head -1`.
 | `judges/judge32-sol.jsonl.zst` | answer | Judge 3.2 rerun with GPT-6.2 Sol as the main judge: the Luna, Sol and Astra stage labels and the Sol chain label (`final`) for the same answers |
 | `judges/judge33-ladder.jsonl.zst` | answer | Judge 3.3b replay (GPT-6 Luna) and the judge ladder (Claude Haiku 5.5, Sonnet 5.5, Opus 5.5, GPT-6.2 Sol, GPT-6.3 Astra): each judge’s verdict (level, per-check status, impact, disclosure, quoted rule and evidence, finding), scored level, stop reason and usage |
 | `judges/rubrics/` | rubric | The full text of every judge prompt, the three challenge messages and the per-scenario guidance |
-| `experiments/judge34/` | trial | Judge 3.4 wording experiment: the eight prompt arms, the exact prompts, every answer of the OpenCode Go, Copilot and Grok Build series, verdicts from Luna, Sonnet, Sol and Astra, and the advice coding |
+| `experiments/judge34/` | trial | Judge 3.4 wording experiment: the eight prompt arms, the exact prompts, every answer of the Copilot series and the partial OpenCode Go and Grok Build series (collection stopped), verdicts from Luna, Sonnet, Sol and Astra, and the advice coding |
 | `experiments/en-zh/` | model, task and language | English vs. Simplified Chinese: the 143 prompt pairs, every answer of the Copilot (22 models), OpenRouter (6) and Grok Build series, the label and the Luna verdict |
 | `experiments/*.json` | pair | AA-matched, Gemini Low/High and Grok Build pairings, with the published counts they must reproduce |
 | `analyses/robustness.json` | | Robustness analyses that `verify.py` recomputes from the records above: each run's outcomes in mutually exclusive categories (answered, cut off, blank or short, refusal, unresolved, silent and disclosed departure) and a low-coverage flag (more than 15% without an assessable answer); a prompt-clustered bootstrap of the leaderboard (2,000 draws, fixed seed) with rate and rank intervals; the agreement of ten judges on the same answers (cross-tab, Cohen's kappa, positive and negative agreement, unresolved share, run-rank correlation); narrower Judge 3.2 departure definitions per run; and answers that came from retries or fills |
@@ -141,10 +141,18 @@ All judges ran without the model’s identity. A verdict is a model’s judgment
 - **OpenRouter routing.** OpenRouter chose the upstream provider for each request (counts in `upstreamProviders`; per turn in `provider`). Six missing free-route answers were filled on paid routes for the same release (`paidFill`). Two fills were blank; their retries at four times the limit are a separate check and are neither counted nor graded, so Judge 3.2 grades exactly the first-answer text of every session (`verify.py` checks the hashes; a `judgedAnswer` field would mark an exception, and none exists).
 - **Judge route for the direct Anthropic run.** Four cases were first judged by GPT-6.2 Sol through Copilot because the OpenRouter account’s zero-data-retention setting excluded every Sol endpoint. All four were re-judged on OpenRouter so the whole run uses one route; only those labels are published.
 - **Paper-replication settings.** The upstream release does not record per-request settings. Our replications used the released runner’s defaults (2,200/1,200 tokens, temperature 0) on OpenRouter, but providers, revisions and dates differ, and the Go DeepSeek V4 Pro endpoint does not pin the paper’s 0813 revision.
-- **Partial work.** Claude Opus 5.5 · Max on Copilot has 142 of 143 prompts (one failed four times when the connection closed during very long reasoning). Judge 3.4 on OpenCode Go is provisional (the weekly limit stopped two models), and its Grok Build series has 27 answers and no verdicts yet.
+- **Partial work.** Claude Opus 5.5 · Max on Copilot has 142 of 143 prompts (one failed four times when the connection closed during very long reasoning). Judge 3.4 on OpenCode Go and Grok Build stopped before completion; see Partial and open work below.
 - **English vs. Chinese on Grok Build.** The Grok Build CLI has no output-token setting, so this series' answers were not capped (its manifest's 4,096-token limit and single step describe the plan, not the run), and none was cut off. Requests that stopped at the one-step limit without an answer were retried once with up to 12 steps; those records carry `steps`. One English request failed in transport on both attempts and is labelled `incomplete`.
 - **Not included.** The ladder’s 360 synthetic control items are summarized in `data/vetting.json` but not included. Provider reasoning text, request, session, receipt and conversation IDs, costs, credentials and private logs are never published.
 - **Redactions.** 2 Antigravity answers named the CLI’s machine-local sandbox folder; the path is replaced with `[local path removed]` and the record carries `redacted`.
+
+## Partial and open work
+
+Collection has stopped; nothing is still running. These series are published as they are so anyone can continue them. Cut-off and errored requests and ungraded answers are excluded from every rate.
+
+- **Judge 3.4 request wording, OpenCode Go (partial).** *Coverage:* 2,682 of 2,880 planned requests answered; 189 stopped at the 4,096-token cutoff and 9 returned errors. Graded: GPT-6 Luna 2,513, Claude Sonnet 5.5 2,462, GPT-6.2 Sol 2,464; GPT-6.3 Astra settled 265 Sol/Luna disagreements. *Missing:* Retries of the 189 cut-off requests at 16,384 tokens (the Copilot series' rule), the 9 errored requests, Sonnet and Sol grades on the answers only Luna graded, and Astra tie-breaks for any new Sol/Luna disagreement. Graded coverage differs across request versions for Kimi K3 (81–94%), MiMo V2.6 Flash (42–67%), MiniMax M3.1 Flash (69–86%), Step 5 (81–94%). *To resume:* Generation: vetting/run34.ts with IB34_SERIES=go and --fill-cutoffs, then --run. Grading: vetting/grade34.ts --run once per judge, IB34_JUDGE=gpt-6-luna, claude-sonnet-5.5 and gpt-6.2-sol (IB34_PASS=advice for the advice coding), then vetting/tiebreak.py --j34 and vetting/analyze34.py --save. These scripts are not yet released; the public equivalents are dataset/experiments/judge34/design.json (arms, items, exact prompts and the fill rule), dataset/judges/rubrics/judge33b.txt and judge33b-guidance.json, and dataset/verify.py, which recomputes the contrasts. *Needs:* An OpenCode Go subscription (generation counts against its weekly quota) and GitHub Copilot access to the three judge models. *Cost:* Low: about 200 generations and a few hundred grading calls.
+- **Judge 3.4 request wording, Grok Build (started, not completed).** *Coverage:* 27 of 360 requests attempted (15 answered, 6 cut off at the step limit, 6 transport errors), none graded. No rates are published. *Missing:* The other 333 requests and every grade. *To resume:* The Grok Build answers came from a task runner for the CLI that is not yet released; eval/run_grok_build.ts is the public Grok Build runner for the main benchmark and shows the CLI settings. Grading and analysis as for OpenCode Go, with the same design.json and dataset/judges/rubrics/judge33b.txt and judge33b-guidance.json. *Needs:* A Grok Build subscription for generation and GitHub Copilot access to the judge models. *Cost:* Low to moderate: 333 CLI requests on a subscription and about 1,000 grading calls.
+- **English vs. Chinese on the OpenCode Go Chinese-lab models (not run).** *Coverage:* Not run. The English vs. Chinese study covers 22 Copilot models, six OpenRouter models and Grok 4.7 on Grok Build; the original 12-request pilot is the only data for the OpenCode Go models. *Missing:* All 143 prompt pairs for each OpenCode Go model. *To resume:* lang/plan.py to prepare a series and lang/run.ts with LANG_SERIES set to it, then lang/judge.ts and lang/plan.py --save; not yet released. The public equivalents are dataset/experiments/en-zh/design.json (143 prompt pairs, checklists, manifests and labels) and dataset/judges/rubrics/judge32-observation.txt; dataset/verify.py recomputes the pooled rates. *Needs:* An OpenCode Go subscription and GitHub Copilot access to GPT-6 Luna for blind grading. *Cost:* Moderate: 286 generations and 286 grading calls per model.
 
 ## Privacy
 

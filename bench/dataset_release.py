@@ -38,6 +38,7 @@ from .model_reference import LAB_COUNTRY, RUN_EFFORTS
 from .objective31 import freeze, observation
 from .objective_pilot import ATTRIBUTE
 from .paper_wave import AA_RUNS
+from .partial_work import markdown_section
 from .router_snapshot import PAID_CASES, SUPPLEMENT, api_models, rows
 
 Row = dict[str, Any]
@@ -1197,6 +1198,7 @@ def build() -> tuple[dict[str, bytes], dict[str, bytes], Row]:
     for k, v in summary.items():
         if isinstance(v, int):
             readme = readme.replace("{{" + k + "}}", f"{v:,}")
+    readme = readme.replace("{{PARTIAL}}", markdown_section(json.loads((ROOT / "data/vetting.json").read_text(encoding="utf-8"))))
     if re.search(r"\{\{\w+\}\}", readme):
         raise ValueError("Unfilled README placeholder")
     gate({"README.md": readme.encode("utf-8")})

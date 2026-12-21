@@ -14,7 +14,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any
 
-from . import robustness_report
+from . import partial_work, robustness_report
 from .analyze_opencode_go import (
     BASE_DIR,
     REPLICATION_PAIRS,
@@ -572,6 +572,7 @@ def render_methods(payload: dict[str, Any], *, public: bool = False) -> str:
     page = page.replace('__JUDGE_TABLES__', judges)
     politics = json.loads((BASE_DIR / 'data/politics.json').read_text(encoding='utf-8'))
     page = page.replace('__ROBUSTNESS__', robustness_report.section(payload, robustness_report.load(), politics))
+    page = page.replace('__PARTIAL__', partial_work.html_section(json.loads((BASE_DIR / 'data/vetting.json').read_text(encoding='utf-8'))))
     page = page.replace('__MODEL_LABEL_JS__', (web/'model-label.js').read_text(encoding='utf-8'))
     # Only the lab marks this page's model names need, not the whole payload.
     labs = sorted(set(re.findall(r'data-family="([^"]+)"', page)))

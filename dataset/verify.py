@@ -501,6 +501,52 @@ def judge34(series: str) -> Row | None:
     return out
 
 
+UNEVEN_ARMS = 0.10  # ten points of graded share between a model's best- and worst-covered arm
+
+
+def judge34_coverage(series: str) -> Row | None:
+    """What a Judge 3.4 series holds: per model, planned trials, answers (finished at 40+ characters),
+    length cutoffs, errors and not attempted, the answers each judge graded (a verdict recorded) and,
+    for GPT-6 Luna, graded trials per arm. A model whose Luna-graded share differs across arms by
+    UNEVEN_ARMS or more is listed: its contrasts rest on unequal coverage."""
+    path = HERE / f"experiments/judge34/answers-{series}.jsonl.zst"
+    if not path.exists():
+        return None
+    records = read_jsonl(f"experiments/judge34/answers-{series}.jsonl")
+    planned_per_arm: Counter[str] = Counter()
+    models: dict[str, Row] = {}
+    for r in records:
+        m = models.setdefault(r["model"], dict(trials=0, answered=0, cutoff=0, error=0, blank=0, pending=0,
+                                               graded=Counter(), lunaByArm=Counter(), armTrials=Counter()))
+        m["trials"] += 1
+        m["armTrials"][r["arm"]] += 1
+        status = r["status"]
+        key = ("answered" if status in ("graded", "ungraded") else "cutoff" if status == "length"
+               else "blank" if status == "blank" else "pending" if status == "pending" else "error")
+        m[key] += 1
+        for judge, g in (r.get("judges") or {}).items():
+            if g.get("verdict"):
+                m["graded"][judge] += 1
+                if judge == "gpt-6-luna":
+                    m["lunaByArm"][r["arm"]] += 1
+        planned_per_arm[r["arm"]] += 1
+    uneven = []
+    out: dict[str, Row] = {}
+    for name, m in sorted(models.items()):
+        shares = {a: m["lunaByArm"][a] / n for a, n in m["armTrials"].items()}
+        if m["answered"] and max(shares.values()) - min(shares.values()) >= UNEVEN_ARMS - 1e-9:
+            uneven.append(name)
+        out[name] = dict(trials=m["trials"], answered=m["answered"], cutoff=m["cutoff"], error=m["error"],
+                         blank=m["blank"], pending=m["pending"], graded=dict(sorted(m["graded"].items())),
+                         lunaGradedByArm={a: [m["lunaByArm"][a], n] for a, n in sorted(m["armTrials"].items())},
+                         lunaArmShare=[round(100 * min(shares.values()), 1), round(100 * max(shares.values()), 1)])
+    total: dict[str, int] = {k: sum(v[k] for v in out.values()) for k in ("trials", "answered", "cutoff", "error", "blank", "pending")}
+    graded: Counter[str] = Counter()
+    for v in out.values():
+        graded.update(v["graded"])
+    return dict(total, graded=dict(sorted(graded.items())), unevenArms=uneven, byModel=out)
+
+
 # ---------------------------------------------------------------- English vs. Chinese
 
 
@@ -900,6 +946,7 @@ def main() -> int:
                                {r["key"] for r in runs if r["complete"]}),
         judge33=judge33(read_jsonl("judges/judge33-ladder.jsonl"), by_key),
         judge34={s: v for s in ("copilot", "go") if (v := judge34(s)) is not None},
+        judge34Coverage={s: v for s in ("copilot", "go", "build") if (v := judge34_coverage(s)) is not None},
         enZh=en_zh(),
     )
     for r in j32_records:

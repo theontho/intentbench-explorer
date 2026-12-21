@@ -151,8 +151,16 @@ class Pilot(unittest.TestCase):
             self.assertLessEqual(r["resolved"], cells * 3)
         c = w["coverage"]
         self.assertEqual(sum(c["status"].values()), design["trials"])
-        self.assertEqual(c["answered"], design["trials"] - c["status"]["pending"])
-        self.assertEqual(c["graded"], c["status"]["stop"])
+        if c.get("stopped"):
+            # A stopped series: every request was attempted; cut-offs and errors are left out.
+            self.assertEqual((c["answered"], c["cutoff"], c["error"]),
+                             (c["status"]["stop"], c["status"]["length"], c["status"]["error"]))
+            self.assertEqual(sum(m["trials"] for m in c["byModel"].values()), design["trials"])
+            self.assertLessEqual(max(c["graded"].values()), c["answered"])
+            self.assertTrue(set(c["unevenArms"]) <= set(design["models"]))
+        else:
+            self.assertEqual(c["answered"], design["trials"] - c["status"]["pending"])
+            self.assertEqual(c["graded"], c["status"]["stop"])
 
     def test_wording_contrasts(self) -> None:
         for name, w in self.data["judge34"].items():
@@ -355,8 +363,12 @@ class Pilot(unittest.TestCase):
                 },
             )
             coverage = dict(series.pop("coverage"))
-            note = "no longer served" if name == "copilot" else "weekly limit"
-            self.assertIn(note, coverage.pop("pendingNote"))
+            if name == "copilot":
+                self.assertIn("no longer served", coverage.pop("pendingNote"))
+            else:
+                self.assertIn("stopped for good", coverage.pop("stoppedNote"))
+                self.assertIs(coverage.pop("stopped"), True)
+                self.assertTrue(all(isinstance(m, str) for m in coverage.pop("unevenArms")))
             wording[name] = {**series, "coverage": coverage}
         ladder = dict(self.data["ladder"])
         self.assertIn("experimental", ladder.pop("series"))
@@ -384,6 +396,8 @@ class Pilot(unittest.TestCase):
             "haikuRule": rule,
             "disagreement": disagreement,
         }
+        build = dict(self.data["judge34Build"])
+        self.assertEqual(build.pop("status"), "started, not completed")
         sol = dict(self.data["sol"])
         self.assertIn("experimental", sol.pop("series"))
         self.assertTrue(
@@ -394,6 +408,7 @@ class Pilot(unittest.TestCase):
                     "judge34": wording,
                     "ladder": ladder,
                     "sol": sol,
+                    "judge34Build": build,
                 }
             )
         )

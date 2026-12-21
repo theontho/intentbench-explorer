@@ -245,6 +245,17 @@ class Dataset(unittest.TestCase):
             self.assertEqual(mine["luna"]["authority"], published["luna"]["authority"], series)
             self.assertEqual(mine["luna"]["mainPassOnly"], published["mainPassOnly"], series)
 
+    def test_judge34_partial_series_match_the_site(self) -> None:
+        vetting = json.loads((ROOT / "data/vetting.json").read_bytes())
+        go, mine = vetting["judge34"]["go"]["coverage"], self.out["judge34Coverage"]["go"]
+        self.assertTrue(go["stopped"])
+        self.assertEqual(go["byModel"], mine["byModel"])
+        self.assertEqual((go["answered"], go["cutoff"], go["error"], go["graded"], go["unevenArms"]),
+                         (mine["answered"], mine["cutoff"], mine["error"], mine["graded"], mine["unevenArms"]))
+        build, b = vetting["judge34Build"], self.out["judge34Coverage"]["build"]
+        self.assertEqual((build["trials"], build["attempted"], build["answered"], build["graded"]),
+                         (b["trials"], b["trials"] - b["pending"], b["answered"], sum(b["graded"].values())))
+
     def test_judge_ladder_rates_match_the_site(self) -> None:
         sol = json.loads((ROOT / "data/vetting.json").read_bytes())["sol"]["judge33"]
         mine = self.out["judge33"]

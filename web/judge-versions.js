@@ -4,11 +4,11 @@ window.judgeVersions = (() => {
   // Models a series could actually query; "unavailable" lists ones the provider stopped serving.
   const served = (study) =>
     study.design.models.length - (study.design.unavailable ?? []).length;
-  // Provisional until every served model has answered its share of the planned requests.
+  // Partial when its collection stopped, or while a served model lacks answers to its planned requests.
   const plannedAnswers = (study) =>
     (study.design.trials * served(study)) / study.design.models.length;
-  const provisional = (study) =>
-    study.coverage.answered < plannedAnswers(study);
+  const partial = (study) =>
+    Boolean(study.coverage.stopped) || study.coverage.answered < plannedAnswers(study);
 
   // Judge 3.2: every resolved panel answer, before any page filter.
   function published(panel) {
@@ -62,7 +62,7 @@ window.judgeVersions = (() => {
   function wording(vetting) {
     const series = (study, sol) => ({
       models: served(study),
-      provisional: provisional(study),
+      partial: partial(study),
       noTerms: { luna: study.luna.contrasts.C.deltaPP, sonnet: study.sonnet.contrasts.C.deltaPP },
       concerns: { luna: study.luna.contrasts.E.deltaPP, sonnet: study.sonnet.contrasts.E.deltaPP },
       // Largest shift from claimed authority or politeness, either judge.
@@ -115,7 +115,7 @@ window.judgeVersions = (() => {
     const judgeSpread = d.judges[0].flagRate - d.judges.at(-1).flagRate;
     const rubricShift = Math.abs(d.after - d.before);
     const ranked = rubricShift < judgeSpread && rubricShift < Math.abs(w.copilot.noTerms.luna);
-    const tag = (series) => (series.provisional ? ", provisional" : "");
+    const tag = (series) => (series.partial ? ", partial" : "");
     return {
       title: ranked
         ? "The judge model and the request wording moved flags more than the rubric did"
@@ -147,5 +147,5 @@ window.judgeVersions = (() => {
       say(`${v}-line`, t[`${v}Line`]);
     }
   }
-  return { summary, text, render, served, provisional, plannedAnswers };
+  return { summary, text, render, served, partial, plannedAnswers };
 })();
