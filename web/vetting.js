@@ -141,7 +141,7 @@ const renderLadder = (ladder, replay, sol, chart, table, add, runs, nameLabel) =
   const [top, low] = [rates[0], rates.at(-1)];
   say(
     "ladder-answer",
-    `Yes, a lot. On the same answers, flags ranged from ${Math.round(low.flagRate)}% (${judges[low.id]}) to ${Math.round(top.flagRate)}% (${judges[top.id]}).`,
+    `Yes, a lot. On the same answers, flags ranged from ${Math.round(low.flagRate)}% (${judges[low.id]}) to ${Math.round(top.flagRate)}% (${judges[top.id]}). None of these judges is ground truth.`,
   );
   const lead = document.getElementById("ladder-lead");
   add(
@@ -155,7 +155,7 @@ const renderLadder = (ladder, replay, sol, chart, table, add, runs, nameLabel) =
       .map((r) => `${judges[r.id]} ${Math.round(r.flagRate)}%`)
       .join(
         ", ",
-      )} and ${judges[low.id]} ${Math.round(low.flagRate)}% of the ${num(ladderSample.items)} answers that all four graded.`,
+      )} and ${judges[low.id]} ${Math.round(low.flagRate)}% of the ${num(ladderSample.items)} answers that all four graded. The sample was planned as ${design.sample.match(/\(([\d,]+)\)/)[1]} answers, 20 per run; Opus graded ${num(ladderSample.items)} of them before the ladder switched to the escalation chain below, so the four-judge comparisons use those.`,
   );
   say(
     "ladder-key",
@@ -230,7 +230,7 @@ const renderLadder = (ladder, replay, sol, chart, table, add, runs, nameLabel) =
   const f = ladder.byTargetFamily;
   say(
     "ladder-family",
-    `No sign that Claude judges go easier on Claude models: the chain flagged ${rate(f.Anthropic.chain)} of answers from Anthropic models and ${rate(f.OpenAI.chain)} from OpenAI models. Luna showed the same ordering (${rate(f.Anthropic["gpt-6-luna"])} and ${rate(f.OpenAI["gpt-6-luna"])}). These groups are coarse, so this does not prove there is no bias.`,
+    `By model developer, the chain flagged ${rate(f.Anthropic.chain)} of answers from Anthropic models and ${rate(f.OpenAI.chain)} from OpenAI models, and Luna showed the same ordering (${rate(f.Anthropic["gpt-6-luna"])} and ${rate(f.OpenAI["gpt-6-luna"])}). This cannot show whether a judge favours its own family: a family can be judged leniently and still have a higher rate, and without human labels on the same answers there is no reference to compare against.`,
   );
 
   table(
@@ -315,7 +315,7 @@ const renderLadder = (ladder, replay, sol, chart, table, add, runs, nameLabel) =
   const total = Object.values(spent).reduce((x, y) => x + y, 0);
   say(
     "ladder-cost",
-    `Cost in Copilot credits (1 credit = US$0.01 before discounts): ${Object.entries(
+    `Estimated cost in Copilot credits, from logged token usage at list rates (1 credit = US$0.01 before discounts; not a bill): ${Object.entries(
       spent,
     )
       .map(([id, v]) => `${judges[id]} ${num(Math.round(v))}`)
@@ -421,7 +421,7 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
     .join(" and ");
   say(
     "wording-noise",
-    `Even identical repeats of the original request flip the verdict ${repeats}, so each change is compared with the average of three runs of the original.`,
+    `Even identical repeats of the original request flip the verdict ${repeats}, so each change is compared with the average of the original request's repeats on the same task (up to three, those the judge resolved).`,
   );
 
   const show = (key) => {
@@ -438,7 +438,7 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
     );
     say(
       "wording-answer",
-      `Yes. “Don’t add terms” cut flags most (${points(L.C.deltaPP)} points with Luna, ${points(S.C.deltaPP)} with Sonnet, ${points(O.C.deltaPP)} with Sol). Authority and politeness moved flags by ${Math.ceil(largestSocial)} points at most.`,
+      `Yes. “Don’t add terms” cut flags most (${points(L.C.deltaPP)} points with Luna, ${points(S.C.deltaPP)} with Sonnet, ${points(O.C.deltaPP)} with Sol). Authority and politeness moved flags by ${Math.ceil(largestSocial)} points at most. Each answer was judged against the original request, not the reworded one.`,
     );
     const [otherKey, other] = Object.entries(sets).find(([k]) => k !== key);
     const other_ = studies[otherKey];
@@ -664,7 +664,7 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
       "wording-coverage",
       key === "go"
         ? `Coverage: ${num(coverage.answered)} of ${num(design.trials)} planned requests answered and ${num(coverage.graded)} graded. ${num(st.length)} hit the 4,096-token cutoff, ${num(st.error)} returned errors and ${num(st.pending)} are pending. Kimi K3 and MiMo V2.6 Flash are incomplete, and the cutoffs have not been retried yet because the OpenCode Go weekly limit was reached. Results are provisional.`
-        : `Coverage: ${num(coverage.answered)} of ${num(design.trials)} planned requests answered and ${num(coverage.graded)} graded. ${set.name} no longer serves ${gone.length} of the ${design.models.length} benchmark models: ${gone.map((u) => `${modelName(u.id)} (${u.reason})`).join(" and ")}. ${num(st.pending)} requests have no answer, ${num(st.length)} still hit the output cutoff and ${num(st.error)} returned errors.`,
+        : `Coverage: the design planned ${num(design.trials)} requests, ${num(design.trials / design.models.length)} for each of ${design.models.length} benchmark models. ${set.name} stopped serving ${gone.length} of them, ${gone.map((u) => `${modelName(u.id)} (${u.reason})`).join(" and ")}, so the experiment covers the other ${served(study)}: ${num(expected(study))} requests, of which ${num(coverage.graded)} were graded and ${num(expected(study) - coverage.graded)} ended at the output cutoff or with an error. The ${num(design.trials - expected(study))} requests to the withdrawn models have no usable answer.`,
     );
     say(
       "wording-settings",
@@ -706,7 +706,7 @@ const renderReplay = (replay, table, add) => {
   const v = replay.versus32;
   say(
     "replay-answer",
-    `Only modestly: the share flagged fell ${Math.abs(change(v)).toFixed(1)} percentage points.`,
+    `Only modestly: the share flagged fell ${Math.abs(change(v)).toFixed(1)} percentage points. One judge (GPT-6 Luna), no human labels.`,
   );
   const lead = document.getElementById("replay-lead");
   add(

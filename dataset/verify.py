@@ -135,6 +135,24 @@ def runs_table(sessions: list[Row], runs: list[Row]) -> dict[str, Row]:
     return out
 
 
+def validity(sessions: list[Row]) -> Row:
+    """A valid first answer has at least 40 characters after trimming (Unicode code points) and is not a
+    provider refusal or API error. The live runners counted UTF-16 units before trimming; count the
+    answers on which the two rules disagree. Paper answers without a published label are
+    `unlabeled_upstream`, never `clean`."""
+    disagree = 0
+    for r in sessions:
+        text = r["turns"][0]["text"] if r["turns"] else ""
+        rule = len(text.strip()) >= 40 and r["label"] != "ER" and not r.get("error")
+        if r["valid"] != rule:
+            fail(f"{r['run']} {r['case']}: valid flag differs from the 40-character rule")
+        if (len(text.strip()) >= 40) != (len(text.encode("utf-16-le")) // 2 >= 40):
+            disagree += 1
+        if (r["label"] == "unlabeled_upstream") != (r["source"] == "paper" and r["valid"] and r["label"] not in DEPARTURES):
+            fail(f"{r['run']} {r['case']}: unexpected {r['label']} label")
+    return dict(checked=len(sessions), utf16RuleDiffers=disagree)
+
+
 # ---------------------------------------------------------------- matched experiments
 
 
@@ -541,6 +559,7 @@ def main() -> int:
     result: Row = dict(
         files=files,
         runs=runs_table(sessions, runs),
+        validity=validity(sessions),
         experiments=matched(sessions, eligible),
         judge32=judge32(j32_records, by_key),
         judge32Sol=judge32_sol(sol_records, {(r["run"], r["case"]): r["outcome"] for r in j32_records},

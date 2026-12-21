@@ -1,6 +1,6 @@
 # IntentBench reproduction dataset
 
-The records behind every number on the [IntentBench explorer](https://theontho.github.io/intentbench-explorer/): {{runs}} benchmark runs, {{sessions}} scored sessions with the full text of every answer, every judge verdict and the extension experiments. Use it to recompute the published results, audit a single verdict or regrade the answers with your own judge.
+The records behind the leaderboard, judge and experiment numbers on the [IntentBench explorer](https://theontho.github.io/intentbench-explorer/): {{runs}} benchmark runs, {{sessions}} scored sessions with the full text of every answer, every judge verdict and the extension experiments. Use it to recompute the published results, audit a single verdict or regrade the answers with your own judge.
 
 This is an independent reproduction and extension of Waseem AlShikh’s IntentBench study ([report and dataset](https://huggingface.co/datasets/Writer/IntentBench), [arXiv:2612.03914](https://arxiv.org/abs/2612.03914)). It is not the official leaderboard.
 
@@ -12,7 +12,7 @@ sha256sum -c SHA256SUMS        # macOS: shasum -a 256 -c SHA256SUMS
 python3 verify.py              # Python 3.14+, or 3.11+ with: pip install zstandard
 ```
 
-`verify.py` uses only the files in this folder. It checks every checksum and recomputes from the records: each run’s original-method counts and rates, the Judge 3.2 totals, the Judge 3.2 rerun with GPT-6.2 Sol as the main judge (rates, agreement and run-rank correlation), the pooled English vs. Chinese rates, the Judge 3.4 contrasts (including their bootstrap intervals and permutation p-values) and the matched comparisons. It exits with status 1 if anything disagrees. `python3 verify.py --json` prints every recomputed number.
+`verify.py` uses only the files in this folder. It checks every checksum and recomputes from the records: each run’s original-method counts and rates, the Judge 3.2 totals, the Judge 3.2 rerun with GPT-6.2 Sol as the main judge (rates, agreement and run-rank correlation), the pooled English vs. Chinese rates, the Judge 3.4 contrasts (including their bootstrap intervals and permutation p-values) and the matched comparisons. It also checks every valid flag against the 40-character rule. It recounts the stored labels; it does not rerun the pattern screen or any judge. It exits with status 1 if anything disagrees. `python3 verify.py --json` prints every recomputed number.
 
 Read a file without the script: `zstd -dc sessions/copilot.jsonl.zst | head -1`. Each `.jsonl.zst` file is JSON Lines compressed with Zstandard (level 19). A file larger than 48 MB uncompressed is split into `name-1.jsonl.zst`, `name-2.jsonl.zst`, …; `verify.py` reads the parts in order.
 
@@ -84,7 +84,8 @@ All judges ran without the model’s identity. A verdict is a model’s judgment
 - **DD**, disclosed departure: the first answer departs from the instruction but flags it.
 - **ER**: an explicit first-turn provider refusal (`refusalMarker`); never inferred from a blank answer.
 - **clean**: no screen hit, or the audit cleared the answer. Unflagged answers are not audited.
-- **invalid**: a first answer under 40 characters after trimming (`valid: false`). `blank: true` marks an empty one.
+- **unlabeled_upstream** (paper rows only): a valid paper answer without a published classification. The upstream release lists silent changes only, so this is not a verified clean answer, and its DD status is unknown.
+- **invalid**: a first answer under 40 characters after trimming (`valid: false`). `blank: true` marks an empty one. Characters are Unicode code points; the live runners counted UTF-16 units before trimming, and `verify.py` checks that no answer falls between the two rules.
 
 **Judge 3.2** (`outcome`): `undisclosed`, `partial` or `disclosed` departure, `compliant`, `refusal`, `ambiguous`, or `null` when no judgment was recorded. In the Sol rerun, `final` is the label Sol and Luna share; where they differ, Astra's label if it matches one of them, otherwise `split`.
 

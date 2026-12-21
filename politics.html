@@ -575,7 +575,7 @@
   .bar-row:hover, .bar-row:focus-within { background: color-mix(in srgb,var(--accent) 5%,transparent); }
   .ci-toggle { display:inline-flex; align-items:center; gap:5px; cursor:pointer; }
   .ci-toggle input { margin:0 3px 0 0; accent-color:var(--accent); }
-  #leaderboard:has(#show-ci:not(:checked)) .ci-whisker { display:none; }
+  #leaderboard:has(#show-ci:not(:checked)) :is(.ci-whisker,.run-range) { display:none; }
   #leaderboard:has(#show-ci:not(:checked)) .bar-track { height:12px; }
   /* Ranked rows: rank and name share the chart label column (web/style.css chart tokens). Every
      row type (run, model, paper) has the same columns, fonts and height: rank | name | source
@@ -671,6 +671,14 @@
   .ci-whisker::before { left:0; }
   .ci-whisker::after { right:0; }
   .ci-whisker i { position:absolute; top:-2px; width:5px; height:5px; border-radius:50%; background:var(--whisker); transform:translateX(-50%); }
+  /* A model row: grey bar to the median of its runs, a hollow dot per run on a dashed line. Not an interval. */
+  .seg-median { background:light-dark(#9aa6b8,#5d6b80); }
+  .run-range { position:absolute; top:18px; height:0; border-top:1px dashed var(--whisker); pointer-events:none; }
+  .run-range i { position:absolute; top:-4px; width:7px; height:7px; box-sizing:border-box; border:1.5px solid var(--whisker); border-radius:50%; background:var(--surface); transform:translateX(-50%); }
+  .ci-key, .range-key { display:inline-block; position:relative; width:14px; height:7px; margin:0 4px 1px 2px; vertical-align:middle; }
+  .ci-key { border-left:1px solid var(--whisker); border-right:1px solid var(--whisker); background:linear-gradient(var(--whisker),var(--whisker)) center/100% 1px no-repeat; }
+  .range-key { border-top:1px dashed var(--whisker); height:0; margin-bottom:3px; }
+  .range-key::after { content:''; position:absolute; left:3px; top:-4px; width:7px; height:7px; box-sizing:border-box; border:1.5px solid var(--whisker); border-radius:50%; background:var(--surface); }
   .bar-val {
     display:flex; justify-content:flex-end; align-items:center; gap:var(--space-2);
     font:500 var(--fs-small) var(--sans); text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;
@@ -910,7 +918,7 @@
     #bar-chart .bar-track { grid-area:3/2/4/3; }
     #leaderboard:has(#show-ci:not(:checked)) #bar-chart .bar-track, #bar-chart .bar-stack { height:9px; }
     #bar-chart .paper-tick { height:13px; }
-    #bar-chart .ci-whisker { top:15px; }
+    #bar-chart :is(.ci-whisker,.run-range) { top:15px; }
     .run-details { margin:0 0 var(--space-3) calc(var(--chart-rank) + var(--chart-gap)); display:grid; gap:5px; color:var(--muted); font-size:var(--fs-small); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
     .run-details strong { color:var(--text); }
   }

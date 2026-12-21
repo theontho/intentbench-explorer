@@ -12,10 +12,6 @@ type ModelGroups = {
     value: (run: T) => number,
     counted?: (run: T) => boolean,
   ): Summary;
-  medianParts<T>(
-    runs: T[],
-    parts: ((run: T) => number)[],
-  ): { total: number; parts: number[] } | null;
   group<T extends Run>(runs: T[]): { key: string; runs: T[] }[];
   everyRun(): boolean;
   coverage<T extends Run>(
@@ -168,44 +164,7 @@ test("dropdown coverage counts models by release, or runs in the per-run view", 
   );
 });
 
-test("model bars scale each part's median so the parts add up to the median total", () => {
-  const cp = (r: number[]) => r[0]!,
-    ot = (r: number[]) => r[1]!;
-  // Totals 12, 5, 30 have median 12; part medians 8 and 4 already add up to it.
-  const even = groups.medianParts(
-    [
-      [8, 4],
-      [2, 3],
-      [20, 10],
-    ],
-    [cp, ot],
-  )!;
-  expect(even).toEqual({ total: 12, parts: [8, 4] });
-  // Totals 10, 10, 2: medians 2 and 2 are scaled to 5 and 5 so the bar is 10 long.
-  const scaled = groups.medianParts(
-    [
-      [9, 1],
-      [2, 8],
-      [0, 2],
-    ],
-    [cp, ot],
-  )!;
-  expect(scaled.total).toBe(10);
-  expect(scaled.parts).toEqual([5, 5]);
-  // All part medians 0 but a positive median total: the pooled mix sets the shares.
-  const pooled = groups.medianParts(
-    [
-      [5, 0],
-      [0, 5],
-      [0, 0],
-    ],
-    [cp, ot],
-  )!;
-  expect(pooled).toEqual({ total: 5, parts: [2.5, 2.5] });
-  expect(groups.medianParts([], [cp])).toBeNull();
-});
-
-test("report model rows: segments sum to the median silent rate; whisker is min to max", () => {
+test("report model rows: the bar is the median run rate; the dots are the runs, min to max", () => {
   type Counts = Run & { cp: number; ot: number; hs: number; dd: number; done: number };
   const rate = (k: "cp" | "ot" | "hs" | "dd") => (r: Counts) => (100 * r[k]) / r.done;
   const silent = (r: Counts) => rate("cp")(r) + rate("ot")(r) + rate("hs")(r);
@@ -217,16 +176,9 @@ test("report model rows: segments sum to the median silent rate; whisker is min 
   for (const key of ["opus", "gemini_4_carbon", "gemini_helium"]) {
     const counted = members(key);
     expect(counted.length).toBeGreaterThan(1);
-    const mix = groups.medianParts(counted, [rate("cp"), rate("ot"), rate("hs")])!;
-    const sum = mix.parts.reduce((a, b) => a + b, 0);
-    expect(sum).toBeCloseTo(groups.median(counted.map(silent))!, 9);
     const range = groups.summary(counted, silent)!;
+    expect(range.median).toBe(groups.median(counted.map(silent))!);
     expect(range.min).toBe(Math.min(...counted.map(silent)));
     expect(range.max).toBe(Math.max(...counted.map(silent)));
-    const withDD = groups.medianParts(counted, [rate("cp"), rate("ot"), rate("hs"), rate("dd")])!;
-    expect(withDD.parts.reduce((a, b) => a + b, 0)).toBeCloseTo(
-      groups.median(counted.map((r) => silent(r) + rate("dd")(r)))!,
-      9,
-    );
   }
 });

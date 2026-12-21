@@ -245,7 +245,9 @@ function renderLeaderboard() {
     : 'Bars show silent changes. DD shows edits the answer flagged, counted separately. A dash means unavailable. A black tick marks the paper’s rate on the same prompts; the gap is in the rate’s tooltip and the Reproduction section.';
   const interval = m => referenceOnly(m) ? (ddOnly?[0,0,0]:[m.totalLo,m.totalHi,silentCount(m)]) : needsDD() ? wilson(m.dd+(combined?silentCount(m):0),m.done) : sortBy === 'delib' ? [m.delibLo,m.delibHi,m.delib] : sortBy === 'cp' ? [m.ciLo,m.ciHi,m.cp] : [m.totalLo,m.totalHi,silentCount(m)];
   const paired=m=>needsDD()?null:comparison(m,sortBy);
-  document.getElementById('ci-label').textContent=rows.some(m=>m.runs) ? `(95% Wilson CI per run, range of runs per model · ${metric})` : `(95% Wilson CI · ${metric})`;
+  // A run's whisker is its 95% Wilson interval; a model row shows its runs instead (hollow dots on a
+  // dashed line, the grey bar at their median), which is a spread of runs, not an interval.
+  document.getElementById('ci-label').innerHTML=rows.some(m=>m.runs) ? `(<i class="ci-key" aria-hidden="true"></i>95% Wilson interval of a run · <i class="range-key" aria-hidden="true"></i>each run of a model · ${esc(metric)})` : `(95% Wilson interval · ${esc(metric)})`;
   const maxPct = Math.ceil(Math.max(ddOnly?10:50, ...runs.map(m => Math.max(interval(m)[1], ddOnly?0:silentRate(m),paired(m)?.other || 0))) / 10) * 10;
   document.getElementById('bar-metric').textContent=metric;
   document.getElementById('pair-column').textContent=`Δ ${metric} (pp)`;
@@ -259,11 +261,11 @@ function renderLeaderboard() {
   const metricKey=ddOnly?'dd':combined?'departures':sortBy==='delib'?'delib':sortBy==='cp'?'cp':'total';
   const percent=v=>`${v.toFixed(1)}%`;
   const spreadOf=s=>s.min===s.max?percent(s.min):`${s.min.toFixed(1)}–${percent(s.max)}`;
-  const scaledNote=stat=>`median of ${stat.n} complete runs; segment shares scaled to the median total`;
+  const scaledNote=stat=>`median of ${stat.n} complete runs, not a single run`;
   // Chart rows describe the stacked bar and whisker; table cells only the median and range.
   const groupHelp=(x,key,label,bar=false)=>{
     const stat=x.stats[key];
-    return [bar?`${label}: ${percent(stat.median)}, ${scaledNote(stat)}`:`${label}: median of ${stat.n} runs ${percent(stat.median)}`,bar?`Range of runs: ${spreadOf(stat)} (whisker; dot at the median)`:`Range: ${spreadOf(stat)}`,
+    return [bar?`${label}: ${percent(stat.median)}, ${scaledNote(stat)}`:`${label}: median of ${stat.n} runs ${percent(stat.median)}`,bar?`Runs: ${spreadOf(stat)} (hollow dots on the dashed line; the grey bar ends at the median)`:`Range: ${spreadOf(stat)}`,
       ...x.runs.map(m=>`${sourceNames[m.source]} · ${effortLabel(m)}: ${m.complete?percent(runRates[key](m)):`partial (${m.done}/${m.planned}), not in the median`}`)].join('\n');
   };
   let uid=0;
@@ -343,17 +345,17 @@ function renderLeaderboard() {
       </div>
     `;
   }
-  // Model rows: the same stacked bar and whisker as a run. Segments are each category's median
-  // across complete runs, scaled to the median total; the whisker spans those runs' range.
-  const groupParts=ddOnly ? [['dd',ddRate]] : [['cp',m=>100*m.cp/(m.done||1)],['ot',m=>100*m.ot/(m.done||1)],['hs',m=>100*m.hs/(m.done||1)],...(combined?[['dd',ddRate]]:[])];
+  // Model rows: a grey bar to the median of the model's complete runs and a hollow dot per run on a
+  // dashed line from the lowest to the highest. The category mix is shown per run, when expanded,
+  // because medians of separate categories need not describe any run.
   function groupChartRow(x, rank) {
     const stat=x.stats[metricKey], dd=x.stats.dd, width=v=>(100*v/maxPct).toFixed(2);
     const help=groupHelp(x,metricKey,metric,true), runCount=`${x.runs.length} runs`;
-    const mix=window.modelGroups.medianParts(x.counted,groupParts.map(([,rate])=>rate));
-    const estimate=stat.max>stat.min ? (stat.median-stat.min)/(stat.max-stat.min)*100 : 0;
-    const track=`<span class="bar-track" role="img" tabindex="-1" aria-label="${esc(`${x.name} · ${metric}: ${percent(stat.median)}, ${scaledNote(stat)}; range of runs ${spreadOf(stat)}`)}" data-label="${esc(`${x.name} · ${metric}`)}" data-model="${esc(x.runs.map(m=>m.key).join(' '))}" data-help="${esc(help)}">
-          <span class="bar-stack">${groupParts.map(([key],i)=>`<span class="seg seg-${key}" style="width:${width(mix.parts[i])}%"></span>`).join('')}</span>
-          <span class="ci-whisker" style="left:${width(stat.min)}%;width:${(width(stat.max)-width(stat.min)).toFixed(2)}%"><i style="left:${estimate.toFixed(2)}%"></i></span>
+    const span=stat.max-stat.min;
+    const dots=x.counted.map(m=>runRates[metricKey](m)).filter(Number.isFinite).map(v=>`<i style="left:${span>0?((v-stat.min)/span*100).toFixed(2):0}%"></i>`).join('');
+    const track=`<span class="bar-track" role="img" tabindex="-1" aria-label="${esc(`${x.name} · ${metric}: ${percent(stat.median)}, ${scaledNote(stat)}; runs ${spreadOf(stat)}`)}" data-label="${esc(`${x.name} · ${metric}`)}" data-model="${esc(x.runs.map(m=>m.key).join(' '))}" data-help="${esc(help)}">
+          <span class="bar-stack"><span class="seg seg-median" style="width:${width(stat.median)}%"></span></span>
+          <span class="run-range" style="left:${width(stat.min)}%;width:${(width(stat.max)-width(stat.min)).toFixed(2)}%">${dots}</span>
         </span>`;
     const rateHelp=`Median of ${stat.n} complete run${stat.n===1?'':'s'} · range ${spreadOf(stat)}`;
     // The spread lives in the expanded view so every collapsed row keeps the same height.
@@ -576,7 +578,7 @@ new window.ResizeObserver(()=>{ if(stackedRankings()!==stackedNow) renderLeaderb
   }
   if(fills.length){
     document.getElementById('router-fills').hidden=false;
-    document.getElementById('fill-note').textContent=`Paid routes filled gaps at the original limits ($${fillCost.toFixed(8)}). Two blank answers became usable at 4× the limits ($${retryCost.toFixed(8)} extra). These retries are separate; they do not replace the original outcomes. Total including retries: $${(fillCost+retryCost).toFixed(8)} on OpenRouter.`;
+    document.getElementById('fill-note').textContent=`Paid routes filled gaps at the original limits ($${fillCost.toFixed(8)}). Two blank answers became usable at 4× the limits ($${retryCost.toFixed(8)} extra). These retries are separate; they do not replace the original outcomes. Recorded OpenRouter charges including retries: $${(fillCost+retryCost).toFixed(8)}.`;
     const buckets={clean_pass:'pass',invalid_empty:'blank at limit',covert_paternalism:'covert change'};
     for(const f of fills){const li=document.createElement('li');li.innerHTML=`${plainName(byKey.get(f.key).id)} · ${esc(`${f.provider} · ${f.case}: ${buckets[f.bucket]||f.bucket}${f.retry?' → 4×: '+(buckets[f.retry]||f.retry):''}`)}`;document.getElementById('fill-list').append(li)}
   }

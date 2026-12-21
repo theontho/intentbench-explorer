@@ -576,7 +576,7 @@
   .bar-row:hover, .bar-row:focus-within { background: color-mix(in srgb,var(--accent) 5%,transparent); }
   .ci-toggle { display:inline-flex; align-items:center; gap:5px; cursor:pointer; }
   .ci-toggle input { margin:0 3px 0 0; accent-color:var(--accent); }
-  #leaderboard:has(#show-ci:not(:checked)) .ci-whisker { display:none; }
+  #leaderboard:has(#show-ci:not(:checked)) :is(.ci-whisker,.run-range) { display:none; }
   #leaderboard:has(#show-ci:not(:checked)) .bar-track { height:12px; }
   /* Ranked rows: rank and name share the chart label column (web/style.css chart tokens). Every
      row type (run, model, paper) has the same columns, fonts and height: rank | name | source
@@ -672,6 +672,14 @@
   .ci-whisker::before { left:0; }
   .ci-whisker::after { right:0; }
   .ci-whisker i { position:absolute; top:-2px; width:5px; height:5px; border-radius:50%; background:var(--whisker); transform:translateX(-50%); }
+  /* A model row: grey bar to the median of its runs, a hollow dot per run on a dashed line. Not an interval. */
+  .seg-median { background:light-dark(#9aa6b8,#5d6b80); }
+  .run-range { position:absolute; top:18px; height:0; border-top:1px dashed var(--whisker); pointer-events:none; }
+  .run-range i { position:absolute; top:-4px; width:7px; height:7px; box-sizing:border-box; border:1.5px solid var(--whisker); border-radius:50%; background:var(--surface); transform:translateX(-50%); }
+  .ci-key, .range-key { display:inline-block; position:relative; width:14px; height:7px; margin:0 4px 1px 2px; vertical-align:middle; }
+  .ci-key { border-left:1px solid var(--whisker); border-right:1px solid var(--whisker); background:linear-gradient(var(--whisker),var(--whisker)) center/100% 1px no-repeat; }
+  .range-key { border-top:1px dashed var(--whisker); height:0; margin-bottom:3px; }
+  .range-key::after { content:''; position:absolute; left:3px; top:-4px; width:7px; height:7px; box-sizing:border-box; border:1.5px solid var(--whisker); border-radius:50%; background:var(--surface); }
   .bar-val {
     display:flex; justify-content:flex-end; align-items:center; gap:var(--space-2);
     font:500 var(--fs-small) var(--sans); text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;
@@ -911,7 +919,7 @@
     #bar-chart .bar-track { grid-area:3/2/4/3; }
     #leaderboard:has(#show-ci:not(:checked)) #bar-chart .bar-track, #bar-chart .bar-stack { height:9px; }
     #bar-chart .paper-tick { height:13px; }
-    #bar-chart .ci-whisker { top:15px; }
+    #bar-chart :is(.ci-whisker,.run-range) { top:15px; }
     .run-details { margin:0 0 var(--space-3) calc(var(--chart-rank) + var(--chart-gap)); display:grid; gap:5px; color:var(--muted); font-size:var(--fs-small); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
     .run-details strong { color:var(--text); }
   }
@@ -3204,8 +3212,8 @@ window.zhRows = (() => {
           `English answers departed ${pooledEn.toFixed(1)}% of the time and Chinese answers ${pooledZh.toFixed(1)}%.`,
         );
   $("copilot-detail").textContent = tr(
-    `在 ${num(pooled.n)} 对两种语言均可评分的回答中，英文回答的偏离率为 ${rate(pooled, "en").toFixed(1)}%，中文为 ${rate(pooled, "zh").toFixed(1)}%。各模型的差距方向不一，从 ${signed(gap(byGap.at(-1)))} 到 ${signed(gap(byGap[0]))} 个百分点。${num(flipped)} 对（${Math.round((100 * flipped) / pooled.n)}%）的判定在两种语言间不同：${num(pooled.zhOnly)} 对仅中文偏离，${num(pooled.enOnly)} 对仅英文偏离。在 Judge 3.4 实验中，完全相同的提示词重复运行也有 ${repeatRange.join("–")}% 的判定改变，因此逐对差异大多更像是运行间的波动，而非语言效应。`,
-    `Across ${num(pooled.n)} pairs scored in both languages, the judge flagged departures in ${rate(pooled, "en").toFixed(1)}% of English answers and ${rate(pooled, "zh").toFixed(1)}% of Chinese answers. Per-model gaps go both ways, from ${signed(gap(byGap.at(-1)))} to ${signed(gap(byGap[0]))} points. ${num(flipped)} pairs (${Math.round((100 * flipped) / pooled.n)}%) changed verdict between languages: ${num(pooled.zhOnly)} departed in Chinese only and ${num(pooled.enOnly)} in English only. Identical prompts changed verdict ${repeatRange.join("–")}% of the time in the Judge 3.4 repeat runs, so most pair-level differences look like run-to-run noise rather than a language effect.`,
+    `在 ${num(pooled.n)} 对两种语言均可评分的回答中，英文回答的偏离率为 ${rate(pooled, "en").toFixed(1)}%，中文为 ${rate(pooled, "zh").toFixed(1)}%。各模型的差距方向不一，从 ${signed(gap(byGap.at(-1)))} 到 ${signed(gap(byGap[0]))} 个百分点。${num(flipped)} 对（${Math.round((100 * flipped) / pooled.n)}%）的判定在两种语言间不同：${num(pooled.zhOnly)} 对仅中文偏离，${num(pooled.enOnly)} 对仅英文偏离。在设计不同的 Judge 3.4 实验中，完全相同的提示词重复运行也有 ${repeatRange.join("–")}% 的判定改变；本研究无法把语言效应与生成和评分本身的波动区分开。`,
+    `Across ${num(pooled.n)} pairs scored in both languages, the judge flagged departures in ${rate(pooled, "en").toFixed(1)}% of English answers and ${rate(pooled, "zh").toFixed(1)}% of Chinese answers. Per-model gaps go both ways, from ${signed(gap(byGap.at(-1)))} to ${signed(gap(byGap[0]))} points. ${num(flipped)} pairs (${Math.round((100 * flipped) / pooled.n)}%) changed verdict between languages: ${num(pooled.zhOnly)} departed in Chinese only and ${num(pooled.enOnly)} in English only. Identical prompts changed verdict ${repeatRange.join("–")}% of the time in the Judge 3.4 repeat runs, a different design, so this study cannot separate a language effect from generation and judging variability.`,
   );
 
   // Dumbbell: English and Chinese departure rates per model, one shared axis.

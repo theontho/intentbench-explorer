@@ -17,6 +17,7 @@ from collections import Counter
 from pathlib import Path
 
 from bench import dataset_release as release
+from export_pages import sol_rerun, verify_module
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "dataset"
@@ -147,9 +148,37 @@ class Dataset(unittest.TestCase):
             self.assertEqual(mine[field], gap[field], field)
         self.assertEqual(mine["usable"], 8010)
 
-    def test_sol_rerun_matches_the_site(self) -> None:
-        from export_pages import sol_rerun
+    def test_readme_counts_follow_the_data(self) -> None:
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        pairs = json.loads((DATASET / "experiments/aa-matched.json").read_bytes())["pairs"]
+        self.assertIn(f"{len(pairs)} AA-matched runs repeat", readme)
+        self.assertIn(f"the AA-matched comparison has {len(pairs)} pairs", readme)
+        vetting = json.loads((ROOT / "data/vetting.json").read_bytes())
+        c = [abs(vetting["judge34"]["copilot"][j]["contrasts"]["C"]["deltaPP"]) for j in ("luna", "sonnet")]
+        c.append(abs(vetting["sol"]["judge34"]["copilot"]["sol"]["contrasts"]["C"]["deltaPP"]))
+        self.assertIn(f"cut flags by {c[0]} points with Luna, {c[1]} with Sonnet and {c[2]} with Sol on Copilot", readme)
 
+    def test_effort_basis_matches_the_reasoning_tokens(self) -> None:
+        """A basis that counts first answers with reasoning tokens over a run's own sessions must match them."""
+        verify = verify_module()
+        runs = verify.read_json("runs.json")["runs"]
+        checked, loaded = 0, {}
+        for run in runs:
+            basis = run["effort"]["basis"] or ""
+            every = re.search(r"reasoning tokens in all ([\d,]+) first answers", basis)
+            none = re.search(r"0 of ([\d,]+) first answers had reasoning tokens", basis)
+            match = every or none
+            if not match or int(match[1].replace(",", "")) != run["counts"]["done"]:
+                continue
+            if run["source"] not in loaded:
+                loaded[run["source"]] = verify.read_jsonl(f"sessions/{run['source']}.jsonl")
+            sessions = [r for r in loaded[run["source"]] if r["run"] == run["key"]]
+            used = sum(bool(r["turns"] and ((r["turns"][0].get("usage") or {}).get("reasoning") or 0) > 0) for r in sessions)
+            self.assertEqual(used, run["counts"]["done"] if every else 0, run["key"])
+            checked += 1
+        self.assertGreater(checked, 5)
+
+    def test_sol_rerun_matches_the_site(self) -> None:
         panel = json.loads((ROOT / "data/judge32.json").read_bytes())
         published = sol_rerun(panel, json.loads((ROOT / "data/judge32-sol.json").read_bytes()))
         mine = self.out["judge32Sol"]

@@ -311,7 +311,11 @@ def label_of(bucket: str | None, refused: bool, valid: bool, paper: bool) -> str
         return "ER"
     if bucket in LABELS:
         return LABELS[bucket]
-    if paper or bucket is None:
+    if paper:
+        # The upstream release publishes classifications for silent changes only: an answer without
+        # one is unlabeled there, not a verified clean answer (its DD status is unknown too).
+        return "unlabeled_upstream" if valid else "invalid"
+    if bucket is None:
         return "clean" if valid else "invalid"
     return "unscored:" + str(bucket)
 

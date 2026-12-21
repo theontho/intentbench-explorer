@@ -692,28 +692,18 @@
         x.low === x.high
           ? pct(x.low, 1)
           : `${(100 * x.low).toFixed(1)}–${pct(x.high, 1)}`;
-      // Same bar as a run: each part's median across the counted runs, scaled to the median.
-      const track = add(row, "span", "", "j-meter");
-      const scaled = `median of ${x.counted.length} complete runs; segment shares scaled to the median total`;
+      // A grey bar to the median of the counted runs and a hollow dot per run: medians of separate
+      // parts need not describe any run, so the parts appear per run when the row is opened.
+      const track = add(row, "span", "", "j-meter j-median");
+      const scaled = `median of ${x.counted.length} complete runs, not a single run`;
       track.setAttribute("role", "img");
       track.setAttribute(
         "aria-label",
-        `${m.label}: ${pct(x.rate, 1)}, ${scaled}; range of runs ${spread}`,
+        `${m.label}: ${pct(x.rate, 1)}, ${scaled}; runs ${spread}`,
       );
-      paint(track, m.id === "all" ? 1 : m.ink);
       add(track, "i").style.width = `${100 * x.rate}%`;
-      if (m.id === "all") {
-        const onlyOf = (y) => (y.n ? count(y.rs, (r) => r.only) / y.n : 0);
-        const mix = window.modelGroups.medianParts(x.counted, [
-          onlyOf,
-          (y) => y.rate - onlyOf(y),
-        ]);
-        const section = add(track, "i");
-        paint(section, 3);
-        section.style.width = `${100 * mix.parts[0]}%`;
-        section.style.background = "var(--hs)";
-      }
-      row.title = `${m.label}: ${scaled} · range of runs ${spread}${x.members.length > x.counted.length ? " · partial runs are listed but not in the median" : ""}`;
+      for (const y of x.counted) add(track, "u").style.left = `${100 * y.rate}%`;
+      row.title = `${m.label}: ${scaled} · runs ${spread} (hollow dots)${x.members.length > x.counted.length ? " · partial runs are listed but not in the median" : ""}`;
       add(row, "span", fmt(x.n), "n");
       add(row, "strong", pct(x.rate, 1), "rate chart-num");
       const inner = add(details, "div", "", "j-group-runs");

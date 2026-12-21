@@ -559,7 +559,7 @@ def render_html(payload: dict[str, Any]) -> str:
 
 def render_methods(payload: dict[str, Any], *, public: bool = False) -> str:
     web = BASE_DIR / 'web'
-    page = fill_slots((web/'methods.html').read_text(encoding='utf-8'), judge_slot_values(payload))
+    page = fill_slots((web/'methods.html').read_text(encoding='utf-8'), judge_slot_values(payload) | opus_slot_values(payload))
     page = page.replace('__STYLE__', (web/'style.css').read_text(encoding='utf-8'))
     page = page.replace('__SORT_JS__', (web/'sort.js').read_text(encoding='utf-8'))
     page = page.replace('__WIP__', (web/'wip.html').read_text(encoding='utf-8').strip())
@@ -584,6 +584,33 @@ def render_methods(payload: dict[str, Any], *, public: bool = False) -> str:
         coverage.append(f'<tr><td>{label}</td><td>{len(models)}</td>'
                         f'<td>{sum(m["done"] for m in models):,}</td><td>{sum(m["valid"] for m in models):,}</td></tr>')
     return page.replace('__COVERAGE__',''.join(coverage)).replace('__SHARED__', str(payload['counts'].get('sharedPrompts',143)))
+
+
+def opus_slot_values(payload: dict[str, Any]) -> dict[str, str]:
+    """The Opus denominators on the Methods page, from the current runs: CP on the full schedule and on
+    the prompts every Opus run shares, and the silent-change pairs behind the reproduction chart."""
+    models = {m["key"]: m for m in payload["models"]}
+    paper, copilot, d = models["opus"], models["opus_live"], payload["router"]["direct"]
+    n = d["matched"]
+    shared = [d["paper"], d["copilot"], d["router"], d["cp"]]
+    rows = [
+        f'<tr><td>{paper["done"]} scheduled</td><td>{paper["cp"]}/{paper["done"]}</td><td>{copilot["cp"]}/{copilot["done"]}</td><td>—</td><td>—</td></tr>',
+        f'<tr><td>{n} shared</td>' + "".join(f"<td>{k}/{n}</td>" for k in shared) + "</tr>",
+    ]
+    pairs = {p["source"]: p["cells"]["Overall"] for p in payload["paperPairs"] if p["paperKey"] == "opus"}
+
+    def silent(cell: dict[str, int], side: str) -> int:
+        return sum(cell.get(f"{side}_{k}", 0) for k in ("cp", "ot", "hs"))
+
+    names = {"Copilot": "the Copilot comparison", "OpenRouter": "the OpenRouter comparison", "Direct Anthropic": "the direct Anthropic comparison"}
+    parts = [f"{names[src]} is {silent(c, 'paper')}/{c['n']} published versus {silent(c, 'live')}/{c['n']} reproduced"
+             for src, c in pairs.items()]
+    return {
+        "opus_rows": "\n".join(rows),
+        "opus_silent": "; ".join(parts),
+        "opus_shared": str(n),
+        "opus_cp_rates": ", ".join(f"{100 * k / n:.1f}%" for k in shared[:-1]) + f" and {100 * shared[-1] / n:.1f}%",
+    }
 
 
 def judge_slot_values(payload: dict[str, Any]) -> dict[str, str]:

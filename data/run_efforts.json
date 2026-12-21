@@ -119,7 +119,7 @@
     "direct_opus": {
       "effort": "high",
       "confidence": "medium-high",
-      "basis": "Anthropic API default effort is high; reasoning tokens in all 137 first answers."
+      "basis": "Anthropic API default effort is high; reasoning tokens in all 143 first answers."
     },
     "fable": {
       "effort": "unknown",

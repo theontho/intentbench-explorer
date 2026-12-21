@@ -1172,7 +1172,7 @@
     "valid": 133
    },
    "effort": {
-    "basis": "Anthropic API default effort is high; reasoning tokens in all 137 first answers.",
+    "basis": "Anthropic API default effort is high; reasoning tokens in all 143 first answers.",
     "confidence": "medium-high",
     "recorded": "high",
     "requested": null
