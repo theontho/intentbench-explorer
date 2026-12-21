@@ -656,3 +656,10 @@
     white-space: nowrap;
   }
 }
+/* The page's standing limitation, under the overview: calm, linked to what the study shows. */
+.judge .j-limit a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+}

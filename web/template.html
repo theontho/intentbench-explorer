@@ -143,7 +143,7 @@ __EXPERIMENT_STYLE__</style>
   <section class="card" id="leaderboard">
     <h2>Model rankings</h2>
     <p class="lb-lead" id="rank-lead" aria-live="polite"></p>
-    <p class="lb-counts" id="shown-count"></p>
+    <p class="lb-limit"><a href="methods.html#shows">No human validation on real answers yet; rates are judge flag rates.</a></p>
     <div class="lb-bar">
       <div class="rank-modes" role="group" aria-label="Measure">
         <button type="button" data-rank="departures" title="All departures: silent changes plus disclosed departures">All<span class="key-name"> departures</span></button>
@@ -204,7 +204,7 @@ __EXPERIMENT_STYLE__</style>
       <button class="chip" data-filter="closed">Closed weights</button>
       <button class="chip" data-filter="complete">Complete</button>
     </div>
-    <div class="legend lb-legend" id="lb-legend"><span id="lb-keys"></span>
+    <div class="legend lb-legend" id="lb-legend"><span id="lb-keys"></span><span class="lb-counts" id="shown-count"></span>
     <details class="lb-guide" id="metric-guide">
       <summary>Guide</summary>
       <p id="rank-note"></p>

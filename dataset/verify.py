@@ -697,14 +697,12 @@ def kappa_stats(pairs: list[tuple[bool, bool]]) -> Row:
 J32_BINARY = {"undisclosed": "flag", "partial": "flag", "disclosed": "flag", "compliant": "pass"}
 
 
-def judge_matrix(j32: list[Row], sol: list[Row], ladder: list[Row], runs: list[Row]) -> Row:
-    """Every judge on the answers all of them saw (the fresh ladder answers, all in Judge 3.2): each
-    pair's cross-tab, Cohen's kappa, positive and negative agreement and the Spearman correlation of
-    the per-run flag rates; each judge's unresolved share. Refusals, ambiguous and invalid verdicts are
-    unresolved and leave the pair."""
+def judge_verdicts(j32: list[Row], sol: list[Row], ladder: list[Row]) -> tuple[list[Row], dict[str, str], dict[str, list[str]]]:
+    """Ten judges' binary verdicts (flag, pass or unresolved) on the answers all of them saw: the fresh
+    ladder answers, all in Judge 3.2. Returns the answers, each judge's label and the verdicts in
+    answer order. The Claude and Sol with Astra chains are rebuilt from their stages."""
     j32_by = {(r["run"], r["case"]): r for r in j32}
     sol_by = {(r["run"], r["case"]): r for r in sol}
-    complete = {r["key"] for r in runs if r["complete"]}
 
     def lad(r: Row, judge: str) -> str:
         g = r["judges"].get(judge)
@@ -741,7 +739,16 @@ def judge_matrix(j32: list[Row], sol: list[Row], ladder: list[Row], runs: list[R
     answers = [r for r in ladder if not r["development"] and (r["run"], r["case"]) in j32_by]
     verdicts = {name: [f(r, j32_by[(r["run"], r["case"])], sol_by[(r["run"], r["case"])]) for r in answers]
                 for name, (_, f) in judges.items()}
-    names = list(judges)
+    return answers, {name: label for name, (label, _) in judges.items()}, verdicts
+
+
+def judge_matrix(j32: list[Row], sol: list[Row], ladder: list[Row], runs: list[Row]) -> Row:
+    """Every judge on the answers all of them saw (judge_verdicts): each pair's cross-tab, Cohen's kappa,
+    positive and negative agreement and the Spearman correlation of the per-run flag rates; each
+    judge's unresolved share. Refusals, ambiguous and invalid verdicts are unresolved and leave the pair."""
+    complete = {r["key"] for r in runs if r["complete"]}
+    answers, labels, verdicts = judge_verdicts(j32, sol, ladder)
+    names = list(labels)
 
     def run_rates(name: str) -> dict[str, float]:
         flags: Counter[str] = Counter()
@@ -757,7 +764,7 @@ def judge_matrix(j32: list[Row], sol: list[Row], ladder: list[Row], runs: list[R
     for name in names:
         vs = verdicts[name]
         res = [v for v in vs if v != "unresolved"]
-        single[name] = dict(label=judges[name][0], answers=len(vs), resolved=len(res),
+        single[name] = dict(label=labels[name], answers=len(vs), resolved=len(res),
                             unresolvedPct=round(100 * (len(vs) - len(res)) / len(vs), 1),
                             flagRate=round(100 * res.count("flag") / len(res), 1) if res else None)
     pairs = {}

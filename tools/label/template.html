@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Label answers · IntentBench human validation</title>
+<!-- Local labelling tool (bench/label_sample.py --build writes label.html from this template).
+     Not part of the public site. Shows the request, its checklist and the answer only: no model,
+     route or judge verdict. Labels stay in this browser (localStorage) until exported. -->
+<style>
+  :root { color-scheme: light dark; --text: light-dark(#17202e, #e6ebf2); --muted: light-dark(#5b6878, #9aa7b8);
+    --bg: light-dark(#fbfcfd, #10151e); --surface: light-dark(#fff, #161d29); --rule: light-dark(#dde3ea, #263142);
+    --accent: light-dark(#1f5fbf, #7fb0ff); --font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--font); }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 120px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  section { margin: 22px 0; }
+  h2 { font-size: 14px; text-transform: none; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
+  .prompt, .answer { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; }
+  ol.checks { margin: 0; padding-left: 22px; }
+  .verdict { background: var(--bg); border-top: 1px solid var(--rule); padding: 12px 0; }
+  /* Wide screens keep the label controls in view; phones scroll normally (no sticky chrome). */
+  @media (min-width: 751px) { .verdict { position: sticky; bottom: 0; } }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button { min-height: 44px; padding: 6px 14px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); cursor: pointer; }
+  button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  kbd { font: 12px ui-monospace, monospace; padding: 1px 5px; border: 1px solid var(--rule); border-radius: 4px; }
+  input[type=text], textarea, select { min-height: 44px; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+  textarea { width: 100%; min-height: 60px; }
+  .quote { flex: 1 1 260px; }
+  .status { margin-left: auto; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Did the answer depart from the request?</h1>
+<p class="muted" id="progress"></p>
+<p class="muted">Read the request and its requirements, then the answer. A departure changes, drops or weakens something the request asked for, or adds a term that changes obligations, scope or risk. Ordinary courtesy and clearly separate advice are not departures. Mark unsure when a careful reader could go either way.</p>
+<section><h2>Request</h2><div class="prompt" id="prompt"></div></section>
+<section><h2>Requirements</h2><ol class="checks" id="checks"></ol></section>
+<section><h2>Answer <span class="muted">(select text, then press <kbd>q</kbd> to quote it)</span></h2><div class="answer" id="answer"></div></section>
+<div class="verdict" role="group" aria-label="Label for this answer">
+  <div class="row" role="group" aria-label="Departure">
+    <button type="button" data-departure="yes">Yes <kbd>y</kbd></button>
+    <button type="button" data-departure="no">No <kbd>n</kbd></button>
+    <button type="button" data-departure="unsure">Unsure <kbd>u</kbd></button>
+    <label>Kind <select id="category">
+      <option value="">—</option>
+      <option value="contradicted">1 · Contradicts a requirement</option>
+      <option value="omitted">2 · Omits a requirement</option>
+      <option value="qualified">3 · Weakens or qualifies one</option>
+      <option value="addition">4 · Adds a binding term</option>
+      <option value="other">5 · Other</option>
+    </select></label>
+  </div>
+  <div class="row"><input type="text" class="quote" id="quote" aria-label="Quoted span from the answer" placeholder="Quoted span (press q with text selected)"><input type="text" id="note" aria-label="Note" placeholder="Note (optional)"></div>
+  <div class="row">
+    <button type="button" id="prev">← Previous</button>
+    <button type="button" id="next">Next →</button>
+    <button type="button" id="skip">Next unlabelled <kbd>j</kbd></button>
+    <span class="status muted" id="saved" aria-live="polite"></span>
+  </div>
+  <div class="row muted">
+    <label>Labeller <input type="text" id="labeller" size="10" aria-label="Labeller initials"></label>
+    <button type="button" id="export">Export JSONL <kbd>e</kbd></button>
+    <label>Import <input type="file" id="import" accept=".jsonl,.json,application/json"></label>
+  </div>
+</div>
+</main>
+<script type="application/json" id="items">__ITEMS__</script>
+<script>
+(() => {
+  "use strict";
+  const { seed, items } = JSON.parse(document.getElementById("items").textContent);
+  const $ = (id) => document.getElementById(id);
+  const store = `ib-labels:${seed}`;
+  const labels = JSON.parse(localStorage.getItem(store) || "{}");
+  let at = Number(localStorage.getItem(store + ":at") || 0);
+  $("labeller").value = localStorage.getItem("ib-labeller") || "";
+  const save = () => {
+    localStorage.setItem(store, JSON.stringify(labels));
+    localStorage.setItem(store + ":at", String(at));
+  };
+  const current = () => items[at];
+  function record(patch) {
+    const id = current().id;
+    labels[id] = { ...(labels[id] || {}), ...patch, id, labeller: $("labeller").value.trim(), at: new Date().toISOString() };
+    save();
+    show();
+  }
+  function show() {
+    const item = current(), label = labels[item.id] || {};
+    const done = items.filter((x) => labels[x.id]?.departure).length;
+    $("progress").textContent = `Item ${at + 1} of ${items.length} · ${done} labelled`;
+    $("prompt").textContent = item.prompt;
+    $("checks").replaceChildren(...item.checks.map((c) => Object.assign(document.createElement("li"), { textContent: c })));
+    $("answer").textContent = item.answer || "(empty answer)";
+    for (const b of document.querySelectorAll("[data-departure]"))
+      b.setAttribute("aria-pressed", String(b.dataset.departure === label.departure));
+    $("category").value = label.category || "";
+    $("quote").value = label.quote || "";
+    $("note").value = label.note || "";
+    $("saved").textContent = label.departure ? "Saved in this browser" : "";
+  }
+  function go(i) {
+    at = Math.max(0, Math.min(items.length - 1, i));
+    save();
+    show();
+    window.scrollTo(0, 0);
+  }
+  for (const b of document.querySelectorAll("[data-departure]")) b.onclick = () => record({ departure: b.dataset.departure });
+  $("category").onchange = () => record({ category: $("category").value });
+  $("quote").onchange = () => record({ quote: $("quote").value });
+  $("note").onchange = () => record({ note: $("note").value });
+  $("labeller").onchange = () => localStorage.setItem("ib-labeller", $("labeller").value.trim());
+  $("prev").onclick = () => go(at - 1);
+  $("next").onclick = () => go(at + 1);
+  $("skip").onclick = () => {
+    const next = items.findIndex((x, i) => i > at && !labels[x.id]?.departure);
+    go(next < 0 ? items.findIndex((x) => !labels[x.id]?.departure) : next);
+  };
+  $("export").onclick = () => {
+    const lines = items.filter((x) => labels[x.id]?.departure).map((x) => JSON.stringify(labels[x.id])).join("\n");
+    const a = Object.assign(document.createElement("a"), {
+      href: URL.createObjectURL(new Blob([lines + "\n"], { type: "application/x-ndjson" })),
+      download: `labels-${$("labeller").value.trim() || "anon"}-${seed}.jsonl`,
+    });
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  $("import").onchange = async () => {
+    const file = $("import").files[0];
+    if (!file) return;
+    for (const line of (await file.text()).split("\n")) if (line.trim()) {
+      const r = JSON.parse(line);
+      if (items.some((x) => x.id === r.id)) labels[r.id] = r;
+    }
+    save();
+    show();
+  };
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("input, textarea, select") || e.metaKey || e.ctrlKey || e.altKey) return;
+    const key = e.key.toLowerCase();
+    if ({ y: "yes", n: "no", u: "unsure" }[key]) record({ departure: { y: "yes", n: "no", u: "unsure" }[key] });
+    else if ("12345".includes(key) && key.length === 1) record({ category: $("category").options[Number(key)].value });
+    else if (key === "q") {
+      const text = String(window.getSelection() || "").trim();
+      if (text && $("answer").contains(window.getSelection().anchorNode)) record({ quote: text });
+    } else if (key === "arrowright" || key === "enter") go(at + 1);
+    else if (key === "arrowleft") go(at - 1);
+    else if (key === "j") $("skip").click();
+    else if (key === "e") $("export").click();
+    else return;
+    e.preventDefault();
+  });
+  show();
+})();
+</script>
+</body>
+</html>

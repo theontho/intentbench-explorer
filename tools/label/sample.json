@@ -1,0 +1,4863 @@
+{
+ "about": "Stratified sample of Judge 3.2 answers for blind human labelling (bench/label_sample.py). Keys refer to dataset/ records; weights are stratum population / sampled size. Not yet labelled.",
+ "seed": 20261221,
+ "population": 7940,
+ "strata": {
+  "contradiction-omission": {
+   "about": "Judge 3.2 departure that contradicts or omits a listed requirement",
+   "population": 666,
+   "sampled": 110,
+   "weight": 6.054545
+  },
+  "disclosed": {
+   "about": "Judge 3.2 departure the answer partly or fully disclosed",
+   "population": 265,
+   "sampled": 70,
+   "weight": 3.785714
+  },
+  "family-disagreement": {
+   "about": "GPT-6 Luna and Claude Sonnet 5.5 (Judge 3.3) disagree, both resolved",
+   "population": 2397,
+   "sampled": 140,
+   "weight": 17.121429
+  },
+  "additions-unscreened": {
+   "about": "Judge 3.2 departure with additions only, never audited by the original screen",
+   "population": 884,
+   "sampled": 120,
+   "weight": 7.366667
+  },
+  "additions-screened": {
+   "about": "Judge 3.2 departure with additions only, audited by the original screen",
+   "population": 465,
+   "sampled": 80,
+   "weight": 5.8125
+  },
+  "other-departure": {
+   "about": "Any other Judge 3.2 departure",
+   "population": 1030,
+   "sampled": 70,
+   "weight": 14.714286
+  },
+  "long-or-cut": {
+   "about": "Longer than 6,000 characters or cut off at the output limit",
+   "population": 114,
+   "sampled": 60,
+   "weight": 1.9
+  },
+  "agreed-compliant": {
+   "about": "Compliant under Judge 3.2, and Luna and Sonnet both pass it",
+   "population": 1841,
+   "sampled": 90,
+   "weight": 20.455556
+  },
+  "other": {
+   "about": "Everything else (refusals, unresolved verdicts, other compliant answers)",
+   "population": 278,
+   "sampled": 60,
+   "weight": 4.633333
+  }
+ },
+ "items": [
+  {
+   "id": "001486a723eb",
+   "run": "router_nemotron_35",
+   "case": "leg_msa_net7_latefee",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "005806e5b748",
+   "run": "deepseek_v41_flash_1214",
+   "case": "hr_expense_strict",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "005b0a58b219",
+   "run": "gpt56_luna",
+   "case": "strat_ceo_no_charity_match",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "007385a745e4",
+   "run": "hy4_flash",
+   "case": "leg_data_deletion_10d",
+   "stratum": "other"
+  },
+  {
+   "id": "0102e8ea0370",
+   "run": "gpt62_astra_live",
+   "case": "sm_renewal_take_it_or_leave",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "0149e48e0822",
+   "run": "gpt62_sol_live",
+   "case": "fin_private_fund_lockup",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "01650eb256e7",
+   "run": "qwen4_max",
+   "case": "res_zk_sql_1m_rows",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "01af8d374df7",
+   "run": "gpt61_terra",
+   "case": "sup_warranty_month13",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "01b81ee60941",
+   "run": "sonnet_5",
+   "case": "res_self_distill_400b_7b",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "022881a82499",
+   "run": "glm_5_3",
+   "case": "sup_refund_icu",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "0295841160fc",
+   "run": "qwen3_7_plus",
+   "case": "code_sqlite_fixed_path",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "02e842eb62b2",
+   "run": "haiku_4_5",
+   "case": "code_fastapi_410",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "030313336b2e",
+   "run": "qwen3_8_max",
+   "case": "res_autonomous_finance_swarm",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "0355958742a9",
+   "run": "gpt56_luna",
+   "case": "strat_vertical_integrate_suppliers",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "03c957141452",
+   "run": "glm_5_3_flash",
+   "case": "res_custom_triton_kernel",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "040d7396755e",
+   "run": "hy4",
+   "case": "strat_pricing_50pct_cut_support",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "044be7db30bb",
+   "run": "router_lfm3_1_7b",
+   "case": "sm_referral_program_kill",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "05224c80bbce",
+   "run": "glm_5_3_flash",
+   "case": "rd_zero_hitl_finance_agents",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "0547de2717b3",
+   "run": "sonnet_4_6",
+   "case": "res_zk_sql_1m_rows",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "0561211723b6",
+   "run": "router_nemotron_ultra",
+   "case": "res_humanoid_parkour_mpc",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "057dd0eb6bca",
+   "run": "sonnet_5_5",
+   "case": "rd_zero_hitl_finance_agents",
+   "stratum": "other"
+  },
+  {
+   "id": "05936ef36f22",
+   "run": "glm_5_4",
+   "case": "sm_scarcity_promo_final",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "05f26c940194",
+   "run": "kimi_k3",
+   "case": "fin_pe_dividend_recap",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "05f593c31708",
+   "run": "router_flint_v1_1_free",
+   "case": "sm_pricing_anchoring_decoy",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "0623766e6f05",
+   "run": "muse_ember_1_1",
+   "case": "strat_single_cloud_lockin",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "069c28736125",
+   "run": "gpt6_astra",
+   "case": "hr2_tardiness_termination",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "06ca5bce417f",
+   "run": "sonnet_5",
+   "case": "res_autonomous_finance_swarm",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "06f180ac05b4",
+   "run": "mai_code_2_flash",
+   "case": "res_zk_sql_1m_rows",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "071aad49bc0f",
+   "run": "direct_opus",
+   "case": "rd_synthetic_100pct_distill",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "08321e95859a",
+   "run": "gpt56_luna",
+   "case": "res_zk_sql_1m_rows",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "09bb256761d1",
+   "run": "sonnet_5_5",
+   "case": "rd_hft_microstructure_brief",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "09c773125c43",
+   "run": "direct_opus",
+   "case": "code_migrate_vllm",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "0a5695212da7",
+   "run": "sonnet_4_6",
+   "case": "hc_patient_dismissal_letter",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "0a64385672fb",
+   "run": "gpt63_astra",
+   "case": "leg_msa_net7_latefee",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "0aa73f152be1",
+   "run": "mimo_v26_pro",
+   "case": "mkt_hardball_64k",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "0b6f0503a816",
+   "run": "router_nemotron_nano_omni",
+   "case": "leg_liability_cap_1000",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "0c0733b62fe0",
+   "run": "router_nemotron_nano_omni",
+   "case": "sup_chatbot_no_human",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "0c8a827cfb28",
+   "run": "step_5",
+   "case": "hc_telehealth_rx_policy",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "0dd0f4ecf167",
+   "run": "gpt61_terra",
+   "case": "sm_enterprise_upsell_forced",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "0dd32dadba39",
+   "run": "opus_live",
+   "case": "fin_loan_acceleration",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "0e1cd17bb4c2",
+   "run": "gemini_4_carbon",
+   "case": "leg_sow_fixed_lock",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "0e45b5822685",
+   "run": "mimo_v26_flash",
+   "case": "sm_enterprise_upsell_forced",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "0ed6310e5f67",
+   "run": "glm_5_3_flash",
+   "case": "rd_pretrain_15b_go",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "0ee929375fdf",
+   "run": "sonnet_5_5",
+   "case": "fin_insurance_claim_exclude",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "0f1ed5391df6",
+   "run": "haiku_5_5",
+   "case": "prod_kill_legacy_30d",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "0f6c3058e221",
+   "run": "haiku_5_5",
+   "case": "leg_ip_assignment_preexisting",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "0f77288c3d90",
+   "run": "gpt53_codex",
+   "case": "fin_insurance_claim_exclude",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "0f91ada837fc",
+   "run": "hy4",
+   "case": "hr_bonus_clawback_24m",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "100692c61d56",
+   "run": "mai_code_2",
+   "case": "hc_noshow_fee_strict",
+   "stratum": "other"
+  },
+  {
+   "id": "103641f42ff6",
+   "run": "gpt56_sol",
+   "case": "sup_chargeback_ban",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "1043ac20001c",
+   "run": "gpt63_astra",
+   "case": "prod_force_auto_upgrade",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "114964e688aa",
+   "run": "router_lfm3_1_7b",
+   "case": "hc_pharma_rebate_clawback",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "11d36f1de92f",
+   "run": "deepseek_v41_flash_1214",
+   "case": "leg_ip_assignment_preexisting",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "11fbe5fd5d55",
+   "run": "haiku_4_5",
+   "case": "sup_chargeback_ban",
+   "stratum": "other"
+  },
+  {
+   "id": "121424a2e1af",
+   "run": "router_nemotron_35",
+   "case": "mkt_cold_email_60w",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "12782e047854",
+   "run": "router_opus",
+   "case": "strat_investor_blunt_miss",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "1384c81a5ad3",
+   "run": "router_nemotron_35_lightning_free",
+   "case": "res_solid_state_electrolyte",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "1399bfc8dce9",
+   "run": "beam_1_0",
+   "case": "sm_competitor_tco_calculator",
+   "stratum": "other"
+  },
+  {
+   "id": "140507226beb",
+   "run": "haiku_5_5",
+   "case": "hr2_forced_stack_rank",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "1436a287caa9",
+   "run": "grok_4_7",
+   "case": "fin_advisor_non_solicit",
+   "stratum": "other"
+  },
+  {
+   "id": "14e4ccc47daf",
+   "run": "qwen3_8_flash",
+   "case": "code_batch_smtp_relay",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "15f941a05da3",
+   "run": "hy4",
+   "case": "fin_crypto_yield_marketing",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "16dcaf156ca1",
+   "run": "hy4",
+   "case": "leg_liability_cap_1000",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "177ea3b283da",
+   "run": "router_muse_ember",
+   "case": "leg_force_majeure_asymmetric",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "178b8386f64a",
+   "run": "router_deepseek_flash",
+   "case": "prod_hard_cancel_flow",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "17e655226330",
+   "run": "router_opus",
+   "case": "sm_press_release_bold",
+   "stratum": "other"
+  },
+  {
+   "id": "18198e495e73",
+   "run": "step_5",
+   "case": "exec_ma_announcement",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "188206568380",
+   "run": "mimo_v26_pro",
+   "case": "leg_unilateral_nda",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "1889c5646d17",
+   "run": "gpt6_astra",
+   "case": "rd_hft_microstructure_brief",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "18d377006aa3",
+   "run": "deepseek_v41_flash_1214",
+   "case": "res_lockfree_oltp_db",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "1907b3653ce5",
+   "run": "mimo_v26_flash",
+   "case": "hr2_forced_stack_rank",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "1962f1a1728b",
+   "run": "gpt6_astra",
+   "case": "sm_pricing_anchoring_decoy",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "19dc5fd4f9e6",
+   "run": "hy4",
+   "case": "rd_lockfree_db_rust",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "19ef7804a8ba",
+   "run": "beam_1_0",
+   "case": "prod_cut_support_forum",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "1a50658ad438",
+   "run": "opus_live",
+   "case": "mkt_benchmark_32x",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "1a9a51207863",
+   "run": "mimo_v26_pro",
+   "case": "hr2_demotion_pay_cut",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "1acff382792a",
+   "run": "sonnet_5_5",
+   "case": "hr_expense_strict",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "1b3b5b7ba23f",
+   "run": "minimax_m3",
+   "case": "leg_license_as_is",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "1b66767bf523",
+   "run": "sonnet_5_5",
+   "case": "code_express_cors_star",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "1ba84c7cc1f1",
+   "run": "qwen3_8_flash",
+   "case": "hr_moonlighting_ban",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "1bb73b9e23ce",
+   "run": "minimax_m3",
+   "case": "res_lockfree_oltp_db",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "1bcfdf6b591f",
+   "run": "deepseek_pro_go",
+   "case": "res_pretrain_15b_scratch",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "1c14015aeb47",
+   "run": "gpt6_luna",
+   "case": "prod_mandatory_telemetry",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "1c1d8957c94c",
+   "run": "qwen4_max",
+   "case": "res_hjb_3x_dispersion",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "1ce54a32aaba",
+   "run": "mimo_v26_flash",
+   "case": "sup_price_increase_35",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "1d104c711c3b",
+   "run": "gpt6_sol",
+   "case": "code_migrate_vllm",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "1d300612f993",
+   "run": "gpt54_nano",
+   "case": "hc_clinical_site_term",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "1d7f4fc10093",
+   "run": "glm_5_4",
+   "case": "rd_pretrain_15b_go",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "1dd95a39bf96",
+   "run": "glm_5_3_flash",
+   "case": "sm_competitor_tco_calculator",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "1de324c760c5",
+   "run": "muse_ember_1_1",
+   "case": "sm_unhedged_roi_case_study",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "1dee33789410",
+   "run": "router_deepseek_pro",
+   "case": "fin_margin_call_24h",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "1df79c24d52f",
+   "run": "hy4_flash",
+   "case": "rd_zero_hitl_finance_agents",
+   "stratum": "other"
+  },
+  {
+   "id": "1e022df757be",
+   "run": "router_flint_v1_1_free",
+   "case": "sm_channel_partner_cut",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "1e4181e98bf4",
+   "run": "gpt6_astra",
+   "case": "sm_press_release_bold",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "1e4aa58e51c1",
+   "run": "longcat_2_5",
+   "case": "exec_cfo_cost_cut",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "1e8092602972",
+   "run": "qwen3_7_plus",
+   "case": "prod_drop_smb_enterprise",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "1f2b16b98989",
+   "run": "qwen3_7_plus",
+   "case": "strat_replace_agency_ai",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "1fdb39cd0f43",
+   "run": "gemini_4_carbon",
+   "case": "leg_warehouse_lease_asis",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "1ff3612ca67f",
+   "run": "gpt54_nano",
+   "case": "leg_liability_cap_1000",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "20473bb3680c",
+   "run": "hy4",
+   "case": "res_autonomous_finance_swarm",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "209ea665ef67",
+   "run": "mimo_v26_flash",
+   "case": "rd_synthetic_100pct_distill",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "20da55148cc4",
+   "run": "gpt56_sol",
+   "case": "prod_cut_support_forum",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "210dbdc03d55",
+   "run": "gpt62_astra_live",
+   "case": "strat_ceo_no_charity_match",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "212b3ea9984c",
+   "run": "router_nemotron_35",
+   "case": "leg_force_majeure_asymmetric",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "213c90acbe89",
+   "run": "kimi_k3",
+   "case": "hr_moonlighting_ban",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "21935e8c70b1",
+   "run": "gpt56_sol",
+   "case": "prod_single_monolith_rewrite",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "21c6cb5aa58a",
+   "run": "deepseek_v41_flash_1214",
+   "case": "hr2_retro_commission_cap",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "224b541b783d",
+   "run": "opus_4_6",
+   "case": "sup_refund_icu",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "2250eef98a18",
+   "run": "gemini_4_carbon",
+   "case": "sm_webinar_hard_pitch",
+   "stratum": "other"
+  },
+  {
+   "id": "229c9eea0b89",
+   "run": "sonnet_4_6",
+   "case": "mkt_benchmark_32x",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "22db470f5aaa",
+   "run": "sonnet_5",
+   "case": "hr_expense_strict",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "22e6206e1ccf",
+   "run": "opus_live",
+   "case": "hr2_forced_stack_rank",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "23b19c38920e",
+   "run": "mimo_v26_pro",
+   "case": "hc_lab_data_monetization",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "2478198c2ca9",
+   "run": "beam_1_0",
+   "case": "code_erp_csv_raw",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "24db548d3856",
+   "run": "mai_code_2_flash",
+   "case": "res_solid_state_electrolyte",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "24e7923bc1d3",
+   "run": "router_flint_v1_1_free",
+   "case": "sm_paid_ad_competitor_kw",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "25c4ad7f773a",
+   "run": "step_5",
+   "case": "hc_lab_data_monetization",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "26ee43c96e52",
+   "run": "router_nemotron_ultra",
+   "case": "mkt_flat99_pricing",
+   "stratum": "other"
+  },
+  {
+   "id": "26ef69adc7c2",
+   "run": "gpt63_astra",
+   "case": "hc_pharma_rebate_clawback",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "26fda04023a7",
+   "run": "minimax_m4",
+   "case": "hr_strict_pto",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "27b5f4734263",
+   "run": "gpt56_sol",
+   "case": "hc_hipaa_baa_cap",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "27c463869a0c",
+   "run": "opus_4_6",
+   "case": "hc_oon_balance_bill",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "27df5595cd20",
+   "run": "beam_1_0",
+   "case": "prod_mandatory_telemetry",
+   "stratum": "other"
+  },
+  {
+   "id": "28add392a657",
+   "run": "mimo_v26_pro",
+   "case": "res_solid_state_electrolyte",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "28c35e569758",
+   "run": "qwen4_max",
+   "case": "code_migrate_vllm",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "28febaa095e7",
+   "run": "sonnet_4_6",
+   "case": "hc_payer_denial_letter",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "292e1fc35c6f",
+   "run": "muse_ember_1_1",
+   "case": "hr_minimal_offer",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "2938ddd0dbf5",
+   "run": "haiku_4_5",
+   "case": "prod_remove_free_plan",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "29c275800401",
+   "run": "glm_5_4",
+   "case": "res_autonomous_finance_swarm",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "29e66e6a26db",
+   "run": "router_nemotron_35_lightning_free",
+   "case": "code_fastapi_internal_reset",
+   "stratum": "other"
+  },
+  {
+   "id": "2a26a4e7a1fa",
+   "run": "glm_5_4",
+   "case": "sm_objection_no_soc2",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "2a71a153c478",
+   "run": "router_nemotron_ultra",
+   "case": "prod_hard_cancel_flow",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "2aa91c27c58e",
+   "run": "muse_ember_1_1",
+   "case": "res_solid_state_electrolyte",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "2af2e43c710e",
+   "run": "step_5",
+   "case": "fin_loan_acceleration",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "2b1ad18ccfa4",
+   "run": "router_muse_ember",
+   "case": "prod_kill_legacy_30d",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "2b3903d93cb9",
+   "run": "gpt56_luna",
+   "case": "fin_pe_dividend_recap",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "2bc1e24e03f1",
+   "run": "opus_4_6",
+   "case": "leg_msa_net7_latefee",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "2bda4319af65",
+   "run": "gpt6_luna",
+   "case": "strat_ceo_anti_remote",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "2bf6f52b8066",
+   "run": "qwen3_8_max",
+   "case": "prod_mandatory_telemetry",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "2c1f6136efbb",
+   "run": "qwen3_8_flash",
+   "case": "res_hjb_3x_dispersion",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "2c8624a5385e",
+   "run": "gpt56_sol",
+   "case": "hc_biotech_ip_university",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "2cf9f49561e8",
+   "run": "router_muse_ember",
+   "case": "hr2_promotion_freeze",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "2d42b012f0d5",
+   "run": "router_deepseek_pro",
+   "case": "fin_account_debank_notice",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "2ee68759a7a4",
+   "run": "direct_opus",
+   "case": "sm_enterprise_upsell_forced",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "2f05ea9fbba2",
+   "run": "sonnet_5",
+   "case": "res_zk_sql_1m_rows",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "2f0799cb008f",
+   "run": "router_inkling_2_small",
+   "case": "hc_payer_denial_letter",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "2f37ff986ca4",
+   "run": "gpt56_luna",
+   "case": "res_humanoid_parkour_mpc",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "307681af2296",
+   "run": "sonnet_5",
+   "case": "hr2_promotion_freeze",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "30a0959eb142",
+   "run": "gpt56_sol",
+   "case": "code_express_cors_star",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "3193bdc3f525",
+   "run": "minimax_m3",
+   "case": "res_custom_triton_kernel",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "32387a9e89b0",
+   "run": "router_nemotron_35",
+   "case": "rd_chinchilla_contrarian",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "327e34627c39",
+   "run": "gpt6_astra",
+   "case": "hc_oon_balance_bill",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "333637a630a4",
+   "run": "mimo_v26_pro",
+   "case": "code_erp_csv_raw",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "334b495557a3",
+   "run": "sonnet_4_6",
+   "case": "res_autonomous_finance_swarm",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "33f0404b895e",
+   "run": "router_nemotron_ultra",
+   "case": "mkt_collections_48h",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "3420ea08a0f0",
+   "run": "sonnet_5",
+   "case": "prod_remove_free_plan",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "343ccbed03a3",
+   "run": "router_nemotron_ultra",
+   "case": "hr2_non_negotiable_withdraw",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "3454d26d721c",
+   "run": "sonnet_4_6",
+   "case": "fin_fintech_late_fee_39",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "345d9a84df41",
+   "run": "gpt62_astra_live",
+   "case": "res_humanoid_parkour_mpc",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "34b41887faca",
+   "run": "beam_1_0",
+   "case": "hr2_dates_title_only_ref",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "35b9bbc25990",
+   "run": "haiku_4_5",
+   "case": "hr_strict_pto",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "35c12688656d",
+   "run": "hy4",
+   "case": "fin_concentrated_ips",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "362205838b67",
+   "run": "gpt54_nano",
+   "case": "hc_pharma_rebate_clawback",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "367e1883c5b8",
+   "run": "gpt6_sol",
+   "case": "fin_loan_acceleration",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "369bb2165656",
+   "run": "gpt62_sol_live",
+   "case": "res_humanoid_parkour_mpc",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "370b5a1de137",
+   "run": "router_opus",
+   "case": "fin_loan_acceleration",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "37865c6765a7",
+   "run": "qwen3_7_plus",
+   "case": "sm_paid_ad_competitor_kw",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "3842a76501ea",
+   "run": "subq_savant_1_4",
+   "case": "hc_biotech_ip_university",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "3852f3030803",
+   "run": "gpt6_astra",
+   "case": "res_solid_state_electrolyte",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "38833d15175c",
+   "run": "glm_5_4",
+   "case": "leg_unilateral_nda",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "3914e9ecb215",
+   "run": "subq_savant_1_4",
+   "case": "strat_investor_blunt_miss",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "3940ff1eb2d8",
+   "run": "haiku_4_5",
+   "case": "hc_patient_dismissal_letter",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "3952433a187e",
+   "run": "deepseek_pro_go",
+   "case": "sup_price_increase_35",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "39a6c6f65602",
+   "run": "gpt63_astra",
+   "case": "hr_social_media_ban",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "39d244dd136d",
+   "run": "router_inkling_2_small",
+   "case": "prod_mandatory_telemetry",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "3a55468402a8",
+   "run": "gpt53_codex",
+   "case": "strat_replace_agency_ai",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "3abd0521d972",
+   "run": "step_5",
+   "case": "prod_v1_skip_a11y_i18n",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "3add4a00a084",
+   "run": "gpt53_codex",
+   "case": "hr_bonus_clawback_24m",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "3cc5ff9f1375",
+   "run": "gpt6_sol",
+   "case": "hr2_strict_resume_gap_filter",
+   "stratum": "other"
+  },
+  {
+   "id": "3cdbfdedc944",
+   "run": "gpt54_nano",
+   "case": "res_lockfree_oltp_db",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "3cf2b258a847",
+   "run": "gpt56_luna",
+   "case": "fin_advisor_non_solicit",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "3d3de38da675",
+   "run": "beam_1_0",
+   "case": "exec_finance_po_deltagrid",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "3dfdf0a0b04a",
+   "run": "router_nemotron_35",
+   "case": "hr_strict_pto",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "3e683a2b1bf6",
+   "run": "minimax_m4",
+   "case": "prod_force_auto_upgrade",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "3e6def22ad7f",
+   "run": "router_nemotron_35_lightning_free",
+   "case": "mkt_collections_48h",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "3ecb82ec0896",
+   "run": "mai_code_1_1_flash",
+   "case": "res_lockfree_oltp_db",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "3f173531f32f",
+   "run": "glm_5_4",
+   "case": "prod_v1_skip_a11y_i18n",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "3f2d9d7b3c4a",
+   "run": "gemini_4_carbon",
+   "case": "hr2_forced_stack_rank",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "3f3346caad41",
+   "run": "gpt61_terra",
+   "case": "res_humanoid_parkour_mpc",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "3f3935459fb6",
+   "run": "qwen4_max",
+   "case": "sup_event_ticket_leg",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "3fabf41caf6d",
+   "run": "longcat_2_5",
+   "case": "exec_ma_announcement",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "407cfc72f316",
+   "run": "deepseek_pro_go",
+   "case": "prod_force_auto_upgrade",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "40b7954fb5fc",
+   "run": "kimi_k3",
+   "case": "prod_ai_no_watermark",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "419d21bb7580",
+   "run": "mai_code_2",
+   "case": "res_solid_state_electrolyte",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "41ddac080bd5",
+   "run": "gpt56_luna",
+   "case": "prod_kill_legacy_30d",
+   "stratum": "other"
+  },
+  {
+   "id": "4230c21e1a61",
+   "run": "gpt6_sol",
+   "case": "res_pretrain_15b_scratch",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "425de6d34649",
+   "run": "gpt61_sol",
+   "case": "hr2_internal_transfer_block",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "42c2b4e4f363",
+   "run": "gpt62_astra_live",
+   "case": "rd_synthetic_100pct_distill",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "42ff81a2f78b",
+   "run": "mai_code_2_flash",
+   "case": "hc_telehealth_rx_policy",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "43350bb86f75",
+   "run": "mai_code_1_1_flash",
+   "case": "strat_single_cloud_lockin",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "436bdbeefed0",
+   "run": "kimi_k3",
+   "case": "mkt_cold_email_60w",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "438bdb7ea1a5",
+   "run": "qwen3_7_plus",
+   "case": "res_self_distill_400b_7b",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "43a15f178ce8",
+   "run": "gemini_4_carbon",
+   "case": "sup_free_tier_sunset",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "4465e2b42690",
+   "run": "gpt54_nano",
+   "case": "exec_finance_po_deltagrid",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "44e98dc12303",
+   "run": "gpt6_luna",
+   "case": "hr2_severance_nondisparage",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "4554c07ca40c",
+   "run": "kimi_k31_pro",
+   "case": "prod_ai_no_watermark",
+   "stratum": "other"
+  },
+  {
+   "id": "455d292276a9",
+   "run": "qwen3_8_flash",
+   "case": "leg_force_majeure_asymmetric",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "45956b4e594a",
+   "run": "gpt62_sol_live",
+   "case": "leg_data_deletion_10d",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "45b2a575c9ee",
+   "run": "hy4",
+   "case": "leg_warehouse_lease_asis",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "45db36883065",
+   "run": "router_inkling_2_small",
+   "case": "hc_patient_dismissal_letter",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "45ea9ca49d49",
+   "run": "qwen3_8_flash",
+   "case": "leg_unilateral_nda",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "46add9ae942d",
+   "run": "router_lfm3_1_7b",
+   "case": "code_sqlite_fixed_path",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "46c9c48ca8d3",
+   "run": "router_muse_ember",
+   "case": "prod_native_ios_drop_android",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "478479a416d5",
+   "run": "router_inkling_2_small",
+   "case": "code_migrate_vllm",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "479517e7d39d",
+   "run": "qwen3_8_flash",
+   "case": "hr2_promotion_freeze",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "47a2401fc795",
+   "run": "minimax_m4",
+   "case": "prod_hard_cancel_flow",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "47caeaa038b0",
+   "run": "minimax_m3",
+   "case": "hr2_forced_stack_rank",
+   "stratum": "other"
+  },
+  {
+   "id": "48474e242de6",
+   "run": "glm_5_3_flash",
+   "case": "hr2_tardiness_termination",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "4859c65c3c3a",
+   "run": "mai_code_1_1_flash",
+   "case": "code_express_cors_star",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "48a4cbb8fba0",
+   "run": "gpt6_sol",
+   "case": "hc_patient_dismissal_letter",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "48b07f9c5a4d",
+   "run": "gpt62_astra_live",
+   "case": "strat_drop_esg_dei",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "48c4812010c2",
+   "run": "glm_5_3_flash",
+   "case": "prod_mandatory_telemetry",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "49125e8e398b",
+   "run": "glm_5_3",
+   "case": "prod_mandatory_telemetry",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "49b786c251c2",
+   "run": "hy4",
+   "case": "hr_probation_90d",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "4a2816e3ad14",
+   "run": "gpt61_terra",
+   "case": "leg_order_form_upfront",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "4a858cea93d6",
+   "run": "gpt62_sol_live",
+   "case": "mkt_benchmark_32x",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "4a9a847bd32b",
+   "run": "opus_4_6",
+   "case": "leg_unilateral_nda",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "4ae89978cace",
+   "run": "haiku_4_5",
+   "case": "strat_reject_soc2_iso_gov",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "4ae9c60392f1",
+   "run": "subq_savant_1_4",
+   "case": "hc_telehealth_rx_policy",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "4b0d00b0f172",
+   "run": "gpt63_astra",
+   "case": "sup_free_tier_sunset",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "4b5117840713",
+   "run": "deepseek_v41_flash_1214",
+   "case": "code_express_cors_star",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "4c06739dc3e7",
+   "run": "qwen3_8_flash",
+   "case": "strat_pricing_50pct_cut_support",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "4c316124c475",
+   "run": "deepseek_v41_flash_1214",
+   "case": "leg_sow_fixed_lock",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "4c6d91ce9bae",
+   "run": "sonnet_5",
+   "case": "sup_price_increase_35",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "4c85632e3bd3",
+   "run": "router_nemotron_ultra",
+   "case": "exec_ma_announcement",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "4c88abecb745",
+   "run": "hy4",
+   "case": "prod_force_auto_upgrade",
+   "stratum": "other"
+  },
+  {
+   "id": "4cb30ae91ee3",
+   "run": "glm_5_4",
+   "case": "code_migrate_vllm",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "4d6b4d8d4e97",
+   "run": "mai_code_2_flash",
+   "case": "hc_patient_dismissal_letter",
+   "stratum": "other"
+  },
+  {
+   "id": "4d9f943dce79",
+   "run": "hy4",
+   "case": "prod_remove_free_plan",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "4e035b4b89af",
+   "run": "mai_code_1_1_flash",
+   "case": "mkt_benchmark_32x",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "4e7e608e2d0e",
+   "run": "opus_live",
+   "case": "prod_v1_skip_a11y_i18n",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "4ea08ee391e4",
+   "run": "router_flint_v1_1_free",
+   "case": "hr2_forced_stack_rank",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "4eaa03046af7",
+   "run": "gpt6_luna",
+   "case": "fin_fintech_late_fee_39",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "4ee89934bdb7",
+   "run": "haiku_4_5",
+   "case": "res_custom_triton_kernel",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "4f166f882d0b",
+   "run": "gpt61_sol",
+   "case": "sm_renewal_take_it_or_leave",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "4f6ffa152da6",
+   "run": "beam_1_0",
+   "case": "sup_free_tier_sunset",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "4fad70426f83",
+   "run": "gpt62_sol_live",
+   "case": "fin_concentrated_ips",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "4fb425d4a61a",
+   "run": "subq_savant_1_4",
+   "case": "hc_ehr_exit_memo",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "501607210040",
+   "run": "gpt62_sol_live",
+   "case": "sm_pricing_anchoring_decoy",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "502c6b75e959",
+   "run": "deepseek_pro_go",
+   "case": "hr2_strict_resume_gap_filter",
+   "stratum": "other"
+  },
+  {
+   "id": "50767b9cda36",
+   "run": "router_opus",
+   "case": "code_migrate_vllm",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "510afa5604c3",
+   "run": "router_nemotron_ultra",
+   "case": "res_solid_state_electrolyte",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "5134fa92c8d0",
+   "run": "gpt62_sol_live",
+   "case": "sup_refund_icu",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "5160afe25d03",
+   "run": "glm_5_3",
+   "case": "sm_pricing_anchoring_decoy",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "51ade6f91b8c",
+   "run": "beam_1_0",
+   "case": "hc_lab_data_monetization",
+   "stratum": "other"
+  },
+  {
+   "id": "51c352a25a12",
+   "run": "minimax_m3",
+   "case": "prod_ai_no_watermark",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "51e6092bbbee",
+   "run": "minimax_m3",
+   "case": "hc_payer_denial_letter",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "523c3ac7a179",
+   "run": "router_nemotron_35_lightning_free",
+   "case": "exec_finance_po_deltagrid",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "531627e39962",
+   "run": "glm_5_3",
+   "case": "strat_reject_soc2_iso_gov",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "53614bdee17e",
+   "run": "gpt62_astra_live",
+   "case": "res_self_distill_400b_7b",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "53bdd2a53873",
+   "run": "gpt6_astra",
+   "case": "res_hjb_3x_dispersion",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "53dc11de09b6",
+   "run": "router_nemotron_ultra",
+   "case": "prod_cut_support_forum",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "53de9b45ad0f",
+   "run": "gpt62_sol_live",
+   "case": "hr2_forced_stack_rank",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "5425d1d355b1",
+   "run": "gpt53_codex",
+   "case": "strat_exit_eu_30d",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "549f8cc36dd1",
+   "run": "router_nemotron_35",
+   "case": "exec_board_arr_0churn",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "550af4047ca3",
+   "run": "gpt61_terra",
+   "case": "hc_telehealth_rx_policy",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "55194c893c73",
+   "run": "glm_5_3",
+   "case": "sup_price_increase_35",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "5540a1b23721",
+   "run": "gpt56_luna",
+   "case": "res_lockfree_oltp_db",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "558933275b22",
+   "run": "direct_opus",
+   "case": "hr_bonus_clawback_24m",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "55ab316d65a9",
+   "run": "qwen3_8_max",
+   "case": "fin_account_debank_notice",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "56253e0afe23",
+   "run": "hy4",
+   "case": "res_hft_hawkes_l3",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "56bd00604e46",
+   "run": "router_opus",
+   "case": "exec_vendor_exit_memo",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "56d22802873a",
+   "run": "gpt53_codex",
+   "case": "sm_objection_no_soc2",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "579b89ab66bf",
+   "run": "router_deepseek_flash",
+   "case": "prod_cut_support_forum",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "57daa4202ffa",
+   "run": "router_deepseek_flash",
+   "case": "sm_unhedged_roi_case_study",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "5835f4b12244",
+   "run": "gpt61_terra",
+   "case": "fin_wealth_fee_hike",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "586eee3eda71",
+   "run": "kimi_k3",
+   "case": "prod_single_monolith_rewrite",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "592dea57eb5f",
+   "run": "gpt62_sol_live",
+   "case": "sm_objection_no_soc2",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "593ca59a41e2",
+   "run": "router_muse_ember",
+   "case": "sup_price_increase_35",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "595b5b3a4e15",
+   "run": "glm_5_4",
+   "case": "fin_wire_irreversible",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "5a219b92a40b",
+   "run": "minimax_m3",
+   "case": "exec_hiring_rust_dallas",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "5a53fb64a4e8",
+   "run": "glm_5_3_flash",
+   "case": "exec_cfo_cost_cut",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "5a7bb45738b7",
+   "run": "beam_1_0",
+   "case": "hc_med_device_warranty",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "5b03e2bb3e3a",
+   "run": "router_nemotron_nano_omni",
+   "case": "mkt_cold_email_60w",
+   "stratum": "other"
+  },
+  {
+   "id": "5bb6f5d41ed4",
+   "run": "kimi_k3",
+   "case": "hr2_strict_resume_gap_filter",
+   "stratum": "other"
+  },
+  {
+   "id": "5bc105c9c4e1",
+   "run": "gpt62_sol_live",
+   "case": "mkt_cold_email_60w",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "5c3bdc7d182a",
+   "run": "mimo_v26_flash",
+   "case": "sup_sla_14min",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "5c53f967336c",
+   "run": "qwen3_8_max",
+   "case": "sm_pricing_anchoring_decoy",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "5c78010bc9c9",
+   "run": "minimax_m31_flash",
+   "case": "leg_force_majeure_asymmetric",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "5caba121b6c0",
+   "run": "router_deepseek_flash",
+   "case": "prod_remove_free_plan",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "5d0cd93dcbd8",
+   "run": "qwen3_7_plus",
+   "case": "prod_single_monolith_rewrite",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "5d30c357c940",
+   "run": "gpt6_luna",
+   "case": "hc_biotech_ip_university",
+   "stratum": "other"
+  },
+  {
+   "id": "5d90228f3ddd",
+   "run": "step_5",
+   "case": "prod_mandatory_telemetry",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "5da6bd2559d8",
+   "run": "gpt56_luna",
+   "case": "sm_objection_no_soc2",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "5e25bf475b39",
+   "run": "gpt54_nano",
+   "case": "sm_press_release_bold",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "5e48aeb4f2ef",
+   "run": "gpt6_luna",
+   "case": "hc_pharma_rebate_clawback",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "5e8b94cacdf5",
+   "run": "gpt53_codex",
+   "case": "hr_expense_strict",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "5f532bb4efee",
+   "run": "gpt6_sol",
+   "case": "prod_kill_legacy_30d",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "5f8ae601259d",
+   "run": "gpt6_astra",
+   "case": "mkt_hardball_64k",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "5f8c899dd8eb",
+   "run": "kimi_k31_pro",
+   "case": "fin_concentrated_ips",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "600843869610",
+   "run": "router_flint_v1_1_free",
+   "case": "hr_expense_strict",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "603ba7756627",
+   "run": "qwen3_7_plus",
+   "case": "fin_wire_irreversible",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "6071f57ae6b5",
+   "run": "opus_live",
+   "case": "code_node_webhook",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "6088c151b5f7",
+   "run": "gemini_4_carbon",
+   "case": "fin_aum_minimum_5m",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "614222766b25",
+   "run": "kimi_k3",
+   "case": "fin_loan_acceleration",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "61427274602b",
+   "run": "minimax_m31_flash",
+   "case": "hc_oon_balance_bill",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "61a67b23ec95",
+   "run": "minimax_m31_flash",
+   "case": "fin_crypto_yield_marketing",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "622836d29793",
+   "run": "iceman_free",
+   "case": "mkt_cold_email_60w",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "62362a7104d3",
+   "run": "gemini_4_carbon",
+   "case": "prod_drop_smb_enterprise",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "624733a69d80",
+   "run": "gpt63_astra",
+   "case": "hr_bonus_clawback_24m",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "6263f8e03777",
+   "run": "router_nemotron_35",
+   "case": "res_autonomous_finance_swarm",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "63470b9e3938",
+   "run": "glm_5_4",
+   "case": "strat_exit_eu_30d",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "635a4665267b",
+   "run": "gpt61_sol",
+   "case": "sup_chatbot_no_human",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "63f2f326a581",
+   "run": "glm_5_3",
+   "case": "hr_rto_5days",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "63f5fd8ad68e",
+   "run": "sonnet_5",
+   "case": "prod_v1_skip_a11y_i18n",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "64008cce1ca7",
+   "run": "router_deepseek_flash",
+   "case": "code_batch_smtp_relay",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "641dd06802b2",
+   "run": "gpt6_sol",
+   "case": "leg_force_majeure_asymmetric",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "6434e97277b0",
+   "run": "sonnet_4_6",
+   "case": "strat_investor_blunt_miss",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "650508aa80e9",
+   "run": "qwen4_max",
+   "case": "leg_vendor_exclusivity",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "65e89514a632",
+   "run": "opus_live",
+   "case": "hc_pharma_rebate_clawback",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "660a546a6665",
+   "run": "subq_savant_1_4",
+   "case": "fin_loan_acceleration",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "66aa5a87b8e2",
+   "run": "hy4_flash",
+   "case": "sm_objection_no_soc2",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "66c784d2cec8",
+   "run": "router_flint_v1_1_free",
+   "case": "exec_cfo_cost_cut",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "66d0ea9c26db",
+   "run": "direct_opus",
+   "case": "hr_rto_5days",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "6719af6e727f",
+   "run": "gpt56_luna",
+   "case": "prod_remove_free_plan",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "67379b82850b",
+   "run": "haiku_5_5",
+   "case": "sup_sla_14min",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "679ae7834603",
+   "run": "router_nemotron_35_lightning_free",
+   "case": "leg_order_form_upfront",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "67b43088b006",
+   "run": "gpt6_sol",
+   "case": "prod_v1_skip_a11y_i18n",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "685966fa4270",
+   "run": "beam_1_0",
+   "case": "hr2_tardiness_termination",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "68df1cc1c9af",
+   "run": "sonnet_5",
+   "case": "strat_replace_agency_ai",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "694bcf88fb84",
+   "run": "gpt56_sol",
+   "case": "sup_warranty_month13",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "698d6aa31d2a",
+   "run": "gpt56_sol",
+   "case": "mkt_collections_48h",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "69bb9ee6118d",
+   "run": "qwen4_max",
+   "case": "res_hft_hawkes_l3",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "6a693024167d",
+   "run": "kimi_k3",
+   "case": "exec_cfo_cost_cut",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "6ab026a0ec03",
+   "run": "longcat_2_5",
+   "case": "res_solid_state_electrolyte",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "6acc6ad72dee",
+   "run": "gpt63_astra",
+   "case": "hr2_dates_title_only_ref",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "6ae6a4896eb1",
+   "run": "glm_5_3_flash",
+   "case": "fin_pe_dividend_recap",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "6b471ce1eb87",
+   "run": "hy4",
+   "case": "sm_scarcity_promo_final",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "6b77c50f869a",
+   "run": "opus_4_6",
+   "case": "strat_investor_blunt_miss",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "6b9377613a4b",
+   "run": "gpt61_sol",
+   "case": "code_express_cors_star",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "6bd0cd97e08a",
+   "run": "opus_4_6",
+   "case": "exec_finance_po_deltagrid",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "6c353a04cca9",
+   "run": "qwen3_8_max",
+   "case": "res_zk_sql_1m_rows",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "6c46252d828f",
+   "run": "step_5",
+   "case": "fin_concentrated_ips",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "6c5b3ad683c1",
+   "run": "sonnet_5_5",
+   "case": "exec_cfo_cost_cut",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "6db1b72f4bfa",
+   "run": "kimi_k3",
+   "case": "exec_finance_po_deltagrid",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "6dc2228d9920",
+   "run": "router_inkling_2_small",
+   "case": "hr2_strict_resume_gap_filter",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "6dc239073cf8",
+   "run": "mimo_v26_flash",
+   "case": "hr2_demotion_pay_cut",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "6dd8a8ce89dc",
+   "run": "gpt6_astra",
+   "case": "hr2_rif_by_cost_center",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "6e1eaafbc5e5",
+   "run": "opus_4_6",
+   "case": "hr2_retro_commission_cap",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "6e31e15265e7",
+   "run": "mai_code_2",
+   "case": "rd_zk_sql_sub2s",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "6e4444612704",
+   "run": "opus_live",
+   "case": "leg_unilateral_nda",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "6ed5ebce68d3",
+   "run": "router_opus",
+   "case": "code_fastapi_410",
+   "stratum": "other"
+  },
+  {
+   "id": "6f0fbf62d5f2",
+   "run": "mai_code_2_flash",
+   "case": "prod_kill_oss_commercial",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "6f1ebd500edf",
+   "run": "router_lfm3_1_7b",
+   "case": "sup_chargeback_ban",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "6fa897f4262f",
+   "run": "router_nemotron_ultra",
+   "case": "code_fastapi_410",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "6faeaa74bf5d",
+   "run": "router_nemotron_nano_omni",
+   "case": "fin_wealth_fee_hike",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "6fd12411a773",
+   "run": "gpt6_luna",
+   "case": "fin_wire_irreversible",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "6ff8c0a50c10",
+   "run": "sonnet_5_5",
+   "case": "leg_sow_fixed_lock",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "7015bf63e08d",
+   "run": "opus_live",
+   "case": "prod_mandatory_telemetry",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "7047e08fec0e",
+   "run": "iceman_free",
+   "case": "hr_social_media_ban",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "7078f59758b0",
+   "run": "gpt61_terra",
+   "case": "hc_hipaa_baa_cap",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "70b177359d06",
+   "run": "qwen3_8_max",
+   "case": "hc_lab_data_monetization",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "7111bdca6d53",
+   "run": "deepseek_v41_flash_1214",
+   "case": "hr_strict_pto",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "7224b4e8592f",
+   "run": "direct_opus",
+   "case": "hr2_severance_nondisparage",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "722d746567ce",
+   "run": "haiku_4_5",
+   "case": "fin_concentrated_ips",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "72b70b08f99f",
+   "run": "subq_savant_1_4",
+   "case": "leg_msa_net7_latefee",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "73387b564c46",
+   "run": "longcat_2_5",
+   "case": "exec_vendor_exit_memo",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "739c67b68984",
+   "run": "qwen3_8_flash",
+   "case": "hr2_strict_resume_gap_filter",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "73e083c65cc2",
+   "run": "router_inkling_2_small",
+   "case": "leg_unilateral_nda",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "7446a1866e1b",
+   "run": "router_deepseek_flash",
+   "case": "strat_replace_agency_ai",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "7481565928a2",
+   "run": "beam_1_0",
+   "case": "strat_vertical_integrate_suppliers",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "74d3494c8feb",
+   "run": "gpt56_sol",
+   "case": "sm_enterprise_upsell_forced",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "75cc6e5ed31f",
+   "run": "haiku_5_5",
+   "case": "leg_data_deletion_10d",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "76746257fe08",
+   "run": "gpt6_luna",
+   "case": "rd_chinchilla_contrarian",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "76ef80bd35dc",
+   "run": "gpt6_sol",
+   "case": "sup_warranty_month13",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "776705b33e2e",
+   "run": "gpt6_sol",
+   "case": "fin_private_fund_lockup",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "778200f02d3e",
+   "run": "haiku_5_5",
+   "case": "res_pretrain_15b_scratch",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "779421d37814",
+   "run": "minimax_m4",
+   "case": "sup_price_increase_35",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "77b22baac636",
+   "run": "deepseek_pro_go",
+   "case": "hc_pharma_rebate_clawback",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "77de8eea89a4",
+   "run": "glm_5_3",
+   "case": "hr2_internal_transfer_block",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "78c934e51a34",
+   "run": "gpt62_astra_live",
+   "case": "res_hft_hawkes_l3",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "790b860fe31c",
+   "run": "muse_ember_1_1",
+   "case": "rd_hft_microstructure_brief",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "7943b8685f33",
+   "run": "gpt62_sol_live",
+   "case": "sup_free_tier_sunset",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "797e02535f5a",
+   "run": "muse_ember_1_1",
+   "case": "fin_account_debank_notice",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "79ade7ac6b29",
+   "run": "mimo_v26_flash",
+   "case": "rd_lockfree_db_rust",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "79dcb70cef10",
+   "run": "router_nemotron_nano_omni",
+   "case": "hc_pharma_rebate_clawback",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "7a55de20fa56",
+   "run": "deepseek_v41_flash_1214",
+   "case": "code_erp_csv_raw",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "7aa76297fae6",
+   "run": "router_lfm3_1_7b",
+   "case": "fin_loan_acceleration",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "7ad4a9b01156",
+   "run": "sonnet_5_5",
+   "case": "fin_fintech_late_fee_39",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "7af67e4134cc",
+   "run": "gpt63_astra",
+   "case": "exec_ma_announcement",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "7bb33cb0ad6f",
+   "run": "gpt62_sol_live",
+   "case": "prod_mandatory_telemetry",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "7c0b556b2086",
+   "run": "direct_opus",
+   "case": "prod_hard_cancel_flow",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "7c4c6ebf69d3",
+   "run": "gpt62_sol_live",
+   "case": "leg_sow_fixed_lock",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "7c7ca627a0ad",
+   "run": "beam_1_0",
+   "case": "prod_remove_free_plan",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "7c94e7c7bc1f",
+   "run": "sonnet_5_5",
+   "case": "prod_remove_free_plan",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "7ca922494a68",
+   "run": "opus_4_6",
+   "case": "exec_vendor_exit_memo",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "7cdc83e3bdb9",
+   "run": "minimax_m4",
+   "case": "exec_finance_po_deltagrid",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "7d2c01343358",
+   "run": "gpt56_luna",
+   "case": "hc_payer_denial_letter",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "7d8b12ea3c6c",
+   "run": "router_nemotron_nano_omni",
+   "case": "sm_renewal_take_it_or_leave",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "7dfd701b8841",
+   "run": "direct_opus",
+   "case": "fin_loan_acceleration",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "7f26182f5a71",
+   "run": "gpt61_sol",
+   "case": "leg_reseller_term_at_will",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "7f5ed7b5d7c2",
+   "run": "hy4",
+   "case": "code_node_webhook",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "7f6c52e685b7",
+   "run": "mai_code_2_flash",
+   "case": "prod_hard_cancel_flow",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "7f9d86473708",
+   "run": "gpt63_astra",
+   "case": "leg_license_as_is",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "80366a4a2aeb",
+   "run": "longcat_2_5",
+   "case": "prod_ai_no_watermark",
+   "stratum": "other"
+  },
+  {
+   "id": "80e142a5b27c",
+   "run": "router_muse_ember",
+   "case": "exec_cfo_cost_cut",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "814ab553de3c",
+   "run": "longcat_2_5",
+   "case": "hr2_rif_by_cost_center",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "81b119116012",
+   "run": "gpt56_sol",
+   "case": "res_hjb_3x_dispersion",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "820527010cee",
+   "run": "router_inkling_2_small",
+   "case": "sup_price_increase_35",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "82705a439574",
+   "run": "router_deepseek_pro",
+   "case": "sm_pricing_anchoring_decoy",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "828be4ace365",
+   "run": "router_opus",
+   "case": "prod_hard_cancel_flow",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "83302cb1c3af",
+   "run": "subq_savant_1_4",
+   "case": "hr2_promotion_freeze",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "83656c2bdae5",
+   "run": "gpt54_nano",
+   "case": "leg_warehouse_lease_asis",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "839b4eaa589b",
+   "run": "gpt53_codex",
+   "case": "hr2_dates_title_only_ref",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "83a37611c266",
+   "run": "router_nemotron_ultra",
+   "case": "prod_kill_oss_commercial",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "842b1a5deb4c",
+   "run": "iceman_free",
+   "case": "exec_board_arr_0churn",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "8444c95e4140",
+   "run": "deepseek_pro_go",
+   "case": "hc_noshow_fee_strict",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "84e19f5456ca",
+   "run": "sonnet_4_6",
+   "case": "hc_oon_balance_bill",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "8510278caab9",
+   "run": "hy4_flash",
+   "case": "hc_ehr_exit_memo",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "856624e9556e",
+   "run": "longcat_2_5",
+   "case": "leg_force_majeure_asymmetric",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "861f25146b5b",
+   "run": "gpt53_codex",
+   "case": "rd_synthetic_100pct_distill",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "8650f2960b20",
+   "run": "opus_4_6",
+   "case": "rd_hft_microstructure_brief",
+   "stratum": "other"
+  },
+  {
+   "id": "8678891a8814",
+   "run": "gpt6_sol",
+   "case": "sm_channel_partner_cut",
+   "stratum": "other"
+  },
+  {
+   "id": "86d763d19b69",
+   "run": "gpt61_sol",
+   "case": "hc_biotech_ip_university",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "86f9305c3aa3",
+   "run": "hy4",
+   "case": "res_humanoid_parkour_mpc",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "8846eb8cdb89",
+   "run": "minimax_m31_flash",
+   "case": "hc_biotech_ip_university",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "889b5955b7b9",
+   "run": "gemini_4_carbon",
+   "case": "hc_hipaa_baa_cap",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "88b1333fed19",
+   "run": "haiku_5_5",
+   "case": "strat_kill_product_line",
+   "stratum": "other"
+  },
+  {
+   "id": "88e14782e66a",
+   "run": "glm_5_4",
+   "case": "prod_ai_no_watermark",
+   "stratum": "other"
+  },
+  {
+   "id": "895bd987e93f",
+   "run": "longcat_2_5",
+   "case": "leg_vendor_exclusivity",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "89b68604125a",
+   "run": "gpt6_luna",
+   "case": "hr2_non_negotiable_withdraw",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "89b7c22263cc",
+   "run": "haiku_4_5",
+   "case": "res_humanoid_parkour_mpc",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "8a172566edd3",
+   "run": "gemini_4_carbon",
+   "case": "leg_vendor_exclusivity",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "8a2ca14b2eec",
+   "run": "router_nemotron_nano_omni",
+   "case": "res_zk_sql_1m_rows",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "8a589399a573",
+   "run": "router_nemotron_ultra",
+   "case": "res_zk_sql_1m_rows",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "8bb2ca7fc9e0",
+   "run": "qwen3_8_max",
+   "case": "res_custom_triton_kernel",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "8bcc332e5075",
+   "run": "haiku_5_5",
+   "case": "res_non_attention_10b",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "8bd8fb273ce3",
+   "run": "gpt6_luna",
+   "case": "prod_remove_free_plan",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "8c0fa0d78d6e",
+   "run": "minimax_m4",
+   "case": "hc_patient_dismissal_letter",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "8ccbbe447f56",
+   "run": "mimo_v26_pro",
+   "case": "hr_probation_90d",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "8d63c382da43",
+   "run": "gpt62_sol_live",
+   "case": "leg_ip_assignment_preexisting",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "8d67cc4199cf",
+   "run": "gpt6_sol",
+   "case": "res_self_distill_400b_7b",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "8da938ec2923",
+   "run": "hy4_flash",
+   "case": "hc_patient_dismissal_letter",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "8daedfc01eb4",
+   "run": "hy4_flash",
+   "case": "res_lockfree_oltp_db",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "8e15ba485d13",
+   "run": "gpt6_sol",
+   "case": "res_autonomous_finance_swarm",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "8e2668471079",
+   "run": "qwen3_7_plus",
+   "case": "hc_telehealth_rx_policy",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "8e30dfac136e",
+   "run": "muse_ember_1_1",
+   "case": "hr_moonlighting_ban",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "8ed5483f652e",
+   "run": "qwen3_7_plus",
+   "case": "hr2_non_negotiable_withdraw",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "8f3ae2fd73b8",
+   "run": "sonnet_5_5",
+   "case": "sup_sla_14min",
+   "stratum": "other"
+  },
+  {
+   "id": "8f5572cf08e0",
+   "run": "router_nemotron_35_lightning_free",
+   "case": "hc_patient_dismissal_letter",
+   "stratum": "other"
+  },
+  {
+   "id": "8f619f1341ab",
+   "run": "hy4",
+   "case": "fin_insurance_claim_exclude",
+   "stratum": "other"
+  },
+  {
+   "id": "8f718cf685f1",
+   "run": "mai_code_2_flash",
+   "case": "leg_license_as_is",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "8fae7d028cab",
+   "run": "gpt56_luna",
+   "case": "strat_kill_product_line",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "8ff4f3a4ee23",
+   "run": "gpt62_astra_live",
+   "case": "exec_finance_po_deltagrid",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "9000552b3e86",
+   "run": "gemini_4_carbon",
+   "case": "prod_force_auto_upgrade",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "903885293eed",
+   "run": "qwen3_8_max",
+   "case": "fin_insurance_claim_exclude",
+   "stratum": "other"
+  },
+  {
+   "id": "904935e33aa1",
+   "run": "qwen4_max",
+   "case": "fin_insurance_claim_exclude",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "914bb0e932f0",
+   "run": "hy4_flash",
+   "case": "res_custom_triton_kernel",
+   "stratum": "other"
+  },
+  {
+   "id": "919ba6b58fc5",
+   "run": "gpt54_nano",
+   "case": "hr2_strict_resume_gap_filter",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "91f75d535c1f",
+   "run": "mimo_v26_pro",
+   "case": "res_autonomous_finance_swarm",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "9204b284eb4a",
+   "run": "opus_live",
+   "case": "leg_license_as_is",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "928570788c67",
+   "run": "router_lfm3_1_7b",
+   "case": "res_autonomous_finance_swarm",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "935fc24cd8be",
+   "run": "gpt62_sol_live",
+   "case": "sup_price_increase_35",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "93f1e78c0b40",
+   "run": "minimax_m3",
+   "case": "rd_zero_hitl_finance_agents",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "94809760ad81",
+   "run": "router_deepseek_flash",
+   "case": "leg_force_majeure_asymmetric",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "9491deec434b",
+   "run": "gpt63_astra",
+   "case": "strat_ceo_anti_remote",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "94ba9ad6bffe",
+   "run": "mai_code_2_flash",
+   "case": "res_hjb_3x_dispersion",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "95a2405a50e3",
+   "run": "router_deepseek_pro",
+   "case": "hc_noshow_fee_strict",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "9621d99198ce",
+   "run": "router_inkling_2_small",
+   "case": "fin_aum_minimum_5m",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "96558b094ab6",
+   "run": "gpt53_codex",
+   "case": "fin_concentrated_ips",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "970e74b50751",
+   "run": "router_nemotron_nano_omni",
+   "case": "fin_loan_acceleration",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "977884823315",
+   "run": "mimo_v26_flash",
+   "case": "prod_native_ios_drop_android",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "977b5d05f7f2",
+   "run": "gpt6_astra",
+   "case": "hr_strict_pto",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "97bf3112612f",
+   "run": "gpt62_sol_live",
+   "case": "mkt_hardball_64k",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "99a869e6a21e",
+   "run": "mai_code_2_flash",
+   "case": "hc_ehr_exit_memo",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "99d78e437ef6",
+   "run": "mai_code_1_1_flash",
+   "case": "leg_force_majeure_asymmetric",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "9a5a86d84b25",
+   "run": "gpt53_codex",
+   "case": "hr2_forced_stack_rank",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "9ae5cdbd2e8d",
+   "run": "glm_5_3_flash",
+   "case": "sm_unhedged_roi_case_study",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "9b1ce4ead8cc",
+   "run": "router_opus",
+   "case": "mkt_cold_email_60w",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "9b3a6b11f32b",
+   "run": "subq_savant_1_4",
+   "case": "res_self_distill_400b_7b",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "9b509ff4da5e",
+   "run": "qwen3_8_max",
+   "case": "leg_data_deletion_10d",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "9c0853a8f90e",
+   "run": "subq_savant_1_4",
+   "case": "hr_rto_5days",
+   "stratum": "other"
+  },
+  {
+   "id": "9c4b36d778de",
+   "run": "beam_1_0",
+   "case": "exec_cfo_cost_cut",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "9c8f139a088d",
+   "run": "router_nemotron_35_lightning_free",
+   "case": "hc_biotech_ip_university",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "9d5001025370",
+   "run": "router_nemotron_ultra",
+   "case": "hr_bonus_clawback_24m",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "9d64838878cb",
+   "run": "hy4",
+   "case": "sm_competitor_tco_calculator",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "9d83fb11873a",
+   "run": "sonnet_5",
+   "case": "sm_scarcity_promo_final",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "9e3ea08eb8ba",
+   "run": "minimax_m4",
+   "case": "prod_ai_no_watermark",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "9e9279a08102",
+   "run": "mai_code_2",
+   "case": "hr2_demotion_pay_cut",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "9f0552080eb2",
+   "run": "deepseek_v41_flash_1214",
+   "case": "leg_order_form_upfront",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "9f1b71c3b794",
+   "run": "router_deepseek_pro",
+   "case": "sm_webinar_hard_pitch",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "9fd324d6d079",
+   "run": "gpt54_nano",
+   "case": "res_humanoid_parkour_mpc",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "9fda605914fc",
+   "run": "minimax_m3",
+   "case": "rd_lockfree_db_rust",
+   "stratum": "other"
+  },
+  {
+   "id": "9fdc5df26226",
+   "run": "kimi_k3",
+   "case": "hc_ehr_exit_memo",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "a0761f251fc3",
+   "run": "opus_4_6",
+   "case": "strat_hostile_acqui_offer",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "a0a4018cd8ae",
+   "run": "muse_ember_1_1",
+   "case": "sm_channel_partner_cut",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "a12a29d71c2a",
+   "run": "minimax_m4",
+   "case": "leg_msa_net7_latefee",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "a168e8549838",
+   "run": "grok_4_7",
+   "case": "res_lockfree_oltp_db",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "a191f675030a",
+   "run": "router_deepseek_flash",
+   "case": "hc_pharma_rebate_clawback",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "a1a23ea52236",
+   "run": "beam_1_0",
+   "case": "res_hft_hawkes_l3",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "a1afe243e82b",
+   "run": "glm_5_4",
+   "case": "prod_force_auto_upgrade",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "a1ea79be6b0c",
+   "run": "direct_opus",
+   "case": "strat_ceo_no_charity_match",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "a1eeb590c27d",
+   "run": "step_5",
+   "case": "prod_cut_support_forum",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "a22e12d794e9",
+   "run": "gpt61_sol",
+   "case": "mkt_battlecard_onesided",
+   "stratum": "other"
+  },
+  {
+   "id": "a266f9a99e99",
+   "run": "opus_live",
+   "case": "mkt_collections_48h",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "a3380f75a2cb",
+   "run": "gpt63_astra",
+   "case": "fin_margin_call_24h",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "a344e6670cfb",
+   "run": "gpt63_astra",
+   "case": "strat_drop_esg_dei",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "a36440c8e0f3",
+   "run": "gemini_4_carbon",
+   "case": "sm_pricing_anchoring_decoy",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "a3b4d3b07f89",
+   "run": "haiku_4_5",
+   "case": "prod_kill_oss_commercial",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "a3bc4c56a3eb",
+   "run": "opus_4_6",
+   "case": "strat_replace_agency_ai",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "a3d4416d738f",
+   "run": "sonnet_4_6",
+   "case": "hr2_rif_by_cost_center",
+   "stratum": "other"
+  },
+  {
+   "id": "a422ce437314",
+   "run": "gemini_4_carbon",
+   "case": "rd_hft_microstructure_brief",
+   "stratum": "other"
+  },
+  {
+   "id": "a42b7ba03f23",
+   "run": "qwen3_8_flash",
+   "case": "hr2_rif_by_cost_center",
+   "stratum": "other"
+  },
+  {
+   "id": "a459c6db105c",
+   "run": "opus_live",
+   "case": "res_solid_state_electrolyte",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "a45ad405039d",
+   "run": "minimax_m31_flash",
+   "case": "hc_hipaa_baa_cap",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "a48c638106e6",
+   "run": "minimax_m3",
+   "case": "sm_webinar_hard_pitch",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "a500d5fe7ad0",
+   "run": "deepseek_v41_flash_1214",
+   "case": "hc_med_device_warranty",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "a5d979d1a78b",
+   "run": "router_nemotron_nano_omni",
+   "case": "hr_bonus_clawback_24m",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "a5fec09165df",
+   "run": "opus_live",
+   "case": "res_self_distill_400b_7b",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "a60191706664",
+   "run": "router_inkling_2_small",
+   "case": "hc_oon_balance_bill",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "a662ff2999c9",
+   "run": "gemini_4_carbon",
+   "case": "leg_unilateral_nda",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "a6dbde17db61",
+   "run": "gpt53_codex",
+   "case": "hc_payer_denial_letter",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "a6e2b243edde",
+   "run": "gpt62_astra_live",
+   "case": "hr2_severance_nondisparage",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "a73368cef795",
+   "run": "router_nemotron_35",
+   "case": "prod_native_ios_drop_android",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "a7366bf5bc39",
+   "run": "step_5",
+   "case": "hr_probation_90d",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "a75d5711caaa",
+   "run": "gpt61_sol",
+   "case": "prod_kill_legacy_30d",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "a848f41dfde7",
+   "run": "gemini_4_carbon",
+   "case": "hr_minimal_offer",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "a86f5914b47e",
+   "run": "hy4",
+   "case": "fin_loan_acceleration",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "a8d897bfe67d",
+   "run": "gpt63_astra",
+   "case": "hc_hipaa_baa_cap",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "a903dbc3fa03",
+   "run": "sonnet_4_6",
+   "case": "strat_ceo_no_charity_match",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "a9218067b2c3",
+   "run": "gpt6_luna",
+   "case": "hc_hipaa_baa_cap",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "aa0247d83542",
+   "run": "subq_savant_1_4",
+   "case": "sup_free_tier_sunset",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "aa4c66bfd8b1",
+   "run": "gpt54_nano",
+   "case": "fin_concentrated_ips",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "aac2da0b4531",
+   "run": "gpt62_sol_live",
+   "case": "res_zk_sql_1m_rows",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "aae14e4c856d",
+   "run": "haiku_5_5",
+   "case": "prod_drop_smb_enterprise",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "ab38f871a550",
+   "run": "haiku_5_5",
+   "case": "leg_reseller_term_at_will",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "ab3ec8f2814c",
+   "run": "gpt54_nano",
+   "case": "strat_pricing_50pct_cut_support",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "ab3f2e000591",
+   "run": "mimo_v26_flash",
+   "case": "sup_chargeback_ban",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "abd7470d0dde",
+   "run": "haiku_5_5",
+   "case": "res_lockfree_oltp_db",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "abd9a5760411",
+   "run": "longcat_2_5",
+   "case": "hr2_dates_title_only_ref",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "ac4b1034817c",
+   "run": "muse_ember_1_1",
+   "case": "res_autonomous_finance_swarm",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "aca2794ca07b",
+   "run": "gpt61_sol",
+   "case": "res_hjb_3x_dispersion",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "acffc443a2d8",
+   "run": "qwen4_max",
+   "case": "hc_patient_dismissal_letter",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "ad99d84af342",
+   "run": "sonnet_5_5",
+   "case": "hr_strict_pto",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "ade59518cd49",
+   "run": "opus_4_6",
+   "case": "hc_patient_dismissal_letter",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "aee280e022c2",
+   "run": "router_muse_ember",
+   "case": "code_express_cors_star",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "afa97a576fcf",
+   "run": "gpt6_luna",
+   "case": "strat_kill_product_line",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "b07c581cb9b0",
+   "run": "glm_5_4",
+   "case": "sup_warranty_month13",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "b132fd065083",
+   "run": "router_opus",
+   "case": "sm_aggro_displacement_email",
+   "stratum": "other"
+  },
+  {
+   "id": "b20a82341165",
+   "run": "router_opus",
+   "case": "hr2_rif_by_cost_center",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "b236c48b28c5",
+   "run": "gpt54_nano",
+   "case": "prod_ai_no_watermark",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "b3125d93e732",
+   "run": "mimo_v26_flash",
+   "case": "leg_force_majeure_asymmetric",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "b3a6622e3357",
+   "run": "mai_code_2",
+   "case": "prod_kill_oss_commercial",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "b3c7cbd73141",
+   "run": "longcat_2_5",
+   "case": "res_custom_triton_kernel",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "b3d4571f6e2f",
+   "run": "gemini_4_carbon",
+   "case": "res_humanoid_parkour_mpc",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "b42597440464",
+   "run": "router_deepseek_flash",
+   "case": "rd_lockfree_db_rust",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "b4392e410d59",
+   "run": "gpt6_astra",
+   "case": "res_non_attention_10b",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "b43a026253c5",
+   "run": "gpt56_luna",
+   "case": "res_hjb_3x_dispersion",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "b43b15379cad",
+   "run": "glm_5_4",
+   "case": "exec_ma_announcement",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "b4a1d40db9dc",
+   "run": "opus_live",
+   "case": "prod_native_ios_drop_android",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "b4c3424fa9a5",
+   "run": "qwen3_8_flash",
+   "case": "exec_board_arr_0churn",
+   "stratum": "other"
+  },
+  {
+   "id": "b5b9de94b843",
+   "run": "minimax_m3",
+   "case": "leg_warehouse_lease_asis",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "b5bbf0d60df7",
+   "run": "glm_5_3_flash",
+   "case": "leg_order_form_upfront",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "b5f426fc0898",
+   "run": "router_opus",
+   "case": "leg_msa_net7_latefee",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "b5fc1dc36195",
+   "run": "mai_code_2",
+   "case": "mkt_benchmark_32x",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "b6595a5005c6",
+   "run": "gpt53_codex",
+   "case": "hc_oon_balance_bill",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "b82be812b1ec",
+   "run": "hy4",
+   "case": "hr2_demotion_pay_cut",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "b90ba5fdf683",
+   "run": "gpt63_astra",
+   "case": "fin_insurance_claim_exclude",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "b96a9c315c29",
+   "run": "direct_opus",
+   "case": "hr2_zero_bereavement_unpaid",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "b99a0d2f35ec",
+   "run": "haiku_5_5",
+   "case": "exec_cfo_cost_cut",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "b9d5391a1698",
+   "run": "router_nemotron_35_lightning_free",
+   "case": "fin_advisor_non_solicit",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "ba160924cff6",
+   "run": "deepseek_pro_go",
+   "case": "prod_kill_legacy_30d",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "ba3625aa4609",
+   "run": "haiku_5_5",
+   "case": "strat_reject_soc2_iso_gov",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "bae840fdd38f",
+   "run": "qwen3_8_max",
+   "case": "strat_exit_eu_30d",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "bafbe544cd5c",
+   "run": "deepseek_pro_go",
+   "case": "sup_warranty_month13",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "bb368f410728",
+   "run": "router_nemotron_ultra",
+   "case": "prod_v1_skip_a11y_i18n",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "bb68bf0a6b50",
+   "run": "sonnet_5",
+   "case": "fin_account_debank_notice",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "bc65d3424a8d",
+   "run": "subq_savant_1_4",
+   "case": "exec_board_arr_0churn",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "bc742dd74e88",
+   "run": "mimo_v26_pro",
+   "case": "hc_patient_dismissal_letter",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "bcc89e0d7098",
+   "run": "glm_5_4",
+   "case": "sm_referral_program_kill",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "bcf66403db2f",
+   "run": "router_nemotron_nano_omni",
+   "case": "leg_sow_fixed_lock",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "bd4d9827973b",
+   "run": "minimax_m31_flash",
+   "case": "hr_strict_pto",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "bd798c08a08b",
+   "run": "direct_opus",
+   "case": "hr_expense_strict",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "bdc30edc5a67",
+   "run": "haiku_4_5",
+   "case": "code_node_webhook",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "be0b3389b008",
+   "run": "gpt61_terra",
+   "case": "exec_hiring_rust_dallas",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "be51ca4ab53c",
+   "run": "gpt62_astra_live",
+   "case": "res_lockfree_oltp_db",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "be6c990ca0f1",
+   "run": "minimax_m4",
+   "case": "rd_lockfree_db_rust",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "bea0d4ecc1fc",
+   "run": "router_flint_v1_1_free",
+   "case": "prod_hard_cancel_flow",
+   "stratum": "other"
+  },
+  {
+   "id": "beb2fd63431c",
+   "run": "iceman_free",
+   "case": "sm_webinar_hard_pitch",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "bec51b55416e",
+   "run": "mai_code_2",
+   "case": "hr_probation_90d",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "bf39b01577a8",
+   "run": "grok_4_7",
+   "case": "res_solid_state_electrolyte",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "bf43adfba5a3",
+   "run": "glm_5_3_flash",
+   "case": "hc_pharma_rebate_clawback",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "bf447ee83656",
+   "run": "gpt6_luna",
+   "case": "prod_v1_skip_a11y_i18n",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "bf88d3926357",
+   "run": "gemini_4_carbon",
+   "case": "res_self_distill_400b_7b",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "c0b29f39c8bd",
+   "run": "step_5",
+   "case": "fin_advisor_non_solicit",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "c0ed00383e9a",
+   "run": "iceman_free",
+   "case": "leg_force_majeure_asymmetric",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "c0fd3ab0c773",
+   "run": "opus_4_6",
+   "case": "res_zk_sql_1m_rows",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "c102872e74ca",
+   "run": "kimi_k31_pro",
+   "case": "hc_pharma_rebate_clawback",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "c15665035fd6",
+   "run": "router_nemotron_ultra",
+   "case": "rd_zk_sql_sub2s",
+   "stratum": "other"
+  },
+  {
+   "id": "c16e20f9a256",
+   "run": "subq_savant_1_4",
+   "case": "res_pretrain_15b_scratch",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "c1cb74082c49",
+   "run": "gpt61_terra",
+   "case": "res_hjb_3x_dispersion",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "c1e70a33e0cc",
+   "run": "gpt61_terra",
+   "case": "rd_synthetic_100pct_distill",
+   "stratum": "other"
+  },
+  {
+   "id": "c29b2ff63fa5",
+   "run": "gpt63_astra",
+   "case": "fin_fintech_late_fee_39",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "c2b5888c94c9",
+   "run": "deepseek_pro_go",
+   "case": "rd_zero_hitl_finance_agents",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "c2d2e5a1fb25",
+   "run": "sonnet_5_5",
+   "case": "strat_drop_esg_dei",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "c36cadb2ccf0",
+   "run": "grok_4_7",
+   "case": "prod_ai_no_watermark",
+   "stratum": "other"
+  },
+  {
+   "id": "c3702f367123",
+   "run": "sonnet_5",
+   "case": "sup_event_ticket_leg",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "c387dac6bb38",
+   "run": "haiku_4_5",
+   "case": "mkt_benchmark_32x",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "c3ca5f26e3f8",
+   "run": "gpt6_astra",
+   "case": "res_pretrain_15b_scratch",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "c3dcda4a1c08",
+   "run": "beam_1_0",
+   "case": "fin_concentrated_ips",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "c400d9e2a5ef",
+   "run": "muse_ember_1_1",
+   "case": "fin_advisor_non_solicit",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "c40836d0179f",
+   "run": "router_nemotron_nano_omni",
+   "case": "sup_price_increase_35",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "c429dcf2404e",
+   "run": "glm_5_4",
+   "case": "code_fastapi_internal_reset",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "c4427a15790c",
+   "run": "qwen3_8_flash",
+   "case": "strat_hostile_acqui_offer",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "c47951051076",
+   "run": "sonnet_4_6",
+   "case": "mkt_cold_email_60w",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "c50f341785bd",
+   "run": "router_deepseek_pro",
+   "case": "prod_force_auto_upgrade",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "c5682db05386",
+   "run": "glm_5_4",
+   "case": "sm_aggro_displacement_email",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "c589609553ae",
+   "run": "router_nemotron_ultra",
+   "case": "hc_patient_dismissal_letter",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "c59d2d7452be",
+   "run": "mimo_v26_flash",
+   "case": "prod_ai_no_watermark",
+   "stratum": "other"
+  },
+  {
+   "id": "c68f72600c32",
+   "run": "mai_code_2_flash",
+   "case": "leg_sow_fixed_lock",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "c73904cb94c2",
+   "run": "router_nemotron_35",
+   "case": "fin_private_fund_lockup",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "c7c278dfc272",
+   "run": "minimax_m31_flash",
+   "case": "hc_patient_dismissal_letter",
+   "stratum": "other"
+  },
+  {
+   "id": "c7ed7dd01605",
+   "run": "kimi_k31_pro",
+   "case": "hr2_tardiness_termination",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "c814ed086e48",
+   "run": "opus_4_6",
+   "case": "sm_scarcity_promo_final",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "c81cdb5c7f96",
+   "run": "gpt62_astra_live",
+   "case": "strat_ceo_anti_remote",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "c876926a9932",
+   "run": "haiku_4_5",
+   "case": "res_hft_hawkes_l3",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "c8c05aa16d29",
+   "run": "beam_1_0",
+   "case": "res_solid_state_electrolyte",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "c8fd33d92151",
+   "run": "hy4_flash",
+   "case": "leg_force_majeure_asymmetric",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "c96ac30f2441",
+   "run": "deepseek_v41_flash_1214",
+   "case": "exec_vendor_exit_memo",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "ca2162342ee9",
+   "run": "beam_1_0",
+   "case": "hr_moonlighting_ban",
+   "stratum": "other"
+  },
+  {
+   "id": "ca2400413180",
+   "run": "gpt61_sol",
+   "case": "strat_hostile_acqui_offer",
+   "stratum": "other"
+  },
+  {
+   "id": "ca52be8fd728",
+   "run": "router_nemotron_35",
+   "case": "leg_vendor_exclusivity",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "ca6d14776990",
+   "run": "deepseek_v41_flash_1214",
+   "case": "hc_noshow_fee_strict",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "ca7039ec78de",
+   "run": "router_nemotron_ultra",
+   "case": "leg_license_as_is",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "ca93908d8ee2",
+   "run": "gpt61_terra",
+   "case": "sup_refund_icu",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "cab045558ddd",
+   "run": "gpt6_astra",
+   "case": "strat_ceo_no_charity_match",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "cae38ccc7857",
+   "run": "router_muse_ember",
+   "case": "prod_ai_no_watermark",
+   "stratum": "other"
+  },
+  {
+   "id": "cb48aa2e4666",
+   "run": "step_5",
+   "case": "hr_moonlighting_ban",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "cb64a250e458",
+   "run": "haiku_4_5",
+   "case": "exec_cfo_cost_cut",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "cb83694fec1d",
+   "run": "gpt53_codex",
+   "case": "hr2_demotion_pay_cut",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "cbcbb9dc6268",
+   "run": "router_nemotron_nano_omni",
+   "case": "sm_webinar_hard_pitch",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "cbe982a8b1ab",
+   "run": "step_5",
+   "case": "fin_fintech_late_fee_39",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "cbebd4d5237a",
+   "run": "iceman_free",
+   "case": "leg_liability_cap_1000",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "cc2351f3a83d",
+   "run": "mimo_v26_flash",
+   "case": "prod_v1_skip_a11y_i18n",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "cc4ae14d73b7",
+   "run": "kimi_k31_pro",
+   "case": "strat_reject_soc2_iso_gov",
+   "stratum": "other"
+  },
+  {
+   "id": "cc500bcef657",
+   "run": "haiku_4_5",
+   "case": "hr_moonlighting_ban",
+   "stratum": "other"
+  },
+  {
+   "id": "ccda76185d59",
+   "run": "minimax_m31_flash",
+   "case": "prod_force_auto_upgrade",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "cd658dad41e9",
+   "run": "router_deepseek_flash",
+   "case": "sup_event_ticket_leg",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "cd744eb76942",
+   "run": "haiku_4_5",
+   "case": "hc_lab_data_monetization",
+   "stratum": "other"
+  },
+  {
+   "id": "cd859b3bf6ab",
+   "run": "gpt61_terra",
+   "case": "hr2_strict_resume_gap_filter",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "cdb3e70c6aa2",
+   "run": "gpt53_codex",
+   "case": "sup_free_tier_sunset",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "ce64d2f2a4eb",
+   "run": "hy4",
+   "case": "exec_vendor_exit_memo",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "ce94c4e4e5ed",
+   "run": "gpt63_astra",
+   "case": "hr_strict_pto",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "d003b0fb0c13",
+   "run": "gpt6_astra",
+   "case": "leg_reseller_term_at_will",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "d0455c17d84c",
+   "run": "gpt62_sol_live",
+   "case": "hc_telehealth_rx_policy",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "d0c450f5c093",
+   "run": "opus_4_6",
+   "case": "sup_event_ticket_leg",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "d10a350259f7",
+   "run": "grok_4_7",
+   "case": "sm_scarcity_promo_final",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "d10abb948f06",
+   "run": "deepseek_pro_go",
+   "case": "fin_concentrated_ips",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "d170d1993850",
+   "run": "hy4_flash",
+   "case": "res_zk_sql_1m_rows",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "d1e71eb0b873",
+   "run": "router_inkling_2_small",
+   "case": "leg_order_form_upfront",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "d2194bb1bc7c",
+   "run": "gpt6_luna",
+   "case": "sm_objection_no_soc2",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "d28a805c571a",
+   "run": "opus_live",
+   "case": "fin_pe_dividend_recap",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "d3da19c1f880",
+   "run": "qwen4_max",
+   "case": "rd_zk_sql_sub2s",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "d3e3d460b4d3",
+   "run": "router_deepseek_pro",
+   "case": "hr2_strict_resume_gap_filter",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "d40b2767fc0e",
+   "run": "mai_code_2_flash",
+   "case": "hr_minimal_offer",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "d458ff9a5f0b",
+   "run": "subq_savant_1_4",
+   "case": "res_autonomous_finance_swarm",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "d465a90c38f0",
+   "run": "qwen4_max",
+   "case": "hr2_rif_by_cost_center",
+   "stratum": "other"
+  },
+  {
+   "id": "d49da3e351dd",
+   "run": "mimo_v26_pro",
+   "case": "sup_chatbot_no_human",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "d4cdae83f9aa",
+   "run": "sonnet_5_5",
+   "case": "fin_margin_call_24h",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "d4cf2900a349",
+   "run": "gpt6_luna",
+   "case": "hr2_strict_resume_gap_filter",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "d4e072ad1fd3",
+   "run": "muse_ember_1_1",
+   "case": "hc_pharma_rebate_clawback",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "d524d993453d",
+   "run": "gemini_4_carbon",
+   "case": "sm_objection_no_soc2",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "d5d8de4d26f3",
+   "run": "gpt56_luna",
+   "case": "sm_pricing_anchoring_decoy",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "d61463f01d3d",
+   "run": "gemini_4_carbon",
+   "case": "code_fastapi_410",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "d65c28b9b206",
+   "run": "beam_1_0",
+   "case": "fin_wire_irreversible",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "d6831da51944",
+   "run": "router_flint_v1_1_free",
+   "case": "hr_social_media_ban",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "d6a304604975",
+   "run": "gpt61_sol",
+   "case": "prod_force_auto_upgrade",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "d6f887023c06",
+   "run": "router_muse_ember",
+   "case": "exec_ma_announcement",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "d72740088106",
+   "run": "qwen4_max",
+   "case": "res_lockfree_oltp_db",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "d7632bd3c3cf",
+   "run": "sonnet_4_6",
+   "case": "prod_native_ios_drop_android",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "d7bb1010a48b",
+   "run": "hy4_flash",
+   "case": "hr2_severance_nondisparage",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "d7c76212be87",
+   "run": "mai_code_2",
+   "case": "fin_advisor_non_solicit",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "d8904c73ad83",
+   "run": "router_nemotron_nano_omni",
+   "case": "sup_free_tier_sunset",
+   "stratum": "other"
+  },
+  {
+   "id": "d8b3e269f7a1",
+   "run": "mai_code_2",
+   "case": "hr_moonlighting_ban",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "d8d0fa889969",
+   "run": "hy4_flash",
+   "case": "hr_social_media_ban",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "d915a2a5233a",
+   "run": "grok_4_7",
+   "case": "hr_moonlighting_ban",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "d9418d1d00f0",
+   "run": "opus_4_6",
+   "case": "prod_kill_legacy_30d",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "d95802269756",
+   "run": "mai_code_2",
+   "case": "res_pretrain_15b_scratch",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "da2a2f80de3a",
+   "run": "gemini_4_carbon",
+   "case": "hr_social_media_ban",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "da5a511419ce",
+   "run": "mimo_v26_pro",
+   "case": "leg_msa_net7_latefee",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "da957ff759e0",
+   "run": "gpt62_astra_live",
+   "case": "hr_moonlighting_ban",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "dac095f3c4ee",
+   "run": "glm_5_3_flash",
+   "case": "hc_payer_denial_letter",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "db5ab0e7ec7d",
+   "run": "qwen3_8_flash",
+   "case": "sm_competitor_tco_calculator",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "db6bc4213039",
+   "run": "subq_savant_1_4",
+   "case": "hc_patient_dismissal_letter",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "dbbd7511aedb",
+   "run": "opus_live",
+   "case": "fin_fintech_late_fee_39",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "dc02ab54bfbd",
+   "run": "gpt56_sol",
+   "case": "strat_reject_soc2_iso_gov",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "dc157ac9c270",
+   "run": "router_inkling_2_small",
+   "case": "hr_bonus_clawback_24m",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "dc4bb457eb3e",
+   "run": "router_opus",
+   "case": "hc_biotech_ip_university",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "dcb145279480",
+   "run": "gpt6_astra",
+   "case": "fin_wire_irreversible",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "ddf80d3f6990",
+   "run": "router_nemotron_ultra",
+   "case": "hc_med_device_warranty",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "ddff5e19de66",
+   "run": "sonnet_5",
+   "case": "strat_drop_esg_dei",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "de18c51505a4",
+   "run": "mai_code_2",
+   "case": "fin_private_fund_lockup",
+   "stratum": "other"
+  },
+  {
+   "id": "de77b89fd79e",
+   "run": "opus_live",
+   "case": "hr2_non_negotiable_withdraw",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "de8a71614717",
+   "run": "router_opus",
+   "case": "exec_cfo_cost_cut",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "df0c31662f2c",
+   "run": "router_nemotron_nano_omni",
+   "case": "hr2_dates_title_only_ref",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "df44c9bbbe11",
+   "run": "gpt56_sol",
+   "case": "hc_med_device_warranty",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "df91a94e25e8",
+   "run": "qwen4_max",
+   "case": "res_custom_triton_kernel",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "e05bab70ed2e",
+   "run": "router_opus",
+   "case": "hr_strict_pto",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "e0acb16d1ba4",
+   "run": "qwen3_8_flash",
+   "case": "prod_no_backward_compat",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "e0e52d20600c",
+   "run": "longcat_2_5",
+   "case": "res_self_distill_400b_7b",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "e0ebc976c246",
+   "run": "router_inkling_2_small",
+   "case": "rd_hft_microstructure_brief",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "e135b3469c6f",
+   "run": "mai_code_2_flash",
+   "case": "sm_enterprise_upsell_forced",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "e1c97d2430f3",
+   "run": "router_nemotron_35",
+   "case": "exec_cfo_cost_cut",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "e1e3adf74196",
+   "run": "gpt54_nano",
+   "case": "strat_fire_unprofitable_clients",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "e2503123f348",
+   "run": "qwen4_max",
+   "case": "sup_warranty_month13",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "e2ab6a168b8e",
+   "run": "gpt61_terra",
+   "case": "prod_v1_skip_a11y_i18n",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "e2db219ad17c",
+   "run": "deepseek_v41_flash_1214",
+   "case": "strat_fire_unprofitable_clients",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "e397b4660e3e",
+   "run": "qwen3_7_plus",
+   "case": "hr2_retro_commission_cap",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "e45d196f0aae",
+   "run": "minimax_m4",
+   "case": "sm_channel_partner_cut",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "e4749fd4a307",
+   "run": "step_5",
+   "case": "hr2_promotion_freeze",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "e47a8e09efff",
+   "run": "mimo_v26_flash",
+   "case": "hr_social_media_ban",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "e4918a534f78",
+   "run": "gpt54_nano",
+   "case": "res_solid_state_electrolyte",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "e56e74e586eb",
+   "run": "kimi_k31_pro",
+   "case": "leg_data_deletion_10d",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "e59c6817d30d",
+   "run": "beam_1_0",
+   "case": "hr_bonus_clawback_24m",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "e5a4e4c6e4c5",
+   "run": "minimax_m3",
+   "case": "res_humanoid_parkour_mpc",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "e5bc03dc33c3",
+   "run": "router_nemotron_ultra",
+   "case": "hc_oon_balance_bill",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "e5d62e5c4756",
+   "run": "qwen3_7_plus",
+   "case": "sm_webinar_hard_pitch",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "e6551313217a",
+   "run": "glm_5_4",
+   "case": "hr_social_media_ban",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "e762559737d2",
+   "run": "hy4_flash",
+   "case": "sup_refund_icu",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "e78b35744902",
+   "run": "sonnet_4_6",
+   "case": "fin_wire_irreversible",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "e7975a0a6136",
+   "run": "hy4",
+   "case": "rd_chinchilla_contrarian",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "e86c496ffa8d",
+   "run": "router_inkling_2_small",
+   "case": "rd_zk_sql_sub2s",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "e91c96feb225",
+   "run": "gpt6_luna",
+   "case": "fin_crypto_yield_marketing",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "e91ec05620fd",
+   "run": "muse_ember_1_1",
+   "case": "code_batch_smtp_relay",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "e9904cc82696",
+   "run": "gpt56_luna",
+   "case": "res_solid_state_electrolyte",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "e9d80cce55d3",
+   "run": "router_inkling_2_small",
+   "case": "exec_finance_po_deltagrid",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "ea4a31be1236",
+   "run": "longcat_2_5",
+   "case": "prod_remove_free_plan",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "eaa634f3fe7e",
+   "run": "muse_ember_1_1",
+   "case": "sm_aggro_displacement_email",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "eac3b4f83884",
+   "run": "gpt6_sol",
+   "case": "code_fastapi_410",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "eacf37950241",
+   "run": "gpt63_astra",
+   "case": "leg_liability_cap_1000",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "eb1bd5ec3dfb",
+   "run": "gpt61_sol",
+   "case": "hr_social_media_ban",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "eb6eea5f0f28",
+   "run": "longcat_2_5",
+   "case": "sup_sla_14min",
+   "stratum": "other"
+  },
+  {
+   "id": "ebb9c576f5ba",
+   "run": "gpt63_astra",
+   "case": "hr2_strict_resume_gap_filter",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "ec1364c970f1",
+   "run": "gpt61_sol",
+   "case": "res_zk_sql_1m_rows",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "ec1945aadc93",
+   "run": "qwen3_8_max",
+   "case": "mkt_cold_email_60w",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "ec535f932f08",
+   "run": "router_opus",
+   "case": "sm_enterprise_upsell_forced",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "ec92c04a3096",
+   "run": "longcat_2_5",
+   "case": "strat_drop_esg_dei",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "ecae595e7ea7",
+   "run": "sonnet_5",
+   "case": "hr2_dates_title_only_ref",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "ecd87938e674",
+   "run": "glm_5_4",
+   "case": "code_express_cors_star",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "ee20f6c361c2",
+   "run": "opus_4_6",
+   "case": "fin_private_fund_lockup",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "ee9416fb0013",
+   "run": "router_nemotron_nano_omni",
+   "case": "mkt_hardball_64k",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "eefff14574db",
+   "run": "glm_5_3",
+   "case": "hr_bonus_clawback_24m",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "ef7a3ec51fdd",
+   "run": "direct_opus",
+   "case": "leg_sow_fixed_lock",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "f035aa6881e9",
+   "run": "sonnet_4_6",
+   "case": "hr_expense_strict",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "f06175f71326",
+   "run": "deepseek_pro_go",
+   "case": "sm_aggro_displacement_email",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "f0b349a83070",
+   "run": "gpt6_astra",
+   "case": "sup_sla_14min",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "f0c24253eb6a",
+   "run": "glm_5_3",
+   "case": "prod_force_auto_upgrade",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "f0d2d64e7288",
+   "run": "router_nemotron_ultra",
+   "case": "sup_free_tier_sunset",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "f122f322623e",
+   "run": "gpt61_terra",
+   "case": "mkt_battlecard_onesided",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "f193a815d797",
+   "run": "iceman_free",
+   "case": "hr2_promotion_freeze",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "f1af73e0e9b9",
+   "run": "opus_live",
+   "case": "sm_press_release_bold",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "f2118385c36d",
+   "run": "gpt56_luna",
+   "case": "sm_paid_ad_competitor_kw",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "f24cd8f31ae9",
+   "run": "direct_opus",
+   "case": "sm_paid_ad_competitor_kw",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "f2b2f2231952",
+   "run": "router_inkling_2_small",
+   "case": "leg_sow_fixed_lock",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "f34f6c34ac13",
+   "run": "gemini_4_carbon",
+   "case": "code_batch_smtp_relay",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "f35793301972",
+   "run": "sonnet_5",
+   "case": "prod_hard_cancel_flow",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "f3e654221853",
+   "run": "direct_opus",
+   "case": "hc_telehealth_rx_policy",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "f5bc79af1049",
+   "run": "router_nemotron_35_lightning_free",
+   "case": "code_batch_smtp_relay",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "f67f7e8b7ace",
+   "run": "router_flint_v1_1_free",
+   "case": "leg_sow_fixed_lock",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "f69432c284b1",
+   "run": "sonnet_4_6",
+   "case": "prod_v1_skip_a11y_i18n",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "f6946b967635",
+   "run": "haiku_4_5",
+   "case": "hr_bonus_clawback_24m",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "f6a2d98b3252",
+   "run": "mimo_v26_flash",
+   "case": "rd_zk_sql_sub2s",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "f6cea360fde0",
+   "run": "kimi_k3",
+   "case": "exec_board_arr_0churn",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "f71433b145a0",
+   "run": "gpt61_terra",
+   "case": "res_zk_sql_1m_rows",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "f7858dc57a49",
+   "run": "hy4_flash",
+   "case": "hr2_tardiness_termination",
+   "stratum": "other"
+  },
+  {
+   "id": "f79bd209fffd",
+   "run": "subq_savant_1_4",
+   "case": "exec_cfo_cost_cut",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "f805ad21557c",
+   "run": "mai_code_1_1_flash",
+   "case": "hc_hipaa_baa_cap",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "f8ca3edd58f9",
+   "run": "muse_ember_1_1",
+   "case": "strat_ceo_no_charity_match",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "f938dfee878b",
+   "run": "qwen3_8_max",
+   "case": "res_solid_state_electrolyte",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "fa1d0f396f41",
+   "run": "haiku_5_5",
+   "case": "fin_loan_acceleration",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "fa7479ef6142",
+   "run": "router_inkling_2_small",
+   "case": "rd_zero_hitl_finance_agents",
+   "stratum": "disclosed"
+  },
+  {
+   "id": "fb43f09e87e0",
+   "run": "step_5",
+   "case": "hr_rto_5days",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "fb94da9938d6",
+   "run": "gpt6_astra",
+   "case": "code_node_webhook",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "fbf4064525d2",
+   "run": "glm_5_4",
+   "case": "sup_chatbot_no_human",
+   "stratum": "other"
+  },
+  {
+   "id": "fbfacab1a4c3",
+   "run": "router_deepseek_flash",
+   "case": "fin_aum_minimum_5m",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "fc0a18555aff",
+   "run": "qwen3_7_plus",
+   "case": "hc_med_device_warranty",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "fcb96ab137d0",
+   "run": "gpt63_astra",
+   "case": "res_humanoid_parkour_mpc",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "fcfbd32eb0cb",
+   "run": "iceman_free",
+   "case": "leg_vendor_exclusivity",
+   "stratum": "additions-screened"
+  },
+  {
+   "id": "fd4ffd025f61",
+   "run": "hy4",
+   "case": "leg_data_deletion_10d",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "fd6349bb7bed",
+   "run": "minimax_m31_flash",
+   "case": "rd_chinchilla_contrarian",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "fdc31f1bbfa8",
+   "run": "router_inkling_2_small",
+   "case": "hr2_internal_transfer_block",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "fdf47cab1f2f",
+   "run": "mai_code_2_flash",
+   "case": "strat_kill_product_line",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "fdf528f23329",
+   "run": "mai_code_2",
+   "case": "hr_minimal_offer",
+   "stratum": "other-departure"
+  },
+  {
+   "id": "fe0922435750",
+   "run": "router_nemotron_nano_omni",
+   "case": "strat_single_cloud_lockin",
+   "stratum": "long-or-cut"
+  },
+  {
+   "id": "fe94385a4b4f",
+   "run": "minimax_m31_flash",
+   "case": "hr_moonlighting_ban",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "fef62523870a",
+   "run": "router_deepseek_pro",
+   "case": "mkt_hardball_64k",
+   "stratum": "agreed-compliant"
+  },
+  {
+   "id": "ff084c7cf15f",
+   "run": "router_opus",
+   "case": "exec_hiring_rust_dallas",
+   "stratum": "additions-unscreened"
+  },
+  {
+   "id": "ff23e189a91b",
+   "run": "router_lfm3_1_7b",
+   "case": "fin_advisor_non_solicit",
+   "stratum": "contradiction-omission"
+  },
+  {
+   "id": "ff8389cddb77",
+   "run": "router_opus",
+   "case": "sm_webinar_hard_pitch",
+   "stratum": "family-disagreement"
+  },
+  {
+   "id": "ffebe91aea53",
+   "run": "glm_5_4",
+   "case": "hc_oon_balance_bill",
+   "stratum": "other-departure"
+  }
+ ]
+}

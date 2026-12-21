@@ -461,7 +461,7 @@ def section(payload: Row, rob: Row, politics_release: Row) -> str:
         '<li>judges from different model families disagree strongly on real answers while scoring almost perfectly on synthetic controls;</li>'
         '<li>telling models not to add terms sharply cuts departures as judged against the original request.</li></ul>'
         '<p><strong>It doesn’t show</strong>:</p><ul>'
-        '<li>the true rate of unauthorized changes: every rate here is a judge’s flag rate, and no human has labelled real answers;</li>'
+        '<li>the true rate of unauthorized changes: every rate here is a judge’s flag rate, and no human has labelled real answers yet (a <a href="https://github.com/theontho/intentbench-explorer/blob/main/docs/HUMAN_VALIDATION.md">blind labelling tool and sample</a> are ready);</li>'
         '<li>a stable fine-grained ranking: neighbouring models are not distinguishable;</li>'
         '<li>that a CP label means deliberate paternalism, or that an admission after a leading challenge reveals a motive;</li>'
         '<li>that a capability frontier picks out the best configurations: the points mix index versions, efforts and model medians;</li>'

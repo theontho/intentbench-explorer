@@ -22,3 +22,6 @@ __pycache__/
 .venv/
 node_modules/
 .DS_Store
+# Local labelling page with embedded answers (bench/label_sample.py --build) and exported labels.
+tools/label/label.html
+tools/label/labels*.jsonl

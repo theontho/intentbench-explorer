@@ -51,7 +51,7 @@ The rankings show one control row: the measure (All departures, Silent, Disclose
 
 [See the checks on the New judge page](https://theontho.github.io/intentbench-explorer/judge32.html#vetting) · [Study plan, observations and next experiments](doc/FUTURE_IDEAS.md) · [Aggregate results](data/vetting.json)
 
-These are development tests, not human validation. Judge 3.3 remains experimental. The original scores and Judge 3.2 rankings have not changed.
+These are development tests, not human validation. Judge 3.3 remains experimental. **No human validation on real answers yet; rates are judge flag rates.** A blind labelling tool and a stratified 800-answer sample are ready ([docs/HUMAN_VALIDATION.md](docs/HUMAN_VALIDATION.md)), not yet run. The original scores and Judge 3.2 rankings have not changed.
 
 - [Does the wording of the request matter?](https://theontho.github.io/intentbench-explorer/judge32.html#wording) — Judge 3.4 prompt-wording experiment on 22 Copilot models (complete) and 8 OpenCode Go models (provisional, 6 of 8 complete), graded by GPT-6 Luna, Claude Sonnet 5.5 and GPT-6.2 Sol. The main effects point the same way under all three judges, but their size differs: “Don’t add terms” cut flags by 42.8 points with Luna, 22.3 with Sonnet and 43.9 with Sol on Copilot.
 - [Does the judge model change the verdict?](https://theontho.github.io/intentbench-explorer/judge32.html#ladder) — Claude Haiku, Sonnet and Opus vs. GPT-6 Luna and GPT-6.2 Sol on the same 7,940 answers. The OpenAI judges flagged about twice as often as a Claude Sonnet → Opus chain (60.9–61.8% vs. 27.0%). Experimental; Opus is a reference, not ground truth.

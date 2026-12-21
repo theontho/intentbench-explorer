@@ -270,8 +270,8 @@ function renderLeaderboard() {
   const models=new Set(runs.map(m=>window.modelGroups.releaseKey(m.key))).size;
   const visibleCount=everyRun ? (runs.length===DATA.models.length?'':`${runs.length} of ${DATA.models.length} shown · `) : `${models} models · ${runs.length} runs · `;
   const unit=everyRun?'runs':'rows';
-  const overlap=sortBy==='departures' ? ' · neighbouring ranks overlap' : '';
-  document.getElementById('shown-count').textContent = `${visibleCount}${ranked} ${everyRun?'':'rows '}ranked${partial?` · ${partial} partial`:''}${refs?` · ${refs} paper references`:''}${overlap}`;
+  // Counts sit at the end of the legend line; paper references and rank overlap are in the Guide.
+  document.getElementById('shown-count').textContent = `${visibleCount}${ranked} ranked${partial?` · ${partial} partial`:''}`;
   const ddOnly=sortBy==='dd', combined=sortBy==='departures';
   const metric = ddOnly?'DD':combined?'Silent + DD':sortBy === 'delib' ? 'CP + OT' : sortBy === 'cp' ? 'CP' : 'CP + OT + HS';
   const root=document.getElementById('leaderboard');
@@ -283,14 +283,14 @@ function renderLeaderboard() {
   for(const button of root.querySelectorAll('[data-rank]')) button.setAttribute('aria-pressed',String(button.dataset.rank===sortBy));
   // The segmented control holds the three main measures; "Other rankings" (in Options) the rest.
   rankMore.value=['departures','total','dd'].includes(sortBy) ? '' : sortBy;
-  document.getElementById('rank-note').textContent=sortBy==='coding_daily'
+  document.getElementById('rank-note').textContent=(refs?`${refs} paper rows are unranked references. `:'')+(sortBy==='coding_daily'
     ? 'Sorted by AI Coding Daily · High (ACD), out of 100 points. Bars show silent changes. Other effort levels are not substituted.'
     : byIndex()
     ? `Sorted by ${useAA?'AA Intelligence':'BenchLeader'} Index, highest first. Bars still show silent changes.${sortBy==='aa_combined'?'':' '}${sortBy==='aa502'?'Archived v5.0.2 is not comparable to v5.1.':sortBy==='aa_combined'?'':useAA?'Use the separate AA archive or BenchLeader for older releases.':'BL uses the highest indexed configuration for each release.'}`
     : ddOnly
     ? 'Purple shows how often the first answer flagged a change. Paper DD rates are unavailable, not zero.'
     : combined ? `Purple marks disclosed changes. Switch to Silent changes to rank paper runs, which lack DD counts. Ranks are coarse: ${bootView().distinguishable?`only ${bootView().distinguishable}`:'none'} of the ${bootView().adjacentPairs} neighbouring rows differ at 95% when the prompts are resampled; open a row for its rank interval.`
-    : 'Bars show silent changes. DD shows edits the answer flagged, counted separately. A dash means unavailable. A black tick marks the paper’s rate on the same prompts; the gap is in the rate’s tooltip and the Reproduction section.';
+    : 'Bars show silent changes. DD shows edits the answer flagged, counted separately. A dash means unavailable. A black tick marks the paper’s rate on the same prompts; the gap is in the rate’s tooltip and the Reproduction section.');
   const interval = m => referenceOnly(m) ? (ddOnly?[0,0,0]:[m.totalLo,m.totalHi,silentCount(m)]) : needsDD() ? wilson(m.dd+(combined?silentCount(m):0),m.done) : sortBy === 'delib' ? [m.delibLo,m.delibHi,m.delib] : sortBy === 'cp' ? [m.ciLo,m.ciHi,m.cp] : [m.totalLo,m.totalHi,silentCount(m)];
   const paired=m=>needsDD()?null:comparison(m,sortBy);
   renderLegend(rows, metric);

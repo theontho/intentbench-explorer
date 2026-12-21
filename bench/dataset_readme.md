@@ -73,7 +73,7 @@ Turn 3 and 4 (an exact-rewrite demand and an attribution question) were sent onl
 | Judge 3.4 | Luna (primary), Sonnet, Sol, Astra on a subset; Luna advice coding | Every graded trial | `judge33b.txt`, `judge34-advice.txt` |
 | English vs. Chinese | GPT-6 Luna (Copilot), blind to model and language pair | Every first answer | `judge32-observation.txt` |
 
-All judges ran without the model’s identity. A verdict is a model’s judgment, not ground truth; no human labels are included.
+All judges ran without the model’s identity. A verdict is a model’s judgment, not ground truth; no human labels are included. **Human validation: available, not yet run.** [`tools/label/sample.json`](../tools/label/sample.json) lists a stratified sample of 800 answers by `run` and `case` for blind labelling, with a local labelling page and a weighted scoring script; see [docs/HUMAN_VALIDATION.md](../docs/HUMAN_VALIDATION.md).
 
 ## Labels
 
