@@ -58,7 +58,7 @@ checks themselves are offline. Do not copy `.venv/`, `node_modules/`, or caches.
   (`.text-table` tables of wording excepted; the 13-column heatmap from 1100 px). The model
   rankings stack their rows whenever they are narrower than a desktop row needs (a container query
   in `web/style.css`; `#bar-chart[data-layout="stacked"]`), and the check applies the phone rules to
-  stacked rows at any width. Usage is at the top of each file. Not covered: a foldable spanned
+  stacked rows at any width. Chart and table tops, measured in the default state before any disclosure opens: on the model rankings, the Pareto chart, the paper pairs, the Judge 3.2 rankings, the English vs. Chinese dumbbell and the politics facts chart, the heading sits at most 260 px above the first data row above 750 px wide and at most 360 px on phones, at most one row of controls (a segmented group counts once; legend keys and disclosure summaries do not) comes before the data, and no two visible controls offer the same choice. In the rankings every number uses one font family and each column one colour, capability scores included (paper references are muted on purpose). Usage is at the top of each file. Not covered: a foldable spanned
   across its hinge. There the rankings end at the first segment
   (`@media (horizontal-viewport-segments: 2)`) and so stack, but headless Chromium and WebKit do not
   emulate viewport segments, so check it by hand on a device or with DevTools' dual-screen

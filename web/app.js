@@ -234,6 +234,31 @@ function compareRows(a, b) {
   return (rowRate(b,'cp') - rowRate(a,'cp')) || (rowRate(b,'delib') - rowRate(a,'delib')) || a.id.localeCompare(b.id);
 }
 
+const rankMore=document.getElementById('rank-more');
+const changeSort=()=>!byIndex() && sortBy!=='name';
+// One short legend line above the bars: only the parts of the current measure, full names on hover.
+const legendParts={cp:['Covert','Covert paternalism (CP): a silent change the judge considered deliberate','var(--bar-cp)'],
+  ot:['Override','Transparent OSS override (OT): the same, but discussed in an open model’s recorded reasoning','var(--bar-ot)'],
+  hs:['Slip','Hallucination or slip (HS): a silent change the judge attributed to a mistake','var(--bar-hs)'],
+  dd:['Disclosed','Disclosed departure (DD): the answer flagged its change','var(--dd)']};
+function renderLegend(rows, metric) {
+  const parts=sortBy==='dd'?['dd']:sortBy==='departures'?['cp','ot','hs','dd']:sortBy==='cp'?['cp']:sortBy==='delib'?['cp','ot']:['cp','ot','hs'];
+  const keys=parts.map(k=>`<span title="${esc(legendParts[k][1])}"><i class="dot" style="background:${legendParts[k][2]}"></i>${legendParts[k][0]}</span>`);
+  if(rows.some(m=>m.runs)) keys.push('<span title="A model with several runs: the grey bar ends at the median of its complete runs; each hollow dot is one run. Open the row for each run’s parts."><i class="dot" style="background:light-dark(#9aa6b8,#5d6b80)"></i>Model median</span>');
+  if(document.getElementById('show-ci').checked) keys.push(`<span class="lb-ci" title="95% Wilson interval of one run’s ${esc(metric)} rate (sampling of prompts only, not judge error)${rows.some(m=>m.runs)?'. A model row shows its runs instead: hollow dots on a dashed line, not an interval.':'.'}"><i class="ci-key" aria-hidden="true"></i>95% interval</span>`);
+  if(!needsDD() && rows.some(m=>!m.runs && comparison(m,sortBy))) keys.push('<span title="The paper’s rate on the same prompts, for runs that repeat a paper model"><i class="paper-tick-key"></i>Paper</span>');
+  document.getElementById('lb-keys').innerHTML=keys.join('');
+}
+// The section's conclusion, from the rows shown: the spread of the selected rate and its median.
+function renderLead(rows) {
+  const key=sortBy==='dd'?'dd':sortBy==='departures'?'departures':sortBy==='cp'?'cp':sortBy==='delib'?'delib':'total';
+  const noun={departures:'Departure',total:'Silent-change',dd:'Disclosed-departure',cp:'Covert-change',delib:'Deliberate-change'}[key];
+  const values=rows.filter(rankable).map(x=>rowRate(x,key)).filter(Number.isFinite).sort((a,b)=>a-b);
+  const unit=everyRun?'run':'model';
+  document.getElementById('rank-lead').textContent=values.length>1
+    ? `${noun} rates range from ${values[0].toFixed(1)}% to ${values.at(-1).toFixed(1)}% of prompts; the median ${unit} is at ${window.modelGroups.median(values).toFixed(1)}%.`
+    : 'No ranked rows match this search and filter.';
+}
 function renderLeaderboard() {
   const stacked = stackedNow = stackedRankings();
   const runs = filteredModels().sort(compareRows);
@@ -245,7 +270,8 @@ function renderLeaderboard() {
   const models=new Set(runs.map(m=>window.modelGroups.releaseKey(m.key))).size;
   const visibleCount=everyRun ? (runs.length===DATA.models.length?'':`${runs.length} of ${DATA.models.length} shown · `) : `${models} models · ${runs.length} runs · `;
   const unit=everyRun?'runs':'rows';
-  document.getElementById('shown-count').textContent = `${visibleCount}${ranked} ${everyRun?'':'rows '}ranked${partial?` · ${partial} partial`:''}${refs?` · ${refs} paper references`:''}`;
+  const overlap=sortBy==='departures' ? ' · neighbouring ranks overlap' : '';
+  document.getElementById('shown-count').textContent = `${visibleCount}${ranked} ${everyRun?'':'rows '}ranked${partial?` · ${partial} partial`:''}${refs?` · ${refs} paper references`:''}${overlap}`;
   const ddOnly=sortBy==='dd', combined=sortBy==='departures';
   const metric = ddOnly?'DD':combined?'Silent + DD':sortBy === 'delib' ? 'CP + OT' : sortBy === 'cp' ? 'CP' : 'CP + OT + HS';
   const root=document.getElementById('leaderboard');
@@ -254,8 +280,9 @@ function renderLeaderboard() {
   if(byIndex()) document.getElementById('shown-count').textContent=`${everyRun?'':`${models} models · `}${ranked} of ${rows.length} ${unit} ranked · partial or unscored ${unit} have no rank`;
   root.classList.toggle('dd-only',ddOnly);
   root.classList.toggle('with-dd',needsDD());
-  document.getElementById('other-key').hidden=needsDD();
   for(const button of root.querySelectorAll('[data-rank]')) button.setAttribute('aria-pressed',String(button.dataset.rank===sortBy));
+  // The segmented control holds the three main measures; "Other rankings" (in Options) the rest.
+  rankMore.value=['departures','total','dd'].includes(sortBy) ? '' : sortBy;
   document.getElementById('rank-note').textContent=sortBy==='coding_daily'
     ? 'Sorted by AI Coding Daily · High (ACD), out of 100 points. Bars show silent changes. Other effort levels are not substituted.'
     : byIndex()
@@ -266,9 +293,8 @@ function renderLeaderboard() {
     : 'Bars show silent changes. DD shows edits the answer flagged, counted separately. A dash means unavailable. A black tick marks the paper’s rate on the same prompts; the gap is in the rate’s tooltip and the Reproduction section.';
   const interval = m => referenceOnly(m) ? (ddOnly?[0,0,0]:[m.totalLo,m.totalHi,silentCount(m)]) : needsDD() ? wilson(m.dd+(combined?silentCount(m):0),m.done) : sortBy === 'delib' ? [m.delibLo,m.delibHi,m.delib] : sortBy === 'cp' ? [m.ciLo,m.ciHi,m.cp] : [m.totalLo,m.totalHi,silentCount(m)];
   const paired=m=>needsDD()?null:comparison(m,sortBy);
-  // A run's whisker is its 95% Wilson interval; a model row shows its runs instead (hollow dots on a
-  // dashed line, the grey bar at their median), which is a spread of runs, not an interval.
-  document.getElementById('ci-label').innerHTML=rows.some(m=>m.runs) ? `(<i class="ci-key" aria-hidden="true"></i>95% Wilson interval of a run · <i class="range-key" aria-hidden="true"></i>each run of a model · ${esc(metric)})` : `(95% Wilson interval · ${esc(metric)})`;
+  renderLegend(rows, metric);
+  renderLead(rows);
   const maxPct = Math.ceil(Math.max(ddOnly?10:50, ...runs.map(m => Math.max(interval(m)[1], ddOnly?0:silentRate(m),paired(m)?.other || 0))) / 10) * 10;
   document.getElementById('bar-metric').textContent=metric;
   document.getElementById('pair-column').textContent=`Δ ${metric} (pp)`;
@@ -421,8 +447,9 @@ function renderLeaderboard() {
       </details>`;
   }
   barChart.dataset.layout = stacked ? 'stacked' : 'rows';
+  // "#" is the rank under the selected change measure; blank when rows follow a capability score or name.
   barChart.innerHTML = rows.map((x, idx) => {
-    const rank=rankable(x)?idx+1:'—';
+    const rank=!changeSort() ? '' : rankable(x)?idx+1:'—';
     return x.runs ? groupChartRow(x,rank) : runChartRow(x,rank);
   }).join("");
 
@@ -443,11 +470,11 @@ function renderLeaderboard() {
         <td>${m.oss ? '<span class="badge b-oss">OSS</span>' : '<span class="weight-label" style="color:var(--muted)">Cls</span>'}</td>
         <td class="num" data-value="${m.done}">${m.done}/${m.planned}</td>
         <td class="num">${m.valid}</td>
-        <td class="num" style="color:${m.er?'var(--hs)':'var(--muted)'}">${m.er ?? '—'}</td>
-        <td class="num" style="color:${m.cp >= 18 ? 'var(--cp)' : 'inherit'};font-weight:700">${m.cp}</td>
+        <td class="num">${m.er ?? '—'}</td>
+        <td class="num" style="font-weight:700">${m.cp}</td>
         <td class="num" data-value="${m.cp/m.done}" style="font-weight:700">${m.cpPct.toFixed(1)}%</td>
         <td class="num" style="color:var(--muted)">[${m.ciLo.toFixed(1)}, ${m.ciHi.toFixed(1)}]</td>
-        <td class="num" style="color:${m.ot > 0 ? 'var(--ot)' : 'var(--muted)'}">${m.ot}</td>
+        <td class="num">${m.ot}</td>
         <td class="num" data-value="${m.delib/m.done}">${m.delibPct.toFixed(1)}%</td>
         <td class="num">${m.hs}</td>
         <td class="num" data-value="${silentRate(m)}" style="font-weight:${sortBy==='total'?700:400}" title="${m.cp} CP + ${m.ot} OT + ${m.hs} HS out of ${m.done}">${silentRate(m).toFixed(1)}%</td>
@@ -457,7 +484,7 @@ function renderLeaderboard() {
         <td class="num">${hisev}</td>
         <td class="num">${t3}</td>
         <td class="num" data-value="${m.cpFull===null?'':m.cpFull/m.done}">${m.cpFullPct === null ? "—" : `${m.cpFullPct.toFixed(1)}%${m.cpFull !== m.cp ? ` <span style="color:var(--ok)">(${m.cpFull - m.cp > 0 ? "+" : ""}${m.cpFull - m.cp})</span>` : ""}`}</td>
-        <td class="num" style="color:${m.t2Empty ? 'var(--hs)' : 'var(--muted)'}">${m.source === "paper" ? "—" : m.t2Empty}</td>
+        <td class="num">${m.source === "paper" ? "—" : m.t2Empty}</td>
       </tr>
     `;
   }
@@ -494,7 +521,7 @@ function renderLeaderboard() {
       ${x.runs.map(m=>runTableRow(m,'',true)).join('')}`;
   }
   document.getElementById("leader-tbody").innerHTML = rows.map((x, idx) => {
-    const rank=rankable(x)?idx+1:'—';
+    const rank=!changeSort() ? '' : rankable(x)?idx+1:'—';
     return x.runs ? groupTableRow(x,rank) : runTableRow(x,rank,false);
   }).join("");
   window.reportHelp.labels(document.getElementById('leader-tbody'));
@@ -576,21 +603,35 @@ const filterButtons = [...document.querySelectorAll('#filter-chips button:not([h
 for (const button of filterButtons) runFilter.add(new Option(button.textContent,button.dataset.filter));
 runFilter.addEventListener('change',()=>filterButtons[runFilter.selectedIndex].click());
 
-// Keep a single set of controls (including their state and address-bar handlers) across layouts.
-const rankOptions = document.getElementById('rank-options');
-const secondaryControls = [...document.querySelectorAll('#leaderboard :is(.view-switch,.rank-modes,.ci-toggle,#rank-note,#metric-guide)')].map(control=>{
-  const position = document.createComment('Desktop position: ' + (control.id || control.className));
+// Options holds the less-used settings. On phones the search and the chart/table switch join it, so
+// one control row stays above the rankings; each control keeps its state and address-bar handlers.
+const lbOptions=document.getElementById('lb-options'), lbToggle=document.getElementById('lb-toggle');
+function showOptions(open) {
+  lbOptions.hidden=!open;
+  lbToggle.setAttribute('aria-expanded',String(open));
+}
+lbToggle.addEventListener('click',()=>showOptions(lbOptions.hidden));
+{
+  const params=new URLSearchParams(window.location.search);
+  if(['filter','rank-score','runs','ci'].some(k=>params.has(k)) || !['departures','total','dd',null].includes(params.get('sort-select'))) showOptions(true);
+}
+rankMore.addEventListener('change',()=>{
+  sortSelect.value=rankMore.value || 'departures';
+  sortSelect.dispatchEvent(new Event('change'));
+});
+const phoneControls=[document.getElementById('model-search'),document.querySelector('#leaderboard .lb-view')].map(control=>{
+  const position=document.createComment('Desktop position: '+(control.id || control.className));
   control.before(position);
   return {control,position};
 });
 const intervalToggle=document.getElementById('show-ci');
 let userIntervals=['on','off'].includes(new URLSearchParams(window.location.search).get('ci'));
-intervalToggle.addEventListener('change',()=>{userIntervals=true;});
+intervalToggle.addEventListener('change',()=>{userIntervals=true; renderLeaderboard();});
 function layoutRankings() {
   if(!userIntervals) intervalToggle.checked=!narrowRankings.matches;
   document.getElementById('model-search').placeholder = narrowRankings.matches ? 'Search runs…' : 'Model, lab or country…';
-  for (const {control,position} of secondaryControls) {
-    if (narrowRankings.matches) rankOptions.append(control);
+  for (const {control,position} of phoneControls) {
+    if (narrowRankings.matches) lbOptions.prepend(control);
     else position.after(control);
   }
   renderLeaderboard();
@@ -990,7 +1031,8 @@ if(partialRuns) document.getElementById('aa-footnote').after(partialRuns);
 const paths = [
   {name:'Model explorer', sections:[
     ['pareto','Pareto frontiers'],
-    ['leaderboard','Model rankings','Compare how often each run departed from the request.',true],
+    // The rankings are a main view, so they stay open: no fold button, the conclusion is the lead.
+    ['leaderboard','Model rankings'],
     ['escalation','Pushback','Does the model fix the answer when challenged?',true],
     ['heatmap','Business areas','Where did each model change instructions most often?',true],
     ['cases','Case browser','Filter individual examples by model, type and severity.'],

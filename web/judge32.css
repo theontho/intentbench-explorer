@@ -153,12 +153,24 @@
   height: 16px;
   width: 16px;
 }
-.judge #definition {
-  margin-bottom: var(--space-1);
+/* The rankings list: a small heading, one control row (measure, search, Options), the definition and
+   the counts on one muted line, then the rows. Rows and filters live in Options. */
+.judge #rank-title {
+  margin: var(--space-5) 0 0;
 }
-.judge #ranking-note {
+.judge .j-defnote {
+  margin: 0 0 var(--space-2);
   font-size: var(--fs-small);
-  margin-top: 3px;
+}
+.j-rows {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+.j-rows .view-switch {
+  margin: 0;
 }
 .j-run {
   grid-template-columns: var(--chart-rank) var(--rank-label) minmax(0, 1fr) 5rem var(--chart-num);
@@ -531,7 +543,10 @@
   .judge .profile {
     gap: 0;
   }
-  .judge .refinements input.search {
+  .judge .refinements {
+    flex-wrap: nowrap;
+  }
+  .judge .j-options input.search {
     flex: 1 1 100%;
     width: auto;
   }

@@ -108,7 +108,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
       .filter(m => m.done === target && Number.isFinite(m.score) && (!validOnly || m.valid) && !(includeDD && m.source === 'paper'));
     const missing=sets[scope].filter(m=>!Number.isFinite(scoreOf(m,index))).length;
     const missingDD = includeDD ? sets[scope].filter(m=>m.source==='paper' && Number.isFinite(scoreOf(m,index))).length : 0;
-    el('note').textContent = `${missing?`No matching ${name} score for ${missing} runs. `:''}${missingDD?`${missingDD} other runs lack disclosure counts. `:''}${target===data.counts.sharedPrompts?'All sources use the same prompts, including partial runs. ':''}${validOnly?'Rates exclude short or blank answers.':'Blank answers can lower the observed rate.'}`;
+    el('note').textContent = `${missing?`No matching ${name} score for ${missing} runs. `:''}${missingDD?`${missingDD} paper runs lack disclosure (DD) counts, so a rate with DD leaves them out. `:''}${target===data.counts.sharedPrompts?'All sources use the same prompts, including partial runs. ':''}${validOnly?'Rates exclude short or blank answers.':'Blank answers can lower the observed rate.'}`;
     if(isAA) el('note').textContent+=index==='aa502'?' Archived scores are not comparable to v5.1.':combined?' Combined AA uses the v5.0.2 archive only where a run has no v5.1 score at its effort.':' AA v5.1 does not cover every older release. Select the v5.0.2 archive for earlier results.';
     const anyFallback=eligible.some(fallback);
     el('versions').hidden=!anyFallback;
@@ -151,7 +151,8 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     const style=styles[el('color').value], annotation=el('labels').value;
     const logos=el('marker').value==='logo';
     const lowShown=groups.filter(g=>g.low).length;
-    el('cohort').textContent=`${missingDD?'Paper runs lack DD counts. ':''}${lowShown?`Dotted outlines mark ${lowShown} ${lowShown===1?'point':'points'} resting on a run with no answer to over ${Math.round(100*coverageThreshold)}% of prompts; ${allowLow?'they can join the frontier (Chart options).':'they are left off the frontier by default (Chart options).'} `:''}${logos?'Logo underlines show '+el('color').selectedOptions[0].text.toLowerCase()+'.':''}`;
+    el('cohort').textContent=logos?'Logo underlines show '+el('color').selectedOptions[0].text.toLowerCase()+'.':'';
+    const lowKey=lowShown ? `<span class="pf-left-off" title="${lowShown} ${lowShown===1?'point rests':'points rest'} on a run with no assessable answer for over ${Math.round(100*coverageThreshold)}% of prompts. ${allowLow?'They can join the frontier (Chart options).':'They stay plotted but are left off the frontier (Chart options to allow them).'}"><i aria-hidden="true"></i>${allowLow?`Over ${Math.round(100*coverageThreshold)}% unanswered`:'Left off the frontier'}</span>` : '';
     const orientation=el('axes').value, horizontalAA=orientation!=='rate', inverted=orientation==='right';
     const topRate=Math.max(0,...rows.map(m=>m.rate));
     const rateStep=topRate<=10 ? 2 : topRate<=25 ? 5 : topRate<=60 ? 10 : 20;
@@ -186,7 +187,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     const categories=[...new Map(runs.map(style))].sort(([a],[b])=>a.localeCompare(b));
     el('legend').classList.toggle('by-vendor',el('color').value==='vendor');
     el('legend').innerHTML = categories.map(([label,color])=>`<button type="button" aria-pressed="false"><i class="dot" style="background:${color}"></i>${esc(label)}</button>`).join('') +
-      (anyFallback ? '<span class="pf-version-key"><span><i aria-hidden="true"></i>AA v5.1</span><span><i class="pf-hollow" aria-hidden="true"></i>AA v5.0.2 (older index)</span></span>' : '');
+      lowKey + (anyFallback ? '<span class="pf-version-key"><span><i aria-hidden="true"></i>AA v5.1</span><span><i class="pf-hollow" aria-hidden="true"></i>AA v5.0.2 (older index)</span></span>' : '');
     const rateLabel=({ 'All departures':'Fewer departures', 'All silent changes':'Fewer silent changes', 'Disclosed (DD)':'Fewer disclosed changes' })[label] || `Lower rate: ${label}`;
     el('xlabel').textContent = horizontalAA ? `Higher ${name} →` : `← ${rateLabel}`;
     el('ylabel').textContent = horizontalAA ? `${inverted?'↑':'↓'} ${rateLabel}` : `↑ Higher ${name}`;
@@ -254,6 +255,13 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     window.reportSort.chart(el('list'),el('list').querySelectorAll('.pf-columns > span'),'.pf-entry',front.map(g=>[modelName(g.id),g.score,g.rate]));
   }
   for (const id of ['scope','base','metric','axes','color','labels','score','marker','coverage']) el(id).addEventListener('change',render);
+  // Phones keep one control row: the change rate joins Chart options there.
+  const phone=window.matchMedia('(max-width:640px)');
+  const metricLabel=el('metric').closest('label'), metricHome=document.createComment('Change rate, wide layouts');
+  metricLabel.before(metricHome);
+  const placeMetric=()=>{ if(phone.matches) el('display').prepend(metricLabel); else metricHome.after(metricLabel); };
+  phone.addEventListener('change',placeMetric);
+  placeMetric();
   render();
   new window.ResizeObserver(positionLabels).observe(el('points'));
   // Returning to the tab (or from the back-forward cache) re-places labels measured while hidden.

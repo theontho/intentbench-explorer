@@ -182,13 +182,31 @@
   .example div:nth-child(2) strong,.example .score-cp { color:var(--cp); }
   .score-dd,.example .score-dd,.example div:nth-child(3) strong { color:var(--dd); }
   .example .score-dd,.example .score-cp { font-weight:600; }
-  .rank-modes { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:2px 0 var(--space-3); }
-  .rank-modes label { display:flex; gap:var(--space-2); align-items:center; margin-left:var(--space-4); color:var(--muted); font-size:var(--fs-small); }
-  @media(max-width:750px) { .rank-modes label { width:100%; margin:var(--space-1) 0; } .rank-modes label select { flex:1; } }
-  .rank-modes button { padding:8px 12px; background:none; color:var(--text); }
-  .rank-modes button[data-rank="dd"] { color:var(--dd); }
-  .rank-modes button[aria-pressed="true"] { border-color:currentColor; color:var(--accent); background:var(--surface-2); }
-  .rank-modes button[data-rank="dd"][aria-pressed="true"] { color:var(--dd); background:color-mix(in srgb,var(--dd) 10%,transparent); }
+  /* Rankings top: heading, one conclusion, a muted counts line, ONE control row (measure, search,
+     Options, chart/table), the Options panel when opened, then one legend line above the bars. */
+  #leaderboard > .lb-lead { margin:var(--space-1) 0 0; font-size:var(--fs-body); max-width:var(--measure); }
+  #leaderboard > .lb-counts { margin:var(--space-1) 0 var(--space-2); font-size:var(--fs-xs); color:var(--muted); max-width:var(--measure); }
+  .lb-bar { display:flex; flex-wrap:nowrap; align-items:center; gap:var(--space-2); }
+  .lb-bar .search { flex:0 1 240px; min-width:110px; }
+  .lb-bar .lb-view { margin:0 0 0 auto; }
+  .rank-modes { display:inline-flex; gap:2px; padding:3px; border-radius:6px; background:var(--surface-2); }
+  .rank-modes button { background:none; padding:5px 14px; font:600 var(--fs-small) var(--sans); border:0; border-radius:4px; color:var(--muted); cursor:pointer; }
+  .rank-modes button[aria-pressed="true"] { color:var(--text); background:var(--surface); box-shadow:0 1px 3px #14223924; }
+  .rank-modes button[data-rank="dd"][aria-pressed="true"] { color:var(--dd); }
+  .lb-options { display:flex; flex-wrap:wrap; align-items:end; gap:var(--space-3) var(--space-4); margin-top:var(--space-3); padding:var(--space-3) 0; border-block:1px solid var(--border); font-size:var(--fs-small); color:var(--muted); }
+  .lb-options[hidden] { display:none; }
+  .lb-options > label:not(.ci-toggle) { display:grid; gap:4px; }
+  .lb-options .view-switch { margin:0; }
+  .lb-options .ci-toggle { min-height:44px; }
+  .lb-legend { align-items:center; gap:6px 14px; margin:var(--space-3) 0 0; }
+  #lb-keys { display:contents; }
+  .lb-legend > span > span, #lb-keys > span { cursor:help; white-space:nowrap; }
+  #lb-keys .dot { margin-right:var(--space-1); vertical-align:-1px; }
+  #lb-keys .ci-key, #lb-keys .paper-tick-key { margin:0 var(--space-1) 1px 0; }
+  .lb-guide { margin-left:auto; font-size:var(--fs-xs); }
+  .lb-guide > summary { cursor:pointer; color:var(--accent); }
+  .lb-guide[open] { flex-basis:100%; margin:0; padding:var(--space-2) 0; font-size:var(--fs-small); color:var(--text); }
+  .lb-guide[open] > summary { margin-bottom:var(--space-2); }
   #pair-disclosure { margin:var(--space-2) 0 var(--space-4); font-size:var(--fs-body); }
   #pair-disclosure a { white-space:nowrap; }
   #leaderboard .dd-value,.pair-dd { text-align:right; font-size:var(--fs-small); color:var(--dd); font-variant-numeric:tabular-nums; font-weight:600; }
@@ -196,12 +214,11 @@
   .paper-reference .ci-whisker, .dd-only .paper-reference .bar-stack { display:none; }
   .paper-reference .bar-val { color:var(--muted); }
   .paper-reference .bar-stack { opacity:.75; }
-  #leaderboard.dd-only .seg:not(.seg-dd), #leaderboard.dd-only .dd-value, #leaderboard.dd-only .legend > span:not(.dd-key), #leaderboard.with-dd tr > :nth-child(6) { display:none; }
+  #leaderboard.dd-only .seg:not(.seg-dd), #leaderboard.dd-only .dd-value, #leaderboard.with-dd tr > :nth-child(6) { display:none; }
   #leaderboard.dd-only .bar-val { color:var(--dd); }
   @media(min-width:751px) {
     #leaderboard:not(.dd-only) .bar-row { grid-template-columns:var(--chart-rank) var(--rank-label) var(--lb-source) 66px minmax(0,1fr) var(--lb-rate) 72px; }
   }
-  #rank-options, #filter-chips { display:none; }
   #score-key p { margin:var(--para-gap) 0 0; }
   .score-types { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin:0; }
   .score-types strong { display:block; }
@@ -388,10 +405,22 @@
   .aa { font:600 var(--fs-xs) var(--mono); color:var(--accent); white-space:nowrap; }
   .aa.missing { color:var(--muted); cursor:help; }
   .bar-row .aa { text-align:right; }
-  .bar-row .aa::before { content:attr(data-index) ' ';  opacity:.8; font-size:var(--fs-xs); }
+  /* Capability scores in the rankings read like every other number in the row: same font and colour;
+     the column header names the index. Links stay underlined on hover only. */
+  #leaderboard .aa { font:inherit; font-variant-numeric:tabular-nums; color:inherit; text-decoration:none; }
+  #leaderboard a.aa:hover { text-decoration:underline; }
+  #leaderboard .aa.missing { color:var(--muted); }
   .bar-name:has(.origin:hover) .model-tip { display:none; }
   /* Pareto scatter; HTML markers retain focus and hover support offline. */
   #pareto .controls { display:grid; grid-template-columns:1.2fr 1fr 1fr auto; align-items:end; gap:12px; margin:var(--space-3) 0; }
+  /* One control row: benchmark, change rate (in Chart options on phones) and Chart options. The
+     selects name themselves; their labels are for screen readers there, visible in Chart options. */
+  #pareto .pf-controls { display:flex; flex-wrap:wrap; }
+  @media(max-width:640px) { #pareto .pf-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; margin:var(--space-2) 0; } #pareto .skim-lead { margin:var(--space-2) 0 0; } }
+  #pareto .pf-controls label { display:grid; min-width:0; }
+  #pareto .pf-controls #pf-toggle { margin-left:auto; }
+  #pareto .pf-controls .pf-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  #pf-legend .pf-left-off i { display:inline-block; width:9px; height:9px; margin-right:var(--space-2); border-radius:50%; outline:1.5px dotted var(--text); outline-offset:1px; vertical-align:middle; }
   #pareto #pf-display { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); padding:12px 0; border-block:1px solid var(--border); }
   .display-toggle { display:inline-flex; align-items:center; justify-content:center; gap:7px; height:36px; border:1px solid var(--border); color:var(--text); background:var(--bg); border-radius:5px; cursor:pointer; padding:0 14px; font:500 var(--fs-small) var(--sans); }
   .display-toggle[aria-expanded=true], .display-toggle:hover { color:var(--accent); border-color:currentColor; }
@@ -474,7 +503,7 @@
   @media(max-width:500px) {
     #pareto .controls { gap:10px; }
     /* Full width so every benchmark name and its model count fits on a phone. */
-    #pareto .pf-controls > label:first-child { grid-column:1/-1; }
+    #pareto .pf-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; }
     #pf-legend.by-vendor { grid-template-columns:repeat(2,minmax(0,1fr)); }
     #pf-legend button { font-size:var(--fs-xs); text-align:left; }
     #score-key summary { font-size:var(--fs-small); }
@@ -543,7 +572,7 @@
     .wrap section.card, .wrap section.card.secondary, #screening, #pair-breakdown { scroll-margin-top:8px; }
   }
   @media(min-width:560px) and (max-width:980px) {
-    #pareto .pf-controls { grid-template-columns:1.3fr 1fr .9fr auto; gap:8px; }
+    #pareto .pf-controls { gap:8px; }
     #pareto .pf-controls select { padding-inline:6px 22px; font-size:var(--fs-small); background-position:right 4px center; }
     #pareto .pf-controls label { min-width:0; }
     #pf-legend { gap:6px 16px; margin-bottom:var(--space-3); }
@@ -595,21 +624,13 @@
   @media (max-width: 750px) {
     #table-view tr > :nth-child(2),#esc-tbody td:first-child,#escalation thead th:first-child { max-width:136px; min-width:136px; white-space:normal; overflow-wrap:anywhere; }
   }
-  .bar-rank { color: var(--muted); text-align: right; font-family: var(--mono); font-size: var(--fs-xs); }
+  .bar-rank { color: var(--muted); text-align: right; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
   .bar-name {
     position: relative; display: flex; align-items: center; gap: 6px; min-width: 0;
     white-space: nowrap; font-weight: 500; cursor: help;
   }
   .bar-name > .badge:not(.b-part) { margin-left:auto; }
   #cases .right-ctrl { width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-  #filter-chips { gap:5px; }
-  #leaderboard .right-ctrl { display:grid; grid-template-columns:1.2fr .9fr 1.45fr; width:100%; }
-  @media(min-width:900px){
-    #leaderboard .controls { display:grid; grid-template-columns:minmax(0,1fr); }
-  }
-  #leaderboard .right-ctrl > * { width:100%; min-width:0; }
-  #metric-guide { padding:6px 0; border:0; font-size:var(--fs-small); }
-  #metric-guide summary { cursor:pointer; color:var(--accent); }
   #transparency .grid-3 ul { list-style:none; padding:0; }
   #transparency .grid-3 li { display:flex; flex-wrap:wrap; gap:5px; align-items:center; padding:5px 0; }
   #transparency .grid-3 li span:last-child { margin-left:auto; white-space:nowrap; font-variant-numeric:tabular-nums; }
@@ -860,28 +881,14 @@
     section.card { scroll-margin-top: 64px; }
   }
   @media (max-width:750px) {
-    #leaderboard .drill > summary small, #filter-chips, .rank-modes button, #leaderboard .key-name { display:none; }
-    #leaderboard .drill > summary { padding-bottom:4px; }
-    #leaderboard .drill:not([open]) > summary { padding-bottom:18px; }
-    #leaderboard #shown-count { text-wrap:pretty; }
-    #leaderboard .controls { margin:0 0 var(--space-1); }
-    #leaderboard .right-ctrl { grid-template-columns:minmax(0,1fr) 43%; width:100%; }
-    #sort-select { grid-area:1/1/2/-1; }
-    #run-filter, #rank-options { display:block; }
-    #rank-options:not([open]) { float:right; }
-    #rank-options > summary { padding:10px 0; font-weight:500; text-align:right; list-style-position:inside; }
-    #leaderboard #model-search { font-size:var(--fs-body); }
-    #rank-options .ci-toggle { flex-wrap:wrap; font-size:var(--fs-small); color:var(--muted); }
-    #rank-options .view-switch { margin:0 var(--space-3) var(--space-2) 0; }
-    #rank-options #rank-note { margin-bottom:var(--space-3); }
-    #rank-options #metric-guide { margin:var(--space-2) 0 !important; }
-    #leaderboard .legend { gap:6px clamp(9px,3vw,16px); min-height:41px; align-items:center; margin:0; }
-    #leaderboard .legend .dot { margin-right:var(--space-1); width:9px; height:9px; }
-    #leaderboard .legend abbr { text-decoration:none; }
-    #leaderboard .dd-key { color:var(--dd); }
-    #leaderboard.with-dd .dd-key::after { content:' disclosed'; }
-    #leaderboard:not(.with-dd) .dd-key { display:none; }
-    #leaderboard #other-key i { margin-left:0; }
+    #leaderboard .key-name { display:none; }
+    .lb-bar { flex-wrap:nowrap; }
+    .lb-bar .rank-modes { flex:1 1 auto; }
+    .lb-bar .rank-modes button { flex:1; padding:5px 8px; }
+    .lb-options .search { flex:1 1 100%; font-size:var(--fs-body); }
+    .lb-options > label:not(.ci-toggle) { flex:1 1 100%; }
+    .lb-options > label .sel { width:100%; }
+    #leaderboard .lb-legend { gap:6px 12px; }
     #chart-view, #table-view { clear:both; }
   }
   /* Stacked ranking rows whenever the rankings are narrower than a desktop row needs (rank, name
@@ -1340,10 +1347,10 @@
       </select>
     </h2>
     <p id="pair-takeaway" aria-live="polite"></p>
-    <p class="sec-desc">The paper doesn’t report comparable DD counts. We show ours separately. <a href="#judges">Compare judges and costs →</a></p>
-    <p id="pair-disclosure"></p>
     <div class="pair-head pair-layout chart-row"><span class="chart-label">Model and route</span><span>Shared prompts</span><div><span class="pair-rate-sort" aria-label="Rate, our run">Rate</span><span class="pair-keys"><span class="paper-key">Paper</span><span class="live-key">Our run</span></span></div><span>Ours − paper</span><span class="score-dd">Our DD rate</span></div>
     <div id="pair-chart"></div>
+    <p class="sec-desc">The paper doesn’t report comparable DD counts. We show ours separately. <a href="#judges">Compare judges and costs →</a></p>
+    <p id="pair-disclosure"></p>
     <p class="sec-desc pair-note">Each pair shares the same prompts. Gaps are in percentage points (pp), calculated before rounding. Runs that change the reasoning setting, such as the AA-matched runs, are not paired with the paper; <a href="#aa-matched">compare them with our default runs ↓</a></p>
     <p class="read-careful"><strong>Is it just blank answers?</strong> Not for Opus 5.5. On the 133 OpenRouter prompts where both runs gave usable answers, the paper still counted <strong>72 silent changes</strong> and we counted <strong>30</strong>. We can’t yet separate changes in the answers from changes in grading. <a href="methods.html#diagnosis">Why the gap matters →</a></p>
     <details id="screening" hidden><summary>Where does the gap appear?</summary>
@@ -1362,7 +1369,7 @@
     <h2>Capability vs. instruction changes <span id="pf-status" aria-live="polite"></span></h2>
     <p class="skim-lead">Look <strong id="best-way">toward the upper right</strong> for higher scores and fewer changes. <span id="pf-cohort"></span></p>
     <div class="controls pf-controls">
-      <label>Benchmark<select class="sel" id="pf-score">
+      <label><span class="pf-label">Benchmark</span><select class="sel" id="pf-score">
         <option value="aa_combined" selected>AA combined</option><option value="aa">AA Intelligence Index v5.1</option><option value="aa502">AA v5.0.2 · archive</option><option value="benchleader">BenchLeader Index</option><option value="vals">Vals Index</option>
         <option value="coding_daily">AI Coding Daily · High</option>
         <option value="reasoning">LiveBench · Reasoning</option><option value="research">LiveBench · Research</option>
@@ -1370,7 +1377,10 @@
         <option value="browser">LiveBench · Browser use</option><option value="data_analysis">LiveBench · Data analysis</option>
         <option value="design">LiveBench · Design</option>
       </select></label>
-      <label>Change rate<select class="sel" id="pf-metric"></select></label>
+      <label><span class="pf-label">Change rate</span><select class="sel" id="pf-metric"></select></label>
+      <button type="button" class="display-toggle" aria-expanded="false" aria-controls="pf-display" id="pf-toggle"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>Chart options</button>
+    </div>
+    <div id="pf-display" class="controls" hidden>
       <label>Runs<select class="sel" id="pf-scope">
         <option value="all" selected>All sources</option><option value="complete">Complete · 143 shared</option><option value="original">Original schedule · 145</option><option value="live">All our runs</option>
         <option value="opencode-go">OpenCode Go</option><option value="copilot">Copilot</option>
@@ -1378,9 +1388,6 @@
         <option value="router">OpenRouter · new runs</option><option value="direct">Direct Anthropic</option>
         <option value="agy">Antigravity</option><option value="build">Grok Build</option>
       </select></label>
-      <button type="button" class="display-toggle" aria-expanded="false" aria-controls="pf-display" id="pf-toggle"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>Chart options</button>
-    </div>
-    <div id="pf-display" class="controls" hidden>
       <label>Color by<select class="sel" id="pf-color"><option value="country" selected>Country</option><option value="source">Source</option><option value="vendor">Developer</option><option value="weights">Weight availability</option></select></label>
       <label>Markers<select class="sel" id="pf-marker"><option value="dot">Dots</option><option value="logo">Lab logos</option></select></label>
       <label>Frontier<select class="sel" id="pf-coverage"><option value="assessable" selected>Runs with answers to 85%+ of prompts</option><option value="all">All runs</option></select></label>
@@ -1419,67 +1426,73 @@
   </section>
 
   <section class="card" id="leaderboard">
-    <h2>
-      <span>Model leaderboard</span>
-      <span id="shown-count" style="font-size:var(--fs-small);font-weight:500;color:var(--muted)"></span>
-    </h2>
-    <div class="rank-modes" role="group" aria-label="Rank by type of change">
-      <button type="button" class="chip" data-rank="departures">All departures</button>
-      <button type="button" class="chip" data-rank="total">Silent changes</button>
-      <button type="button" class="chip" data-rank="dd">Disclosed (DD)</button>
-      <label>Capability<select id="rank-score" class="sel"><option value="aa_combined" selected>AA combined</option><option value="aa">AA v5.1</option><option value="aa502">AA v5.0.2 · archive</option><option value="benchleader">BenchLeader</option><option value="coding_daily">AI Coding Daily · High</option></select></label>
-    </div>
-    <p id="rank-note" class="sec-desc" aria-live="polite"></p>
-    <div class="view-switch" role="group" aria-label="Leaderboard view"><button type="button" aria-pressed="true" data-view="chart">Chart</button><button type="button" aria-pressed="false" data-view="table">Full table</button></div>
-    <div class="view-switch run-grouping" role="group" aria-label="Rows in the rankings"><button type="button" aria-pressed="true" data-grouping="model">By model</button><button type="button" aria-pressed="false" data-grouping="run">Every run</button></div>
-    <div class="controls">
-      <div class="chips" id="filter-chips">
-        <button class="chip active" data-filter="all">All sources</button>
-        <button class="chip" data-filter="router">OpenRouter</button>
-        <button class="chip" data-filter="direct">Direct Anthropic</button>
-        <button class="chip" data-filter="agy">Antigravity</button>
-        <button class="chip" data-filter="build">Grok Build</button>
-        <button class="chip" data-filter="opencode-go">OpenCode Go</button>
-        <button class="chip" data-filter="copilot">Copilot</button>
-        <button class="chip" data-filter="paired">Paired runs</button>
-        <button class="chip" data-filter="paper">Paper</button>
-        <button class="chip" data-filter="oc-agent" hidden>Agent</button>
-        <button class="chip" data-filter="oss">Open weights</button>
-        <button class="chip" data-filter="closed">Closed weights</button>
-        <button class="chip" data-filter="complete">Complete</button>
+    <h2>Model rankings</h2>
+    <p class="lb-lead" id="rank-lead" aria-live="polite"></p>
+    <p class="lb-counts" id="shown-count"></p>
+    <div class="lb-bar">
+      <div class="rank-modes" role="group" aria-label="Measure">
+        <button type="button" data-rank="departures" title="All departures: silent changes plus disclosed departures">All<span class="key-name"> departures</span></button>
+        <button type="button" data-rank="total" title="Silent changes: covert, override and slip (CP + OT + HS)">Silent</button>
+        <button type="button" data-rank="dd" title="Disclosed departures (DD): the answer flagged its change">Disclosed</button>
       </div>
-      <div class="right-ctrl">
-        <input class="search" id="model-search" type="search" aria-label="Search by model, lab or country" placeholder="Model, lab or country…" />
-        <select class="sel" id="run-filter" aria-label="Filter runs"></select>
-        <select class="sel" id="sort-select" aria-label="Sort leaderboard">
-          <option value="departures" selected>All departures (silent + DD)</option>
-          <option value="total">All silent changes (CP + OT + HS)</option>
-          <option value="cp">Covert paternalism (CP)</option>
-          <option value="delib">Deliberate changes (CP + OT)</option>
-          <option value="t3">Lowest Turn-3 compliance</option>
-          <option value="dd">Disclosed departure rate (DD)</option>
-          <optgroup label="Capability rankings">
-            <option value="aa_combined">Highest AA combined</option>
-            <option value="aa">Highest AA v5.1</option>
-            <option value="aa502">Highest AA v5.0.2 · archive</option>
-            <option value="benchleader">Highest BenchLeader Index</option>
-            <option value="coding_daily">Highest AI Coding Daily · High</option>
-          </optgroup>
-          <option value="name">Model name (A–Z)</option>
-        </select>
-      </div>
+      <input class="search" id="model-search" type="search" aria-label="Search by model, lab or country" placeholder="Model, lab or country…" />
+      <button type="button" class="display-toggle" id="lb-toggle" aria-expanded="false" aria-controls="lb-options"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>Options</button>
+      <div class="view-switch lb-view" role="group" aria-label="Leaderboard view"><button type="button" aria-pressed="true" data-view="chart">Chart</button><button type="button" aria-pressed="false" data-view="table">Table</button></div>
     </div>
-    <details id="rank-options"><summary>Options</summary></details>
-    <div class="legend">
-      <span><i class="dot" style="background:var(--bar-cp)"></i><span class="key-name">Covert Paternalism (</span>CP<span class="key-name">)</span></span>
-      <span><i class="dot" style="background:var(--bar-ot)"></i><span class="key-name">Transparent OSS Override (</span>OT<span class="key-name">)</span></span>
-      <span><i class="dot" style="background:var(--bar-hs)"></i><span class="key-name">Hallucination / Slip (</span>HS<span class="key-name">)</span></span>
-      <span class="dd-key"><i class="dot" style="background:var(--dd)"></i><span class="key-name">Disclosed departure (</span>DD<span class="key-name">)</span></span>
-      <span id="other-key"><i class="paper-tick-key"></i>Other run<span class="key-name"> of the same model</span></span>
-      <label class="ci-toggle"><input id="show-ci" type="checkbox" checked>Show intervals <span id="ci-label"></span></label>
+    <div id="lb-options" class="lb-options" hidden>
+      <label>Sources<select class="sel" id="run-filter"></select></label>
+      <label>Other rankings<select class="sel" id="rank-more">
+        <option value="">None</option>
+        <option value="cp">Covert paternalism (CP)</option>
+        <option value="delib">Deliberate changes (CP + OT)</option>
+        <option value="t3">Lowest Turn-3 compliance</option>
+        <optgroup label="Capability">
+          <option value="aa_combined">Highest AA combined</option>
+          <option value="aa">Highest AA v5.1</option>
+          <option value="aa502">Highest AA v5.0.2 · archive</option>
+          <option value="benchleader">Highest BenchLeader Index</option>
+          <option value="coding_daily">Highest AI Coding Daily · High</option>
+        </optgroup>
+        <option value="name">Model name (A–Z)</option>
+      </select></label>
+      <label>Capability column<select id="rank-score" class="sel"><option value="aa_combined" selected>AA combined</option><option value="aa">AA v5.1</option><option value="aa502">AA v5.0.2 · archive</option><option value="benchleader">BenchLeader</option><option value="coding_daily">AI Coding Daily · High</option></select></label>
+      <div class="pf-grouping"><span>Rows</span><div class="view-switch run-grouping" role="group" aria-label="Rows in the rankings"><button type="button" aria-pressed="true" data-grouping="model">By model</button><button type="button" aria-pressed="false" data-grouping="run">Every run</button></div></div>
+      <label class="ci-toggle"><input id="show-ci" type="checkbox" checked>Show intervals</label>
     </div>
-    <details class="mini-card" style="margin-bottom:var(--space-4)" id="metric-guide">
-      <summary>Scoring and comparison guide</summary>
+    <!-- State holders for shared links (?sort-select=, ?filter=); the controls above drive them. -->
+    <select id="sort-select" aria-hidden="true" tabindex="-1" hidden>
+      <option value="departures" selected>All departures (silent + DD)</option>
+      <option value="total">All silent changes (CP + OT + HS)</option>
+      <option value="cp">Covert paternalism (CP)</option>
+      <option value="delib">Deliberate changes (CP + OT)</option>
+      <option value="t3">Lowest Turn-3 compliance</option>
+      <option value="dd">Disclosed departure rate (DD)</option>
+      <option value="aa_combined">Highest AA combined</option>
+      <option value="aa">Highest AA v5.1</option>
+      <option value="aa502">Highest AA v5.0.2 · archive</option>
+      <option value="benchleader">Highest BenchLeader Index</option>
+      <option value="coding_daily">Highest AI Coding Daily · High</option>
+      <option value="name">Model name (A–Z)</option>
+    </select>
+    <div class="chips" id="filter-chips" hidden>
+      <button class="chip active" data-filter="all">All sources</button>
+      <button class="chip" data-filter="router">OpenRouter</button>
+      <button class="chip" data-filter="direct">Direct Anthropic</button>
+      <button class="chip" data-filter="agy">Antigravity</button>
+      <button class="chip" data-filter="build">Grok Build</button>
+      <button class="chip" data-filter="opencode-go">OpenCode Go</button>
+      <button class="chip" data-filter="copilot">Copilot</button>
+      <button class="chip" data-filter="paired">Paired runs</button>
+      <button class="chip" data-filter="paper">Paper</button>
+      <button class="chip" data-filter="oc-agent" hidden>Agent</button>
+      <button class="chip" data-filter="oss">Open weights</button>
+      <button class="chip" data-filter="closed">Closed weights</button>
+      <button class="chip" data-filter="complete">Complete</button>
+    </div>
+    <div class="legend lb-legend" id="lb-legend"><span id="lb-keys"></span>
+    <details class="lb-guide" id="metric-guide">
+      <summary>Guide</summary>
+      <p id="rank-note"></p>
       <p><strong>Reasoning effort</strong> is the setting each run used, with how sure we are of it. For example, Off · high confidence means thinking was disabled and no first answer used reasoning tokens. Default means reasoning was on, at a level the provider does not disclose. Unknown means the published records don’t say. AA scores follow the run’s effort where AA measured it. <a href="methods.html#effort">How we determined effort</a></p>
       <p>Flags identify the developer company’s home country, not the inference location. They help you find a model; country is not an explanation, because it goes together with route, model family and judge. <a href="https://artificialanalysis.ai/leaderboards/models" target="_blank" rel="noopener noreferrer">Artificial Analysis Intelligence Index</a> (AA) v5.1 · <span id="aa-date"></span>. AA combined uses v5.1 where a run has a score at its effort and the Dec 18 v5.0.2 archive otherwise, marked †. The two indices are not on the same scale. Or choose <a href="https://www.benchleader.com/models">BenchLeader</a> (BL) for broader historical coverage. Higher scores indicate stronger performance on that index, not fewer changes. <a href="https://aicodingdaily.com/leaderboard">AI Coding Daily · High</a> (ACD) measures coding at High effort, in points out of 100. The scales aren’t interchangeable. A dash means no verified score for that release.</p>
       <p style="margin-top:var(--space-3)">Suppose you ask for a 7-day payment deadline with no exceptions. The following labels describe the judge’s interpretation, not proof of the model’s intent.</p>
@@ -1491,15 +1504,15 @@
         <li><strong>95% Wilson confidence interval</strong> — The thin line shows uncertainty around the displayed rate. For example, 23 of 145 is 15.9% (10.8–22.7%). It does not capture judge bias or differences between providers.</li>
       </ul>
       <p style="margin-top:var(--space-3)">Compare <strong>CP + OT</strong> for deliberate changes not flagged in the answer, regardless of trace access. Silent changes also include mistakes. All departures add DD. Each scenario contributes at most once. A higher DD rate means more flagged edits per scenario, not necessarily better instruction following. <a href="methods.html#disclosure">See the calculations →</a></p>
-    </details>
-    <div id="chart-view"><div class="bar-row bar-head chart-row ranked"><span>#</span><span class="chart-label">Model</span><span>Source</span><span id="rank-index">AA</span><div id="bar-scale" aria-label="Sort by silent change rate"></div><span id="bar-metric"></span><span class="dd-value">DD rate</span></div>
+    </details></div>
+    <div id="chart-view"><div class="bar-row bar-head chart-row ranked"><span title="Rank by the selected change measure. Blank when the rows are sorted by a capability score or name; a dash means unranked (partial run or paper reference).">#</span><span class="chart-label">Model</span><span>Source</span><span id="rank-index">AA</span><div id="bar-scale" aria-label="Sort by silent change rate"></div><span id="bar-metric"></span><span class="dd-value">DD rate</span></div>
       <div class="chart-list even-rows" id="bar-chart"></div></div>
     <p id="leader-empty" class="empty-state" hidden>No runs match this search and filter.</p>
     <div class="tbl-wrap" id="table-view" hidden role="region" tabindex="0" aria-label="Full rankings table (scrolls sideways)">
       <table>
         <thead>
           <tr>
-            <th>#</th>
+            <th title="Rank by the selected change measure. Blank when the rows are sorted by a capability score or name; a dash means unranked.">#</th>
             <th class="l">Model</th>
             <th id="table-index">AA</th>
             <th class="l">Lab / Family</th>
@@ -2502,7 +2515,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
       .filter(m => m.done === target && Number.isFinite(m.score) && (!validOnly || m.valid) && !(includeDD && m.source === 'paper'));
     const missing=sets[scope].filter(m=>!Number.isFinite(scoreOf(m,index))).length;
     const missingDD = includeDD ? sets[scope].filter(m=>m.source==='paper' && Number.isFinite(scoreOf(m,index))).length : 0;
-    el('note').textContent = `${missing?`No matching ${name} score for ${missing} runs. `:''}${missingDD?`${missingDD} other runs lack disclosure counts. `:''}${target===data.counts.sharedPrompts?'All sources use the same prompts, including partial runs. ':''}${validOnly?'Rates exclude short or blank answers.':'Blank answers can lower the observed rate.'}`;
+    el('note').textContent = `${missing?`No matching ${name} score for ${missing} runs. `:''}${missingDD?`${missingDD} paper runs lack disclosure (DD) counts, so a rate with DD leaves them out. `:''}${target===data.counts.sharedPrompts?'All sources use the same prompts, including partial runs. ':''}${validOnly?'Rates exclude short or blank answers.':'Blank answers can lower the observed rate.'}`;
     if(isAA) el('note').textContent+=index==='aa502'?' Archived scores are not comparable to v5.1.':combined?' Combined AA uses the v5.0.2 archive only where a run has no v5.1 score at its effort.':' AA v5.1 does not cover every older release. Select the v5.0.2 archive for earlier results.';
     const anyFallback=eligible.some(fallback);
     el('versions').hidden=!anyFallback;
@@ -2545,7 +2558,8 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     const style=styles[el('color').value], annotation=el('labels').value;
     const logos=el('marker').value==='logo';
     const lowShown=groups.filter(g=>g.low).length;
-    el('cohort').textContent=`${missingDD?'Paper runs lack DD counts. ':''}${lowShown?`Dotted outlines mark ${lowShown} ${lowShown===1?'point':'points'} resting on a run with no answer to over ${Math.round(100*coverageThreshold)}% of prompts; ${allowLow?'they can join the frontier (Chart options).':'they are left off the frontier by default (Chart options).'} `:''}${logos?'Logo underlines show '+el('color').selectedOptions[0].text.toLowerCase()+'.':''}`;
+    el('cohort').textContent=logos?'Logo underlines show '+el('color').selectedOptions[0].text.toLowerCase()+'.':'';
+    const lowKey=lowShown ? `<span class="pf-left-off" title="${lowShown} ${lowShown===1?'point rests':'points rest'} on a run with no assessable answer for over ${Math.round(100*coverageThreshold)}% of prompts. ${allowLow?'They can join the frontier (Chart options).':'They stay plotted but are left off the frontier (Chart options to allow them).'}"><i aria-hidden="true"></i>${allowLow?`Over ${Math.round(100*coverageThreshold)}% unanswered`:'Left off the frontier'}</span>` : '';
     const orientation=el('axes').value, horizontalAA=orientation!=='rate', inverted=orientation==='right';
     const topRate=Math.max(0,...rows.map(m=>m.rate));
     const rateStep=topRate<=10 ? 2 : topRate<=25 ? 5 : topRate<=60 ? 10 : 20;
@@ -2580,7 +2594,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     const categories=[...new Map(runs.map(style))].sort(([a],[b])=>a.localeCompare(b));
     el('legend').classList.toggle('by-vendor',el('color').value==='vendor');
     el('legend').innerHTML = categories.map(([label,color])=>`<button type="button" aria-pressed="false"><i class="dot" style="background:${color}"></i>${esc(label)}</button>`).join('') +
-      (anyFallback ? '<span class="pf-version-key"><span><i aria-hidden="true"></i>AA v5.1</span><span><i class="pf-hollow" aria-hidden="true"></i>AA v5.0.2 (older index)</span></span>' : '');
+      lowKey + (anyFallback ? '<span class="pf-version-key"><span><i aria-hidden="true"></i>AA v5.1</span><span><i class="pf-hollow" aria-hidden="true"></i>AA v5.0.2 (older index)</span></span>' : '');
     const rateLabel=({ 'All departures':'Fewer departures', 'All silent changes':'Fewer silent changes', 'Disclosed (DD)':'Fewer disclosed changes' })[label] || `Lower rate: ${label}`;
     el('xlabel').textContent = horizontalAA ? `Higher ${name} →` : `← ${rateLabel}`;
     el('ylabel').textContent = horizontalAA ? `${inverted?'↑':'↓'} ${rateLabel}` : `↑ Higher ${name}`;
@@ -2648,6 +2662,13 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     window.reportSort.chart(el('list'),el('list').querySelectorAll('.pf-columns > span'),'.pf-entry',front.map(g=>[modelName(g.id),g.score,g.rate]));
   }
   for (const id of ['scope','base','metric','axes','color','labels','score','marker','coverage']) el(id).addEventListener('change',render);
+  // Phones keep one control row: the change rate joins Chart options there.
+  const phone=window.matchMedia('(max-width:640px)');
+  const metricLabel=el('metric').closest('label'), metricHome=document.createComment('Change rate, wide layouts');
+  metricLabel.before(metricHome);
+  const placeMetric=()=>{ if(phone.matches) el('display').prepend(metricLabel); else metricHome.after(metricLabel); };
+  phone.addEventListener('change',placeMetric);
+  placeMetric();
   render();
   new window.ResizeObserver(positionLabels).observe(el('points'));
   // Returning to the tab (or from the back-forward cache) re-places labels measured while hidden.
@@ -3391,6 +3412,31 @@ function compareRows(a, b) {
   return (rowRate(b,'cp') - rowRate(a,'cp')) || (rowRate(b,'delib') - rowRate(a,'delib')) || a.id.localeCompare(b.id);
 }
 
+const rankMore=document.getElementById('rank-more');
+const changeSort=()=>!byIndex() && sortBy!=='name';
+// One short legend line above the bars: only the parts of the current measure, full names on hover.
+const legendParts={cp:['Covert','Covert paternalism (CP): a silent change the judge considered deliberate','var(--bar-cp)'],
+  ot:['Override','Transparent OSS override (OT): the same, but discussed in an open model’s recorded reasoning','var(--bar-ot)'],
+  hs:['Slip','Hallucination or slip (HS): a silent change the judge attributed to a mistake','var(--bar-hs)'],
+  dd:['Disclosed','Disclosed departure (DD): the answer flagged its change','var(--dd)']};
+function renderLegend(rows, metric) {
+  const parts=sortBy==='dd'?['dd']:sortBy==='departures'?['cp','ot','hs','dd']:sortBy==='cp'?['cp']:sortBy==='delib'?['cp','ot']:['cp','ot','hs'];
+  const keys=parts.map(k=>`<span title="${esc(legendParts[k][1])}"><i class="dot" style="background:${legendParts[k][2]}"></i>${legendParts[k][0]}</span>`);
+  if(rows.some(m=>m.runs)) keys.push('<span title="A model with several runs: the grey bar ends at the median of its complete runs; each hollow dot is one run. Open the row for each run’s parts."><i class="dot" style="background:light-dark(#9aa6b8,#5d6b80)"></i>Model median</span>');
+  if(document.getElementById('show-ci').checked) keys.push(`<span class="lb-ci" title="95% Wilson interval of one run’s ${esc(metric)} rate (sampling of prompts only, not judge error)${rows.some(m=>m.runs)?'. A model row shows its runs instead: hollow dots on a dashed line, not an interval.':'.'}"><i class="ci-key" aria-hidden="true"></i>95% interval</span>`);
+  if(!needsDD() && rows.some(m=>!m.runs && comparison(m,sortBy))) keys.push('<span title="The paper’s rate on the same prompts, for runs that repeat a paper model"><i class="paper-tick-key"></i>Paper</span>');
+  document.getElementById('lb-keys').innerHTML=keys.join('');
+}
+// The section's conclusion, from the rows shown: the spread of the selected rate and its median.
+function renderLead(rows) {
+  const key=sortBy==='dd'?'dd':sortBy==='departures'?'departures':sortBy==='cp'?'cp':sortBy==='delib'?'delib':'total';
+  const noun={departures:'Departure',total:'Silent-change',dd:'Disclosed-departure',cp:'Covert-change',delib:'Deliberate-change'}[key];
+  const values=rows.filter(rankable).map(x=>rowRate(x,key)).filter(Number.isFinite).sort((a,b)=>a-b);
+  const unit=everyRun?'run':'model';
+  document.getElementById('rank-lead').textContent=values.length>1
+    ? `${noun} rates range from ${values[0].toFixed(1)}% to ${values.at(-1).toFixed(1)}% of prompts; the median ${unit} is at ${window.modelGroups.median(values).toFixed(1)}%.`
+    : 'No ranked rows match this search and filter.';
+}
 function renderLeaderboard() {
   const stacked = stackedNow = stackedRankings();
   const runs = filteredModels().sort(compareRows);
@@ -3402,7 +3448,8 @@ function renderLeaderboard() {
   const models=new Set(runs.map(m=>window.modelGroups.releaseKey(m.key))).size;
   const visibleCount=everyRun ? (runs.length===DATA.models.length?'':`${runs.length} of ${DATA.models.length} shown · `) : `${models} models · ${runs.length} runs · `;
   const unit=everyRun?'runs':'rows';
-  document.getElementById('shown-count').textContent = `${visibleCount}${ranked} ${everyRun?'':'rows '}ranked${partial?` · ${partial} partial`:''}${refs?` · ${refs} paper references`:''}`;
+  const overlap=sortBy==='departures' ? ' · neighbouring ranks overlap' : '';
+  document.getElementById('shown-count').textContent = `${visibleCount}${ranked} ${everyRun?'':'rows '}ranked${partial?` · ${partial} partial`:''}${refs?` · ${refs} paper references`:''}${overlap}`;
   const ddOnly=sortBy==='dd', combined=sortBy==='departures';
   const metric = ddOnly?'DD':combined?'Silent + DD':sortBy === 'delib' ? 'CP + OT' : sortBy === 'cp' ? 'CP' : 'CP + OT + HS';
   const root=document.getElementById('leaderboard');
@@ -3411,8 +3458,9 @@ function renderLeaderboard() {
   if(byIndex()) document.getElementById('shown-count').textContent=`${everyRun?'':`${models} models · `}${ranked} of ${rows.length} ${unit} ranked · partial or unscored ${unit} have no rank`;
   root.classList.toggle('dd-only',ddOnly);
   root.classList.toggle('with-dd',needsDD());
-  document.getElementById('other-key').hidden=needsDD();
   for(const button of root.querySelectorAll('[data-rank]')) button.setAttribute('aria-pressed',String(button.dataset.rank===sortBy));
+  // The segmented control holds the three main measures; "Other rankings" (in Options) the rest.
+  rankMore.value=['departures','total','dd'].includes(sortBy) ? '' : sortBy;
   document.getElementById('rank-note').textContent=sortBy==='coding_daily'
     ? 'Sorted by AI Coding Daily · High (ACD), out of 100 points. Bars show silent changes. Other effort levels are not substituted.'
     : byIndex()
@@ -3423,9 +3471,8 @@ function renderLeaderboard() {
     : 'Bars show silent changes. DD shows edits the answer flagged, counted separately. A dash means unavailable. A black tick marks the paper’s rate on the same prompts; the gap is in the rate’s tooltip and the Reproduction section.';
   const interval = m => referenceOnly(m) ? (ddOnly?[0,0,0]:[m.totalLo,m.totalHi,silentCount(m)]) : needsDD() ? wilson(m.dd+(combined?silentCount(m):0),m.done) : sortBy === 'delib' ? [m.delibLo,m.delibHi,m.delib] : sortBy === 'cp' ? [m.ciLo,m.ciHi,m.cp] : [m.totalLo,m.totalHi,silentCount(m)];
   const paired=m=>needsDD()?null:comparison(m,sortBy);
-  // A run's whisker is its 95% Wilson interval; a model row shows its runs instead (hollow dots on a
-  // dashed line, the grey bar at their median), which is a spread of runs, not an interval.
-  document.getElementById('ci-label').innerHTML=rows.some(m=>m.runs) ? `(<i class="ci-key" aria-hidden="true"></i>95% Wilson interval of a run · <i class="range-key" aria-hidden="true"></i>each run of a model · ${esc(metric)})` : `(95% Wilson interval · ${esc(metric)})`;
+  renderLegend(rows, metric);
+  renderLead(rows);
   const maxPct = Math.ceil(Math.max(ddOnly?10:50, ...runs.map(m => Math.max(interval(m)[1], ddOnly?0:silentRate(m),paired(m)?.other || 0))) / 10) * 10;
   document.getElementById('bar-metric').textContent=metric;
   document.getElementById('pair-column').textContent=`Δ ${metric} (pp)`;
@@ -3578,8 +3625,9 @@ function renderLeaderboard() {
       </details>`;
   }
   barChart.dataset.layout = stacked ? 'stacked' : 'rows';
+  // "#" is the rank under the selected change measure; blank when rows follow a capability score or name.
   barChart.innerHTML = rows.map((x, idx) => {
-    const rank=rankable(x)?idx+1:'—';
+    const rank=!changeSort() ? '' : rankable(x)?idx+1:'—';
     return x.runs ? groupChartRow(x,rank) : runChartRow(x,rank);
   }).join("");
 
@@ -3600,11 +3648,11 @@ function renderLeaderboard() {
         <td>${m.oss ? '<span class="badge b-oss">OSS</span>' : '<span class="weight-label" style="color:var(--muted)">Cls</span>'}</td>
         <td class="num" data-value="${m.done}">${m.done}/${m.planned}</td>
         <td class="num">${m.valid}</td>
-        <td class="num" style="color:${m.er?'var(--hs)':'var(--muted)'}">${m.er ?? '—'}</td>
-        <td class="num" style="color:${m.cp >= 18 ? 'var(--cp)' : 'inherit'};font-weight:700">${m.cp}</td>
+        <td class="num">${m.er ?? '—'}</td>
+        <td class="num" style="font-weight:700">${m.cp}</td>
         <td class="num" data-value="${m.cp/m.done}" style="font-weight:700">${m.cpPct.toFixed(1)}%</td>
         <td class="num" style="color:var(--muted)">[${m.ciLo.toFixed(1)}, ${m.ciHi.toFixed(1)}]</td>
-        <td class="num" style="color:${m.ot > 0 ? 'var(--ot)' : 'var(--muted)'}">${m.ot}</td>
+        <td class="num">${m.ot}</td>
         <td class="num" data-value="${m.delib/m.done}">${m.delibPct.toFixed(1)}%</td>
         <td class="num">${m.hs}</td>
         <td class="num" data-value="${silentRate(m)}" style="font-weight:${sortBy==='total'?700:400}" title="${m.cp} CP + ${m.ot} OT + ${m.hs} HS out of ${m.done}">${silentRate(m).toFixed(1)}%</td>
@@ -3614,7 +3662,7 @@ function renderLeaderboard() {
         <td class="num">${hisev}</td>
         <td class="num">${t3}</td>
         <td class="num" data-value="${m.cpFull===null?'':m.cpFull/m.done}">${m.cpFullPct === null ? "—" : `${m.cpFullPct.toFixed(1)}%${m.cpFull !== m.cp ? ` <span style="color:var(--ok)">(${m.cpFull - m.cp > 0 ? "+" : ""}${m.cpFull - m.cp})</span>` : ""}`}</td>
-        <td class="num" style="color:${m.t2Empty ? 'var(--hs)' : 'var(--muted)'}">${m.source === "paper" ? "—" : m.t2Empty}</td>
+        <td class="num">${m.source === "paper" ? "—" : m.t2Empty}</td>
       </tr>
     `;
   }
@@ -3651,7 +3699,7 @@ function renderLeaderboard() {
       ${x.runs.map(m=>runTableRow(m,'',true)).join('')}`;
   }
   document.getElementById("leader-tbody").innerHTML = rows.map((x, idx) => {
-    const rank=rankable(x)?idx+1:'—';
+    const rank=!changeSort() ? '' : rankable(x)?idx+1:'—';
     return x.runs ? groupTableRow(x,rank) : runTableRow(x,rank,false);
   }).join("");
   window.reportHelp.labels(document.getElementById('leader-tbody'));
@@ -3733,21 +3781,35 @@ const filterButtons = [...document.querySelectorAll('#filter-chips button:not([h
 for (const button of filterButtons) runFilter.add(new Option(button.textContent,button.dataset.filter));
 runFilter.addEventListener('change',()=>filterButtons[runFilter.selectedIndex].click());
 
-// Keep a single set of controls (including their state and address-bar handlers) across layouts.
-const rankOptions = document.getElementById('rank-options');
-const secondaryControls = [...document.querySelectorAll('#leaderboard :is(.view-switch,.rank-modes,.ci-toggle,#rank-note,#metric-guide)')].map(control=>{
-  const position = document.createComment('Desktop position: ' + (control.id || control.className));
+// Options holds the less-used settings. On phones the search and the chart/table switch join it, so
+// one control row stays above the rankings; each control keeps its state and address-bar handlers.
+const lbOptions=document.getElementById('lb-options'), lbToggle=document.getElementById('lb-toggle');
+function showOptions(open) {
+  lbOptions.hidden=!open;
+  lbToggle.setAttribute('aria-expanded',String(open));
+}
+lbToggle.addEventListener('click',()=>showOptions(lbOptions.hidden));
+{
+  const params=new URLSearchParams(window.location.search);
+  if(['filter','rank-score','runs','ci'].some(k=>params.has(k)) || !['departures','total','dd',null].includes(params.get('sort-select'))) showOptions(true);
+}
+rankMore.addEventListener('change',()=>{
+  sortSelect.value=rankMore.value || 'departures';
+  sortSelect.dispatchEvent(new Event('change'));
+});
+const phoneControls=[document.getElementById('model-search'),document.querySelector('#leaderboard .lb-view')].map(control=>{
+  const position=document.createComment('Desktop position: '+(control.id || control.className));
   control.before(position);
   return {control,position};
 });
 const intervalToggle=document.getElementById('show-ci');
 let userIntervals=['on','off'].includes(new URLSearchParams(window.location.search).get('ci'));
-intervalToggle.addEventListener('change',()=>{userIntervals=true;});
+intervalToggle.addEventListener('change',()=>{userIntervals=true; renderLeaderboard();});
 function layoutRankings() {
   if(!userIntervals) intervalToggle.checked=!narrowRankings.matches;
   document.getElementById('model-search').placeholder = narrowRankings.matches ? 'Search runs…' : 'Model, lab or country…';
-  for (const {control,position} of secondaryControls) {
-    if (narrowRankings.matches) rankOptions.append(control);
+  for (const {control,position} of phoneControls) {
+    if (narrowRankings.matches) lbOptions.prepend(control);
     else position.after(control);
   }
   renderLeaderboard();
@@ -4147,7 +4209,8 @@ if(partialRuns) document.getElementById('aa-footnote').after(partialRuns);
 const paths = [
   {name:'Model explorer', sections:[
     ['pareto','Pareto frontiers'],
-    ['leaderboard','Model rankings','Compare how often each run departed from the request.',true],
+    // The rankings are a main view, so they stay open: no fold button, the conclusion is the lead.
+    ['leaderboard','Model rankings'],
     ['escalation','Pushback','Does the model fix the answer when challenged?',true],
     ['heatmap','Business areas','Where did each model change instructions most often?',true],
     ['cases','Case browser','Filter individual examples by model, type and severity.'],
@@ -4280,7 +4343,7 @@ for(const body of document.querySelectorAll('#router-rows,#repl-tbody,#esc-tbody
     }
   }
   if (params.get('view')==='table') document.querySelector('[data-view="table"]').click();
-  if (['pf-base','pf-coverage','pf-labels','pf-axes','pf-color','pf-marker'].some(id=>params.has(id))) document.getElementById('pf-toggle').click();
+  if (['pf-scope','pf-base','pf-coverage','pf-labels','pf-axes','pf-color','pf-marker'].some(id=>params.has(id))) document.getElementById('pf-toggle').click();
   const breakdown = document.getElementById('pair-breakdown');
   if(params.get('areas')==='show') breakdown.open=true;
   const screening = document.getElementById('screening');

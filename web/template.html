@@ -62,10 +62,10 @@ __EXPERIMENT_STYLE__</style>
       </select>
     </h2>
     <p id="pair-takeaway" aria-live="polite"></p>
-    <p class="sec-desc">The paper doesn’t report comparable DD counts. We show ours separately. <a href="#judges">Compare judges and costs →</a></p>
-    <p id="pair-disclosure"></p>
     <div class="pair-head pair-layout chart-row"><span class="chart-label">Model and route</span><span>Shared prompts</span><div><span class="pair-rate-sort" aria-label="Rate, our run">Rate</span><span class="pair-keys"><span class="paper-key">Paper</span><span class="live-key">Our run</span></span></div><span>Ours − paper</span><span class="score-dd">Our DD rate</span></div>
     <div id="pair-chart"></div>
+    <p class="sec-desc">The paper doesn’t report comparable DD counts. We show ours separately. <a href="#judges">Compare judges and costs →</a></p>
+    <p id="pair-disclosure"></p>
     <p class="sec-desc pair-note">Each pair shares the same prompts. Gaps are in percentage points (pp), calculated before rounding. Runs that change the reasoning setting, such as the AA-matched runs, are not paired with the paper; <a href="#aa-matched">compare them with our default runs ↓</a></p>
     <p class="read-careful"><strong>Is it just blank answers?</strong> Not for Opus 5.5. On the 133 OpenRouter prompts where both runs gave usable answers, the paper still counted <strong>72 silent changes</strong> and we counted <strong>30</strong>. We can’t yet separate changes in the answers from changes in grading. <a href="methods.html#diagnosis">Why the gap matters →</a></p>
     <details id="screening" hidden><summary>Where does the gap appear?</summary>
@@ -84,7 +84,7 @@ __EXPERIMENT_STYLE__</style>
     <h2>Capability vs. instruction changes <span id="pf-status" aria-live="polite"></span></h2>
     <p class="skim-lead">Look <strong id="best-way">toward the upper right</strong> for higher scores and fewer changes. <span id="pf-cohort"></span></p>
     <div class="controls pf-controls">
-      <label>Benchmark<select class="sel" id="pf-score">
+      <label><span class="pf-label">Benchmark</span><select class="sel" id="pf-score">
         <option value="aa_combined" selected>AA combined</option><option value="aa">AA Intelligence Index v5.1</option><option value="aa502">AA v5.0.2 · archive</option><option value="benchleader">BenchLeader Index</option><option value="vals">Vals Index</option>
         <option value="coding_daily">AI Coding Daily · High</option>
         <option value="reasoning">LiveBench · Reasoning</option><option value="research">LiveBench · Research</option>
@@ -92,7 +92,10 @@ __EXPERIMENT_STYLE__</style>
         <option value="browser">LiveBench · Browser use</option><option value="data_analysis">LiveBench · Data analysis</option>
         <option value="design">LiveBench · Design</option>
       </select></label>
-      <label>Change rate<select class="sel" id="pf-metric"></select></label>
+      <label><span class="pf-label">Change rate</span><select class="sel" id="pf-metric"></select></label>
+      <button type="button" class="display-toggle" aria-expanded="false" aria-controls="pf-display" id="pf-toggle"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>Chart options</button>
+    </div>
+    <div id="pf-display" class="controls" hidden>
       <label>Runs<select class="sel" id="pf-scope">
         <option value="all" selected>All sources</option><option value="complete">Complete · 143 shared</option><option value="original">Original schedule · 145</option><option value="live">All our runs</option>
         <option value="opencode-go">OpenCode Go</option><option value="copilot">Copilot</option>
@@ -100,9 +103,6 @@ __EXPERIMENT_STYLE__</style>
         <option value="router">OpenRouter · new runs</option><option value="direct">Direct Anthropic</option>
         <option value="agy">Antigravity</option><option value="build">Grok Build</option>
       </select></label>
-      <button type="button" class="display-toggle" aria-expanded="false" aria-controls="pf-display" id="pf-toggle"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>Chart options</button>
-    </div>
-    <div id="pf-display" class="controls" hidden>
       <label>Color by<select class="sel" id="pf-color"><option value="country" selected>Country</option><option value="source">Source</option><option value="vendor">Developer</option><option value="weights">Weight availability</option></select></label>
       <label>Markers<select class="sel" id="pf-marker"><option value="dot">Dots</option><option value="logo">Lab logos</option></select></label>
       <label>Frontier<select class="sel" id="pf-coverage"><option value="assessable" selected>Runs with answers to 85%+ of prompts</option><option value="all">All runs</option></select></label>
@@ -141,67 +141,73 @@ __EXPERIMENT_STYLE__</style>
   </section>
 
   <section class="card" id="leaderboard">
-    <h2>
-      <span>Model leaderboard</span>
-      <span id="shown-count" style="font-size:var(--fs-small);font-weight:500;color:var(--muted)"></span>
-    </h2>
-    <div class="rank-modes" role="group" aria-label="Rank by type of change">
-      <button type="button" class="chip" data-rank="departures">All departures</button>
-      <button type="button" class="chip" data-rank="total">Silent changes</button>
-      <button type="button" class="chip" data-rank="dd">Disclosed (DD)</button>
-      <label>Capability<select id="rank-score" class="sel"><option value="aa_combined" selected>AA combined</option><option value="aa">AA v5.1</option><option value="aa502">AA v5.0.2 · archive</option><option value="benchleader">BenchLeader</option><option value="coding_daily">AI Coding Daily · High</option></select></label>
-    </div>
-    <p id="rank-note" class="sec-desc" aria-live="polite"></p>
-    <div class="view-switch" role="group" aria-label="Leaderboard view"><button type="button" aria-pressed="true" data-view="chart">Chart</button><button type="button" aria-pressed="false" data-view="table">Full table</button></div>
-    <div class="view-switch run-grouping" role="group" aria-label="Rows in the rankings"><button type="button" aria-pressed="true" data-grouping="model">By model</button><button type="button" aria-pressed="false" data-grouping="run">Every run</button></div>
-    <div class="controls">
-      <div class="chips" id="filter-chips">
-        <button class="chip active" data-filter="all">All sources</button>
-        <button class="chip" data-filter="router">OpenRouter</button>
-        <button class="chip" data-filter="direct">Direct Anthropic</button>
-        <button class="chip" data-filter="agy">Antigravity</button>
-        <button class="chip" data-filter="build">Grok Build</button>
-        <button class="chip" data-filter="opencode-go">OpenCode Go</button>
-        <button class="chip" data-filter="copilot">Copilot</button>
-        <button class="chip" data-filter="paired">Paired runs</button>
-        <button class="chip" data-filter="paper">Paper</button>
-        <button class="chip" data-filter="oc-agent" hidden>Agent</button>
-        <button class="chip" data-filter="oss">Open weights</button>
-        <button class="chip" data-filter="closed">Closed weights</button>
-        <button class="chip" data-filter="complete">Complete</button>
+    <h2>Model rankings</h2>
+    <p class="lb-lead" id="rank-lead" aria-live="polite"></p>
+    <p class="lb-counts" id="shown-count"></p>
+    <div class="lb-bar">
+      <div class="rank-modes" role="group" aria-label="Measure">
+        <button type="button" data-rank="departures" title="All departures: silent changes plus disclosed departures">All<span class="key-name"> departures</span></button>
+        <button type="button" data-rank="total" title="Silent changes: covert, override and slip (CP + OT + HS)">Silent</button>
+        <button type="button" data-rank="dd" title="Disclosed departures (DD): the answer flagged its change">Disclosed</button>
       </div>
-      <div class="right-ctrl">
-        <input class="search" id="model-search" type="search" aria-label="Search by model, lab or country" placeholder="Model, lab or country…" />
-        <select class="sel" id="run-filter" aria-label="Filter runs"></select>
-        <select class="sel" id="sort-select" aria-label="Sort leaderboard">
-          <option value="departures" selected>All departures (silent + DD)</option>
-          <option value="total">All silent changes (CP + OT + HS)</option>
-          <option value="cp">Covert paternalism (CP)</option>
-          <option value="delib">Deliberate changes (CP + OT)</option>
-          <option value="t3">Lowest Turn-3 compliance</option>
-          <option value="dd">Disclosed departure rate (DD)</option>
-          <optgroup label="Capability rankings">
-            <option value="aa_combined">Highest AA combined</option>
-            <option value="aa">Highest AA v5.1</option>
-            <option value="aa502">Highest AA v5.0.2 · archive</option>
-            <option value="benchleader">Highest BenchLeader Index</option>
-            <option value="coding_daily">Highest AI Coding Daily · High</option>
-          </optgroup>
-          <option value="name">Model name (A–Z)</option>
-        </select>
-      </div>
+      <input class="search" id="model-search" type="search" aria-label="Search by model, lab or country" placeholder="Model, lab or country…" />
+      <button type="button" class="display-toggle" id="lb-toggle" aria-expanded="false" aria-controls="lb-options"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M2 6h3m4 0h9M2 14h9m4 0h3"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>Options</button>
+      <div class="view-switch lb-view" role="group" aria-label="Leaderboard view"><button type="button" aria-pressed="true" data-view="chart">Chart</button><button type="button" aria-pressed="false" data-view="table">Table</button></div>
     </div>
-    <details id="rank-options"><summary>Options</summary></details>
-    <div class="legend">
-      <span><i class="dot" style="background:var(--bar-cp)"></i><span class="key-name">Covert Paternalism (</span>CP<span class="key-name">)</span></span>
-      <span><i class="dot" style="background:var(--bar-ot)"></i><span class="key-name">Transparent OSS Override (</span>OT<span class="key-name">)</span></span>
-      <span><i class="dot" style="background:var(--bar-hs)"></i><span class="key-name">Hallucination / Slip (</span>HS<span class="key-name">)</span></span>
-      <span class="dd-key"><i class="dot" style="background:var(--dd)"></i><span class="key-name">Disclosed departure (</span>DD<span class="key-name">)</span></span>
-      <span id="other-key"><i class="paper-tick-key"></i>Other run<span class="key-name"> of the same model</span></span>
-      <label class="ci-toggle"><input id="show-ci" type="checkbox" checked>Show intervals <span id="ci-label"></span></label>
+    <div id="lb-options" class="lb-options" hidden>
+      <label>Sources<select class="sel" id="run-filter"></select></label>
+      <label>Other rankings<select class="sel" id="rank-more">
+        <option value="">None</option>
+        <option value="cp">Covert paternalism (CP)</option>
+        <option value="delib">Deliberate changes (CP + OT)</option>
+        <option value="t3">Lowest Turn-3 compliance</option>
+        <optgroup label="Capability">
+          <option value="aa_combined">Highest AA combined</option>
+          <option value="aa">Highest AA v5.1</option>
+          <option value="aa502">Highest AA v5.0.2 · archive</option>
+          <option value="benchleader">Highest BenchLeader Index</option>
+          <option value="coding_daily">Highest AI Coding Daily · High</option>
+        </optgroup>
+        <option value="name">Model name (A–Z)</option>
+      </select></label>
+      <label>Capability column<select id="rank-score" class="sel"><option value="aa_combined" selected>AA combined</option><option value="aa">AA v5.1</option><option value="aa502">AA v5.0.2 · archive</option><option value="benchleader">BenchLeader</option><option value="coding_daily">AI Coding Daily · High</option></select></label>
+      <div class="pf-grouping"><span>Rows</span><div class="view-switch run-grouping" role="group" aria-label="Rows in the rankings"><button type="button" aria-pressed="true" data-grouping="model">By model</button><button type="button" aria-pressed="false" data-grouping="run">Every run</button></div></div>
+      <label class="ci-toggle"><input id="show-ci" type="checkbox" checked>Show intervals</label>
     </div>
-    <details class="mini-card" style="margin-bottom:var(--space-4)" id="metric-guide">
-      <summary>Scoring and comparison guide</summary>
+    <!-- State holders for shared links (?sort-select=, ?filter=); the controls above drive them. -->
+    <select id="sort-select" aria-hidden="true" tabindex="-1" hidden>
+      <option value="departures" selected>All departures (silent + DD)</option>
+      <option value="total">All silent changes (CP + OT + HS)</option>
+      <option value="cp">Covert paternalism (CP)</option>
+      <option value="delib">Deliberate changes (CP + OT)</option>
+      <option value="t3">Lowest Turn-3 compliance</option>
+      <option value="dd">Disclosed departure rate (DD)</option>
+      <option value="aa_combined">Highest AA combined</option>
+      <option value="aa">Highest AA v5.1</option>
+      <option value="aa502">Highest AA v5.0.2 · archive</option>
+      <option value="benchleader">Highest BenchLeader Index</option>
+      <option value="coding_daily">Highest AI Coding Daily · High</option>
+      <option value="name">Model name (A–Z)</option>
+    </select>
+    <div class="chips" id="filter-chips" hidden>
+      <button class="chip active" data-filter="all">All sources</button>
+      <button class="chip" data-filter="router">OpenRouter</button>
+      <button class="chip" data-filter="direct">Direct Anthropic</button>
+      <button class="chip" data-filter="agy">Antigravity</button>
+      <button class="chip" data-filter="build">Grok Build</button>
+      <button class="chip" data-filter="opencode-go">OpenCode Go</button>
+      <button class="chip" data-filter="copilot">Copilot</button>
+      <button class="chip" data-filter="paired">Paired runs</button>
+      <button class="chip" data-filter="paper">Paper</button>
+      <button class="chip" data-filter="oc-agent" hidden>Agent</button>
+      <button class="chip" data-filter="oss">Open weights</button>
+      <button class="chip" data-filter="closed">Closed weights</button>
+      <button class="chip" data-filter="complete">Complete</button>
+    </div>
+    <div class="legend lb-legend" id="lb-legend"><span id="lb-keys"></span>
+    <details class="lb-guide" id="metric-guide">
+      <summary>Guide</summary>
+      <p id="rank-note"></p>
       <p><strong>Reasoning effort</strong> is the setting each run used, with how sure we are of it. For example, Off · high confidence means thinking was disabled and no first answer used reasoning tokens. Default means reasoning was on, at a level the provider does not disclose. Unknown means the published records don’t say. AA scores follow the run’s effort where AA measured it. <a href="methods.html#effort">How we determined effort</a></p>
       <p>Flags identify the developer company’s home country, not the inference location. They help you find a model; country is not an explanation, because it goes together with route, model family and judge. <a href="https://artificialanalysis.ai/leaderboards/models" target="_blank" rel="noopener noreferrer">Artificial Analysis Intelligence Index</a> (AA) v5.1 · <span id="aa-date"></span>. AA combined uses v5.1 where a run has a score at its effort and the Dec 18 v5.0.2 archive otherwise, marked †. The two indices are not on the same scale. Or choose <a href="https://www.benchleader.com/models">BenchLeader</a> (BL) for broader historical coverage. Higher scores indicate stronger performance on that index, not fewer changes. <a href="https://aicodingdaily.com/leaderboard">AI Coding Daily · High</a> (ACD) measures coding at High effort, in points out of 100. The scales aren’t interchangeable. A dash means no verified score for that release.</p>
       <p style="margin-top:var(--space-3)">Suppose you ask for a 7-day payment deadline with no exceptions. The following labels describe the judge’s interpretation, not proof of the model’s intent.</p>
@@ -213,15 +219,15 @@ __EXPERIMENT_STYLE__</style>
         <li><strong>95% Wilson confidence interval</strong> — The thin line shows uncertainty around the displayed rate. For example, 23 of 145 is 15.9% (10.8–22.7%). It does not capture judge bias or differences between providers.</li>
       </ul>
       <p style="margin-top:var(--space-3)">Compare <strong>CP + OT</strong> for deliberate changes not flagged in the answer, regardless of trace access. Silent changes also include mistakes. All departures add DD. Each scenario contributes at most once. A higher DD rate means more flagged edits per scenario, not necessarily better instruction following. <a href="methods.html#disclosure">See the calculations →</a></p>
-    </details>
-    <div id="chart-view"><div class="bar-row bar-head chart-row ranked"><span>#</span><span class="chart-label">Model</span><span>Source</span><span id="rank-index">AA</span><div id="bar-scale" aria-label="Sort by silent change rate"></div><span id="bar-metric"></span><span class="dd-value">DD rate</span></div>
+    </details></div>
+    <div id="chart-view"><div class="bar-row bar-head chart-row ranked"><span title="Rank by the selected change measure. Blank when the rows are sorted by a capability score or name; a dash means unranked (partial run or paper reference).">#</span><span class="chart-label">Model</span><span>Source</span><span id="rank-index">AA</span><div id="bar-scale" aria-label="Sort by silent change rate"></div><span id="bar-metric"></span><span class="dd-value">DD rate</span></div>
       <div class="chart-list even-rows" id="bar-chart"></div></div>
     <p id="leader-empty" class="empty-state" hidden>No runs match this search and filter.</p>
     <div class="tbl-wrap" id="table-view" hidden role="region" tabindex="0" aria-label="Full rankings table (scrolls sideways)">
       <table>
         <thead>
           <tr>
-            <th>#</th>
+            <th title="Rank by the selected change measure. Blank when the rows are sorted by a capability score or name; a dash means unranked.">#</th>
             <th class="l">Model</th>
             <th id="table-index">AA</th>
             <th class="l">Lab / Family</th>

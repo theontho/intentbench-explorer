@@ -57,6 +57,69 @@ const viewports = (
 // Every view a reader can switch to: the index page shows one path at a time (#differences opens
 // the Reproduction path; every other Jump to… target is in the Model explorer path), and the
 // English vs. Chinese page has a Chinese view (?lang=zh). Other pages' hashes only open sections.
+// Chart and table tops: from the heading to the first data row, in the default state (no disclosure or
+// Options panel open). head: the chart's heading; header: where the data starts (axis or column
+// header row); first: the first data row.
+const TOPS = [
+  { page: /^index\.html$/, name: "rankings", head: "#leaderboard h2", header: "#chart-view .bar-head, #bar-chart", first: "#bar-chart > :first-child" },
+  { page: /^index\.html$/, name: "Pareto", head: "#pareto h2", header: "#pareto .pf-frame", first: "#pf-points" },
+  { page: /^index\.html#differences$/, name: "paper pairs", head: "#differences h2", header: "#differences .pair-head, #pair-chart", first: "#pair-chart > :first-child" },
+  { page: /^judge32\.html/, name: "Judge 3.2 rankings", head: "#rank-title", header: "#ranking-head, #rank-list", first: "#rank-list > :first-child" },
+  { page: /^chinese\.html/, name: "dumbbell", head: "#copilot h2", header: "#dumbbell > .db-axis", first: "#dumbbell li" },
+  { page: /^politics\.html/, name: "facts chart", head: "#gap-title", header: "#gap-chart > .gr-axis", first: "#gap-chart li" },
+];
+// Heading to first data row, at most: above 750 px wide, and on phones.
+const TOP_MAX = { wide: 260, phone: 360 };
+
+// Run before any disclosure is opened: the height of each chart top, its control rows (controls in a
+// legend or a disclosure summary excepted; a segmented group counts once) and whether two visible
+// controls offer the same choice (the same option or data value).
+function chartTops(tops) {
+  // Content of a closed disclosure can still report boxes; it is not on screen.
+  const shut = (el) => {
+    const d = el.parentElement?.closest("details:not([open])");
+    return !!d && !d.querySelector(":scope > summary")?.contains(el);
+  };
+  const visible = (el) => {
+    if (!el.getClientRects().length || el.closest("[hidden]") || shut(el)) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden";
+  };
+  const first = (selector) => [...document.querySelectorAll(selector)].find(visible);
+  const out = [];
+  for (const top of tops) {
+    const head = first(top.head), header = first(top.header), row = first(top.first);
+    if (!head || !header || !row) {
+      out.push({ name: top.name, missing: true, height: 0, controlRows: 0, duplicates: [] });
+      continue;
+    }
+    const y0 = head.getBoundingClientRect().bottom, y1 = header.getBoundingClientRect().top;
+    const controls = [...document.querySelectorAll("select, input:not([type=hidden]), button, [role=group]")]
+      .filter((el) => visible(el) && !el.closest("summary, .legend, #pf-legend, .j-header, .bar-head")
+        && !(el.parentElement?.closest("[role=group]")))
+      .filter((el) => { const r = el.getBoundingClientRect(); return r.top >= y0 - 1 && r.bottom <= y1 + 1; })
+      .map((el) => ({ el, r: el.getBoundingClientRect() }))
+      .sort((a, b) => a.r.top - b.r.top);
+    let rows = 0, bottom = -Infinity;
+    for (const { r } of controls) {
+      if (r.top >= bottom - 2) rows += 1;
+      bottom = Math.max(bottom, r.bottom);
+    }
+    const offers = new Map();
+    const duplicates = [];
+    for (const { el } of controls) {
+      const values = el.tagName === "SELECT" ? [...el.options].map((o) => o.value).filter(Boolean)
+        : [el, ...el.querySelectorAll("button")].flatMap((b) => Object.values(b.dataset ?? {}));
+      for (const v of new Set(values)) {
+        if (offers.has(v) && offers.get(v) !== el) duplicates.push(`"${v}" offered by two controls`);
+        else offers.set(v, el);
+      }
+    }
+    out.push({ name: top.name, height: Math.round(row.getBoundingClientRect().top - head.getBoundingClientRect().top), controlRows: rows, duplicates });
+  }
+  return out;
+}
+
 const pages = (process.env.PAGES || "index.html,judge32.html,chinese.html,politics.html,methods.html,index.html#differences,chinese.html?lang=zh").split(",");
 
 function measure() {
@@ -125,8 +188,34 @@ function measure() {
     scrollers: [],
     sticky: [],
     header: [],
+    numbers: [],
     overflow: document.documentElement.scrollWidth > innerWidth + 1,
   };
+  // Numbers: in the rankings (chart rows and the full table), every number uses one font family and
+  // each column one colour, capability scores included. Paper references are muted on purpose.
+  for (const rows of [
+    [...document.querySelectorAll("#bar-chart .bar-row:not(.paper-reference), #bar-chart .model-group > summary")],
+    [...document.querySelectorAll("#leader-tbody tr")],
+  ]) {
+    const styles = {};
+    const families = new Set();
+    for (const row of rows) {
+      if (!visible(row) || row.closest("[data-layout=stacked]")) continue;
+      [...row.children].forEach((cell, i) => {
+        const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          if (!/^[\d.,%−+–-]+$/.test(n.textContent.trim()) || !/\d/.test(n.textContent) || n.parentElement.closest(".model-tip, .sr, .badge, .val-tag")) continue;
+          const cs = getComputedStyle(n.parentElement);
+          (styles[i] ??= new Set()).add(cs.color);
+          families.add(cs.fontFamily.split(",")[0]);
+          break;
+        }
+      });
+    }
+    for (const [i, set] of Object.entries(styles))
+      if (set.size > 1) report.numbers.push(`column ${Number(i) + 1} of ${rows[0]?.closest("[id]")?.id}: ${[...set].join(" | ")}`);
+    if (families.size > 1) report.numbers.push(`numbers in ${rows[0]?.closest("[id]")?.id} use ${[...families].join(" and ")}`);
+  }
   // Prose: paragraphs, leads, notes, captions, quotes and plain list items.
   const prose = document.querySelectorAll(
     "p, .lead, .note, .fine, .sec-desc, figcaption, blockquote, :is(ul, ol):not([class]) > li",
@@ -508,9 +597,11 @@ for (const name of browsers) {
     for (const file of pages) {
       await page.goto(base + file, { waitUntil: "load" });
       await page.waitForTimeout(600);
+      const tops = await page.evaluate(chartTops, TOPS.filter((t) => t.page.test(file)).map(({ page: _, ...t }) => t));
       await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
       await page.waitForTimeout(300);
       const report = await page.evaluate(measure);
+      report.tops = tops;
       perPage.push({ file, report });
     }
     const first = perPage[0].report.container;
@@ -535,6 +626,14 @@ for (const name of browsers) {
       if (report.sticky.length) problems.push(`${report.sticky.length} sticky elements on a small screen`);
       if (report.header.length) problems.push(`${report.header.length} header problems`);
       if (report.overflow) problems.push("horizontal overflow");
+      const limit = width > 750 ? TOP_MAX.wide : TOP_MAX.phone;
+      for (const t of report.tops) {
+        if (t.missing) problems.push(`${t.name}: heading, header or first row not found`);
+        if (t.height > limit) problems.push(`${t.name}: ${t.height} px from heading to first row (max ${limit})`);
+        if (t.controlRows > 1) problems.push(`${t.name}: ${t.controlRows} control rows before the data`);
+        if (t.duplicates.length) problems.push(`${t.name}: two controls for one state (${t.duplicates.join("; ")})`);
+      }
+      if (report.numbers.length) problems.push(`${report.numbers.length} number columns with mixed fonts or colours`);
       if (errors.length) problems.push(...errors.splice(0));
       if (problems.length) failures += 1;
       results.push({ browser: name, width, height, file, ok: !problems.length, problems, ...report });

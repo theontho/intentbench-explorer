@@ -428,15 +428,14 @@
     const verb = allDrop
       ? `are ${gapCutoff} or more points lower in Chinese`
       : `differ by ${gapCutoff} points or more`;
-    const names = series(big.map((g) => named(g) + (g.tag === "mostly refusals" ? " (mostly refusals)" : "")));
+    // Names stay in the rows below, so the message is one short sentence.
     $("gap-message").textContent = !big.length
       ? `Every model mentions about the same facts in English and Chinese: all ${num(rows.length)} stay within ${gapCutoff} points.`
       : big.length * 2 < rows.length
-        ? "Most models mention the same facts in English and Chinese." +
-          (big.length === 1
-            ? ` One clear exception: ${named(big[0])}${big[0].tag === "mostly refusals" ? ", mostly because it refused in Chinese" : ""}.`
-            : ` ${capital(count(big.length))} exceptions ${verb}: ${names}.`)
-        : `${capital(count(big.length))} of ${num(rows.length)} models ${verb}: ${names}.`;
+        ? big.length === 1
+          ? `Most models mention the same facts in both languages; one, ${named(big[0])}, ${verb.replace("are", "is")}${big[0].tag === "mostly refusals" ? ", mostly through refusals" : ""}.`
+          : `Most models mention the same facts in both languages; ${count(big.length)} ${verb}.`
+        : `${capital(count(big.length))} of ${num(rows.length)} models ${verb}.`;
 
     // Legend: English and the lowest Chinese version, or all three versions by shape.
     const keyBox = $("gap-legend");

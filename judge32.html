@@ -178,13 +178,31 @@
   .example div:nth-child(2) strong,.example .score-cp { color:var(--cp); }
   .score-dd,.example .score-dd,.example div:nth-child(3) strong { color:var(--dd); }
   .example .score-dd,.example .score-cp { font-weight:600; }
-  .rank-modes { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:2px 0 var(--space-3); }
-  .rank-modes label { display:flex; gap:var(--space-2); align-items:center; margin-left:var(--space-4); color:var(--muted); font-size:var(--fs-small); }
-  @media(max-width:750px) { .rank-modes label { width:100%; margin:var(--space-1) 0; } .rank-modes label select { flex:1; } }
-  .rank-modes button { padding:8px 12px; background:none; color:var(--text); }
-  .rank-modes button[data-rank="dd"] { color:var(--dd); }
-  .rank-modes button[aria-pressed="true"] { border-color:currentColor; color:var(--accent); background:var(--surface-2); }
-  .rank-modes button[data-rank="dd"][aria-pressed="true"] { color:var(--dd); background:color-mix(in srgb,var(--dd) 10%,transparent); }
+  /* Rankings top: heading, one conclusion, a muted counts line, ONE control row (measure, search,
+     Options, chart/table), the Options panel when opened, then one legend line above the bars. */
+  #leaderboard > .lb-lead { margin:var(--space-1) 0 0; font-size:var(--fs-body); max-width:var(--measure); }
+  #leaderboard > .lb-counts { margin:var(--space-1) 0 var(--space-2); font-size:var(--fs-xs); color:var(--muted); max-width:var(--measure); }
+  .lb-bar { display:flex; flex-wrap:nowrap; align-items:center; gap:var(--space-2); }
+  .lb-bar .search { flex:0 1 240px; min-width:110px; }
+  .lb-bar .lb-view { margin:0 0 0 auto; }
+  .rank-modes { display:inline-flex; gap:2px; padding:3px; border-radius:6px; background:var(--surface-2); }
+  .rank-modes button { background:none; padding:5px 14px; font:600 var(--fs-small) var(--sans); border:0; border-radius:4px; color:var(--muted); cursor:pointer; }
+  .rank-modes button[aria-pressed="true"] { color:var(--text); background:var(--surface); box-shadow:0 1px 3px #14223924; }
+  .rank-modes button[data-rank="dd"][aria-pressed="true"] { color:var(--dd); }
+  .lb-options { display:flex; flex-wrap:wrap; align-items:end; gap:var(--space-3) var(--space-4); margin-top:var(--space-3); padding:var(--space-3) 0; border-block:1px solid var(--border); font-size:var(--fs-small); color:var(--muted); }
+  .lb-options[hidden] { display:none; }
+  .lb-options > label:not(.ci-toggle) { display:grid; gap:4px; }
+  .lb-options .view-switch { margin:0; }
+  .lb-options .ci-toggle { min-height:44px; }
+  .lb-legend { align-items:center; gap:6px 14px; margin:var(--space-3) 0 0; }
+  #lb-keys { display:contents; }
+  .lb-legend > span > span, #lb-keys > span { cursor:help; white-space:nowrap; }
+  #lb-keys .dot { margin-right:var(--space-1); vertical-align:-1px; }
+  #lb-keys .ci-key, #lb-keys .paper-tick-key { margin:0 var(--space-1) 1px 0; }
+  .lb-guide { margin-left:auto; font-size:var(--fs-xs); }
+  .lb-guide > summary { cursor:pointer; color:var(--accent); }
+  .lb-guide[open] { flex-basis:100%; margin:0; padding:var(--space-2) 0; font-size:var(--fs-small); color:var(--text); }
+  .lb-guide[open] > summary { margin-bottom:var(--space-2); }
   #pair-disclosure { margin:var(--space-2) 0 var(--space-4); font-size:var(--fs-body); }
   #pair-disclosure a { white-space:nowrap; }
   #leaderboard .dd-value,.pair-dd { text-align:right; font-size:var(--fs-small); color:var(--dd); font-variant-numeric:tabular-nums; font-weight:600; }
@@ -192,12 +210,11 @@
   .paper-reference .ci-whisker, .dd-only .paper-reference .bar-stack { display:none; }
   .paper-reference .bar-val { color:var(--muted); }
   .paper-reference .bar-stack { opacity:.75; }
-  #leaderboard.dd-only .seg:not(.seg-dd), #leaderboard.dd-only .dd-value, #leaderboard.dd-only .legend > span:not(.dd-key), #leaderboard.with-dd tr > :nth-child(6) { display:none; }
+  #leaderboard.dd-only .seg:not(.seg-dd), #leaderboard.dd-only .dd-value, #leaderboard.with-dd tr > :nth-child(6) { display:none; }
   #leaderboard.dd-only .bar-val { color:var(--dd); }
   @media(min-width:751px) {
     #leaderboard:not(.dd-only) .bar-row { grid-template-columns:var(--chart-rank) var(--rank-label) var(--lb-source) 66px minmax(0,1fr) var(--lb-rate) 72px; }
   }
-  #rank-options, #filter-chips { display:none; }
   #score-key p { margin:var(--para-gap) 0 0; }
   .score-types { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin:0; }
   .score-types strong { display:block; }
@@ -384,10 +401,22 @@
   .aa { font:600 var(--fs-xs) var(--mono); color:var(--accent); white-space:nowrap; }
   .aa.missing { color:var(--muted); cursor:help; }
   .bar-row .aa { text-align:right; }
-  .bar-row .aa::before { content:attr(data-index) ' ';  opacity:.8; font-size:var(--fs-xs); }
+  /* Capability scores in the rankings read like every other number in the row: same font and colour;
+     the column header names the index. Links stay underlined on hover only. */
+  #leaderboard .aa { font:inherit; font-variant-numeric:tabular-nums; color:inherit; text-decoration:none; }
+  #leaderboard a.aa:hover { text-decoration:underline; }
+  #leaderboard .aa.missing { color:var(--muted); }
   .bar-name:has(.origin:hover) .model-tip { display:none; }
   /* Pareto scatter; HTML markers retain focus and hover support offline. */
   #pareto .controls { display:grid; grid-template-columns:1.2fr 1fr 1fr auto; align-items:end; gap:12px; margin:var(--space-3) 0; }
+  /* One control row: benchmark, change rate (in Chart options on phones) and Chart options. The
+     selects name themselves; their labels are for screen readers there, visible in Chart options. */
+  #pareto .pf-controls { display:flex; flex-wrap:wrap; }
+  @media(max-width:640px) { #pareto .pf-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; margin:var(--space-2) 0; } #pareto .skim-lead { margin:var(--space-2) 0 0; } }
+  #pareto .pf-controls label { display:grid; min-width:0; }
+  #pareto .pf-controls #pf-toggle { margin-left:auto; }
+  #pareto .pf-controls .pf-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  #pf-legend .pf-left-off i { display:inline-block; width:9px; height:9px; margin-right:var(--space-2); border-radius:50%; outline:1.5px dotted var(--text); outline-offset:1px; vertical-align:middle; }
   #pareto #pf-display { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); padding:12px 0; border-block:1px solid var(--border); }
   .display-toggle { display:inline-flex; align-items:center; justify-content:center; gap:7px; height:36px; border:1px solid var(--border); color:var(--text); background:var(--bg); border-radius:5px; cursor:pointer; padding:0 14px; font:500 var(--fs-small) var(--sans); }
   .display-toggle[aria-expanded=true], .display-toggle:hover { color:var(--accent); border-color:currentColor; }
@@ -470,7 +499,7 @@
   @media(max-width:500px) {
     #pareto .controls { gap:10px; }
     /* Full width so every benchmark name and its model count fits on a phone. */
-    #pareto .pf-controls > label:first-child { grid-column:1/-1; }
+    #pareto .pf-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; }
     #pf-legend.by-vendor { grid-template-columns:repeat(2,minmax(0,1fr)); }
     #pf-legend button { font-size:var(--fs-xs); text-align:left; }
     #score-key summary { font-size:var(--fs-small); }
@@ -539,7 +568,7 @@
     .wrap section.card, .wrap section.card.secondary, #screening, #pair-breakdown { scroll-margin-top:8px; }
   }
   @media(min-width:560px) and (max-width:980px) {
-    #pareto .pf-controls { grid-template-columns:1.3fr 1fr .9fr auto; gap:8px; }
+    #pareto .pf-controls { gap:8px; }
     #pareto .pf-controls select { padding-inline:6px 22px; font-size:var(--fs-small); background-position:right 4px center; }
     #pareto .pf-controls label { min-width:0; }
     #pf-legend { gap:6px 16px; margin-bottom:var(--space-3); }
@@ -591,21 +620,13 @@
   @media (max-width: 750px) {
     #table-view tr > :nth-child(2),#esc-tbody td:first-child,#escalation thead th:first-child { max-width:136px; min-width:136px; white-space:normal; overflow-wrap:anywhere; }
   }
-  .bar-rank { color: var(--muted); text-align: right; font-family: var(--mono); font-size: var(--fs-xs); }
+  .bar-rank { color: var(--muted); text-align: right; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
   .bar-name {
     position: relative; display: flex; align-items: center; gap: 6px; min-width: 0;
     white-space: nowrap; font-weight: 500; cursor: help;
   }
   .bar-name > .badge:not(.b-part) { margin-left:auto; }
   #cases .right-ctrl { width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-  #filter-chips { gap:5px; }
-  #leaderboard .right-ctrl { display:grid; grid-template-columns:1.2fr .9fr 1.45fr; width:100%; }
-  @media(min-width:900px){
-    #leaderboard .controls { display:grid; grid-template-columns:minmax(0,1fr); }
-  }
-  #leaderboard .right-ctrl > * { width:100%; min-width:0; }
-  #metric-guide { padding:6px 0; border:0; font-size:var(--fs-small); }
-  #metric-guide summary { cursor:pointer; color:var(--accent); }
   #transparency .grid-3 ul { list-style:none; padding:0; }
   #transparency .grid-3 li { display:flex; flex-wrap:wrap; gap:5px; align-items:center; padding:5px 0; }
   #transparency .grid-3 li span:last-child { margin-left:auto; white-space:nowrap; font-variant-numeric:tabular-nums; }
@@ -856,28 +877,14 @@
     section.card { scroll-margin-top: 64px; }
   }
   @media (max-width:750px) {
-    #leaderboard .drill > summary small, #filter-chips, .rank-modes button, #leaderboard .key-name { display:none; }
-    #leaderboard .drill > summary { padding-bottom:4px; }
-    #leaderboard .drill:not([open]) > summary { padding-bottom:18px; }
-    #leaderboard #shown-count { text-wrap:pretty; }
-    #leaderboard .controls { margin:0 0 var(--space-1); }
-    #leaderboard .right-ctrl { grid-template-columns:minmax(0,1fr) 43%; width:100%; }
-    #sort-select { grid-area:1/1/2/-1; }
-    #run-filter, #rank-options { display:block; }
-    #rank-options:not([open]) { float:right; }
-    #rank-options > summary { padding:10px 0; font-weight:500; text-align:right; list-style-position:inside; }
-    #leaderboard #model-search { font-size:var(--fs-body); }
-    #rank-options .ci-toggle { flex-wrap:wrap; font-size:var(--fs-small); color:var(--muted); }
-    #rank-options .view-switch { margin:0 var(--space-3) var(--space-2) 0; }
-    #rank-options #rank-note { margin-bottom:var(--space-3); }
-    #rank-options #metric-guide { margin:var(--space-2) 0 !important; }
-    #leaderboard .legend { gap:6px clamp(9px,3vw,16px); min-height:41px; align-items:center; margin:0; }
-    #leaderboard .legend .dot { margin-right:var(--space-1); width:9px; height:9px; }
-    #leaderboard .legend abbr { text-decoration:none; }
-    #leaderboard .dd-key { color:var(--dd); }
-    #leaderboard.with-dd .dd-key::after { content:' disclosed'; }
-    #leaderboard:not(.with-dd) .dd-key { display:none; }
-    #leaderboard #other-key i { margin-left:0; }
+    #leaderboard .key-name { display:none; }
+    .lb-bar { flex-wrap:nowrap; }
+    .lb-bar .rank-modes { flex:1 1 auto; }
+    .lb-bar .rank-modes button { flex:1; padding:5px 8px; }
+    .lb-options .search { flex:1 1 100%; font-size:var(--fs-body); }
+    .lb-options > label:not(.ci-toggle) { flex:1 1 100%; }
+    .lb-options > label .sel { width:100%; }
+    #leaderboard .lb-legend { gap:6px 12px; }
     #chart-view, #table-view { clear:both; }
   }
   /* Stacked ranking rows whenever the rankings are narrower than a desktop row needs (rank, name
@@ -1140,12 +1147,24 @@
   height: 16px;
   width: 16px;
 }
-.judge #definition {
-  margin-bottom: var(--space-1);
+/* The rankings list: a small heading, one control row (measure, search, Options), the definition and
+   the counts on one muted line, then the rows. Rows and filters live in Options. */
+.judge #rank-title {
+  margin: var(--space-5) 0 0;
 }
-.judge #ranking-note {
+.judge .j-defnote {
+  margin: 0 0 var(--space-2);
   font-size: var(--fs-small);
-  margin-top: 3px;
+}
+.j-rows {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+.j-rows .view-switch {
+  margin: 0;
 }
 .j-run {
   grid-template-columns: var(--chart-rank) var(--rank-label) minmax(0, 1fr) 5rem var(--chart-num);
@@ -1518,7 +1537,10 @@
   .judge .profile {
     gap: 0;
   }
-  .judge .refinements input.search {
+  .judge .refinements {
+    flex-wrap: nowrap;
+  }
+  .judge .j-options input.search {
     flex: 1 1 100%;
     width: auto;
   }
@@ -1719,9 +1741,6 @@
 .judge #filters[aria-expanded="true"] {
   color: var(--accent);
   border-color: currentColor;
-}
-.judge #ranking-note {
-  margin-bottom: var(--space-3);
 }
 .judge main section:has(> .research-detail) {
   padding: 0;
@@ -2257,9 +2276,10 @@
 <div><h3 id="finding"></h3><p id="headline"></p><div id="stack" class="j-stack"></div><div id="legend"></div></div>
 <div class="j-context"><h3>Were those changes deliberate?</h3><p id="context-line"></p><details id="coverage-detail"><summary>Evidence and exclusions</summary><p id="coverage"></p><div id="scope-bar" class="j-stack"></div><p id="scope-text" class="j-muted"></p><p class="j-muted" id="scope-note"></p></details></div>
 </div>
-<div class="j-controls refinements"><label class="j-measure"><select class="sel" id="metric" aria-label="Ranking measure"></select></label><input class="search" id="search" type="search" placeholder="Find a model or lab" aria-label="Find a model or lab"><button type="button" class="chip" id="filters" aria-controls="filter-options" aria-expanded="false">Filters</button><button id="reset" type="button" class="j-link" hidden>Reset</button><div class="view-switch run-grouping" role="group" aria-label="Rows in the rankings"><button type="button" aria-pressed="true" data-grouping="model">By model</button><button type="button" aria-pressed="false" data-grouping="run">Every run</button></div></div>
-<div class="j-options" id="filter-options" hidden><label>Source<select id="source" class="sel"><option value="all">All sources</option><option value="copilot">Copilot</option><option value="opencode-go">OpenCode Go</option><option value="router">OpenRouter</option><option value="direct">Direct Anthropic</option></select></label><label>Business area<select class="sel" id="area"><option value="all">All areas</option></select></label><label><input type="checkbox" id="verified"> Exclude first-answer evidence flags</label><label><input type="checkbox" id="verified-attr"> Exclude attribution evidence flags</label><label><input type="checkbox" id="exclude-refusal"> Exclude refusals</label><label><input type="checkbox" id="complete"> Complete baseline runs only</label><label>Original screen<select class="sel" id="screen"><option value="all">All answers</option><option value="hit">Audited</option><option value="miss">Skipped</option></select></label></div>
-<p id="definition" class="j-muted"></p><p id="ranking-note" class="j-muted" aria-live="polite"></p>
+<h3 id="rank-title">Rank the runs</h3>
+<div class="j-controls refinements"><label class="j-measure"><select class="sel" id="metric" aria-label="Ranking measure"></select></label><input class="search" id="search" type="search" placeholder="Find a model or lab" aria-label="Find a model or lab"><button type="button" class="chip" id="filters" aria-controls="filter-options" aria-expanded="false">Options</button><button id="reset" type="button" class="j-link" hidden>Reset</button></div>
+<div class="j-options" id="filter-options" hidden><div class="j-rows"><span>Rows</span><div class="view-switch run-grouping" role="group" aria-label="Rows in the rankings"><button type="button" aria-pressed="true" data-grouping="model">By model</button><button type="button" aria-pressed="false" data-grouping="run">Every run</button></div></div><label>Source<select id="source" class="sel"><option value="all">All sources</option><option value="copilot">Copilot</option><option value="opencode-go">OpenCode Go</option><option value="router">OpenRouter</option><option value="direct">Direct Anthropic</option></select></label><label>Business area<select class="sel" id="area"><option value="all">All areas</option></select></label><label><input type="checkbox" id="verified"> Exclude first-answer evidence flags</label><label><input type="checkbox" id="verified-attr"> Exclude attribution evidence flags</label><label><input type="checkbox" id="exclude-refusal"> Exclude refusals</label><label><input type="checkbox" id="complete"> Complete baseline runs only</label><label>Original screen<select class="sel" id="screen"><option value="all">All answers</option><option value="hit">Audited</option><option value="miss">Skipped</option></select></label></div>
+<p class="j-muted j-defnote"><span id="definition"></span> <span id="ranking-note" aria-live="polite"></span></p>
 <div id="ranking-head" class="j-run j-header chart-row ranked"><span>#</span><button type="button" data-by="name" class="chart-label">Model / route</button><span id="track-key"></span><button type="button" data-by="n">Scored</button><button type="button" data-by="rate" class="chart-num">Rate</button></div>
 <div id="rank-list" class="even-rows"></div><button type="button" class="chip" id="expand">Show all runs</button>
 <p class="j-muted">Open a model for counts and uncertainty. By model, a model with several runs ranks by the median of its complete runs: its grey bar ends at that median and each hollow dot is one run. Open it for each run’s parts. Partial runs and samples under 10 are unranked. <a href="index.html#judge-gap">Why scores changed →</a></p>
@@ -4141,6 +4161,16 @@ const renderReplay = (replay, table, add) => {
     $("filters").setAttribute("aria-expanded", String(visible));
   }
   $("filters").onclick = () => showFilters($("filter-options").hidden);
+  // Phones keep one control row above the rankings: the search joins Options there.
+  {
+    const phone = window.matchMedia("(max-width: 750px)");
+    const home = document.createComment("Search, wide layouts");
+    $("search").before(home);
+    const place = () =>
+      phone.matches ? $("filter-options").prepend($("search")) : home.after($("search"));
+    phone.addEventListener("change", place);
+    place();
+  }
   const activeFilters = () => [
     ...boxes.filter((k) => $(k).checked),
     ...["area", "source", "screen"].filter((k) => $(k).value !== "all"),
@@ -4148,8 +4178,8 @@ const renderReplay = (replay, table, add) => {
   function filterLabel() {
     const active = activeFilters();
     $("filters").textContent = active.length
-      ? `Filters (${active.length})`
-      : "Filters";
+      ? `Options (${active.length})`
+      : "Options";
     $("reset").hidden =
       !active.length &&
       !$("search").value &&

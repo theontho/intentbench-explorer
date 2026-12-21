@@ -397,6 +397,16 @@
     $("filters").setAttribute("aria-expanded", String(visible));
   }
   $("filters").onclick = () => showFilters($("filter-options").hidden);
+  // Phones keep one control row above the rankings: the search joins Options there.
+  {
+    const phone = window.matchMedia("(max-width: 750px)");
+    const home = document.createComment("Search, wide layouts");
+    $("search").before(home);
+    const place = () =>
+      phone.matches ? $("filter-options").prepend($("search")) : home.after($("search"));
+    phone.addEventListener("change", place);
+    place();
+  }
   const activeFilters = () => [
     ...boxes.filter((k) => $(k).checked),
     ...["area", "source", "screen"].filter((k) => $(k).value !== "all"),
@@ -404,8 +414,8 @@
   function filterLabel() {
     const active = activeFilters();
     $("filters").textContent = active.length
-      ? `Filters (${active.length})`
-      : "Filters";
+      ? `Options (${active.length})`
+      : "Options";
     $("reset").hidden =
       !active.length &&
       !$("search").value &&

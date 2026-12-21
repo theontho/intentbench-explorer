@@ -89,9 +89,6 @@
   color: var(--accent);
   border-color: currentColor;
 }
-.judge #ranking-note {
-  margin-bottom: var(--space-3);
-}
 .judge main section:has(> .research-detail) {
   padding: 0;
 }

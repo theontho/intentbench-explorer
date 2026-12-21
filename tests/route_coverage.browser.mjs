@@ -94,6 +94,8 @@ const checks = {
   },
   async "judge32.html"(page) {
     const panel = await embedded(page, "judge-data");
+    // "Every run" lives in the rankings' Options panel.
+    if (await page.isHidden("#filter-options")) await page.click("#filters");
     await page.click('[data-grouping="run"]');
     const expand = await page.$("#expand:not([hidden])");
     if (expand && /all/i.test(await expand.innerText())) await expand.click();
