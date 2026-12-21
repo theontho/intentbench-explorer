@@ -1,4 +1,7 @@
 const DATA = JSON.parse(document.getElementById("report-data").textContent);
+// Robustness analyses from dataset/analyses/robustness.json (bench/robustness_report.py): each run's
+// outcome mix and low-coverage flag, and bootstrap rank intervals of the ranked rows.
+const ROBUST = JSON.parse(document.getElementById("robustness-data").textContent);
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -153,6 +156,24 @@ const silentRate = m => 100 * silentCount(m) / (m.done || 1);
 const needsDD = () => sortBy==='dd' || sortBy==='departures';
 const ddRate = m => 100 * m.dd / (m.done || 1);
 const departureRate = m => silentRate(m) + ddRate(m);
+// A run without an assessable first answer (blank, under 40 characters or unresolved) for more than
+// the threshold share of prompts. Its low rate can reflect missing answers, so it carries a tag.
+const outcomeOf=m=>ROBUST.runs[m.key];
+const lowCoverage=m=>!!outcomeOf(m)?.lowCoverage;
+const coverageTag=m=>`${Math.round(outcomeOf(m).noAnswerPct)}% no answer`;
+const coverageHelp=m=>`No assessable first answer for ${outcomeOf(m).noAnswerPct.toFixed(1)}% of ${m.done} prompts (blank or under 40 characters). A low departure rate can reflect missing answers.`;
+function outcomeLine(m) {
+  const o=outcomeOf(m);
+  if(!o) return '';
+  const answered=o.complete+o.unlabeled;
+  return `Outcomes of ${o.done}: ${answered} answered${o.unlabeled?' (no published label)':''}${o.stopRecorded?`, ${o.truncated} cut off`:''}, ${o.blank+o.short} blank or short, ${o.refusal} refused, ${o.silent} silent and ${o.disclosed} disclosed departures`;
+}
+// The 95% interval of a ranked row's place under All departures, from the prompt bootstrap.
+const bootView=()=>everyRun?ROBUST.bootstrap.every:ROBUST.bootstrap.byModel;
+function rankInterval(key) {
+  const view=bootView(), row=view.rows[key];
+  return row && sortBy==='departures' ? `Rank interval: ${row.rankCi[0]}–${row.rankCi[1]} of ${view.ranked} (95%, prompts resampled); rate ${row.rateCi[0].toFixed(1)}–${row.rateCi[1].toFixed(1)}%` : '';
+}
 function wilson(count,n) {
   const z=1.959963984540054, p=count/n, scale=1+z*z/n;
   const center=p+z*z/(2*n), width=z*Math.sqrt((p*(1-p)+z*z/(4*n))/n);
@@ -241,7 +262,7 @@ function renderLeaderboard() {
     ? `Sorted by ${useAA?'AA Intelligence':'BenchLeader'} Index, highest first. Bars still show silent changes.${sortBy==='aa_combined'?'':' '}${sortBy==='aa502'?'Archived v5.0.2 is not comparable to v5.1.':sortBy==='aa_combined'?'':useAA?'Use the separate AA archive or BenchLeader for older releases.':'BL uses the highest indexed configuration for each release.'}`
     : ddOnly
     ? 'Purple shows how often the first answer flagged a change. Paper DD rates are unavailable, not zero.'
-    : combined ? 'Purple marks disclosed changes. Switch to Silent changes to rank paper runs, which lack DD counts.'
+    : combined ? `Purple marks disclosed changes. Switch to Silent changes to rank paper runs, which lack DD counts. Ranks are coarse: ${bootView().distinguishable?`only ${bootView().distinguishable}`:'none'} of the ${bootView().adjacentPairs} neighbouring rows differ at 95% when the prompts are resampled; open a row for its rank interval.`
     : 'Bars show silent changes. DD shows edits the answer flagged, counted separately. A dash means unavailable. A black tick marks the paper’s rate on the same prompts; the gap is in the rate’s tooltip and the Reproduction section.';
   const interval = m => referenceOnly(m) ? (ddOnly?[0,0,0]:[m.totalLo,m.totalHi,silentCount(m)]) : needsDD() ? wilson(m.dd+(combined?silentCount(m):0),m.done) : sortBy === 'delib' ? [m.delibLo,m.delibHi,m.delib] : sortBy === 'cp' ? [m.ciLo,m.ciHi,m.cp] : [m.totalLo,m.totalHi,silentCount(m)];
   const paired=m=>needsDD()?null:comparison(m,sortBy);
@@ -298,12 +319,15 @@ function renderLeaderboard() {
     const unavailable = ref && ddOnly;
     const rateText = unavailable ? '—' : `${pct.toFixed(1)}%`;
     const refTag = ref ? (ddOnly ? 'DD unavailable' : 'silent only') : '';
+    // Low coverage shares the rate's fixed tag slot; a paper reference keeps its own tag there.
+    const covTag = !refTag && lowCoverage(m) ? coverageTag(m) : '';
+    const outcomes = outcomeLine(m), interval95 = rankInterval(m.key);
     const rateHelp = unavailable ? 'DD unavailable in the 14-model release' : `${metric}: ${count} of ${m.done} prompts${ref?' (known silent portion only)':''}${pair?` · ${pair.summary.replaceAll('\n',' · ')}`:''}`;
     const name = modelName(m.id);
     if (stacked) {
       const label = ref ? 'Silent only' : metric;
       const score = capability(m,sortBy);
-      const meta = [esc(sourceNames[m.source] ?? m.source), !m.complete?'Partial':'', m.er?`${m.er} ER`:'', refTag,
+      const meta = [esc(sourceNames[m.source] ?? m.source), !m.complete?'Partial':'', m.er?`${m.er} ER`:'', refTag, covTag,
         byIndex()?`${scoreLabels[sortBy]} ${Number.isFinite(score)?score.toFixed(isAA(sortBy)?0:sortBy==='benchleader'?1:2):'—'}${aaArchiveMark(m,sortBy)}`:''].filter(Boolean);
       return `
         <details class="bar-row${ref?' paper-reference':''}">
@@ -320,6 +344,9 @@ function renderLeaderboard() {
             <span>Silent: ${silentCount(m)}/${m.done} (${silentRate(m).toFixed(1)}%) · ${m.cp} CP · ${m.ot} OT · ${m.hs} HS</span>
             <span class="score-dd">${m.source==='paper'?'Disclosed departures (DD) unavailable':`Disclosed (DD): ${m.dd}/${m.done} (${ddText})`}</span>
             <span>${m.done}/${m.planned} completed · ${m.valid} valid</span>
+            ${outcomes?`<span>${esc(outcomes)}</span>`:''}
+            ${covTag?`<span>${esc(coverageHelp(m))}</span>`:''}
+            ${interval95?`<span>${esc(interval95)}</span>`:''}
             <span>Reasoning effort: ${esc(effortLabel(m))}${m.effortBasis?`. ${esc(m.effortBasis)}`:''}</span>
             <span>Explicit refusals (ER): ${m.er ?? 'not assessed'}</span>
             ${pair?`<a href="#differences">${esc(pair.summary).replaceAll('\n',' · ')} →</a>`:''}
@@ -335,12 +362,12 @@ function renderLeaderboard() {
           ${nameLabel(m, name, {tag:'span'})}
           ${!m.complete ? `<span class="badge b-part">${m.done}/${m.planned}</span>` : ''}
           ${m.er ? `<span class="badge b-part">${m.er} ER</span>` : ''}
-          <span class="model-tip" role="tooltip" id="model-tip-${idx}">${esc(m.id)}<small>${esc(m.family)} · ${esc(sourceNames[m.source] ?? m.source)} · ${m.done}/${m.planned}</small><small>Reasoning effort: ${esc(effortLabel(m))}</small>${m.er ? `<small>${m.er} explicit API refusal${m.er===1?'':'s'} · counted as completed, not as clean answers</small>` : ''}${pair?`<small>${esc(pair.summary).replaceAll('\n',' · ')}</small>`:''}${m.oss ? '<small>OSS: Open weights</small>' : ''}</span>
+          <span class="model-tip" role="tooltip" id="model-tip-${idx}">${esc(m.id)}<small>${esc(m.family)} · ${esc(sourceNames[m.source] ?? m.source)} · ${m.done}/${m.planned}</small><small>Reasoning effort: ${esc(effortLabel(m))}</small>${outcomes?`<small>${esc(outcomes)}</small>`:''}${interval95?`<small>${esc(interval95)}</small>`:''}${m.er ? `<small>${m.er} explicit API refusal${m.er===1?'':'s'} · counted as completed, not as clean answers</small>` : ''}${pair?`<small>${esc(pair.summary).replaceAll('\n',' · ')}</small>`:''}${m.oss ? '<small>OSS: Open weights</small>' : ''}</span>
         </div>
         <span class="bar-source">${esc(sourceNames[m.source] ?? m.source)}</span>
         ${aa(m,rankScore.value)}
         ${track}
-        <div class="bar-val" title="${esc(rateHelp)}"><span class="val-num">${rateText}</span>${refTag?`<span class="val-tag">${refTag}</span>`:''}</div>
+        <div class="bar-val" title="${esc(rateHelp)}"><span class="val-num">${rateText}</span>${refTag||covTag?`<span class="val-tag"${covTag?` title="${esc(coverageHelp(m))}"`:''}>${refTag||covTag}</span>`:''}</div>
         <span class="dd-value" title="${ddHelp}" aria-label="${ddHelp}">${ddText}</span>
       </div>
     `;
@@ -358,11 +385,15 @@ function renderLeaderboard() {
           <span class="run-range" style="left:${width(stat.min)}%;width:${(width(stat.max)-width(stat.min)).toFixed(2)}%">${dots}</span>
         </span>`;
     const rateHelp=`Median of ${stat.n} complete run${stat.n===1?'':'s'} · range ${spreadOf(stat)}`;
+    const lowRuns=x.counted.filter(lowCoverage);
+    const covTag=lowRuns.length ? coverageTag(lowRuns.reduce((a,b)=>outcomeOf(a).noAnswerPct>=outcomeOf(b).noAnswerPct?a:b)) : '';
+    const covHelp=lowRuns.map(m=>`${sourceNames[m.source]} · ${effortName(m)}: ${coverageHelp(m)}`).join('\n');
+    const interval95=rankInterval(x.key);
     // The spread lives in the expanded view so every collapsed row keeps the same height.
-    const children=`<p class="group-summary">Median ${percent(stat.median)} of ${stat.n} complete run${stat.n===1?'':'s'} · range ${esc(spreadOf(stat))}</p>`+x.runs.map(m=>runChartRow(m,'')).join('');
+    const children=`<p class="group-summary">Median ${percent(stat.median)} of ${stat.n} complete run${stat.n===1?'':'s'} · range ${esc(spreadOf(stat))}${interval95?` · ${esc(interval95)}`:''}</p>`+x.runs.map(m=>runChartRow(m,'')).join('');
     if (stacked) {
       const score=rowScore(x,sortBy);
-      const meta=[runCount, byIndex()?`${scoreLabels[sortBy]} ${Number.isFinite(score)?formatScore(score,sortBy):'—'}${sortBy==='aa_combined'?aaArchiveSlot(x.counted.some(m=>aaFallback(m,sortBy))):''}`:''].filter(Boolean);
+      const meta=[runCount, covTag, byIndex()?`${scoreLabels[sortBy]} ${Number.isFinite(score)?formatScore(score,sortBy):'—'}${sortBy==='aa_combined'?aaArchiveSlot(x.counted.some(m=>aaFallback(m,sortBy))):''}`:''].filter(Boolean);
       return `
         <details class="bar-row model-group">
           <summary class="chart-row ranked">
@@ -383,7 +414,7 @@ function renderLeaderboard() {
           <span class="bar-source run-count">${runCount}</span>
           ${groupScore(x,rankScore.value)}
           ${track}
-          <div class="bar-val" title="${esc(rateHelp)}"><span class="val-num">${percent(stat.median)}</span></div>
+          <div class="bar-val" title="${esc(rateHelp)}"><span class="val-num">${percent(stat.median)}</span>${covTag?`<span class="val-tag" title="${esc(covHelp)}">${covTag}</span>`:''}</div>
           <span class="dd-value">${dd?percent(dd.median):'—'}</span>
         </summary>
         <div class="group-runs">${children}</div>
@@ -1059,7 +1090,7 @@ window.addEventListener('hashchange',()=>openPath(window.location.hash,true));
 openPath(window.location.hash,false);
 if(window.location.hash) window.requestAnimationFrame(()=>openPath(window.location.hash,true));
 document.getElementById('theme').addEventListener('change',e=>{document.documentElement.dataset.theme=e.target.value;});
-groupingListeners.push(window.initPareto(DATA, esc, developerMark, modelName, labLogo, ()=>everyRun, effortLabel, effortName));
+groupingListeners.push(window.initPareto(DATA, esc, developerMark, modelName, labLogo, ()=>everyRun, effortLabel, effortName, lowCoverage, ROBUST.threshold));
 window.reportHelp.init(DATA);
 window.modelLabel.decorate(document.getElementById('judges'));
 for(const table of document.querySelectorAll('#judges table, #gap-table')) window.reportSort.table(table);

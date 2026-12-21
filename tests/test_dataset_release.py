@@ -148,6 +148,33 @@ class Dataset(unittest.TestCase):
             self.assertEqual(mine[field], gap[field], field)
         self.assertEqual(mine["usable"], 8010)
 
+    def test_robustness_file_is_the_recomputation(self) -> None:
+        stored = json.loads((DATASET / "analyses/robustness.json").read_bytes())
+        self.assertEqual(stored, self.out["robustness"])
+        # The published Judge 3.2 totals, rebuilt from the records by the narrower-definitions analysis.
+        gap = json.loads((ROOT / "data/judge-gap.json").read_bytes())["totals"]
+        pooled = stored["definitions"]["pooled"]
+        self.assertEqual((pooled["n"], pooled["any"], pooled["additionsOnly"], pooled["highImpact"]),
+                         (gap["n"], gap["after"], gap["onlyAdditions"], gap["anyHighImpact"]))
+        # The reconstructed judge chains match the published ladder rates.
+        vetting = json.loads((ROOT / "data/vetting.json").read_bytes())
+        judges = stored["judges"]["judges"]
+        for name, published in (("j33claude", vetting["ladder"]["chainRate"]), ("j33solAstra", vetting["sol"]["judge33"]["solAstra"]),
+                                ("j33luna", vetting["ladder"]["lunaRate"]), ("j33sol", vetting["sol"]["judge33"]["sol"])):
+            self.assertEqual((judges[name]["resolved"], judges[name]["flagRate"]), (published["resolved"], published["flagRate"]), name)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        out = stored["outcomes"]
+        self.assertIn(f"{len(out['flagged'])} runs have no assessable first answer for more than {round(100 * out['threshold'])}% of prompts", readme)
+
+    def test_readme_politics_denominators(self) -> None:
+        from bench.robustness_report import politics
+
+        pol = politics(json.loads((ROOT / "data/politics.json").read_bytes()))
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn(f"{pol['excludedPairs']} of the {pol['all']['n']} English–Simplified pairs include a short refusal "
+                      f"({pol['status']['zh']['declined']} in Simplified Mandarin, {pol['status']['en']['declined']} in English)", readme)
+        self.assertIn(f"the gap is {pol['withoutRefusals']['gap']:+.1f} points".replace("-", "−"), readme)
+
     def test_readme_counts_follow_the_data(self) -> None:
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         pairs = json.loads((DATASET / "experiments/aa-matched.json").read_bytes())["pairs"]

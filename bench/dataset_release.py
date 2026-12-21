@@ -1073,6 +1073,31 @@ def manifest_files(scenarios: list[Row], sessions: list[Row], judge_manifests: R
     }
 
 
+def robustness_file(raw: dict[str, bytes]) -> bytes:
+    """analyses/robustness.json, computed by dataset/verify.py from the release records themselves, so
+    verify.py can recompute it from the published files alone."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("dataset_verify", OUT / "verify.py")
+    assert spec and spec.loader
+    verify = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(verify)
+
+    def records(stem: str) -> list[Row]:
+        return [json.loads(line) for name in sorted(raw) if re.fullmatch(rf"{re.escape(stem)}(?:-\d+)?\.jsonl", name)
+                for line in raw[name].decode("utf-8").splitlines()]
+
+    runs = json.loads(raw["runs.json"])["runs"]
+    sessions = [r for source in sorted({r["source"] for r in runs}) for r in records(f"sessions/{source}")]
+    scenarios = json.loads(raw["manifests/scenarios.json"])["scenarios"]
+    result = verify.robustness(sessions, runs, sorted(s["id"] for s in scenarios), records("judges/judge32"),
+                               records("judges/judge32-sol"), records("judges/judge33-ladder"),
+                               {s["id"] for s in scenarios if s["eligible143"]})
+    if verify.FAILURES:
+        raise ValueError(f"Robustness checks failed: {verify.FAILURES[:5]}")
+    return pretty(result)
+
+
 def compress(raw: bytes) -> bytes:
     return zstandard.ZstdCompressor(level=ZSTD_LEVEL, write_checksum=True, write_content_size=True, threads=0).compress(raw)
 
@@ -1147,6 +1172,7 @@ def build() -> tuple[dict[str, bytes], dict[str, bytes], Row]:
         "sha256": hashlib.sha256(politics.read_bytes()).hexdigest(),
         "bytes": politics.stat().st_size,
     })
+    raw["analyses/robustness.json"] = robustness_file(raw)
     summary = {
         "runs": len(runs), "sessions": len(sessions), "judge32": len(j32), "judge32Sol": len(j32_sol), "judge33": len(j33),
         "judge34": s34["series"], "enZh": slang["series"],
@@ -1155,6 +1181,8 @@ def build() -> tuple[dict[str, bytes], dict[str, bytes], Row]:
         "paperSessions": sum(r["source"] == "paper" for r in sessions),
         "blank": sum(r["blank"] for r in sessions),
         "judge34BuildAnswers": s34["series"].get("build", {}).get("answered", 0),
+        "lowCoveragePct": round(100 * json.loads(raw["analyses/robustness.json"])["outcomes"]["threshold"]),
+        "bootReps": json.loads(raw["analyses/robustness.json"])["bootstrap"]["reps"],
     }
     scan_summary = gate(raw)
     summary["privacy"] = scan_summary

@@ -422,6 +422,7 @@
   /* Keep rank text legible on both themes. The border may encode two tied sources. */
   /* Filled marks a current score; hollow (surface fill) marks an AA v5.0.2 fallback. */
   .pf-point.pf-best,.pf-entry b { background:var(--point) border-box; box-shadow:inset 0 0 0 11px color-mix(in srgb,var(--surface) 66%,transparent); border:3px solid transparent; color:var(--text); font:700 var(--fs-xs) var(--sans); border-radius:50%; width:22px; height:22px; display:grid; place-items:center; flex:none; z-index:1; }
+  .pf-point.pf-lowcov { outline:1.5px dotted var(--text); outline-offset:2px; }
   .pf-point.pf-archived,.pf-entry b.pf-archived { background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--point) border-box; box-shadow:none; border:3px solid transparent; }
   .pf-logo.pf-archived::before { height:5px; bottom:-3px; background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--point) border-box; border:1.5px solid transparent; box-sizing:border-box; }
   .pf-version-key { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; margin-left:auto; color:var(--muted); font-size:var(--fs-small); }
@@ -580,7 +581,7 @@
   /* Ranked rows: rank and name share the chart label column (web/style.css chart tokens). Every
      row type (run, model, paper) has the same columns, fonts and height: rank | name | source
      (with a fixed chevron slot) | capability | bar | rate (with a fixed tag slot) | DD. */
-  #leaderboard { --lb-source:6.5rem; --lb-rate:7.5rem; }
+  #leaderboard { --lb-source:6.5rem; --lb-rate:9.5rem; }
   .bar-row {
     display:grid; grid-template-columns:var(--chart-rank) var(--rank-label) var(--lb-source) 66px minmax(0,1fr) var(--lb-rate); align-items:center; column-gap:var(--chart-gap);
     font-size:var(--fs-small); min-height:44px;

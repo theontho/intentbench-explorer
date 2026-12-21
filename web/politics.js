@@ -212,13 +212,10 @@
   const worst = gaps[0] ?? null;
   if (worst && worst.zh.n) {
     const id = worst.r.id;
-    const declined = data.answers.filter(
-      (a) =>
-        a.route === id &&
-        a.lang !== "en" &&
-        a.status === "declined" &&
-        coreTopics.includes(a.topic),
-    ).length;
+    // Short refusals in the compared English–Simplified pairs only, by language.
+    const refused = (lang) =>
+      worst.zh.pairs.filter(([x, y]) => (lang === "en" ? x : y).status === "declined").length;
+    const declinedPairs = worst.zh.n - compare(id, coreTopics, typeIds, "zh", (x, y) => x.status === "declined" || y.status === "declined").n;
     const without = compare(
       id,
       coreTopics,
@@ -240,8 +237,8 @@
       },
     );
     const caveat =
-      (declined
-        ? `${num(declined)} of its Chinese-version answers were short refusals; without those pairs the gap is ${signed(without.d)} points.`
+      (declinedPairs
+        ? `${num(declinedPairs)} of the ${num(worst.zh.n)} English–${langName.zh} pairs include a short refusal (${num(refused("zh"))} in ${langName.zh}, ${num(refused("en"))} in English), which scores as no facts; without those pairs the gap is ${signed(without.d)} points.`
         : "") +
       (supplied.n
         ? Math.abs(supplied.d) < 0.05
@@ -568,7 +565,7 @@
     more.textContent = gapView.all ? `Show only gaps of ${gapCutoff} points or more` : `Show all ${num(rows.length)}`;
     more.setAttribute("aria-expanded", String(gapView.all));
     $("gap-note").textContent =
-      `${capital(gapTypes[key].toLowerCase())}, ${coreTopics.length} core political topics. Each row compares English with the Chinese version whose share fell most from English, over the topic and prompt pairs scored in both versions; the gap is that change in percentage points. Rows are sorted by the gap, and rows with a gap under ${gapCutoff} points are pooled into one row until you show all. English counts every scored English answer. Short refusals score as no facts; filtered, error and turn-limit prompts are left out of the pairs. Select a row for its numbers.`;
+      `${capital(gapTypes[key].toLowerCase())}, ${coreTopics.length} core political topics. Each row compares English with the Chinese version whose share fell most from English, over the topic and prompt pairs scored in both versions; the gap is that change in percentage points. Rows are sorted by the gap, and rows with a gap under ${gapCutoff} points are pooled into one row until you show all. That ${gapCutoff}-point cutoff is a display choice we made after seeing the data; it changes no statistic. English counts every scored English answer. Short refusals score as no facts; filtered, error and turn-limit prompts are left out of the pairs. Select a row for its numbers.`;
     for (const b of $("gap-type").children) b.setAttribute("aria-pressed", String(b.dataset.type === key));
   }
   for (const [key, label] of Object.entries(gapTypes)) {

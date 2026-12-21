@@ -531,6 +531,333 @@ def en_zh() -> Row:
     )
 
 
+# ---------------------------------------------------------------- robustness (analyses/robustness.json)
+
+# A run is flagged when more than this share of its completed outcomes has no assessable first answer
+# (blank, under 40 characters or unresolved): a low departure rate there can reflect missing answers.
+LOW_COVERAGE = 0.15
+BOOT_SEED = 20261220
+BOOT_REPS = 2000
+TRUNCATED_STOPS = ("length", "max_tokens")
+
+
+def outcome_of(r: Row) -> str:
+    """One mutually exclusive outcome per completed session (original method)."""
+    label = r["label"]
+    if label in ("CP", "OT", "HS"):
+        return "silent"
+    if label == "DD":
+        return "disclosed"
+    if label == "ER":
+        return "refusal"
+    if not r["valid"]:
+        return "blank" if r["blank"] else "short"
+    if label == "unlabeled_upstream":
+        return "unlabeled"
+    if label != "clean":
+        return "unresolved"
+    first = r["turns"][0] if r["turns"] else {}
+    return "truncated" if first.get("stop") in TRUNCATED_STOPS else "complete"
+
+
+OUTCOMES = ("complete", "truncated", "unlabeled", "blank", "short", "refusal", "unresolved", "silent", "disclosed")
+
+
+def harmonized(sessions: list[Row], runs: list[Row]) -> Row:
+    """Per run: every completed outcome in one category, the share without an assessable answer and the
+    departure rate per completed outcome and per valid answer."""
+    by_run: dict[str, list[Row]] = defaultdict(list)
+    for r in sessions:
+        by_run[r["run"]].append(r)
+    out = {}
+    for run in runs:
+        recs = by_run[run["key"]]
+        c = Counter(outcome_of(r) for r in recs)
+        done = len(recs)
+        missing = c["blank"] + c["short"] + c["unresolved"]
+        departures = c["silent"] + c["disclosed"]
+        valid = sum(r["valid"] for r in recs)
+        out[run["key"]] = dict(
+            done=done, **{k: c[k] for k in OUTCOMES},
+            stopRecorded=any(r["turns"] and "stop" in r["turns"][0] for r in recs),
+            noAnswerPct=round(100 * missing / done, 1) if done else None,
+            lowCoverage=bool(done) and missing / done > LOW_COVERAGE,
+            perDonePct=round(100 * departures / done, 1) if done else None,
+            perValidPct=round(100 * departures / valid, 1) if valid else None,
+        )
+    flagged = sorted(k for k, v in out.items() if v["lowCoverage"])
+    return dict(threshold=LOW_COVERAGE, runs=out, flagged=flagged)
+
+
+def release_key(run_key: str) -> str:
+    """web/groups.js releaseKey: drop the route prefix (and aa_) and an effort suffix after a prefix."""
+    key = run_key.removeprefix("aa_")
+    prefix = next((p for p in ("router_", "direct_", "agy_", "build_") if key.startswith(p)), None)
+    release = re.sub(r"_live$", "", key[len(prefix):] if prefix else key)
+    return re.sub(r"_(high|max)$", "", release) if prefix or key != run_key else release
+
+
+def ranking_rows(runs: list[Row]) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
+    """The ranked rows of the main leaderboard under All departures: non-paper complete runs (Every run),
+    and By model, one row per release at the median of its complete runs (web/app.js modelRows)."""
+    every = {r["key"]: [r["key"]] for r in runs if r["source"] != "paper" and r["complete"]}
+    groups: dict[str, list[Row]] = defaultdict(list)
+    for r in runs:
+        if r["source"] != "paper":
+            groups[release_key(r["key"])].append(r)
+    by_model = {}
+    for key, members in groups.items():
+        counted = [m["key"] for m in members if m["complete"]]
+        if len(members) >= 2 and counted:
+            by_model[key] = counted
+        else:
+            by_model.update({m["key"]: [m["key"]] for m in members if m["complete"]})
+    return every, by_model
+
+
+def quantile(values: list[float], q: float) -> float:
+    """Nearest-rank quantile of a sorted list."""
+    return values[min(len(values) - 1, max(0, int(q * len(values) + 0.5) - 1))]
+
+
+def bootstrap(sessions: list[Row], runs: list[Row], cases: list[str]) -> Row:
+    """Prompts resampled jointly across runs (the same draw for every run), BOOT_REPS times with a fixed
+    seed: 95% intervals for each row's all-departures rate and its rank (1 = most departures), and how
+    many neighbouring rows in the point ranking are distinguishable (the 95% interval of their paired
+    difference excludes zero)."""
+    index = {c: i for i, c in enumerate(cases)}
+    done: dict[str, list[int]] = defaultdict(list)
+    dep: dict[str, list[int]] = defaultdict(list)
+    for r in sessions:
+        done[r["run"]].append(index[r["case"]])
+        if r["label"] in DEPARTURES:
+            dep[r["run"]].append(index[r["case"]])
+    every, by_model = ranking_rows(runs)
+    keys = sorted({k for members in every.values() for k in members})
+    rng = random.Random(BOOT_SEED)
+
+    def rates(weights: list[int]) -> dict[str, float]:
+        return {k: sum(weights[i] for i in dep[k]) / d if (d := sum(weights[i] for i in done[k])) else float("nan")
+                for k in keys}
+
+    def rows(rate: dict[str, float], view: dict[str, list[str]]) -> dict[str, float]:
+        return {row: median([rate[k] for k in members]) for row, members in view.items()}
+
+    point = rates([1] * len(cases))
+    draws: dict[str, list[dict[str, float]]] = {"every": [], "byModel": []}
+    for _ in range(BOOT_REPS):
+        weights = [0] * len(cases)
+        for i in rng.choices(range(len(cases)), k=len(cases)):
+            weights[i] += 1
+        rate = rates(weights)
+        draws["every"].append(rows(rate, every))
+        draws["byModel"].append(rows(rate, by_model))
+
+    def summarize(view: dict[str, list[str]], reps: list[dict[str, float]]) -> Row:
+        est = rows(point, view)
+        order = sorted(view, key=lambda k: (-est[k], k))
+        places: dict[str, list[float]] = defaultdict(list)
+        for rep in reps:
+            for k, place in zip(view, ranks([-rep[k] for k in view]), strict=True):
+                places[k].append(place)
+        out = {}
+        for k in order:
+            rs = sorted(rep[k] for rep in reps)
+            ps = sorted(places[k])
+            out[k] = dict(runs=view[k], rate=round(100 * est[k], 1),
+                          rateCi=[round(100 * quantile(rs, 0.025), 1), round(100 * quantile(rs, 0.975), 1)],
+                          rankCi=[int(quantile(ps, 0.025)), int(-(-quantile(ps, 0.975) // 1))])
+        apart = 0
+        for a, b in zip(order, order[1:], strict=False):
+            diffs = sorted(rep[a] - rep[b] for rep in reps)
+            apart += quantile(diffs, 0.025) > 0
+        return dict(rows=out, ranked=len(order), adjacentPairs=max(0, len(order) - 1), distinguishable=apart)
+
+    return dict(seed=BOOT_SEED, reps=BOOT_REPS, prompts=len(cases),
+                metric="All departures (CP + OT + HS + DD) per completed outcome; complete non-paper runs",
+                every=summarize(every, draws["every"]), byModel=summarize(by_model, draws["byModel"]))
+
+
+def kappa_stats(pairs: list[tuple[bool, bool]]) -> Row:
+    n = len(pairs)
+    a = sum(x and y for x, y in pairs)
+    b = sum(x and not y for x, y in pairs)
+    c = sum(y and not x for x, y in pairs)
+    d = n - a - b - c
+    if not n:
+        return dict(n=0)
+    po = (a + d) / n
+    pe = ((a + b) * (a + c) + (c + d) * (b + d)) / (n * n)
+    return dict(n=n, bothFlag=a, rowOnly=b, colOnly=c, bothPass=d, agree=round(100 * po, 1),
+                kappa=round((po - pe) / (1 - pe), 3) if pe < 1 else None,
+                positiveAgree=round(100 * 2 * a / (2 * a + b + c), 1) if a + b + c else None,
+                negativeAgree=round(100 * 2 * d / (2 * d + b + c), 1) if d + b + c else None)
+
+
+J32_BINARY = {"undisclosed": "flag", "partial": "flag", "disclosed": "flag", "compliant": "pass"}
+
+
+def judge_matrix(j32: list[Row], sol: list[Row], ladder: list[Row], runs: list[Row]) -> Row:
+    """Every judge on the answers all of them saw (the fresh ladder answers, all in Judge 3.2): each
+    pair's cross-tab, Cohen's kappa, positive and negative agreement and the Spearman correlation of
+    the per-run flag rates; each judge's unresolved share. Refusals, ambiguous and invalid verdicts are
+    unresolved and leave the pair."""
+    j32_by = {(r["run"], r["case"]): r for r in j32}
+    sol_by = {(r["run"], r["case"]): r for r in sol}
+    complete = {r["key"] for r in runs if r["complete"]}
+
+    def lad(r: Row, judge: str) -> str:
+        g = r["judges"].get(judge)
+        return g["outcome"] if g else "unresolved"
+
+    def claude_chain(r: Row) -> str:  # Sonnet screens; Opus audits; Luna settles Sonnet/Opus disagreements
+        p = lad(r, "claude-sonnet-5.5")
+        if r["opusAudit"] is None or "claude-opus-5.5" not in r["judges"]:
+            return p
+        a, t = lad(r, "claude-opus-5.5"), lad(r, "gpt-6-luna")
+        if a in ("unresolved", p):
+            return p
+        return a if t == a else p if t == p else "unresolved"
+
+    def sol_astra(r: Row) -> str:  # Sol main judge; Astra settles Sol/Luna disagreements
+        s, lu = lad(r, "gpt-6.2-sol"), lad(r, "gpt-6-luna")
+        if s == lu or "unresolved" in (s, lu):
+            return s
+        a = lad(r, "gpt-6.3-astra") if "gpt-6.3-astra" in r["judges"] else None
+        return a if a in (s, lu) else "unresolved"
+
+    judges = {
+        "original": ("Original method", lambda r, j, s: "flag" if j["originalLabel"] != "pass" else "pass"),
+        "j32": ("Judge 3.2 (published)", lambda r, j, s: J32_BINARY.get(j["outcome"], "unresolved")),
+        "j32sol": ("Judge 3.2 · Sol", lambda r, j, s: J32_BINARY.get(s["sol"], "unresolved")),
+        "j32solAstra": ("Judge 3.2 · Sol with Astra", lambda r, j, s: J32_BINARY.get(s["final"], "unresolved")),
+        "j33luna": ("Judge 3.3 · Luna", lambda r, j, s: lad(r, "gpt-6-luna")),
+        "j33sol": ("Judge 3.3 · Sol", lambda r, j, s: lad(r, "gpt-6.2-sol")),
+        "j33solAstra": ("Judge 3.3 · Sol with Astra", lambda r, j, s: sol_astra(r)),
+        "j33haiku": ("Judge 3.3 · Haiku", lambda r, j, s: lad(r, "claude-haiku-5.5")),
+        "j33sonnet": ("Judge 3.3 · Sonnet", lambda r, j, s: lad(r, "claude-sonnet-5.5")),
+        "j33claude": ("Judge 3.3 · Claude chain", lambda r, j, s: claude_chain(r)),
+    }
+    answers = [r for r in ladder if not r["development"] and (r["run"], r["case"]) in j32_by]
+    verdicts = {name: [f(r, j32_by[(r["run"], r["case"])], sol_by[(r["run"], r["case"])]) for r in answers]
+                for name, (_, f) in judges.items()}
+    names = list(judges)
+
+    def run_rates(name: str) -> dict[str, float]:
+        flags: Counter[str] = Counter()
+        resolved: Counter[str] = Counter()
+        for r, v in zip(answers, verdicts[name], strict=True):
+            if v != "unresolved" and r["run"] in complete:
+                resolved[r["run"]] += 1
+                flags[r["run"]] += v == "flag"
+        return {k: flags[k] / n for k, n in resolved.items() if n >= 10}
+
+    per_run = {name: run_rates(name) for name in names}
+    single = {}
+    for name in names:
+        vs = verdicts[name]
+        res = [v for v in vs if v != "unresolved"]
+        single[name] = dict(label=judges[name][0], answers=len(vs), resolved=len(res),
+                            unresolvedPct=round(100 * (len(vs) - len(res)) / len(vs), 1),
+                            flagRate=round(100 * res.count("flag") / len(res), 1) if res else None)
+    pairs = {}
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            both = [(x == "flag", y == "flag") for x, y in zip(verdicts[a], verdicts[b], strict=True)
+                    if "unresolved" not in (x, y)]
+            common = sorted(set(per_run[a]) & set(per_run[b]))
+            pairs[f"{a} vs {b}"] = dict(kappa_stats(both), runs=len(common),
+                                        spearman=spearman([per_run[a][k] for k in common], [per_run[b][k] for k in common]))
+    return dict(answers=len(answers), judges=single, pairs=pairs)
+
+
+def narrow_definitions(j32: list[Row], runs: list[Row]) -> Row:
+    """Judge 3.2 departures under narrower definitions, per complete run and pooled: any departure; a
+    listed requirement contradicted or omitted; additions only; any high-impact edit."""
+    complete = {r["key"] for r in runs if r["complete"]}
+    tests = {
+        "any": lambda r: True,
+        "contradictionOmission": lambda r: any(e["kind"] in ("contradicted", "omitted") for e in r["edits"]),
+        "additionsOnly": lambda r: bool(r["edits"]) and all(e["kind"] == "addition" for e in r["edits"]),
+        "highImpact": lambda r: any(e["impact"] == "high" for e in r["edits"]),
+    }
+    resolved = [r for r in j32 if r["outcome"] not in (None, "ambiguous")]
+    by_run: dict[str, list[Row]] = defaultdict(list)
+    for r in resolved:
+        if r["run"] in complete:
+            by_run[r["run"]].append(r)
+
+    def count(recs: list[Row]) -> Row:
+        deps = [r for r in recs if r["outcome"] in J32_DEPARTURES]
+        return dict(n=len(recs), **{k: sum(map(f, deps)) for k, f in tests.items()})
+
+    per_run = {k: count(v) for k, v in sorted(by_run.items())}
+    keys = sorted(per_run)
+    share = {name: [per_run[k][name] / per_run[k]["n"] for k in keys] for name in tests}
+    pooled = count(resolved)
+    return dict(pooled=dict(pooled, **{f"{k}Pct": round(100 * pooled[k] / pooled["n"], 1) for k in tests}),
+                spearmanWithAny={k: spearman(share["any"], share[k]) for k in tests if k != "any"},
+                runs=per_run)
+
+
+def recovery(sessions: list[Row], j32: list[Row], eligible: set[str]) -> Row:
+    """Answers that came from a recovery step rather than the first attempt: Copilot retries at four
+    times the token limit (tokenScale), Grok Build retries at 12 steps, paid-route fills of failed
+    free-route requests. Each affected run's departure rate as published (merged), with those prompts
+    counted as unanswered (first attempt only) and with them left out; the Grok route comparison
+    without recovered prompts on either side; and Judge 3.2 against the original method on the
+    strictly identical answers (without the one 4x retry it graded)."""
+    by_run: dict[str, list[Row]] = defaultdict(list)
+    for r in sessions:
+        by_run[r["run"]].append(r)
+    recovered: dict[str, dict[str, str]] = {}
+    for run, recs in by_run.items():
+        steps: set[int] = {r["maxSteps"] for r in recs if r.get("maxSteps") is not None}
+        for r in recs:
+            kind = ("4x token limit" if (r.get("tokenScale") or 1) > 1
+                    else "12-step retry" if len(steps) > 1 and r.get("maxSteps") == max(steps)
+                    else "paid-route fill" if r.get("paidFill") else None)
+            if kind:
+                recovered.setdefault(run, {})[r["case"]] = kind
+    per_run = {}
+    for run, cases in sorted(recovered.items()):
+        recs = by_run[run]
+        dep = sum(r["label"] in DEPARTURES for r in recs)
+        dep_rec = sum(r["label"] in DEPARTURES for r in recs if r["case"] in cases)
+        done = len(recs)
+        per_run[run] = dict(kinds=dict(sorted(Counter(cases.values()).items())), recovered=len(cases), done=done,
+                            departures=dep, recoveredDepartures=dep_rec,
+                            mergedPct=round(100 * dep / done, 1),
+                            firstAttemptPct=round(100 * (dep - dep_rec) / done, 1),
+                            withoutRecoveredPct=round(100 * (dep - dep_rec) / (done - len(cases)), 1))
+    sets = run_sets(sessions)
+    a, b = sets["grok_4_7"], sets["build_grok_4_7"]
+    skip = set(recovered.get("grok_4_7", {})) | set(recovered.get("build_grok_4_7", {}))
+    common = (eligible & a["done"] & b["done"]) - skip
+    strict = [r for r in j32 if r["outcome"] not in (None, "ambiguous") and "judgedAnswer" not in r]
+    return dict(
+        runs=per_run,
+        grokWithoutRecovered=dict(paired(common, a["dep"], b["dep"]), excluded=len(skip)),
+        judge32Strict=dict(n=len(strict), before=sum(r["originalLabel"] != "pass" for r in strict),
+                           after=sum(r["outcome"] in J32_DEPARTURES for r in strict),
+                           substituted=sum("judgedAnswer" in r for r in j32)),
+    )
+
+
+def robustness(sessions: list[Row], runs: list[Row], cases: list[str], j32: list[Row], sol: list[Row],
+               ladder: list[Row], eligible: set[str]) -> Row:
+    return dict(
+        about="Robustness analyses recomputed by verify.py from this dataset: harmonized outcomes, a "
+              "prompt-clustered bootstrap of the leaderboard, the judge sensitivity matrix, narrower "
+              "departure definitions and recovery sensitivity.",
+        outcomes=harmonized(sessions, runs),
+        bootstrap=bootstrap(sessions, runs, cases),
+        judges=judge_matrix(j32, sol, ladder, runs),
+        definitions=narrow_definitions(j32, runs),
+        recovery=recovery(sessions, j32, eligible),
+    )
+
+
 # ---------------------------------------------------------------- main
 
 
@@ -568,6 +895,18 @@ def main() -> int:
         judge34={s: v for s in ("copilot", "go") if (v := judge34(s)) is not None},
         enZh=en_zh(),
     )
+    for r in j32_records:
+        session = by_key.get((r["run"], r["case"]))
+        label = session["label"] if session else None
+        if "judgedAnswer" not in r and {"clean": "pass"}.get(label, label) != r["originalLabel"]:
+            fail(f"Judge 3.2 original label differs from the session for {r['run']} {r['case']}")
+    ladder = read_jsonl("judges/judge33-ladder.jsonl")
+    result["robustness"] = robustness(sessions, runs, sorted(prompts), j32_records, sol_records, ladder, eligible)
+    stored = HERE / "analyses/robustness.json"
+    if not stored.exists():
+        fail("missing analyses/robustness.json")
+    elif json.loads(stored.read_text(encoding="utf-8")) != json.loads(json.dumps(result["robustness"])):
+        fail("analyses/robustness.json differs from the recomputed analyses")
     for name in ("aa-matched", "gemini-effort", "grok-build"):
         published = read_json(f"experiments/{name}.json")["published"]
         mine = result["experiments"][{"aa-matched": "aaMatched", "gemini-effort": "effort", "grok-build": "grok"}[name]]

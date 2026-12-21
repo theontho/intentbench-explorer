@@ -105,6 +105,7 @@ __EXPERIMENT_STYLE__</style>
     <div id="pf-display" class="controls" hidden>
       <label>Color by<select class="sel" id="pf-color"><option value="country" selected>Country</option><option value="source">Source</option><option value="vendor">Developer</option><option value="weights">Weight availability</option></select></label>
       <label>Markers<select class="sel" id="pf-marker"><option value="dot">Dots</option><option value="logo">Lab logos</option></select></label>
+      <label>Frontier<select class="sel" id="pf-coverage"><option value="assessable" selected>Runs with answers to 85%+ of prompts</option><option value="all">All runs</option></select></label>
       <label>Divide by<select class="sel" id="pf-base"><option value="done">All scenarios</option><option value="valid">Valid first answers</option></select></label>
       <label>Point labels<select class="sel" id="pf-labels"><option value="front">Frontier names</option><option value="all">All names where space allows</option><option value="vendor">Frontier vendors</option><option value="score">Frontier scores</option><option value="none">Numbers only</option></select></label>
       <label>Best corner<select class="sel" id="pf-axes"><option value="right">Upper right</option><option value="normal">Lower right</option><option value="rate">Upper left</option></select></label>
@@ -544,6 +545,7 @@ __GITHUB_LICENSE__</div></details>
 <script>__PAIRS_JS__</script>
 <script>__PROGRESS_JS__</script>
 <script>__EXPERIMENTS__</script>
+<script id="robustness-data" type="application/json">__ROBUSTNESS_JSON__</script>
 <script id="report-data" type="application/json">__DATA_JSON__</script>
 <script>
 __SCRIPT__</script>

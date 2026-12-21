@@ -14,6 +14,7 @@ import re
 from datetime import datetime, timezone
 from typing import Any
 
+from . import robustness_report
 from .analyze_opencode_go import (
     BASE_DIR,
     REPLICATION_PAIRS,
@@ -553,6 +554,9 @@ def render_html(payload: dict[str, Any]) -> str:
         if asset == "judge-gap.html":
             text = fill_slots(text, judge_gap_values(json.loads((BASE_DIR / "data/judge-gap.json").read_text(encoding="utf-8"))))
         html = html.replace(marker, text)
+    robustness = json.dumps(robustness_report.leaderboard_data(robustness_report.load()), ensure_ascii=False,
+                            allow_nan=False).replace("</", "<\\/")
+    html = html.replace("__ROBUSTNESS_JSON__", robustness)
     data = json.dumps(payload, ensure_ascii=False, allow_nan=False).replace("</", "<\\/")
     return html.replace("__DATA_JSON__", data)
 
@@ -566,10 +570,12 @@ def render_methods(payload: dict[str, Any], *, public: bool = False) -> str:
     page = page.replace('__WIP_JS__', (web/'wip.js').read_text(encoding='utf-8'))
     judges = (web/'judges.html').read_text(encoding='utf-8')
     page = page.replace('__JUDGE_TABLES__', judges)
+    politics = json.loads((BASE_DIR / 'data/politics.json').read_text(encoding='utf-8'))
+    page = page.replace('__ROBUSTNESS__', robustness_report.section(payload, robustness_report.load(), politics))
     page = page.replace('__MODEL_LABEL_JS__', (web/'model-label.js').read_text(encoding='utf-8'))
     # Only the lab marks this page's model names need, not the whole payload.
     labs = sorted(set(re.findall(r'data-family="([^"]+)"', page)))
-    logos = {lab: payload['logos'][lab] for lab in labs}
+    logos = {lab: payload['logos'][lab] for lab in labs if lab in payload['logos']}
     page = page.replace('__MODEL_LOGOS__', json.dumps(logos, separators=(',', ':')).replace('<', '\\u003c'))
     page = page.replace('__REPORT__','index.html' if public else 'report.html')
     for marker, asset in [('__FAVICON__',web/'favicon.svg'),('__MARK__',web/'mark.svg'),

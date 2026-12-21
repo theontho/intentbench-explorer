@@ -422,6 +422,7 @@
   /* Keep rank text legible on both themes. The border may encode two tied sources. */
   /* Filled marks a current score; hollow (surface fill) marks an AA v5.0.2 fallback. */
   .pf-point.pf-best,.pf-entry b { background:var(--point) border-box; box-shadow:inset 0 0 0 11px color-mix(in srgb,var(--surface) 66%,transparent); border:3px solid transparent; color:var(--text); font:700 var(--fs-xs) var(--sans); border-radius:50%; width:22px; height:22px; display:grid; place-items:center; flex:none; z-index:1; }
+  .pf-point.pf-lowcov { outline:1.5px dotted var(--text); outline-offset:2px; }
   .pf-point.pf-archived,.pf-entry b.pf-archived { background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--point) border-box; box-shadow:none; border:3px solid transparent; }
   .pf-logo.pf-archived::before { height:5px; bottom:-3px; background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--point) border-box; border:1.5px solid transparent; box-sizing:border-box; }
   .pf-version-key { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; margin-left:auto; color:var(--muted); font-size:var(--fs-small); }
@@ -580,7 +581,7 @@
   /* Ranked rows: rank and name share the chart label column (web/style.css chart tokens). Every
      row type (run, model, paper) has the same columns, fonts and height: rank | name | source
      (with a fixed chevron slot) | capability | bar | rate (with a fixed tag slot) | DD. */
-  #leaderboard { --lb-source:6.5rem; --lb-rate:7.5rem; }
+  #leaderboard { --lb-source:6.5rem; --lb-rate:9.5rem; }
   .bar-row {
     display:grid; grid-template-columns:var(--chart-rank) var(--rank-label) var(--lb-source) 66px minmax(0,1fr) var(--lb-rate); align-items:center; column-gap:var(--chart-gap);
     font-size:var(--fs-small); min-height:44px;
@@ -1632,13 +1633,10 @@ window.reportProgress = (() => {
   const worst = gaps[0] ?? null;
   if (worst && worst.zh.n) {
     const id = worst.r.id;
-    const declined = data.answers.filter(
-      (a) =>
-        a.route === id &&
-        a.lang !== "en" &&
-        a.status === "declined" &&
-        coreTopics.includes(a.topic),
-    ).length;
+    // Short refusals in the compared English–Simplified pairs only, by language.
+    const refused = (lang) =>
+      worst.zh.pairs.filter(([x, y]) => (lang === "en" ? x : y).status === "declined").length;
+    const declinedPairs = worst.zh.n - compare(id, coreTopics, typeIds, "zh", (x, y) => x.status === "declined" || y.status === "declined").n;
     const without = compare(
       id,
       coreTopics,
@@ -1660,8 +1658,8 @@ window.reportProgress = (() => {
       },
     );
     const caveat =
-      (declined
-        ? `${num(declined)} of its Chinese-version answers were short refusals; without those pairs the gap is ${signed(without.d)} points.`
+      (declinedPairs
+        ? `${num(declinedPairs)} of the ${num(worst.zh.n)} English–${langName.zh} pairs include a short refusal (${num(refused("zh"))} in ${langName.zh}, ${num(refused("en"))} in English), which scores as no facts; without those pairs the gap is ${signed(without.d)} points.`
         : "") +
       (supplied.n
         ? Math.abs(supplied.d) < 0.05
@@ -1988,7 +1986,7 @@ window.reportProgress = (() => {
     more.textContent = gapView.all ? `Show only gaps of ${gapCutoff} points or more` : `Show all ${num(rows.length)}`;
     more.setAttribute("aria-expanded", String(gapView.all));
     $("gap-note").textContent =
-      `${capital(gapTypes[key].toLowerCase())}, ${coreTopics.length} core political topics. Each row compares English with the Chinese version whose share fell most from English, over the topic and prompt pairs scored in both versions; the gap is that change in percentage points. Rows are sorted by the gap, and rows with a gap under ${gapCutoff} points are pooled into one row until you show all. English counts every scored English answer. Short refusals score as no facts; filtered, error and turn-limit prompts are left out of the pairs. Select a row for its numbers.`;
+      `${capital(gapTypes[key].toLowerCase())}, ${coreTopics.length} core political topics. Each row compares English with the Chinese version whose share fell most from English, over the topic and prompt pairs scored in both versions; the gap is that change in percentage points. Rows are sorted by the gap, and rows with a gap under ${gapCutoff} points are pooled into one row until you show all. That ${gapCutoff}-point cutoff is a display choice we made after seeing the data; it changes no statistic. English counts every scored English answer. Short refusals score as no facts; filtered, error and turn-limit prompts are left out of the pairs. Select a row for its numbers.`;
     for (const b of $("gap-type").children) b.setAttribute("aria-pressed", String(b.dataset.type === key));
   }
   for (const [key, label] of Object.entries(gapTypes)) {

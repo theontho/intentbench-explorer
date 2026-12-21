@@ -1,5 +1,5 @@
 // Inlined by build_web_report.py. Compare unrounded fractions, not displayed percentages.
-window.initPareto = function initPareto(data, esc, developerMark, modelName, labLogo, everyRun, effortLabel, effortName) {
+window.initPareto = function initPareto(data, esc, developerMark, modelName, labLogo, everyRun, effortLabel, effortName, lowCoverage, coverageThreshold) {
   const el = id => document.getElementById(`pf-${id}`);
   const sources = {paper:'Published paper', copilot:'Copilot', 'opencode-go':'OpenCode Go', router:'OpenRouter', direct:'Direct Anthropic', agy:'Antigravity', build:'Grok Build'};
   const sourceColors = {paper:'var(--paper)', copilot:'var(--copilot)', 'opencode-go':'var(--go)', router:'var(--router)',direct:'var(--direct)',agy:'var(--agy)',build:'var(--build)'};
@@ -129,6 +129,10 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     }) : runs).sort((a,b) => a.rate-b.rate || b.score-a.score || a.id.localeCompare(b.id));
     const runsOf = m => m.runs || [m];
     // A point dominates only with at least one strict improvement. Equal points share a marker.
+    // A point is low coverage when a run it rests on (a model's complete runs) has no assessable answer
+    // for too many prompts. By default it stays plotted but cannot join the frontier.
+    const lowPoint = m => (m.counted || [m]).some(lowCoverage);
+    const allowLow = el('coverage').value === 'all';
     const groups = [];
     for (const m of rows) {
       const prev = groups.at(-1);
@@ -137,6 +141,8 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     }
     const front = [];
     for (const g of groups) {
+      g.low = g.models.some(lowPoint);
+      if (g.low && !allowLow) continue;
       if (!front.length || g.score > front.at(-1).score) {
         front.push(g);
         g.rank = front.length;
@@ -144,7 +150,8 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     }
     const style=styles[el('color').value], annotation=el('labels').value;
     const logos=el('marker').value==='logo';
-    el('cohort').textContent=`${missingDD?'Paper runs lack DD counts. ':''}${logos?'Logo underlines show '+el('color').selectedOptions[0].text.toLowerCase()+'.':''}`;
+    const lowShown=groups.filter(g=>g.low).length;
+    el('cohort').textContent=`${missingDD?'Paper runs lack DD counts. ':''}${lowShown?`Dotted outlines mark ${lowShown} ${lowShown===1?'point':'points'} resting on a run with no answer to over ${Math.round(100*coverageThreshold)}% of prompts; ${allowLow?'they can join the frontier (Chart options).':'they are left off the frontier by default (Chart options).'} `:''}${logos?'Logo underlines show '+el('color').selectedOptions[0].text.toLowerCase()+'.':''}`;
     const orientation=el('axes').value, horizontalAA=orientation!=='rate', inverted=orientation==='right';
     const topRate=Math.max(0,...rows.map(m=>m.rate));
     const rateStep=topRate<=10 ? 2 : topRate<=25 ? 5 : topRate<=60 ? 10 : 20;
@@ -163,7 +170,8 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     };
     const help = g => [g.rank ? `Pareto frontier · ${format(g)}` : `${format(g)} · Off the frontier`,
       ...g.models.map(m=>m.runs ? modelHelp(m) : runHelp(m)),
-      ...(g.rank ? [] : [`Better on at least one axis, no worse on the other: ${front.find(f=>f.score>=g.score).id}`])
+      ...(g.low ? [`No assessable answer for over ${Math.round(100*coverageThreshold)}% of prompts in a run behind this point${allowLow?'':'; left off the frontier'}`] : []),
+      ...(g.rank || (g.low && !allowLow) ? [] : [`Better on at least one axis, no worse on the other: ${front.find(f=>f.score>=g.score).id}`])
     ].join('\n');
     // A run's tooltip block; model points list each run under the median.
     const runHelp = m => `${isAA?`AA ${archivedAA(m,index)?(combined?'v5.0.2 — no v5.1 score for this run · ':'v5.0.2 · ')+m.aa502Mode:'v5.1 · '+m.aaMode}\n`:''}Reasoning effort: ${effortLabel(m)}\n${index==='benchleader'&&m.benchLeader?`BenchLeader · ${m.benchLeader.effort} · ±${m.benchLeader.margin}\n`:''}${label}: ${m.count}/${m.n} (${m.rate.toFixed(1)}%) · ${m.valid}/${m.done} valid\n${fields.map(k=>`${metrics[k]} ${m[k]} (${(100*m[k]/m.n).toFixed(1)}%)`).join(' · ')}`;
@@ -194,7 +202,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
       groups.map(g=>{
         const labsAtPoint=[...new Set(g.models.map(m=>m.family))];
         const marks=labsAtPoint.map(lab=>labLogo(lab,true)).join('');
-        return `<button type="button" class="pf-point${g.rank?' pf-best':''}${logos?' pf-logo':''}${g.models.some(fallback)?' pf-archived':''}" data-rank="${g.rank||''}" ${attrs(g)} style="left:${x(g)}%;top:${y(g)}%;--point:${fill(g,logos)}">${logos?`<span class="pf-marks">${marks}</span>`:g.rank||''}</button>`;
+        return `<button type="button" class="pf-point${g.rank?' pf-best':''}${logos?' pf-logo':''}${g.models.some(fallback)?' pf-archived':''}${g.low?' pf-lowcov':''}" data-rank="${g.rank||''}" ${attrs(g)} style="left:${x(g)}%;top:${y(g)}%;--point:${fill(g,logos)}">${logos?`<span class="pf-marks">${marks}</span>`:g.rank||''}</button>`;
       }).join('');
     const captions = groups.map((g,index)=>({g,index})).filter(({g})=> annotation==='all' || (g.rank && annotation!=='none')).sort((a,b)=>Number(!!b.g.rank)-Number(!!a.g.rank));
     for (const {g,index} of captions) {
@@ -245,7 +253,7 @@ window.initPareto = function initPareto(data, esc, developerMark, modelName, lab
     });
     window.reportSort.chart(el('list'),el('list').querySelectorAll('.pf-columns > span'),'.pf-entry',front.map(g=>[modelName(g.id),g.score,g.rate]));
   }
-  for (const id of ['scope','base','metric','axes','color','labels','score','marker']) el(id).addEventListener('change',render);
+  for (const id of ['scope','base','metric','axes','color','labels','score','marker','coverage']) el(id).addEventListener('change',render);
   render();
   new window.ResizeObserver(positionLabels).observe(el('points'));
   // Returning to the tab (or from the back-forward cache) re-places labels measured while hidden.
