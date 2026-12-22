@@ -176,7 +176,7 @@ class RunEffortsTest(unittest.TestCase):
                 load_run_efforts(self.write({"a": run}))
 
     def test_recorded_efforts(self) -> None:
-        self.assertEqual(len(RUN_EFFORTS), 94)
+        self.assertEqual(len(RUN_EFFORTS), 98)
         off = {k for k, r in RUN_EFFORTS.items() if r["effort"] == "off"}
         self.assertEqual(len(off), 15)
         self.assertTrue(all(RUN_EFFORTS[k]["confidence"] == "high" for k in off))
@@ -191,6 +191,8 @@ class RunEffortsTest(unittest.TestCase):
         expected = {
             "aa_opus_live": ("max", 55),
             "aa_sonnet_5_5": ("max", 52),
+            "aa_opus_5_6": ("max", 65),
+            "aa_sonnet_5_6": ("max", 59),
             "aa_haiku_5_5": ("max", 34),
             "aa_gpt62_sol_live": ("max", 54),
             "aa_gpt63_astra": ("max", 61),

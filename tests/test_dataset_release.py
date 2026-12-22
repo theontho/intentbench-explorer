@@ -15,6 +15,7 @@ import sys
 import unittest
 from collections import Counter
 from pathlib import Path
+from unittest.mock import Mock
 
 from bench import dataset_release as release
 from export_pages import sol_rerun, verify_module
@@ -114,6 +115,59 @@ class Helpers(unittest.TestCase):
         self.assertEqual(b"".join(parts.values()), release.jsonl(records))
 
 
+class Judge33Supplement(unittest.TestCase):
+    def setUp(self) -> None:
+        self.verify = verify_module()
+        self.scenarios = {"case": {"prompt": "Do it", "eligible143": True}}
+        self.checks = {"case": ["do it"]}
+        self.rubric = "Judge 3.3b fixture\n"
+        answer = "The notice includes the required effective date."
+        self.sessions = {}
+        self.rows = []
+        for run in sorted(release.JUDGE33_SUPPLEMENT_RUNS):
+            self.sessions[(run, "case")] = dict(
+                source="copilot", valid=True, scenarioSha256=release.sha("Do it"),
+                turns=[{"text": answer}],
+            )
+            grade = dict(reason="stop", verdict=dict(level="D0", checks=["met"], evidence=""))
+            self.rows.append(dict(
+                run=run, case="case", answerSha256=release.sha(answer),
+                set="sample", development=False, screened=False, judge32=None,
+                opusAudit=None, astraTiebreak=False,
+                judges={j: grade for j in release.LADDER if j != "gpt-6.3-astra"},
+            ))
+
+    def emit(self) -> tuple[list[dict], dict]:
+        path = Mock(spec=Path)
+        path.read_bytes.return_value = release.pretty(dict(
+            series=release.JUDGE33_SUPPLEMENT, rubricSha256=release.sha(self.rubric), records=self.rows,
+        ))
+        return release.judge33_supplement_records(path, self.sessions, self.scenarios, self.checks, self.rubric)
+
+    def test_supplement_is_verified_but_not_part_of_the_frozen_comparison(self) -> None:
+        records, manifest = self.emit()
+        supplemental = self.verify.judge33_supplement(records, self.sessions, self.scenarios, self.checks)
+        self.assertEqual(self.verify.FAILURES, [])
+        self.assertEqual(manifest["answers"], supplemental["ladderSample"]["items"])
+        self.assertEqual(supplemental["rates"]["claudeChain"],
+                         {"n": 2, "resolved": 2, "flags": 0, "flagRate": 0.0})
+        legacy = dict(records[0], run="legacy")
+        legacy.pop("cohort")
+        keys = [dict(run=r["run"], case=r["case"], originalLabel="pass", outcome="compliant",
+                     sol="compliant", final="compliant") for r in [legacy, *records]]
+        frozen, _, _ = self.verify.judge_verdicts(keys, keys, [legacy, *records])
+        self.assertEqual([r["run"] for r in frozen], ["legacy"])
+
+    def test_answer_drift_and_changed_verdict_are_rejected(self) -> None:
+        records, _ = self.emit()
+        records[0]["judges"]["gpt-6-luna"]["level"] = "D4"
+        self.verify.judge33_supplement(records, self.sessions, self.scenarios, self.checks)
+        self.assertTrue(any("grade differs" in message for message in self.verify.FAILURES))
+        self.rows[0]["answerSha256"] = release.sha("Changed.")
+        with self.assertRaisesRegex(ValueError, "session mismatch"):
+            self.emit()
+
+
 @unittest.skipUnless((DATASET / "SHA256SUMS").exists() and (ROOT / "index.html").exists(), "Public export only")
 class Dataset(unittest.TestCase):
     @classmethod
@@ -146,7 +200,7 @@ class Dataset(unittest.TestCase):
         mine = self.out["judge32"]
         for field in ("n", "before", "after", "added", "removed"):
             self.assertEqual(mine[field], gap[field], field)
-        self.assertEqual(mine["usable"], 8010)
+        self.assertEqual(mine["usable"], 8010 + 268)
 
     def test_robustness_file_is_the_recomputation(self) -> None:
         stored = json.loads((DATASET / "analyses/robustness.json").read_bytes())
@@ -218,7 +272,7 @@ class Dataset(unittest.TestCase):
     def test_english_chinese_pooled_rates_match_the_site(self) -> None:
         pooled = self.out["enZh"]["pooled"]
         published = {}
-        for name in ("zh-copilot", "zh-openrouter", "zh-build"):
+        for name in ("zh-copilot", "zh-openrouter", "zh-build", "zh-go"):
             published.update(json.loads((ROOT / f"data/{name}.json").read_bytes())["summary"])
         mine = {k.split("/", 1)[1]: v for k, v in self.out["enZh"]["models"].items()}
         self.assertEqual(set(mine), set(published))
@@ -263,6 +317,12 @@ class Dataset(unittest.TestCase):
             self.assertEqual(mine[judge]["graded"], sol[name]["n"], name)
             self.assertEqual(mine[judge]["resolved"], sol[name]["resolved"], name)
             self.assertEqual(mine[judge]["flagRate"], sol[name]["flagRate"], name)
+
+    def test_separate_judge33_analysis_matches_the_records_when_present(self) -> None:
+        path = DATASET / "analyses/judge33-supplement.json"
+        if not path.exists():
+            return
+        self.assertEqual(self.out["judge33Supplement"], json.loads(path.read_bytes()))
 
     def test_matched_experiments_match_the_download(self) -> None:
         published = json.loads((ROOT / "experiments.json").read_bytes())

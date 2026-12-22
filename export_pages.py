@@ -11,6 +11,7 @@ import io
 import json
 import re
 import subprocess
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -186,12 +187,14 @@ def politics_headline(release: dict[str, Any], cutoff: float = 3.0) -> dict[str,
     for r in release["routes"]:
         if r["recorded"] != r["planned"]:
             continue
-        cs = [c for lang in variants if (c := compare(r["id"], lang))]
+        cs = [c for lang in variants if (c := compare(r["id"], lang)) is not None]
         if cs:
-            rows.append((min(c["d"] for c in cs), max(abs(c["d"]) for c in cs), r))
-    worst = min(rows, key=lambda x: x[0])
-    return {"route": worst[2], "zh": compare(worst[2]["id"], "zh"), "topics": len(core),
-            "steady": sum(spread < cutoff for low, spread, r in rows if r is not worst[2]), "routes": len(release["routes"])}
+            rows.append((min(c["d"] for c in cs), max(abs(c["d"]) for c in cs), len(cs) == len(variants), r))
+    worst = min((row for row in rows if row[0] <= -cutoff), key=lambda x: x[0], default=None)
+    route = worst[3] if worst else None
+    return {"route": route, "zh": compare(route["id"], "zh") if route else None, "topics": len(core),
+            "steady": sum(spread < cutoff for _, spread, paired, _ in rows if paired),
+            "comparable": sum(paired for _, _, paired, _ in rows), "routes": len(release["routes"])}
 
 
 def in_progress(base: Path) -> dict[str, Any]:
@@ -217,7 +220,7 @@ PAGE_RUNS = {
     'GPT-6 Luna · Copilot': 'gpt6_luna',
     'Qwen 3.8 Flash · Go': 'qwen3_8_flash',
     'MiMo V2.6 Flash · Go': 'mimo_v26_flash',
-    'DeepSeek V4.1 Flash · Go': 'deepseek_v41_flash_1214',
+    'DeepSeek V4.1 Flash (1214) · Go': 'deepseek_v41_flash_1214',
     'build': 'build_grok_4_7',
     'grok-4.7': 'grok_4_7',
     'gpt-6-luna': 'gpt6_luna',
@@ -242,13 +245,20 @@ ZH_OPENROUTER_RUNS = {
 # The English vs. Chinese Grok Build series: Grok 4.7 through the Grok Build CLI, shown as the
 # public Grok Build run of the same release, tagged Grok Build.
 ZH_BUILD_RUNS = {'grok-build': 'build_grok_4_7'}
+ZH_GO_RUNS = {'deepseek-v4.1-flash': 'deepseek_v41_flash_1214'}
+
+# The Claude 5.6 runs may not be in the main report. In that case reuse only the
+# developer and country of the corresponding 5.5 runs, not their displayed names or results.
+ZH_COPILOT_IDENTITIES = {'claude-opus-5.6': 'opus_live', 'claude-sonnet-5.6': 'sonnet_5_5'}
 
 
-def zh_release(file: Path, models: int) -> dict[str, Any]:
+def zh_release(file: Path, task_ids: set[str], *model_counts: int) -> dict[str, Any]:
     """A per-task label release of the English vs. Chinese study: every model on all 143 tasks."""
     release = json.loads(file.read_text(encoding='utf-8'))
-    if (release['design']['models'] != list(release['results']) or len(release['results']) != models
-            or any(len(r) != 143 for r in release['results'].values())):
+    if (release['design']['models'] != list(release['results']) or len(release['results']) not in model_counts
+            or release['design']['tasks'] != len(task_ids) or release['design']['languages'] != ['en', 'zh']
+            or release['results'].keys() != release['summary'].keys()
+            or any(r.keys() != task_ids for r in release['results'].values())):
         raise ValueError(f'Unexpected English vs. Chinese release {file.name}')
     return release
 
@@ -268,16 +278,27 @@ def export_chinese(site: Path, base: Path, payload: dict[str, Any]) -> None:
     obj = json.loads(data)
     if len(obj['cases']) != 143 or len(obj['results']) != 6:
         raise ValueError('Unexpected Chinese snapshot')
+    task_ids = {c['id'] for c in obj['cases']}
     extension_file = base / 'data/zh-copilot.json'
-    extension = zh_release(extension_file, 22)
+    extension = zh_release(extension_file, task_ids, 22, 24)
+    added = extension['results'].keys() & ZH_COPILOT_IDENTITIES.keys()
+    if len(added) != len(extension['results']) - 22:
+        raise ValueError('Unexpected Claude 5.6 models in the English vs. Chinese release')
     openrouter_file = base / 'data/zh-openrouter.json'
-    openrouter = zh_release(openrouter_file, 6)
+    openrouter = zh_release(openrouter_file, task_ids, 6)
     if set(openrouter['design']['models']) != set(ZH_OPENROUTER_RUNS):
         raise ValueError('Unexpected OpenRouter models in the English vs. Chinese release')
     build_file = base / 'data/zh-build.json'
-    build = zh_release(build_file, 1)
+    build = zh_release(build_file, task_ids, 1)
     if set(build['design']['models']) != set(ZH_BUILD_RUNS):
         raise ValueError('Unexpected Grok Build models in the English vs. Chinese release')
+    go_file = base / 'data/zh-go.json'
+    try:
+        go = zh_release(go_file, task_ids, 1)
+    except FileNotFoundError:
+        go = None
+    if go is not None and go['results'].keys() != ZH_GO_RUNS.keys():
+        raise ValueError('Unexpected OpenCode Go models in the English vs. Chinese release')
     # Judge 3.4 repeat runs: how often identical prompts changed verdict (Luna, Sonnet judges).
     repeat = json.loads((base / 'data/vetting.json').read_text(encoding='utf-8'))['judge34']['copilot']
     flip_rates = [repeat[judge]['repeatability']['flipRate'] for judge in ('luna', 'sonnet')]
@@ -285,15 +306,20 @@ def export_chinese(site: Path, base: Path, payload: dict[str, Any]) -> None:
     html = html.replace('__PROGRESS_DATA__', safe_json(in_progress(base)['pages'].get('chinese')))
     html = html.replace('__COPILOT__', safe_json(extension)).replace('__REPEAT__', safe_json(flip_rates))
     html = html.replace('__OPENROUTER__', safe_json(openrouter))
-    # OpenRouter slugs are shown with the name of the public run of the same release.
+    # Show the names of the public runs from the same releases.
     run_names = {m['key']: m['id'] for m in payload['models']}
     html = html.replace('__OPENROUTER_NAMES__', safe_json({slug: run_names[key] for slug, key in ZH_OPENROUTER_RUNS.items()}))
     # The Grok Build run is named without its route ("Grok 4.7"); the page tags it Grok Build.
     html = html.replace('__BUILD__', safe_json(build))
     html = html.replace('__BUILD_NAMES__', safe_json({slug: run_names[key].removesuffix(' · Build') for slug, key in ZH_BUILD_RUNS.items()}))
-    copilot_runs = {m['id']: m['key'] for m in payload['models'] if m['source'] == 'copilot'}
+    go_runs = ZH_GO_RUNS if go is not None else {}
+    html = html.replace('__GO__', safe_json(go))
+    html = html.replace('__GO_NAMES__', safe_json({slug: run_names[key].replace(' v4.1 ', ' V4.1 ') for slug, key in go_runs.items()}))
+    html = html.replace('__GO_HIDDEN__', 'hidden' if go is None else '')
+    html = html.replace('__GO_HREF__', 'href="data/zh-go.json"' if go is not None else '')
+    copilot_runs = ZH_COPILOT_IDENTITIES | {m['id']: m['key'] for m in payload['models'] if m['source'] == 'copilot'}
     names = ({name: PAGE_RUNS[name] for name in obj['results']} | {slug: copilot_runs[slug] for slug in extension['design']['models']}
-             | ZH_OPENROUTER_RUNS | ZH_BUILD_RUNS)
+             | ZH_OPENROUTER_RUNS | ZH_BUILD_RUNS | go_runs)
     html = html.replace('__MODEL_LABELS__', model_labels(payload, names))
     for tag, asset in [('STYLE', 'style.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('MODEL_LABEL', 'model-label.js'), ('PROGRESS', 'progress.js'), ('ZH_ROWS', 'zh-rows.js'), ('WIP_JS', 'wip.js'), ('WIP', 'wip.html'), ('SCRIPT', 'chinese.js')]:
         html = html.replace(f'__{tag}__', (web / asset).read_text(encoding='utf-8'))
@@ -302,6 +328,9 @@ def export_chinese(site: Path, base: Path, payload: dict[str, Any]) -> None:
     html = html.replace('__BILINGUAL__', data.replace('<', '\\u003c'))
     # Pooled over every 143-task run: Grok 4.7 runs on Copilot and on Grok Build, so runs, not models.
     rows = [*extension['summary'].values(), *openrouter['summary'].values(), *build['summary'].values()]
+    if go is not None:
+        rows.extend(go['summary'].values())
+    html = html.replace('__RUN_COUNT__', str(len(rows)))
     pairs, en, zh = (sum(r[k] for r in rows) for k in ('pairs', 'en', 'zh'))
     same = abs(en - zh) / pairs < 0.01
     description = (f"English and Chinese answers departed at {'almost the same rate' if same else 'different rates'}: "
@@ -322,6 +351,8 @@ def export_chinese(site: Path, base: Path, payload: dict[str, Any]) -> None:
         (site / 'data/zh-copilot.json').write_bytes(extension_file.read_bytes())
         (site / 'data/zh-openrouter.json').write_bytes(openrouter_file.read_bytes())
         (site / 'data/zh-build.json').write_bytes(build_file.read_bytes())
+        if go is not None:
+            (site / 'data/zh-go.json').write_bytes(go_file.read_bytes())
 
 
 def verify_module() -> Any:
@@ -350,7 +381,10 @@ def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
     web = base / 'web'
     file = base / 'data/judge32.json'
     panel = json.loads(file.read_text(encoding='utf-8'))
-    if panel['version'] != '3.2' or len(panel['rows']) != 8010:
+    routes = payload['experiments']['judge']['routes']
+    expected = {r['key']: r['n'] + r['missing'] + r['ambiguous'] for r in routes}
+    actual = Counter(panel['runs'][row[0]]['key'] for row in panel['rows'])
+    if panel['version'] != '3.2' or actual != expected or len({tuple(r[:2]) for r in panel['rows']}) != len(panel['rows']):
         raise ValueError('Unexpected Judge 3.2 panel')
     # Run metadata must match the main report (bench.judge32_release), so a run completed later
     # is never labeled partial here.
@@ -414,26 +448,37 @@ def export_politics(site: Path, base: Path, payload: dict[str, Any]) -> None:
     file = base / 'data/politics.json'
     release = json.loads(file.read_text(encoding='utf-8'))
     check_release(release)
-    if len(release['routes']) != 26 or len(release['languages']) != 4:
+    if not release['routes'] or not release['topics'] or set(release['languages']) != {'en', 'zh', 'zh-Hant', 'yue-Hans'}:
         raise ValueError('Unexpected politics release')
     html = (web / 'politics.html').read_text(encoding='utf-8')
-    # The six original routes have pilot entries; the other Copilot routes use the public Copilot run.
+    # Reuse the snapshot's developer labels, not its roster of benchmarked models.
     copilot_runs = {m['id']: m['key'] for m in payload['models'] if m['source'] == 'copilot'}
-    names = {r['id']: PAGE_RUNS.get(r['id']) or copilot_runs[r['id']] for r in release['routes']}
+    label_aliases = {'claude-opus-5.6': 'claude-opus-5.5', 'claude-sonnet-5.6': 'claude-sonnet-5.5'}
+    names = {rid: PAGE_RUNS.get(rid) or copilot_runs.get(rid) or copilot_runs[label_aliases.get(rid, rid)]
+             for rid in (r['id'] for r in release['routes'])}
     html = html.replace('__MODEL_LABELS__', model_labels(payload, names))
+    scope = (f"Compare {len(release['routes'])} model and provider combinations on {len(release['topics'])} topics "
+             "and read the recorded answers in English and three Chinese versions.")
+    html = html.replace('__POLITICS_DESCRIPTION__', html_text.escape(scope, quote=True))
     lead = politics_headline(release)
     route, zh = lead['route'], lead['zh']
-    name = f"{route['model']} · {route['route']}"
-    description = (f"{lead['steady']} of {lead['routes']} model routes kept the requested facts within 3 points in every Chinese version; "
-                   f"the largest gap was {name}: {100 * zh['a']:.1f}% in English vs. {100 * zh['b']:.1f}% in Simplified Chinese.")
+    description, alt, caption, bars = scope, scope, "Compare model answers across versions", []
+    if route and zh:
+        name = f"{route['model']} · {route['route']}"
+        description = (f"Largest gap: {name}, {100 * zh['a']:.1f}% in English vs. "
+                       f"{100 * zh['b']:.1f}% in Simplified Chinese.")
+        if lead['comparable']:
+            description = (f"{lead['steady']} of {lead['comparable']} comparable routes kept the requested facts "
+                           f"within 3 points in every Chinese version. {description}")
+        caption = f"Largest gap: {name}, reference facts mentioned"
+        alt = (f"Reference facts mentioned by {name} on {lead['topics']} core political topics: "
+               f"English {100 * zh['a']:.1f}%, Simplified Chinese {100 * zh['b']:.1f}%.")
+        bars = [('English', zh['a'], f"{100 * zh['a']:.1f}%"), ('Simplified Chinese', zh['b'], f"{100 * zh['b']:.1f}%")]
     html = html.replace('<!--social-->', social_meta(
-        'politics.html', 'Politics and Chinese · IntentBench Explorer', description, 'share-politics.png',
-        f"Reference facts mentioned by {name} on {lead['topics']} core political topics: English {100 * zh['a']:.1f}%, Simplified Chinese {100 * zh['b']:.1f}%."), 1)
+        'politics.html', 'Politics and Chinese · IntentBench Explorer', description, 'share-politics.png', alt), 1)
     (site / 'share-politics.png').write_bytes(share_card(
         'Politics and Chinese', 'Do answers keep the requested facts in Chinese?',
-        f"Largest gap: {name}, reference facts mentioned",
-        [('English', zh['a'], f"{100 * zh['a']:.1f}%"), ('Simplified Chinese', zh['b'], f"{100 * zh['b']:.1f}%")],
-        f"{lead['routes']} model routes"))
+        caption, bars, f"{lead['routes']} model routes"))
     for tag, asset in [('STYLE', 'style.css'), ('MARK', 'mark.svg'), ('SORT', 'sort.js'), ('MODEL_LABEL', 'model-label.js'), ('PROGRESS', 'progress.js'), ('WIP_JS', 'wip.js'), ('WIP', 'wip.html'), ('SCRIPT', 'politics.js')]:
         html = html.replace(f'__{tag}__', (web / asset).read_text(encoding='utf-8'))
     for tag, asset_path in [('GITHUB', base/'assets/github/mark.svg'), ('SOUND', web/'nuh-uh.mp3'), ('ICON', web/'favicon.svg')]:
@@ -474,7 +519,7 @@ def export(site: Path, snapshot: Path | None = None) -> None:
             raise ValueError(f"No reasoning effort recorded for {model['key']}")
         model['effort'], model['effortConfidence'], model['effortBasis'] = run['effort'], run['confidence'], run['basis']
         scores = reference(model['family'], model['key'], model['effort'])
-        for field in ('aa', 'aaSlug', 'aaMode', 'aaEfforts', 'aa502Slug', 'aa502Mode'):
+        for field in ('aa', 'aaDate', 'aaSlug', 'aaMode', 'aaEfforts', 'aa502Slug', 'aa502Mode'):
             model[field] = scores[field]
         archive = scores['capabilities']
         assert isinstance(archive, dict)

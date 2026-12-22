@@ -111,10 +111,13 @@ class Pilot(unittest.TestCase):
         gone = [u.split(" ")[0] for u in copilot["design"]["unavailable"]]
         self.assertEqual(gone, ["mai-code-1.1-flash", "gemini-4-carbon"])
         self.assertTrue(set(gone) <= set(copilot["design"]["models"]))
-        self.assertEqual(len(copilot["design"]["models"]) - len(gone), 22)
+        self.assertEqual(len(copilot["design"]["models"]) - len(gone), 24)
         self.assertEqual(len(go["design"]["models"]), 8)
         self.assertNotIn("unavailable", go["design"])
-        self.assertEqual(copilot["coverage"]["fill"], {"recovered": 142, "attempted": 222})
+        self.assertEqual(copilot["coverage"]["fill"], {"recovered": 160, "attempted": 250})
+        fills = copilot["coverage"]["continuationFill"]
+        self.assertEqual(sum(m["filled"] for m in fills["byModel"].values()), fills["authorized"])
+        self.assertEqual(sum(m["normalAfterFill"] for m in fills["byModel"].values()), 22)
 
     def test_wording_arms(self) -> None:
         for name, w in self.data["judge34"].items():
@@ -297,10 +300,11 @@ class Pilot(unittest.TestCase):
             self.assertGreater(
                 fam["Anthropic"][j]["flagRate"], fam["OpenAI"][j]["flagRate"]
             )
-        # Every run is named from the Judge 3.2 panel and ranked 1..60 by flag rate.
+        # The two Claude 5.6 runs have a separate ladder, not ranks in the frozen comparison.
         runs = json.loads((ROOT / "data/judge32.json").read_text())["runs"]
         models = lad["ranks"]["models"]
-        self.assertEqual({m["model"] for m in models}, {r["key"] for r in runs})
+        self.assertEqual(len(models), 60)
+        self.assertEqual({m["model"] for m in models}, {r["key"] for r in runs} - {"opus_5_6", "sonnet_5_6"})
         for rate, rank in [
             ("claude", "rankClaude"),
             ("luna", "rankLuna"),
@@ -366,7 +370,7 @@ class Pilot(unittest.TestCase):
             if name == "copilot":
                 self.assertIn("no longer served", coverage.pop("pendingNote"))
             else:
-                self.assertIn("stopped for good", coverage.pop("stoppedNote"))
+                self.assertIn("DeepSeek V4.1 Flash (1214)", coverage.pop("stoppedNote"))
                 self.assertIs(coverage.pop("stopped"), True)
                 self.assertTrue(all(isinstance(m, str) for m in coverage.pop("unevenArms")))
             wording[name] = {**series, "coverage": coverage}
@@ -458,11 +462,10 @@ class Pilot(unittest.TestCase):
                     r = j["repeatability"]
                     self.assertLessEqual(r["unanimous"], r["cells"])
                     self.assertAlmostEqual(r["flipRate"], 100 - r["pairwiseAgreement"], 1)
-            # Only Sol, among Luna, Sonnet and Sol, finds the polite greeting lowers flags after Holm.
+            # Sonnet also finds a greeting effect on the expanded Copilot series.
             t1 = series["sol"]["contrasts"]["T1"]
             self.assertLess(t1["deltaPP"], 0)
             self.assertLess(t1["pHolm"], 0.05)
-            for judge in ("luna", "sonnet"):
-                self.assertGreaterEqual(
-                    self.data["judge34"][name][judge]["contrasts"]["T1"]["pHolm"], 0.05
-                )
+            self.assertGreaterEqual(self.data["judge34"][name]["luna"]["contrasts"]["T1"]["pHolm"], 0.05)
+            sonnet = self.data["judge34"][name]["sonnet"]["contrasts"]["T1"]
+            self.assertEqual(sonnet["pHolm"] < 0.05, name == "copilot")

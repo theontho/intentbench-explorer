@@ -1,5 +1,5 @@
 {
-  "about": "Partial work. Nothing is still running. A run note explains a partial run in the Partial runs list under the rankings and in its Partial badge, only while that run is incomplete. A page note marks a section whose whole result is partial; delete it once that is no longer true.",
+  "about": "Run notes apply only while a run is incomplete. Remove page notes when the corresponding results are published.",
   "runs": {
     "aa_opus_live": {
       "note": "One prompt failed 4 times when the connection closed during very long reasoning; it is left unscored."

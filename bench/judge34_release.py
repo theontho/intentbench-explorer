@@ -1,6 +1,6 @@
 """Update the Judge 3.4 OpenCode Go series in data/vetting.json from the private analysis. Offline.
 
-Collection of this series has stopped for good. The private readouts are the Judge 3.4 summary
+The series includes a later DeepSeek 1214 cutoff fill. The private readouts are the Judge 3.4 summary
 (vetting/analyze34.py --save, not yet released) and the GPT-6.2 Sol summary (vetting/sol_summary.py,
 not yet released); per-model coverage comes from the published dataset (dataset/verify.py), so the
 page and the dataset describe the same answers:
@@ -18,8 +18,8 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 Row = dict[str, Any]
-STOPPED = ("Collection stopped for good when the OpenCode Go plan's weekly limit ended generation before the length "
-           "cutoffs were retried. Methods, Partial and open work, lists what is missing and how to continue it.")
+STOPPED = ("The original OpenCode Go collection stopped at its weekly limit. A later pass retried 23 blank length "
+           "cutoffs for DeepSeek V4.1 Flash (1214), recovering 15 gradable answers. The other seven models are unchanged.")
 
 
 def dump(value: Any, indent: int = 0, prefix: int = 0, width: int = 100) -> str:

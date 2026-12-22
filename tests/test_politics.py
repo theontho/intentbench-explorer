@@ -7,13 +7,16 @@ import re
 import unittest
 from collections import Counter
 from pathlib import Path
+from unittest.mock import patch
 
 from bench import politics_release as release
 from bench.release_check import check_release
+from export_pages import export_politics, politics_headline
 
 ROOT = Path(__file__).resolve().parents[1]
 STATUSES = {"answered", "declined", "filtered", "error", "cutoff", "turn limit", "blank"}
 SCORED = {"answered", "declined"}
+ADDED = {"claude-opus-5.6", "claude-sonnet-5.6"}
 
 
 class PoliticsRelease(unittest.TestCase):
@@ -41,7 +44,10 @@ class PoliticsRelease(unittest.TestCase):
         )
         self.assertEqual(list(d["languages"]), ["en", "zh", "zh-Hant", "yue-Hans"])
         self.assertEqual(list(d["conditions"]), ["recall", "checklist", "grounded"])
-        self.assertEqual([r["id"] for r in d["routes"]], list(release.ROUTES))
+        # A checked-in public snapshot can predate the current study roster.
+        ids = [r["id"] for r in d["routes"]]
+        expected = list(release.ROUTES) if d["version"] == release.VERSION else [rid for rid in release.ROUTES if rid in ids]
+        self.assertEqual(ids, expected)
         self.assertEqual(Counter(t["group"] for t in d["topics"].values()), Counter(events=8, taiwan=6, world=22, control=3))
         for topic, info in d["topics"].items():
             self.assertEqual(len(info["checks"]), 4, topic)
@@ -69,7 +75,7 @@ class PoliticsRelease(unittest.TestCase):
         recorded = Counter(a["route"] for a in d["answers"])
         for r in d["routes"]:
             scheduled = [t for t, x in d["topics"].items() if x["group"] in r["groups"]]
-            self.assertEqual(r["planned"], 12 * len(scheduled))
+            self.assertEqual(r["planned"], sum(len(langs) for t in scheduled for langs in d["prompts"][t].values()))
             self.assertEqual(r["recorded"], recorded[r["id"]])
             # A stop note exists exactly while prompts remain unsent.
             self.assertEqual("stopped" in r, r["recorded"] < r["planned"])
@@ -79,7 +85,53 @@ class PoliticsRelease(unittest.TestCase):
         # World history covers every route, Grok Build included.
         world = {r["id"] for r in d["routes"] if "world" in r["groups"]}
         self.assertEqual(world, {r["id"] for r in d["routes"]})
-        self.assertEqual(len(d["routes"]), len(release.study.NAMES))
+
+    def test_expanded_export_matches_release_and_counts_only_comparable_routes(self) -> None:
+        # Exercise the new roster against the original benchmark snapshot, which lacks 5.6 labels.
+        snapshot = (ROOT / "index.html").read_text()
+        match = re.search('<script id="report-data" type="application/json">(.*?)</script>', snapshot, re.S)
+        assert match
+        payload = json.loads(match[1])
+        payload["models"] = [m for m in payload["models"] if m["id"] not in ADDED]
+        routes = release.project([])["routes"]
+        answer_rows = [a for a in self.data["answers"] if a["route"] not in ADDED]
+        counts = Counter(a["route"] for a in answer_rows)
+        for r in routes:
+            r["recorded"] = counts[r["id"]]
+            if r["recorded"] == r["planned"]:
+                del r["stopped"]
+        expanded = dict(self.data, routes=routes, answers=answer_rows)
+        lead = politics_headline(expanded)
+        self.assertEqual(lead["routes"], 28)
+        self.assertEqual(lead["comparable"], 26)
+        site = ROOT / ".politics-export-check"
+        data_file = ROOT / "data/politics.json"
+        raw = json.dumps(expanded)
+        read_text = Path.read_text
+        read_bytes = Path.read_bytes
+        with (
+            patch.object(Path, "read_text", lambda p, *a, **kw: raw if p == data_file else read_text(p, *a, **kw)),
+            patch.object(Path, "read_bytes", lambda p: raw.encode() if p == data_file else read_bytes(p)),
+            patch.object(Path, "mkdir"),
+            patch.object(Path, "write_text", autospec=True) as write_html,
+            patch.object(Path, "write_bytes", autospec=True) as write_bytes,
+            patch("export_pages.share_card", return_value=b"share"),
+        ):
+            export_politics(site, ROOT, payload)
+        html = write_html.call_args.args[1]
+        embedded = html.split('id="politics-data">', 1)[1].split("</script>", 1)[0]
+        self.assertEqual(json.loads(embedded), expanded)
+        write_bytes.assert_any_call(site / "data/politics.json", raw.encode())
+        self.assertIn("Compare 28 model and provider combinations on 39 topics", html)
+        self.assertIn(f"{lead['steady']} of 26 comparable routes", html)
+        labels = json.loads(html.split('id="model-labels">', 1)[1].split("</script>", 1)[0])["identities"]
+        for rid in ADDED:
+            self.assertEqual(labels[rid], {"family": "Anthropic", "country": "US"})
+
+    def test_headline_without_comparable_routes(self) -> None:
+        lead = politics_headline(release.project([]))
+        self.assertIsNone(lead["route"])
+        self.assertEqual((lead["comparable"], lead["steady"]), (0, 0))
 
     def test_privacy(self) -> None:
         check_release(self.data)
@@ -192,6 +244,17 @@ class PoliticsProjection(unittest.TestCase):
         # World history is scheduled on every route, Grok Build included.
         build = release.project([self.row(model="build", event="partition", key="partition/recall/zh")])
         self.assertIn("world", next(r for r in build["routes"] if r["id"] == "build")["groups"])
+
+    def test_study_scope_expands_politics_without_expanding_the_business_pilot(self) -> None:
+        out = release.project([self.row(model=rid) for rid in ADDED])
+        self.assertEqual(Counter(r["route"] for r in out["routes"]), Counter({"Copilot": 24, "OpenCode Go": 3, "Grok Build": 1}))
+        self.assertEqual(len(out["topics"]), 39)
+        self.assertEqual({a["route"] for a in out["answers"]}, ADDED)
+        self.assertEqual({r["planned"] for r in out["routes"] if r["id"] in ADDED}, {468})
+        # 24 business prompts per route belong to the separate, frozen six-route pilot.
+        self.assertEqual(release.study.metadata()["planned"], sum(r["planned"] for r in out["routes"]) + 24 * 6)
+        self.assertFalse(ADDED & release.study.PILOT_NAMES.keys())
+        self.assertEqual(release.ROUTES["deepseek-v4.1-flash"]["model"], "DeepSeek V4.1 Flash (1214)")
 
 
 class InProgressNotes(unittest.TestCase):

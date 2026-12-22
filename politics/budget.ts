@@ -9,7 +9,7 @@ const rates = new Map<string, readonly number[]>([
   ["claude-haiku-5.5", [10, 12.5, 1, 50]],
   ["claude-opus-5.5", [400, 500, 20, 2000]],
   ["gpt-6.3-astra", [800, 1000, 40, 4000]],
-  // Copilot catalog prices (USD per million x 100), added for the 22-model Copilot extension.
+  // Copilot catalog prices (USD per million x 100), added for the Copilot extension.
   ["gpt-5.6-sol", [400, 500, 40, 2000]],
   ["claude-sonnet-5.5", [200, 250, 10, 1000]],
   ["gpt-5.6-luna", [20, 25, 2, 120]],
@@ -26,6 +26,8 @@ const rates = new Map<string, readonly number[]>([
   ["claude-opus-4.6", [500, 625, 50, 2500]],
   ["gpt-5.4-nano", [20, 20, 2, 125]],
   ["gpt-6.1-terra", [100, 125, 5, 500]],
+  ["claude-opus-5.6", [400, 500, 20, 2000]],
+  ["claude-sonnet-5.6", [200, 250, 10, 1000]],
 ]);
 // Raised for the Copilot extension: 12,000 credits across all politics stages.
 const cap = 12_000_000_000;

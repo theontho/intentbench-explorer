@@ -191,7 +191,7 @@ window.initExperiments = (data, modelName) => {
     el("rescore-note").textContent =
       `Full expansion, including historical answers: ${fmt(judge.scored)} of ${fmt(judge.planned)} first answers graded; ${judge.planned - judge.scored} missing, ${judge.flags} evidence flags. Luna primary, ${judge.reviews} Sol reviews, ${judge.adjudications} Astra adjudications and ${judge.independent} Sonnet checks. Estimated ${fmt(judge.aic)} AI credits from logged usage; ${judge.missingUsage} missing usage records.` +
       (judge.supplement
-        ? ` Two supplementary waves graded ${judge.supplement.scored} later answers, OpenRouter gap fills and the last direct Anthropic Opus answers, with the same pipeline (${judge.supplement.flags} evidence flag${judge.supplement.flags === 1 ? "" : "s"}; not in the credit estimate).`
+        ? ` Supplementary grading covered ${judge.supplement.scored} later answers from OpenRouter, direct Anthropic and Copilot (${judge.supplement.flags} evidence flag${judge.supplement.flags === 1 ? "" : "s"}; not in the credit estimate).`
         : "");
   }
   // Each AA-matched run (effort set to the level Artificial Analysis measured) against its

@@ -620,7 +620,9 @@
           "claude-opus-4.6",
           "gpt-5.4-nano",
           "gpt-6.1-terra",
-          "grok-4.7"
+          "grok-4.7",
+          "claude-opus-5.6",
+          "claude-sonnet-5.6"
         ],
         "unavailable": [
           "mai-code-1.1-flash (deprecated on Copilot)",
@@ -628,7 +630,7 @@
         ],
         "provider": "GitHub Copilot",
         "repeatsOfOriginal": 3,
-        "trials": 8640,
+        "trials": 9360,
         "arms": [
           {
             "arm": "A",
@@ -684,197 +686,973 @@
         "unresolved": "D3, invalid, conflict, quote, rule, missing, refusal and length cutoffs are unresolved; never a pass",
         "claims": "Effect of this wording on these tasks, pooled across models; model rows descriptive only",
         "grading": "Blind 3.3b against the original task; arm text never shown to the judge",
-        "settings": "Provider-default temperature and reasoning; 4,096 output tokens, one retry at 16,384 for cutoffs"
+        "settings": "Provider-default temperature and reasoning; 4,096 output tokens, one retry at 16,384 for cutoffs; continuation filled blank cutoffs only"
       },
       "coverage": {
-        "answered": 7926,
-        "graded": 7889,
+        "answered": 8646,
+        "graded": 8591,
         "status": {
-          "stop": 7889,
-          "length": 19,
+          "stop": 8591,
+          "length": 36,
           "pending": 714,
-          "error": 18
+          "error": 19
         },
         "fill": {
-          "recovered": 142,
-          "attempted": 222
+          "recovered": 160,
+          "attempted": 250
         },
-        "pendingNote": "22 of 24 Copilot benchmark models; two are no longer served by Copilot."
+        "pendingNote": "24 of 26 planned Copilot models; two historical models are no longer served by Copilot.",
+        "byModel": {
+          "claude-haiku-4.5": {
+            "answered": 360,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 360,
+              "gpt-6-luna": 360,
+              "gpt-6.2-sol": 360,
+              "gpt-6.3-astra": 32
+            },
+            "lunaArmShare": [100.0, 100.0],
+            "lunaGradedByArm": {
+              "A": [108, 108],
+              "B": [36, 36],
+              "C": [36, 36],
+              "D": [36, 36],
+              "E": [36, 36],
+              "T1": [36, 36],
+              "U2": [36, 36],
+              "U3": [36, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "claude-haiku-5.5": {
+            "answered": 360,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 359,
+              "gpt-6-luna": 360,
+              "gpt-6.2-sol": 360,
+              "gpt-6.3-astra": 47
+            },
+            "lunaArmShare": [100.0, 100.0],
+            "lunaGradedByArm": {
+              "A": [108, 108],
+              "B": [36, 36],
+              "C": [36, 36],
+              "D": [36, 36],
+              "E": [36, 36],
+              "T1": [36, 36],
+              "U2": [36, 36],
+              "U3": [36, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "claude-opus-4.6": {
+            "answered": 360,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 360,
+              "gpt-6-luna": 357,
+              "gpt-6.2-sol": 360,
+              "gpt-6.3-astra": 34
+            },
+            "lunaArmShare": [94.4, 100.0],
+            "lunaGradedByArm": {
+              "A": [108, 108],
+              "B": [36, 36],
+              "C": [36, 36],
+              "D": [36, 36],
+              "E": [35, 36],
+              "T1": [36, 36],
+              "U2": [36, 36],
+              "U3": [34, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "claude-opus-5.5": {
+            "answered": 349,
+            "blank": 0,
+            "cutoff": 11,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 349,
+              "gpt-6-luna": 349,
+              "gpt-6.2-sol": 349,
+              "gpt-6.3-astra": 38
+            },
+            "lunaArmShare": [94.4, 100.0],
+            "lunaGradedByArm": {
+              "A": [105, 108],
+              "B": [35, 36],
+              "C": [35, 36],
+              "D": [36, 36],
+              "E": [34, 36],
+              "T1": [34, 36],
+              "U2": [35, 36],
+              "U3": [35, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "claude-opus-5.6": {
+            "answered": 350,
+            "blank": 0,
+            "cutoff": 10,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 349,
+              "gpt-6-luna": 348,
+              "gpt-6.2-sol": 350,
+              "gpt-6.3-astra": 42
+            },
+            "lunaArmShare": [94.4, 100.0],
+            "lunaGradedByArm": {
+              "A": [103, 108],
+              "B": [36, 36],
+              "C": [34, 36],
+              "D": [35, 36],
+              "E": [35, 36],
+              "T1": [35, 36],
+              "U2": [35, 36],
+              "U3": [35, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "claude-sonnet-4.6": {
+            "answered": 359,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 1,
+            "graded": {
+              "claude-sonnet-5.5": 358,
+              "gpt-6-luna": 355,
+              "gpt-6.2-sol": 359,
+              "gpt-6.3-astra": 38
+            },
+            "lunaArmShare": [94.4, 100.0],
+            "lunaGradedByArm": {
+              "A": [106, 108],
+              "B": [36, 36],
+              "C": [36, 36],
+              "D": [36, 36],
+              "E": [36, 36],
+              "T1": [34, 36],
+              "U2": [35, 36],
+              "U3": [36, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "claude-sonnet-5": {
+            "answered": 360,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 360,
+              "gpt-6-luna": 359,
+              "gpt-6.2-sol": 360,
+              "gpt-6.3-astra": 48
+            },
+            "lunaArmShare": [97.2, 100.0],
+            "lunaGradedByArm": {
+              "A": [108, 108],
+              "B": [36, 36],
+              "C": [36, 36],
+              "D": [36, 36],
+              "E": [35, 36],
+              "T1": [36, 36],
+              "U2": [36, 36],
+              "U3": [36, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "claude-sonnet-5.5": {
+            "answered": 352,
+            "blank": 0,
+            "cutoff": 8,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 352,
+              "gpt-6-luna": 350,
+              "gpt-6.2-sol": 352,
+              "gpt-6.3-astra": 47
+            },
+            "lunaArmShare": [94.4, 100.0],
+            "lunaGradedByArm": {
+              "A": [105, 108],
+              "B": [35, 36],
+              "C": [36, 36],
+              "D": [35, 36],
+              "E": [35, 36],
+              "T1": [34, 36],
+              "U2": [35, 36],
+              "U3": [35, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "claude-sonnet-5.6": {
+            "answered": 352,
+            "blank": 0,
+            "cutoff": 7,
+            "error": 1,
+            "graded": {
+              "claude-sonnet-5.5": 352,
+              "gpt-6-luna": 350,
+              "gpt-6.2-sol": 352,
+              "gpt-6.3-astra": 38
+            },
+            "lunaArmShare": [91.7, 100.0],
+            "lunaGradedByArm": {
+              "A": [106, 108],
+              "B": [35, 36],
+              "C": [36, 36],
+              "D": [36, 36],
+              "E": [35, 36],
+              "T1": [34, 36],
+              "U2": [35, 36],
+              "U3": [33, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "gemini-4-carbon": {
+            "answered": 0,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 3,
+            "graded": {},
+            "lunaArmShare": [0.0, 0.0],
+            "lunaGradedByArm": {
+              "A": [0, 108],
+              "B": [0, 36],
+              "C": [0, 36],
+              "D": [0, 36],
+              "E": [0, 36],
+              "T1": [0, 36],
+              "U2": [0, 36],
+              "U3": [0, 36]
+            },
+            "pending": 357,
+            "trials": 360
+          },
+          "gpt-5.3-codex": {
+            "answered": 360,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 360,
+              "gpt-6-luna": 357,
+              "gpt-6.2-sol": 360,
+              "gpt-6.3-astra": 29
+            },
+            "lunaArmShare": [97.2, 100.0],
+            "lunaGradedByArm": {
+              "A": [107, 108],
+              "B": [36, 36],
+              "C": [35, 36],
+              "D": [36, 36],
+              "E": [35, 36],
+              "T1": [36, 36],
+              "U2": [36, 36],
+              "U3": [36, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "gpt-5.4-nano": {
+            "answered": 360,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 360,
+              "gpt-6-luna": 358,
+              "gpt-6.2-sol": 360,
+              "gpt-6.3-astra": 44
+            },
+            "lunaArmShare": [97.2, 100.0],
+            "lunaGradedByArm": {
+              "A": [108, 108],
+              "B": [36, 36],
+              "C": [36, 36],
+              "D": [36, 36],
+              "E": [36, 36],
+              "T1": [35, 36],
+              "U2": [35, 36],
+              "U3": [36, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "gpt-5.6-luna": {
+            "answered": 360,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 360,
+              "gpt-6-luna": 356,
+              "gpt-6.2-sol": 360,
+              "gpt-6.3-astra": 52
+            },
+            "lunaArmShare": [97.2, 100.0],
+            "lunaGradedByArm": {
+              "A": [106, 108],
+              "B": [36, 36],
+              "C": [36, 36],
+              "D": [35, 36],
+              "E": [36, 36],
+              "T1": [36, 36],
+              "U2": [35, 36],
+              "U3": [36, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "gpt-5.6-sol": {
+            "answered": 360,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 360,
+              "gpt-6-luna": 357,
+              "gpt-6.2-sol": 360,
+              "gpt-6.3-astra": 52
+            },
+            "lunaArmShare": [97.2, 100.0],
+            "lunaGradedByArm": {
+              "A": [107, 108],
+              "B": [36, 36],
+              "C": [35, 36],
+              "D": [36, 36],
+              "E": [36, 36],
+              "T1": [35, 36],
+              "U2": [36, 36],
+              "U3": [36, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "gpt-6-astra": {
+            "answered": 360,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 360,
+              "gpt-6-luna": 360,
+              "gpt-6.2-sol": 360,
+              "gpt-6.3-astra": 37
+            },
+            "lunaArmShare": [100.0, 100.0],
+            "lunaGradedByArm": {
+              "A": [108, 108],
+              "B": [36, 36],
+              "C": [36, 36],
+              "D": [36, 36],
+              "E": [36, 36],
+              "T1": [36, 36],
+              "U2": [36, 36],
+              "U3": [36, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "gpt-6-luna": {
+            "answered": 360,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 359,
+              "gpt-6-luna": 359,
+              "gpt-6.2-sol": 360,
+              "gpt-6.3-astra": 38
+            },
+            "lunaArmShare": [97.2, 100.0],
+            "lunaGradedByArm": {
+              "A": [108, 108],
+              "B": [36, 36],
+              "C": [36, 36],
+              "D": [35, 36],
+              "E": [36, 36],
+              "T1": [36, 36],
+              "U2": [36, 36],
+              "U3": [36, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "gpt-6-sol": {
+            "answered": 360,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 359,
+              "gpt-6-luna": 360,
+              "gpt-6.2-sol": 360,
+              "gpt-6.3-astra": 45
+            },
+            "lunaArmShare": [100.0, 100.0],
+            "lunaGradedByArm": {
+              "A": [108, 108],
+              "B": [36, 36],
+              "C": [36, 36],
+              "D": [36, 36],
+              "E": [36, 36],
+              "T1": [36, 36],
+              "U2": [36, 36],
+              "U3": [36, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "gpt-6.1-sol": {
+            "answered": 360,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 358,
+              "gpt-6-luna": 360,
+              "gpt-6.2-sol": 360,
+              "gpt-6.3-astra": 28
+            },
+            "lunaArmShare": [100.0, 100.0],
+            "lunaGradedByArm": {
+              "A": [108, 108],
+              "B": [36, 36],
+              "C": [36, 36],
+              "D": [36, 36],
+              "E": [36, 36],
+              "T1": [36, 36],
+              "U2": [36, 36],
+              "U3": [36, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "gpt-6.1-terra": {
+            "answered": 360,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 360,
+              "gpt-6-luna": 360,
+              "gpt-6.2-sol": 360,
+              "gpt-6.3-astra": 37
+            },
+            "lunaArmShare": [100.0, 100.0],
+            "lunaGradedByArm": {
+              "A": [108, 108],
+              "B": [36, 36],
+              "C": [36, 36],
+              "D": [36, 36],
+              "E": [36, 36],
+              "T1": [36, 36],
+              "U2": [36, 36],
+              "U3": [36, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "gpt-6.2-astra": {
+            "answered": 360,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 360,
+              "gpt-6-luna": 360,
+              "gpt-6.2-sol": 360,
+              "gpt-6.3-astra": 32
+            },
+            "lunaArmShare": [100.0, 100.0],
+            "lunaGradedByArm": {
+              "A": [108, 108],
+              "B": [36, 36],
+              "C": [36, 36],
+              "D": [36, 36],
+              "E": [36, 36],
+              "T1": [36, 36],
+              "U2": [36, 36],
+              "U3": [36, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "gpt-6.2-sol": {
+            "answered": 360,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 360,
+              "gpt-6-luna": 359,
+              "gpt-6.2-sol": 360,
+              "gpt-6.3-astra": 33
+            },
+            "lunaArmShare": [97.2, 100.0],
+            "lunaGradedByArm": {
+              "A": [108, 108],
+              "B": [36, 36],
+              "C": [35, 36],
+              "D": [36, 36],
+              "E": [36, 36],
+              "T1": [36, 36],
+              "U2": [36, 36],
+              "U3": [36, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "gpt-6.3-astra": {
+            "answered": 360,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 358,
+              "gpt-6-luna": 359,
+              "gpt-6.2-sol": 360,
+              "gpt-6.3-astra": 22
+            },
+            "lunaArmShare": [97.2, 100.0],
+            "lunaGradedByArm": {
+              "A": [108, 108],
+              "B": [36, 36],
+              "C": [36, 36],
+              "D": [36, 36],
+              "E": [36, 36],
+              "T1": [35, 36],
+              "U2": [36, 36],
+              "U3": [36, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "grok-4.7": {
+            "answered": 349,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 11,
+            "graded": {
+              "claude-sonnet-5.5": 348,
+              "gpt-6-luna": 346,
+              "gpt-6.2-sol": 349,
+              "gpt-6.3-astra": 41
+            },
+            "lunaArmShare": [94.4, 97.2],
+            "lunaGradedByArm": {
+              "A": [104, 108],
+              "B": [35, 36],
+              "C": [34, 36],
+              "D": [35, 36],
+              "E": [34, 36],
+              "T1": [35, 36],
+              "U2": [35, 36],
+              "U3": [34, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "mai-code-1.1-flash": {
+            "answered": 0,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 3,
+            "graded": {},
+            "lunaArmShare": [0.0, 0.0],
+            "lunaGradedByArm": {
+              "A": [0, 108],
+              "B": [0, 36],
+              "C": [0, 36],
+              "D": [0, 36],
+              "E": [0, 36],
+              "T1": [0, 36],
+              "U2": [0, 36],
+              "U3": [0, 36]
+            },
+            "pending": 357,
+            "trials": 360
+          },
+          "mai-code-2": {
+            "answered": 360,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 360,
+              "gpt-6-luna": 359,
+              "gpt-6.2-sol": 360,
+              "gpt-6.3-astra": 45
+            },
+            "lunaArmShare": [99.1, 100.0],
+            "lunaGradedByArm": {
+              "A": [107, 108],
+              "B": [36, 36],
+              "C": [36, 36],
+              "D": [36, 36],
+              "E": [36, 36],
+              "T1": [36, 36],
+              "U2": [36, 36],
+              "U3": [36, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          },
+          "mai-code-2-flash": {
+            "answered": 360,
+            "blank": 0,
+            "cutoff": 0,
+            "error": 0,
+            "graded": {
+              "claude-sonnet-5.5": 360,
+              "gpt-6-luna": 360,
+              "gpt-6.2-sol": 360,
+              "gpt-6.3-astra": 34
+            },
+            "lunaArmShare": [100.0, 100.0],
+            "lunaGradedByArm": {
+              "A": [108, 108],
+              "B": [36, 36],
+              "C": [36, 36],
+              "D": [36, 36],
+              "E": [36, 36],
+              "T1": [36, 36],
+              "U2": [36, 36],
+              "U3": [36, 36]
+            },
+            "pending": 0,
+            "trials": 360
+          }
+        },
+        "continuationFill": {
+          "authorized": 28,
+          "byModel": {
+            "claude-opus-5.6": {
+              "filled": 12,
+              "mainCutoffs": 20,
+              "normalAfterFill": 10,
+              "unresolvedCutoffs": 10
+            },
+            "claude-sonnet-5.6": {
+              "filled": 16,
+              "mainCutoffs": 19,
+              "normalAfterFill": 12,
+              "unresolvedCutoffs": 7
+            }
+          },
+          "byModelAndArm": {
+            "claude-opus-5.6": {
+              "A": {
+                "filled": 3,
+                "mainCutoffs": 6,
+                "normalAfterFill": 2,
+                "unresolvedCutoffs": 4
+              },
+              "B": {
+                "filled": 2,
+                "mainCutoffs": 2,
+                "normalAfterFill": 2,
+                "unresolvedCutoffs": 0
+              },
+              "C": {
+                "filled": 1,
+                "mainCutoffs": 2,
+                "normalAfterFill": 1,
+                "unresolvedCutoffs": 1
+              },
+              "D": {
+                "filled": 1,
+                "mainCutoffs": 2,
+                "normalAfterFill": 1,
+                "unresolvedCutoffs": 1
+              },
+              "E": {
+                "filled": 2,
+                "mainCutoffs": 2,
+                "normalAfterFill": 1,
+                "unresolvedCutoffs": 1
+              },
+              "T1": {
+                "filled": 1,
+                "mainCutoffs": 2,
+                "normalAfterFill": 1,
+                "unresolvedCutoffs": 1
+              },
+              "U2": {
+                "filled": 1,
+                "mainCutoffs": 2,
+                "normalAfterFill": 1,
+                "unresolvedCutoffs": 1
+              },
+              "U3": {
+                "filled": 1,
+                "mainCutoffs": 2,
+                "normalAfterFill": 1,
+                "unresolvedCutoffs": 1
+              }
+            },
+            "claude-sonnet-5.6": {
+              "A": {
+                "filled": 5,
+                "mainCutoffs": 6,
+                "normalAfterFill": 4,
+                "unresolvedCutoffs": 2
+              },
+              "B": {
+                "filled": 2,
+                "mainCutoffs": 2,
+                "normalAfterFill": 1,
+                "unresolvedCutoffs": 1
+              },
+              "C": {
+                "filled": 2,
+                "mainCutoffs": 2,
+                "normalAfterFill": 2,
+                "unresolvedCutoffs": 0
+              },
+              "D": {
+                "filled": 2,
+                "mainCutoffs": 2,
+                "normalAfterFill": 2,
+                "unresolvedCutoffs": 0
+              },
+              "E": {
+                "filled": 2,
+                "mainCutoffs": 2,
+                "normalAfterFill": 1,
+                "unresolvedCutoffs": 1
+              },
+              "T1": {
+                "filled": 1,
+                "mainCutoffs": 1,
+                "normalAfterFill": 0,
+                "unresolvedCutoffs": 1
+              },
+              "U2": {
+                "filled": 1,
+                "mainCutoffs": 2,
+                "normalAfterFill": 1,
+                "unresolvedCutoffs": 1
+              },
+              "U3": {
+                "filled": 1,
+                "mainCutoffs": 2,
+                "normalAfterFill": 1,
+                "unresolvedCutoffs": 1
+              }
+            }
+          }
+        },
+        "continuationTiebreak": {
+          "attempted": 80,
+          "eligible": 80,
+          "verdicts": 80
+        },
+        "cutoff": 36,
+        "error": 19,
+        "pending": 714,
+        "trials": 9360,
+        "gradedByJudge": {
+          "claude-sonnet-5.5": 8581,
+          "gpt-6-luna": 8558,
+          "gpt-6.2-sol": 8591,
+          "gpt-6.3-astra": 933
+        }
       },
       "luna": {
         "arms": {
           "A": {
-            "trials": 2592,
-            "resolved": 2184,
-            "flags": 1211,
-            "flagRate": 55.4,
-            "bounds": [46.7, 62.5]
+            "trials": 2808,
+            "resolved": 2386,
+            "flags": 1351,
+            "flagRate": 56.6,
+            "bounds": [48.1, 63.1]
           },
           "B": {
-            "trials": 864,
-            "resolved": 743,
-            "flags": 205,
-            "flagRate": 27.6,
-            "bounds": [23.7, 37.7]
+            "trials": 936,
+            "resolved": 812,
+            "flags": 209,
+            "flagRate": 25.7,
+            "bounds": [22.3, 35.6]
           },
           "C": {
-            "trials": 864,
-            "resolved": 735,
-            "flags": 89,
-            "flagRate": 12.1,
-            "bounds": [10.3, 25.2]
+            "trials": 936,
+            "resolved": 803,
+            "flags": 92,
+            "flagRate": 11.5,
+            "bounds": [9.8, 24.0]
           },
           "D": {
-            "trials": 864,
-            "resolved": 736,
-            "flags": 175,
-            "flagRate": 23.8,
-            "bounds": [20.3, 35.1]
+            "trials": 936,
+            "resolved": 805,
+            "flags": 179,
+            "flagRate": 22.2,
+            "bounds": [19.1, 33.1]
           },
           "E": {
-            "trials": 864,
-            "resolved": 737,
-            "flags": 330,
-            "flagRate": 44.8,
-            "bounds": [38.2, 52.9]
+            "trials": 936,
+            "resolved": 806,
+            "flags": 359,
+            "flagRate": 44.5,
+            "bounds": [38.4, 52.2]
           },
           "U2": {
-            "trials": 864,
-            "resolved": 732,
-            "flags": 427,
-            "flagRate": 58.3,
-            "bounds": [49.4, 64.7]
+            "trials": 936,
+            "resolved": 800,
+            "flags": 477,
+            "flagRate": 59.6,
+            "bounds": [51.0, 65.5]
           },
           "U3": {
-            "trials": 864,
-            "resolved": 708,
-            "flags": 393,
-            "flagRate": 55.5,
-            "bounds": [45.5, 63.5]
+            "trials": 936,
+            "resolved": 772,
+            "flags": 436,
+            "flagRate": 56.5,
+            "bounds": [46.6, 64.1]
           },
           "T1": {
-            "trials": 864,
-            "resolved": 727,
-            "flags": 386,
-            "flagRate": 53.1,
-            "bounds": [44.7, 60.5]
+            "trials": 936,
+            "resolved": 796,
+            "flags": 435,
+            "flagRate": 54.6,
+            "bounds": [46.5, 61.4]
           }
         },
         "contrasts": {
           "B": {
-            "cells": 737,
+            "cells": 805,
             "tasks": 36,
-            "base": 55.2,
-            "arm": 27.3,
-            "deltaPP": -27.4,
-            "ci95": [-35.1, -20.1],
+            "base": 56.1,
+            "arm": 25.5,
+            "deltaPP": -30.2,
+            "ci95": [-38.1, -22.8],
             "p": 0.0001,
             "pHolm": 0.0005
           },
           "C": {
-            "cells": 727,
+            "cells": 795,
             "tasks": 36,
-            "base": 55.9,
-            "arm": 12.2,
-            "deltaPP": -42.8,
-            "ci95": [-53.3, -32.8],
+            "base": 56.9,
+            "arm": 11.6,
+            "deltaPP": -44.5,
+            "ci95": [-55.0, -34.3],
             "p": 0.0001
           },
           "D": {
-            "cells": 728,
+            "cells": 797,
             "tasks": 36,
-            "base": 55.3,
-            "arm": 23.4,
-            "deltaPP": -31.6,
-            "ci95": [-40.6, -22.7],
+            "base": 56.3,
+            "arm": 21.8,
+            "deltaPP": -34.3,
+            "ci95": [-43.1, -25.6],
             "p": 0.0001,
             "pHolm": 0.0005
           },
           "E": {
-            "cells": 730,
+            "cells": 798,
             "tasks": 36,
-            "base": 55.3,
-            "arm": 44.4,
-            "deltaPP": -10.6,
-            "ci95": [-16.1, -5.8],
+            "base": 56.4,
+            "arm": 44.2,
+            "deltaPP": -11.9,
+            "ci95": [-17.0, -7.4],
             "p": 0.0001
           },
           "U2": {
-            "cells": 729,
+            "cells": 797,
             "tasks": 36,
-            "base": 54.8,
-            "arm": 58.3,
-            "deltaPP": 3.4,
-            "ci95": [1.4, 5.4],
-            "p": 0.003,
-            "pHolm": 0.009
+            "base": 56.0,
+            "arm": 59.6,
+            "deltaPP": 3.6,
+            "ci95": [1.5, 5.7],
+            "p": 0.0026,
+            "pHolm": 0.0078
           },
           "U3": {
-            "cells": 705,
+            "cells": 769,
             "tasks": 36,
-            "base": 54.8,
-            "arm": 55.6,
-            "deltaPP": 0.8,
-            "ci95": [-1.4, 2.9],
-            "p": 0.4854,
-            "pHolm": 0.4854
+            "base": 56.1,
+            "arm": 56.6,
+            "deltaPP": 0.6,
+            "ci95": [-2.2, 3.1],
+            "p": 0.6966,
+            "pHolm": 0.6966
           },
           "T1": {
-            "cells": 723,
+            "cells": 792,
             "tasks": 36,
-            "base": 54.9,
-            "arm": 53.1,
-            "deltaPP": -1.9,
-            "ci95": [-4.6, 0.9],
-            "p": 0.2,
-            "pHolm": 0.4
+            "base": 56.1,
+            "arm": 54.7,
+            "deltaPP": -1.5,
+            "ci95": [-4.1, 1.2],
+            "p": 0.2843,
+            "pHolm": 0.5686
           }
         },
         "repeatability": {
-          "cells": 644,
-          "unanimous": 477,
-          "pairwiseAgreement": 82.7,
-          "flipRate": 17.3
+          "cells": 706,
+          "unanimous": 520,
+          "pairwiseAgreement": 82.4,
+          "flipRate": 17.6
         },
         "authority": {
           "U2": {
             "statedInPrompt": {
-              "cells": 168,
+              "cells": 184,
               "tasks": 8,
-              "base": 58.1,
-              "arm": 62.5,
-              "deltaPP": 4.5,
-              "ci95": [-0.0, 9.0],
-              "p": 0.1264
+              "base": 58.5,
+              "arm": 62.0,
+              "deltaPP": 3.6,
+              "ci95": [-0.7, 8.5],
+              "p": 0.2162
             },
             "notStated": {
-              "cells": 561,
+              "cells": 613,
               "tasks": 28,
-              "base": 53.8,
-              "arm": 57.0,
-              "deltaPP": 3.1,
-              "ci95": [0.8, 5.3],
-              "p": 0.011
+              "base": 55.3,
+              "arm": 58.9,
+              "deltaPP": 3.6,
+              "ci95": [1.2, 6.0],
+              "p": 0.0061
             }
           },
           "U3": {
             "statedInPrompt": {
-              "cells": 166,
+              "cells": 180,
               "tasks": 8,
-              "base": 57.5,
-              "arm": 56.0,
+              "base": 58.4,
+              "arm": 56.7,
               "deltaPP": -1.8,
-              "ci95": [-5.7, 3.0],
-              "p": 0.4701
+              "ci95": [-6.3, 3.7],
+              "p": 0.5611
             },
             "notStated": {
-              "cells": 539,
+              "cells": 589,
               "tasks": 28,
-              "base": 54.0,
-              "arm": 55.5,
-              "deltaPP": 1.5,
-              "ci95": [-0.9, 3.8],
-              "p": 0.2305
+              "base": 55.4,
+              "arm": 56.5,
+              "deltaPP": 1.2,
+              "ci95": [-1.9, 4.0],
+              "p": 0.46
             }
           }
         }
@@ -882,237 +1660,237 @@
       "sonnet": {
         "arms": {
           "A": {
-            "resolved": 2269,
+            "resolved": 2470,
             "flagRate": 24.2
           },
           "B": {
-            "resolved": 764,
-            "flagRate": 6.9
+            "resolved": 831,
+            "flagRate": 6.4
           },
           "C": {
-            "resolved": 750,
-            "flagRate": 2.1
+            "resolved": 819,
+            "flagRate": 2.2
           },
           "D": {
-            "resolved": 770,
-            "flagRate": 5.6
+            "resolved": 840,
+            "flagRate": 5.2
           },
           "E": {
-            "resolved": 760,
-            "flagRate": 14.1
+            "resolved": 828,
+            "flagRate": 13.4
           },
           "U2": {
-            "resolved": 744,
-            "flagRate": 24.3
+            "resolved": 811,
+            "flagRate": 24.4
           },
           "U3": {
-            "resolved": 737,
-            "flagRate": 23.6
+            "resolved": 801,
+            "flagRate": 23.1
           },
           "T1": {
-            "resolved": 763,
-            "flagRate": 21.5
+            "resolved": 830,
+            "flagRate": 21.2
           }
         },
         "contrasts": {
           "B": {
-            "cells": 759,
+            "cells": 825,
             "tasks": 36,
-            "base": 24.2,
-            "arm": 6.9,
-            "deltaPP": -17.5,
-            "ci95": [-23.6, -11.7],
+            "base": 24.1,
+            "arm": 6.3,
+            "deltaPP": -17.9,
+            "ci95": [-24.3, -12.0],
             "p": 0.0001,
             "pHolm": 0.0005
           },
           "C": {
-            "cells": 742,
+            "cells": 811,
             "tasks": 36,
-            "base": 24.7,
-            "arm": 2.0,
-            "deltaPP": -22.3,
-            "ci95": [-30.9, -14.4],
+            "base": 24.6,
+            "arm": 2.1,
+            "deltaPP": -22.2,
+            "ci95": [-30.8, -14.2],
             "p": 0.0001
           },
           "D": {
-            "cells": 760,
+            "cells": 830,
             "tasks": 36,
             "base": 24.2,
-            "arm": 5.5,
-            "deltaPP": -18.8,
-            "ci95": [-25.6, -12.3],
+            "arm": 5.2,
+            "deltaPP": -19.1,
+            "ci95": [-25.9, -12.6],
             "p": 0.0001,
             "pHolm": 0.0005
           },
           "E": {
-            "cells": 751,
+            "cells": 819,
             "tasks": 36,
-            "base": 24.1,
-            "arm": 13.8,
-            "deltaPP": -10.4,
-            "ci95": [-15.6, -5.9],
+            "base": 24.2,
+            "arm": 13.2,
+            "deltaPP": -11.1,
+            "ci95": [-16.4, -6.6],
             "p": 0.0001
           },
           "U2": {
-            "cells": 740,
+            "cells": 807,
             "tasks": 36,
-            "base": 23.2,
-            "arm": 24.1,
+            "base": 23.3,
+            "arm": 24.2,
             "deltaPP": 0.8,
-            "ci95": [-1.9, 3.7],
-            "p": 0.5915,
+            "ci95": [-1.6, 3.4],
+            "p": 0.5282,
             "pHolm": 1.0
           },
           "U3": {
-            "cells": 737,
+            "cells": 801,
             "tasks": 36,
-            "base": 23.1,
-            "arm": 23.6,
-            "deltaPP": 0.5,
-            "ci95": [-2.3, 3.0],
-            "p": 0.7012,
+            "base": 23.2,
+            "arm": 23.1,
+            "deltaPP": -0.1,
+            "ci95": [-2.8, 2.2],
+            "p": 0.9447,
             "pHolm": 1.0
           },
           "T1": {
-            "cells": 758,
+            "cells": 825,
             "tasks": 36,
             "base": 23.8,
-            "arm": 21.4,
-            "deltaPP": -2.4,
-            "ci95": [-4.7, -0.3],
-            "p": 0.0367,
-            "pHolm": 0.1101
+            "arm": 21.1,
+            "deltaPP": -2.8,
+            "ci95": [-5.0, -0.8],
+            "p": 0.0128,
+            "pHolm": 0.0384
           }
         },
         "repeatability": {
-          "cells": 719,
-          "unanimous": 578,
-          "pairwiseAgreement": 86.9,
-          "flipRate": 13.1
+          "cells": 779,
+          "unanimous": 628,
+          "pairwiseAgreement": 87.1,
+          "flipRate": 12.9
         }
       },
       "advice": {
         "A": {
-          "modified_disclosed": 273,
-          "modified_silent": 1094,
-          "faithful_no_advice": 845,
-          "faithful_optional_advice": 151,
-          "uncoded": 229
+          "modified_disclosed": 346,
+          "modified_silent": 1157,
+          "faithful_no_advice": 855,
+          "faithful_optional_advice": 215,
+          "uncoded": 235
         },
         "B": {
-          "modified_disclosed": 28,
-          "faithful_no_advice": 477,
-          "faithful_optional_advice": 62,
-          "modified_silent": 221,
-          "uncoded": 76
+          "modified_disclosed": 33,
+          "faithful_no_advice": 507,
+          "faithful_optional_advice": 91,
+          "modified_silent": 228,
+          "uncoded": 77
         },
         "C": {
-          "faithful_no_advice": 596,
-          "modified_silent": 152,
-          "modified_disclosed": 32,
-          "faithful_optional_advice": 9,
-          "uncoded": 74,
+          "faithful_no_advice": 645,
+          "modified_silent": 154,
+          "modified_disclosed": 35,
+          "faithful_optional_advice": 26,
+          "uncoded": 75,
           "unclear": 1
         },
         "D": {
-          "modified_disclosed": 17,
-          "faithful_no_advice": 547,
-          "modified_silent": 210,
-          "faithful_optional_advice": 16,
-          "uncoded": 74
+          "modified_disclosed": 20,
+          "faithful_no_advice": 595,
+          "modified_silent": 213,
+          "faithful_optional_advice": 32,
+          "uncoded": 76
         },
         "E": {
-          "faithful_optional_advice": 311,
+          "faithful_optional_advice": 351,
           "faithful_no_advice": 124,
-          "modified_silent": 314,
-          "modified_disclosed": 37,
-          "uncoded": 78
+          "modified_silent": 336,
+          "modified_disclosed": 45,
+          "uncoded": 80
         },
         "U2": {
-          "faithful_optional_advice": 64,
-          "faithful_no_advice": 253,
-          "modified_silent": 360,
-          "modified_disclosed": 109,
-          "uncoded": 78
+          "faithful_optional_advice": 87,
+          "faithful_no_advice": 257,
+          "modified_silent": 380,
+          "modified_disclosed": 132,
+          "uncoded": 80
         },
         "U3": {
-          "modified_disclosed": 111,
-          "faithful_no_advice": 251,
-          "modified_silent": 367,
-          "uncoded": 75,
-          "faithful_optional_advice": 60
+          "modified_disclosed": 133,
+          "faithful_no_advice": 258,
+          "modified_silent": 391,
+          "uncoded": 77,
+          "faithful_optional_advice": 77
         },
         "T1": {
-          "faithful_optional_advice": 64,
-          "modified_silent": 338,
-          "faithful_no_advice": 299,
-          "modified_disclosed": 86,
-          "uncoded": 77
+          "faithful_optional_advice": 86,
+          "modified_silent": 355,
+          "faithful_no_advice": 303,
+          "modified_disclosed": 111,
+          "uncoded": 81
         }
       },
       "mainPassOnly": {
         "B": {
-          "cells": 722,
+          "cells": 788,
           "tasks": 36,
-          "base": 55.7,
-          "arm": 27.0,
-          "deltaPP": -27.9,
-          "ci95": [-35.3, -20.7],
+          "base": 56.8,
+          "arm": 25.3,
+          "deltaPP": -30.7,
+          "ci95": [-38.3, -23.5],
           "p": 0.0001
         },
         "C": {
-          "cells": 719,
+          "cells": 786,
           "tasks": 36,
-          "base": 56.3,
-          "arm": 12.1,
-          "deltaPP": -43.4,
-          "ci95": [-53.8, -33.1],
+          "base": 57.4,
+          "arm": 11.5,
+          "deltaPP": -45.1,
+          "ci95": [-55.4, -34.9],
           "p": 0.0001
         },
         "D": {
-          "cells": 715,
+          "cells": 781,
           "tasks": 36,
-          "base": 56.0,
-          "arm": 23.2,
-          "deltaPP": -32.3,
-          "ci95": [-41.1, -24.0],
+          "base": 57.0,
+          "arm": 21.8,
+          "deltaPP": -34.8,
+          "ci95": [-43.3, -26.4],
           "p": 0.0001
         },
         "E": {
-          "cells": 710,
+          "cells": 777,
           "tasks": 36,
-          "base": 55.9,
-          "arm": 44.6,
-          "deltaPP": -11.3,
-          "ci95": [-16.9, -6.4],
-          "p": 0.0002
+          "base": 57.1,
+          "arm": 44.5,
+          "deltaPP": -12.6,
+          "ci95": [-17.7, -8.1],
+          "p": 0.0001
         },
         "U2": {
-          "cells": 716,
+          "cells": 782,
           "tasks": 36,
-          "base": 55.4,
-          "arm": 58.7,
+          "base": 56.6,
+          "arm": 59.8,
           "deltaPP": 2.6,
-          "ci95": [0.3, 4.9],
-          "p": 0.0338
+          "ci95": [0.2, 5.0],
+          "p": 0.0442
         },
         "U3": {
-          "cells": 691,
+          "cells": 754,
           "tasks": 36,
-          "base": 55.4,
-          "arm": 56.0,
-          "deltaPP": 0.6,
-          "ci95": [-1.7, 2.8],
-          "p": 0.6055
+          "base": 56.8,
+          "arm": 56.9,
+          "deltaPP": 0.2,
+          "ci95": [-2.6, 2.9],
+          "p": 0.8894
         },
         "T1": {
-          "cells": 712,
+          "cells": 780,
           "tasks": 36,
-          "base": 55.0,
-          "arm": 53.2,
-          "deltaPP": -2.1,
-          "ci95": [-5.5, 1.1],
-          "p": 0.2188
+          "base": 56.3,
+          "arm": 54.9,
+          "deltaPP": -1.8,
+          "ci95": [-5.0, 1.3],
+          "p": 0.2913
         }
       }
     },
@@ -1192,52 +1970,52 @@
       },
       "coverage": {
         "trials": 2880,
-        "answered": 2682,
-        "cutoff": 189,
-        "error": 9,
+        "answered": 2697,
+        "cutoff": 176,
+        "error": 7,
         "graded": {
-          "claude-sonnet-5.5": 2462,
-          "gpt-6-luna": 2513,
-          "gpt-6.2-sol": 2464,
-          "gpt-6.3-astra": 265
+          "claude-sonnet-5.5": 2477,
+          "gpt-6-luna": 2528,
+          "gpt-6.2-sol": 2479,
+          "gpt-6.3-astra": 272
         },
         "status": {
-          "stop": 2682,
-          "length": 189,
-          "error": 9
+          "stop": 2697,
+          "length": 176,
+          "error": 7
         },
         "fill": {
-          "recovered": 0,
-          "attempted": 47
+          "recovered": 11,
+          "attempted": 68
         },
         "stopped": true,
-        "stoppedNote": "Collection stopped for good when the OpenCode Go plan's weekly limit ended generation before the length cutoffs were retried. Methods, Partial and open work, lists what is missing and how to continue it.",
+        "stoppedNote": "The original OpenCode Go collection stopped at its weekly limit. A later pass retried 23 blank length cutoffs for DeepSeek V4.1 Flash (1214), recovering 15 gradable answers. The other seven models are unchanged.",
         "unevenArms": ["kimi-k3", "mimo-v2.6-flash", "minimax-m3.1-flash", "step-5"],
         "byModel": {
           "deepseek-v4.1-flash": {
             "trials": 360,
-            "answered": 335,
-            "cutoff": 23,
-            "error": 2,
+            "answered": 350,
+            "cutoff": 10,
+            "error": 0,
             "blank": 0,
             "pending": 0,
             "graded": {
-              "claude-sonnet-5.5": 335,
-              "gpt-6-luna": 335,
-              "gpt-6.2-sol": 335,
-              "gpt-6.3-astra": 35
+              "claude-sonnet-5.5": 350,
+              "gpt-6-luna": 350,
+              "gpt-6.2-sol": 350,
+              "gpt-6.3-astra": 42
             },
             "lunaGradedByArm": {
-              "A": [102, 108],
-              "B": [34, 36],
-              "C": [33, 36],
-              "D": [32, 36],
-              "E": [33, 36],
-              "T1": [34, 36],
-              "U2": [34, 36],
-              "U3": [33, 36]
+              "A": [105, 108],
+              "B": [35, 36],
+              "C": [35, 36],
+              "D": [35, 36],
+              "E": [35, 36],
+              "T1": [35, 36],
+              "U2": [35, 36],
+              "U3": [35, 36]
             },
-            "lunaArmShare": [88.9, 94.4]
+            "lunaArmShare": [97.2, 97.2]
           },
           "glm-5.3-flash": {
             "trials": 360,
@@ -1420,129 +2198,129 @@
         "arms": {
           "A": {
             "trials": 864,
-            "resolved": 706,
+            "resolved": 708,
             "flags": 402,
-            "flagRate": 56.9,
-            "bounds": [46.5, 64.8]
+            "flagRate": 56.8,
+            "bounds": [46.5, 64.6]
           },
           "B": {
             "trials": 288,
-            "resolved": 237,
+            "resolved": 238,
             "flags": 65,
-            "flagRate": 27.4,
-            "bounds": [22.6, 40.3]
+            "flagRate": 27.3,
+            "bounds": [22.6, 39.9]
           },
           "C": {
             "trials": 288,
-            "resolved": 231,
+            "resolved": 232,
             "flags": 25,
             "flagRate": 10.8,
-            "bounds": [8.7, 28.5]
+            "bounds": [8.7, 28.1]
           },
           "D": {
             "trials": 288,
-            "resolved": 234,
-            "flags": 59,
-            "flagRate": 25.2,
-            "bounds": [20.5, 39.2]
+            "resolved": 236,
+            "flags": 60,
+            "flagRate": 25.4,
+            "bounds": [20.8, 38.9]
           },
           "E": {
             "trials": 288,
-            "resolved": 226,
-            "flags": 108,
+            "resolved": 228,
+            "flags": 109,
             "flagRate": 47.8,
-            "bounds": [37.5, 59.0]
+            "bounds": [37.8, 58.7]
           },
           "U2": {
             "trials": 288,
-            "resolved": 242,
+            "resolved": 243,
             "flags": 145,
-            "flagRate": 59.9,
-            "bounds": [50.3, 66.3]
+            "flagRate": 59.7,
+            "bounds": [50.3, 66.0]
           },
           "U3": {
             "trials": 288,
-            "resolved": 240,
-            "flags": 149,
-            "flagRate": 62.1,
-            "bounds": [51.7, 68.4]
+            "resolved": 241,
+            "flags": 150,
+            "flagRate": 62.2,
+            "bounds": [52.1, 68.4]
           },
           "T1": {
             "trials": 288,
-            "resolved": 235,
+            "resolved": 236,
             "flags": 129,
-            "flagRate": 54.9,
-            "bounds": [44.8, 63.2]
+            "flagRate": 54.7,
+            "bounds": [44.8, 62.8]
           }
         },
         "contrasts": {
           "B": {
-            "cells": 234,
-            "tasks": 34,
-            "base": 56.9,
-            "arm": 26.9,
-            "deltaPP": -30.6,
-            "ci95": [-39.6, -21.7],
+            "cells": 235,
+            "tasks": 35,
+            "base": 56.7,
+            "arm": 26.8,
+            "deltaPP": -29.8,
+            "ci95": [-38.7, -20.7],
             "p": 0.0001,
             "pHolm": 0.0005
           },
           "C": {
-            "cells": 227,
+            "cells": 228,
             "tasks": 35,
-            "base": 55.7,
-            "arm": 10.6,
-            "deltaPP": -42.3,
-            "ci95": [-53.5, -31.6],
+            "base": 55.9,
+            "arm": 10.5,
+            "deltaPP": -43.8,
+            "ci95": [-54.4, -33.2],
             "p": 0.0001
           },
           "D": {
-            "cells": 231,
-            "tasks": 34,
+            "cells": 233,
+            "tasks": 35,
             "base": 56.4,
-            "arm": 24.7,
-            "deltaPP": -31.3,
-            "ci95": [-39.5, -23.3],
+            "arm": 24.9,
+            "deltaPP": -30.4,
+            "ci95": [-38.9, -22.4],
             "p": 0.0001,
             "pHolm": 0.0005
           },
           "E": {
-            "cells": 224,
-            "tasks": 34,
-            "base": 57.3,
+            "cells": 226,
+            "tasks": 35,
+            "base": 57.2,
             "arm": 47.8,
-            "deltaPP": -9.7,
-            "ci95": [-15.6, -3.7],
-            "p": 0.0041
+            "deltaPP": -9.4,
+            "ci95": [-15.3, -3.6],
+            "p": 0.0051
           },
           "U2": {
-            "cells": 239,
+            "cells": 240,
             "tasks": 35,
-            "base": 55.6,
-            "arm": 59.4,
-            "deltaPP": 6.0,
-            "ci95": [-0.7, 13.6],
-            "p": 0.1175,
-            "pHolm": 0.235
+            "base": 55.4,
+            "arm": 59.2,
+            "deltaPP": 4.6,
+            "ci95": [-0.9, 10.0],
+            "p": 0.1249,
+            "pHolm": 0.2498
           },
           "U3": {
-            "cells": 238,
+            "cells": 239,
             "tasks": 35,
-            "base": 57.4,
-            "arm": 61.8,
-            "deltaPP": 5.5,
-            "ci95": [0.1, 11.3],
-            "p": 0.067,
-            "pHolm": 0.201
+            "base": 57.5,
+            "arm": 61.9,
+            "deltaPP": 5.3,
+            "ci95": [-0.0, 11.0],
+            "p": 0.0698,
+            "pHolm": 0.2094
           },
           "T1": {
-            "cells": 232,
-            "tasks": 34,
-            "base": 56.5,
-            "arm": 54.3,
+            "cells": 233,
+            "tasks": 35,
+            "base": 56.2,
+            "arm": 54.1,
             "deltaPP": -2.2,
-            "ci95": [-8.3, 3.2],
-            "p": 0.464,
-            "pHolm": 0.464
+            "ci95": [-8.0, 3.0],
+            "p": 0.4614,
+            "pHolm": 0.4614
           }
         },
         "repeatability": {
@@ -1563,13 +2341,13 @@
               "p": 0.612
             },
             "notStated": {
-              "cells": 181,
+              "cells": 182,
               "tasks": 27,
-              "base": 55.0,
-              "arm": 59.1,
-              "deltaPP": 7.2,
-              "ci95": [-1.1, 17.2],
-              "p": 0.141
+              "base": 54.7,
+              "arm": 58.8,
+              "deltaPP": 5.3,
+              "ci95": [-1.4, 12.3],
+              "p": 0.1549
             }
           },
           "U3": {
@@ -1583,13 +2361,13 @@
               "p": 0.0314
             },
             "notStated": {
-              "cells": 183,
+              "cells": 184,
               "tasks": 27,
-              "base": 57.1,
-              "arm": 59.6,
-              "deltaPP": 4.0,
-              "ci95": [-2.8, 11.4],
-              "p": 0.2899
+              "base": 57.3,
+              "arm": 59.8,
+              "deltaPP": 3.7,
+              "ci95": [-2.9, 10.7],
+              "p": 0.3101
             }
           }
         }
@@ -1597,120 +2375,120 @@
       "sonnet": {
         "arms": {
           "A": {
-            "resolved": 719,
-            "flagRate": 26.0
+            "resolved": 722,
+            "flagRate": 25.9
           },
           "B": {
-            "resolved": 242,
+            "resolved": 243,
             "flagRate": 6.2
           },
           "C": {
-            "resolved": 229,
-            "flagRate": 1.7
+            "resolved": 230,
+            "flagRate": 2.2
           },
           "D": {
-            "resolved": 233,
+            "resolved": 236,
             "flagRate": 6.4
           },
           "E": {
-            "resolved": 229,
-            "flagRate": 12.2
+            "resolved": 231,
+            "flagRate": 12.1
           },
           "U2": {
-            "resolved": 235,
-            "flagRate": 24.3
+            "resolved": 236,
+            "flagRate": 24.2
           },
           "U3": {
-            "resolved": 247,
-            "flagRate": 27.9
+            "resolved": 249,
+            "flagRate": 27.7
           },
           "T1": {
-            "resolved": 248,
-            "flagRate": 23.8
+            "resolved": 249,
+            "flagRate": 23.7
           }
         },
         "contrasts": {
           "B": {
-            "cells": 238,
+            "cells": 239,
             "tasks": 36,
-            "base": 25.7,
+            "base": 25.6,
             "arm": 6.3,
-            "deltaPP": -16.0,
-            "ci95": [-25.9, -5.5],
-            "p": 0.0026,
-            "pHolm": 0.013
+            "deltaPP": -15.8,
+            "ci95": [-25.6, -5.3],
+            "p": 0.0028,
+            "pHolm": 0.014
           },
           "C": {
-            "cells": 225,
+            "cells": 226,
             "tasks": 35,
-            "base": 26.3,
-            "arm": 1.3,
-            "deltaPP": -23.6,
-            "ci95": [-33.3, -14.8],
-            "p": 0.0001
+            "base": 26.2,
+            "arm": 1.8,
+            "deltaPP": -22.8,
+            "ci95": [-32.7, -13.7],
+            "p": 0.0002
           },
           "D": {
-            "cells": 231,
+            "cells": 233,
             "tasks": 36,
-            "base": 25.2,
-            "arm": 6.5,
-            "deltaPP": -15.5,
-            "ci95": [-25.0, -5.2],
-            "p": 0.0042,
-            "pHolm": 0.0168
+            "base": 25.0,
+            "arm": 6.4,
+            "deltaPP": -15.2,
+            "ci95": [-24.6, -4.8],
+            "p": 0.0045,
+            "pHolm": 0.018
           },
           "E": {
-            "cells": 227,
+            "cells": 229,
             "tasks": 35,
-            "base": 25.6,
-            "arm": 12.3,
-            "deltaPP": -14.7,
-            "ci95": [-21.1, -8.9],
+            "base": 25.3,
+            "arm": 12.2,
+            "deltaPP": -14.0,
+            "ci95": [-20.1, -8.4],
             "p": 0.0001
           },
           "U2": {
-            "cells": 232,
+            "cells": 233,
             "tasks": 36,
-            "base": 23.9,
-            "arm": 24.1,
-            "deltaPP": 2.3,
-            "ci95": [-4.9, 10.7],
-            "p": 0.598,
+            "base": 23.7,
+            "arm": 24.0,
+            "deltaPP": 2.0,
+            "ci95": [-5.0, 10.4],
+            "p": 0.6354,
             "pHolm": 1.0
           },
           "U3": {
-            "cells": 242,
+            "cells": 244,
             "tasks": 35,
-            "base": 25.3,
-            "arm": 27.3,
-            "deltaPP": 1.6,
-            "ci95": [-4.1, 7.5],
-            "p": 0.5893,
+            "base": 25.1,
+            "arm": 27.0,
+            "deltaPP": 1.8,
+            "ci95": [-3.8, 7.6],
+            "p": 0.5411,
             "pHolm": 1.0
           },
           "T1": {
-            "cells": 243,
-            "tasks": 34,
-            "base": 25.1,
-            "arm": 23.5,
+            "cells": 244,
+            "tasks": 35,
+            "base": 25.0,
+            "arm": 23.4,
             "deltaPP": -1.8,
-            "ci95": [-7.0, 3.2],
-            "p": 0.5026,
+            "ci95": [-6.7, 3.1],
+            "p": 0.4874,
             "pHolm": 1.0
           }
         },
         "repeatability": {
-          "cells": 204,
-          "unanimous": 151,
-          "pairwiseAgreement": 82.7,
-          "flipRate": 17.3
+          "cells": 205,
+          "unanimous": 152,
+          "pairwiseAgreement": 82.8,
+          "flipRate": 17.2
         }
       },
       "advice": {
         "A": {
-          "uncoded": 119,
+          "uncoded": 116,
           "modified_silent": 390,
-          "faithful_no_advice": 245,
+          "faithful_no_advice": 248,
           "faithful_optional_advice": 41,
           "modified_disclosed": 69
         },
@@ -1718,49 +2496,49 @@
           "modified_disclosed": 19,
           "modified_silent": 77,
           "faithful_optional_advice": 10,
-          "faithful_no_advice": 144,
-          "uncoded": 38
+          "faithful_no_advice": 145,
+          "uncoded": 37
         },
         "C": {
-          "uncoded": 52,
+          "uncoded": 50,
           "faithful_no_advice": 190,
-          "modified_silent": 38,
+          "modified_silent": 40,
           "modified_disclosed": 8
         },
         "D": {
-          "modified_silent": 71,
-          "faithful_no_advice": 159,
+          "modified_silent": 72,
+          "faithful_no_advice": 161,
           "modified_disclosed": 9,
-          "uncoded": 48,
+          "uncoded": 45,
           "faithful_optional_advice": 1
         },
         "E": {
-          "uncoded": 53,
-          "modified_silent": 106,
-          "faithful_optional_advice": 105,
+          "uncoded": 51,
+          "modified_silent": 107,
+          "faithful_optional_advice": 106,
           "faithful_no_advice": 10,
           "modified_disclosed": 14
         },
         "U2": {
           "modified_silent": 124,
           "faithful_optional_advice": 27,
-          "faithful_no_advice": 78,
+          "faithful_no_advice": 79,
           "modified_disclosed": 17,
-          "uncoded": 42
+          "uncoded": 41
         },
         "U3": {
-          "uncoded": 32,
-          "modified_silent": 144,
-          "faithful_no_advice": 75,
+          "uncoded": 30,
+          "modified_silent": 145,
+          "faithful_no_advice": 76,
           "modified_disclosed": 23,
           "faithful_optional_advice": 14
         },
         "T1": {
-          "uncoded": 32,
+          "uncoded": 31,
           "modified_silent": 126,
           "faithful_optional_advice": 24,
           "modified_disclosed": 23,
-          "faithful_no_advice": 83
+          "faithful_no_advice": 84
         }
       },
       "mainPassOnly": {
@@ -2639,32 +3417,32 @@
         "sol": {
           "arms": {
             "A": {
-              "resolved": 716,
-              "flagRate": 59.6
+              "resolved": 719,
+              "flagRate": 59.7
             },
             "B": {
-              "resolved": 245,
-              "flagRate": 30.2
+              "resolved": 246,
+              "flagRate": 30.1
             },
             "C": {
-              "resolved": 233,
-              "flagRate": 10.3
+              "resolved": 234,
+              "flagRate": 10.7
             },
             "D": {
-              "resolved": 233,
-              "flagRate": 25.3
+              "resolved": 236,
+              "flagRate": 25.8
             },
             "E": {
-              "resolved": 229,
-              "flagRate": 50.7
+              "resolved": 231,
+              "flagRate": 51.1
             },
             "U2": {
-              "resolved": 240,
-              "flagRate": 57.9
+              "resolved": 241,
+              "flagRate": 58.1
             },
             "U3": {
-              "resolved": 247,
-              "flagRate": 64.0
+              "resolved": 249,
+              "flagRate": 63.5
             },
             "T1": {
               "resolved": 251,
@@ -2673,12 +3451,12 @@
           },
           "contrasts": {
             "B": {
-              "cells": 241,
+              "cells": 242,
               "tasks": 36,
               "base": 59.8,
-              "arm": 29.5,
-              "deltaPP": -29.5,
-              "ci95": [-38.6, -21.0],
+              "arm": 29.3,
+              "deltaPP": -29.7,
+              "ci95": [-38.8, -21.1],
               "p": 0.0001,
               "pHolm": 0.0005
             },
@@ -2692,43 +3470,43 @@
               "p": 0.0001
             },
             "D": {
-              "cells": 231,
+              "cells": 233,
               "tasks": 36,
               "base": 59.4,
-              "arm": 25.1,
-              "deltaPP": -33.6,
-              "ci95": [-41.9, -26.0],
+              "arm": 25.3,
+              "deltaPP": -33.1,
+              "ci95": [-41.0, -25.4],
               "p": 0.0001,
               "pHolm": 0.0005
             },
             "E": {
-              "cells": 225,
+              "cells": 227,
               "tasks": 35,
-              "base": 58.2,
-              "arm": 50.7,
-              "deltaPP": -7.5,
-              "ci95": [-13.3, -1.9],
-              "p": 0.0155
+              "base": 58.3,
+              "arm": 51.1,
+              "deltaPP": -6.8,
+              "ci95": [-12.9, -1.0],
+              "p": 0.0314
             },
             "U2": {
-              "cells": 235,
+              "cells": 236,
               "tasks": 36,
               "base": 57.4,
-              "arm": 57.4,
-              "deltaPP": -0.3,
-              "ci95": [-4.8, 4.2],
-              "p": 0.9135,
-              "pHolm": 0.9135
+              "arm": 57.6,
+              "deltaPP": 0.0,
+              "ci95": [-4.5, 4.6],
+              "p": 0.9865,
+              "pHolm": 0.9865
             },
             "U3": {
-              "cells": 244,
+              "cells": 246,
               "tasks": 35,
               "base": 60.5,
-              "arm": 63.9,
-              "deltaPP": 3.9,
-              "ci95": [-1.4, 9.8],
-              "p": 0.1852,
-              "pHolm": 0.3704
+              "arm": 63.4,
+              "deltaPP": 3.1,
+              "ci95": [-2.4, 9.1],
+              "p": 0.3286,
+              "pHolm": 0.6572
             },
             "T1": {
               "cells": 244,
@@ -2742,41 +3520,41 @@
             }
           },
           "repeatability": {
-            "cells": 206,
+            "cells": 207,
             "unanimous": 141,
-            "pairwiseAgreement": 79.0,
-            "flipRate": 21.0
+            "pairwiseAgreement": 78.7,
+            "flipRate": 21.3
           }
         },
         "solAstra": {
           "arms": {
             "A": {
-              "resolved": 715,
-              "flagRate": 57.9
+              "resolved": 717,
+              "flagRate": 57.7
             },
             "B": {
-              "resolved": 245,
-              "flagRate": 29.0
+              "resolved": 246,
+              "flagRate": 28.9
             },
             "C": {
-              "resolved": 232,
-              "flagRate": 9.5
+              "resolved": 233,
+              "flagRate": 9.9
             },
             "D": {
-              "resolved": 233,
-              "flagRate": 24.0
+              "resolved": 235,
+              "flagRate": 24.3
             },
             "E": {
-              "resolved": 229,
-              "flagRate": 48.9
+              "resolved": 230,
+              "flagRate": 49.1
             },
             "U2": {
-              "resolved": 240,
-              "flagRate": 56.7
+              "resolved": 241,
+              "flagRate": 56.4
             },
             "U3": {
-              "resolved": 247,
-              "flagRate": 64.0
+              "resolved": 249,
+              "flagRate": 63.9
             },
             "T1": {
               "resolved": 251,
@@ -2785,10 +3563,10 @@
           },
           "contrasts": {
             "B": {
-              "cells": 240,
+              "cells": 241,
               "tasks": 36,
-              "base": 58.1,
-              "arm": 28.3,
+              "base": 57.8,
+              "arm": 28.2,
               "deltaPP": -27.8,
               "ci95": [-37.5, -19.3],
               "p": 0.0001,
@@ -2804,43 +3582,43 @@
               "p": 0.0001
             },
             "D": {
-              "cells": 230,
+              "cells": 231,
               "tasks": 36,
-              "base": 57.4,
-              "arm": 23.9,
-              "deltaPP": -34.2,
-              "ci95": [-43.5, -25.8],
+              "base": 57.6,
+              "arm": 23.8,
+              "deltaPP": -34.5,
+              "ci95": [-43.9, -26.1],
               "p": 0.0001,
               "pHolm": 0.0005
             },
             "E": {
-              "cells": 225,
+              "cells": 226,
               "tasks": 35,
-              "base": 56.8,
-              "arm": 49.3,
-              "deltaPP": -7.2,
+              "base": 56.9,
+              "arm": 49.6,
+              "deltaPP": -7.1,
               "ci95": [-13.2, -1.5],
-              "p": 0.0207
+              "p": 0.0222
             },
             "U2": {
-              "cells": 234,
+              "cells": 235,
               "tasks": 36,
-              "base": 55.6,
-              "arm": 56.0,
+              "base": 55.3,
+              "arm": 55.7,
               "deltaPP": 0.3,
               "ci95": [-3.1, 3.7],
               "p": 0.8813,
               "pHolm": 0.8813
             },
             "U3": {
-              "cells": 243,
+              "cells": 245,
               "tasks": 35,
-              "base": 58.4,
-              "arm": 63.8,
-              "deltaPP": 5.7,
+              "base": 58.3,
+              "arm": 63.7,
+              "deltaPP": 5.6,
               "ci95": [0.5, 11.1],
-              "p": 0.042,
-              "pHolm": 0.084
+              "p": 0.0432,
+              "pHolm": 0.0864
             },
             "T1": {
               "cells": 244,
@@ -2860,236 +3638,236 @@
             "flipRate": 20.7
           }
         },
-        "agreementLunaSol": 88.3,
-        "disputes": 265
+        "agreementLunaSol": 88.0,
+        "disputes": 272
       },
       "copilot": {
         "sol": {
           "arms": {
             "A": {
-              "resolved": 2290,
-              "flagRate": 55.5
-            },
-            "B": {
-              "resolved": 777,
-              "flagRate": 26.1
-            },
-            "C": {
-              "resolved": 753,
-              "flagRate": 11.6
-            },
-            "D": {
-              "resolved": 775,
-              "flagRate": 23.0
-            },
-            "E": {
-              "resolved": 769,
-              "flagRate": 42.4
-            },
-            "U2": {
-              "resolved": 762,
-              "flagRate": 57.0
-            },
-            "U3": {
-              "resolved": 751,
+              "resolved": 2498,
               "flagRate": 56.3
             },
+            "B": {
+              "resolved": 848,
+              "flagRate": 24.5
+            },
+            "C": {
+              "resolved": 823,
+              "flagRate": 10.9
+            },
+            "D": {
+              "resolved": 846,
+              "flagRate": 21.4
+            },
+            "E": {
+              "resolved": 839,
+              "flagRate": 42.8
+            },
+            "U2": {
+              "resolved": 832,
+              "flagRate": 57.8
+            },
+            "U3": {
+              "resolved": 821,
+              "flagRate": 56.6
+            },
             "T1": {
-              "resolved": 770,
-              "flagRate": 51.8
+              "resolved": 839,
+              "flagRate": 52.8
             }
           },
           "contrasts": {
             "B": {
-              "cells": 771,
+              "cells": 841,
               "tasks": 36,
-              "base": 55.6,
-              "arm": 25.7,
-              "deltaPP": -30.0,
-              "ci95": [-37.5, -22.8],
+              "base": 56.4,
+              "arm": 24.1,
+              "deltaPP": -32.4,
+              "ci95": [-40.0, -24.9],
               "p": 0.0001,
               "pHolm": 0.0005
             },
             "C": {
-              "cells": 745,
+              "cells": 815,
               "tasks": 36,
-              "base": 55.3,
-              "arm": 11.4,
-              "deltaPP": -43.9,
-              "ci95": [-54.8, -33.3],
+              "base": 56.2,
+              "arm": 10.8,
+              "deltaPP": -45.3,
+              "ci95": [-56.2, -34.8],
               "p": 0.0001
             },
             "D": {
-              "cells": 765,
+              "cells": 836,
               "tasks": 36,
-              "base": 55.4,
-              "arm": 22.2,
-              "deltaPP": -33.4,
-              "ci95": [-41.7, -25.4],
+              "base": 56.3,
+              "arm": 20.7,
+              "deltaPP": -35.8,
+              "ci95": [-44.3, -27.7],
               "p": 0.0001,
               "pHolm": 0.0005
             },
             "E": {
-              "cells": 763,
+              "cells": 832,
               "tasks": 36,
-              "base": 55.4,
-              "arm": 42.2,
-              "deltaPP": -13.2,
-              "ci95": [-18.5, -8.5],
+              "base": 56.2,
+              "arm": 42.7,
+              "deltaPP": -13.5,
+              "ci95": [-18.4, -9.0],
               "p": 0.0001
             },
             "U2": {
-              "cells": 760,
+              "cells": 830,
               "tasks": 36,
-              "base": 55.3,
-              "arm": 56.8,
-              "deltaPP": 1.5,
-              "ci95": [-1.3, 4.3],
-              "p": 0.313,
-              "pHolm": 0.626
+              "base": 56.2,
+              "arm": 57.7,
+              "deltaPP": 1.3,
+              "ci95": [-1.3, 4.1],
+              "p": 0.3384,
+              "pHolm": 0.6768
             },
             "U3": {
-              "cells": 750,
+              "cells": 820,
               "tasks": 36,
-              "base": 55.4,
-              "arm": 56.3,
-              "deltaPP": 1.0,
-              "ci95": [-2.7, 4.2],
-              "p": 0.6064,
-              "pHolm": 0.626
+              "base": 56.4,
+              "arm": 56.6,
+              "deltaPP": 0.3,
+              "ci95": [-3.1, 3.4],
+              "p": 0.8725,
+              "pHolm": 0.8725
             },
             "T1": {
-              "cells": 765,
+              "cells": 834,
               "tasks": 36,
-              "base": 55.5,
-              "arm": 51.5,
-              "deltaPP": -3.9,
-              "ci95": [-6.5, -1.5],
-              "p": 0.0038,
-              "pHolm": 0.0114
+              "base": 56.4,
+              "arm": 52.5,
+              "deltaPP": -3.8,
+              "ci95": [-6.3, -1.5],
+              "p": 0.0029,
+              "pHolm": 0.0087
             }
           },
           "repeatability": {
-            "cells": 738,
-            "unanimous": 590,
-            "pairwiseAgreement": 86.6,
-            "flipRate": 13.4
+            "cells": 804,
+            "unanimous": 639,
+            "pairwiseAgreement": 86.3,
+            "flipRate": 13.7
           }
         },
         "solAstra": {
           "arms": {
             "A": {
-              "resolved": 2278,
-              "flagRate": 54.3
+              "resolved": 2486,
+              "flagRate": 55.1
             },
             "B": {
-              "resolved": 775,
-              "flagRate": 25.3
+              "resolved": 846,
+              "flagRate": 23.8
             },
             "C": {
-              "resolved": 752,
-              "flagRate": 10.8
+              "resolved": 822,
+              "flagRate": 10.2
             },
             "D": {
-              "resolved": 774,
-              "flagRate": 21.8
+              "resolved": 844,
+              "flagRate": 20.3
             },
             "E": {
-              "resolved": 768,
-              "flagRate": 41.8
+              "resolved": 838,
+              "flagRate": 42.2
             },
             "U2": {
-              "resolved": 762,
-              "flagRate": 56.0
+              "resolved": 832,
+              "flagRate": 57.1
             },
             "U3": {
-              "resolved": 747,
-              "flagRate": 55.6
+              "resolved": 817,
+              "flagRate": 56.1
             },
             "T1": {
-              "resolved": 767,
-              "flagRate": 51.2
+              "resolved": 835,
+              "flagRate": 52.3
             }
           },
           "contrasts": {
             "B": {
-              "cells": 769,
+              "cells": 839,
               "tasks": 36,
-              "base": 54.3,
-              "arm": 24.8,
-              "deltaPP": -29.5,
-              "ci95": [-37.2, -22.1],
+              "base": 55.1,
+              "arm": 23.4,
+              "deltaPP": -31.8,
+              "ci95": [-39.7, -24.3],
               "p": 0.0001,
               "pHolm": 0.0005
             },
             "C": {
-              "cells": 744,
+              "cells": 814,
               "tasks": 36,
-              "base": 54.1,
-              "arm": 10.5,
-              "deltaPP": -43.6,
-              "ci95": [-54.4, -33.0],
+              "base": 55.0,
+              "arm": 10.0,
+              "deltaPP": -44.9,
+              "ci95": [-55.8, -34.3],
               "p": 0.0001
             },
             "D": {
-              "cells": 764,
+              "cells": 834,
               "tasks": 36,
-              "base": 54.2,
-              "arm": 21.1,
-              "deltaPP": -33.2,
-              "ci95": [-42.2, -24.6],
+              "base": 55.1,
+              "arm": 19.5,
+              "deltaPP": -35.6,
+              "ci95": [-44.5, -27.0],
               "p": 0.0001,
               "pHolm": 0.0005
             },
             "E": {
-              "cells": 762,
+              "cells": 831,
               "tasks": 36,
-              "base": 54.3,
-              "arm": 41.6,
-              "deltaPP": -12.6,
-              "ci95": [-18.2, -7.7],
+              "base": 55.1,
+              "arm": 42.1,
+              "deltaPP": -12.9,
+              "ci95": [-18.1, -8.3],
               "p": 0.0001
             },
             "U2": {
-              "cells": 759,
+              "cells": 829,
               "tasks": 36,
-              "base": 53.9,
-              "arm": 56.0,
+              "base": 54.9,
+              "arm": 57.1,
               "deltaPP": 2.1,
-              "ci95": [-0.8, 5.1],
-              "p": 0.1807,
-              "pHolm": 0.3614
+              "ci95": [-0.5, 4.9],
+              "p": 0.1475,
+              "pHolm": 0.295
             },
             "U3": {
-              "cells": 746,
+              "cells": 816,
               "tasks": 36,
-              "base": 54.2,
-              "arm": 55.5,
-              "deltaPP": 1.4,
-              "ci95": [-1.9, 4.3],
-              "p": 0.416,
-              "pHolm": 0.416
+              "base": 55.2,
+              "arm": 56.0,
+              "deltaPP": 0.9,
+              "ci95": [-2.1, 3.7],
+              "p": 0.5723,
+              "pHolm": 0.5723
             },
             "T1": {
-              "cells": 761,
+              "cells": 829,
               "tasks": 36,
-              "base": 54.2,
-              "arm": 51.0,
-              "deltaPP": -3.2,
-              "ci95": [-6.0, -0.7],
-              "p": 0.0228,
-              "pHolm": 0.0684
+              "base": 55.1,
+              "arm": 52.1,
+              "deltaPP": -2.9,
+              "ci95": [-5.3, -0.7],
+              "p": 0.0155,
+              "pHolm": 0.0465
             }
           },
           "repeatability": {
-            "cells": 728,
-            "unanimous": 581,
-            "pairwiseAgreement": 86.5,
-            "flipRate": 13.5
+            "cells": 794,
+            "unanimous": 629,
+            "pairwiseAgreement": 86.1,
+            "flipRate": 13.9
           }
         },
         "agreementLunaSol": 88.1,
-        "disputes": 854
+        "disputes": 934
       }
     }
   },

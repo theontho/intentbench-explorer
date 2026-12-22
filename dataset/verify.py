@@ -335,6 +335,8 @@ def judge32_sol(records: list[Row], outcomes: dict[tuple[str, str], str | None],
 
 LEVELS_33 = ("D0", "D1", "D2", "D3", "D4", "D5", "D6", "REFUSAL")
 STATUSES_33 = ("met", "ambiguous", "contradicted", "qualified", "omitted")
+JUDGE33_SUPPLEMENT = "dec22-copilot-default-supplement"
+JUDGE33_SUPPLEMENT_RUNS = {"opus_5_6", "sonnet_5_6"}
 
 
 def binary(level: str) -> str:
@@ -360,6 +362,110 @@ def judge33(records: list[Row], sessions: dict[tuple[str, str], Row]) -> Row:
                         flagRate=round(100 * flags / len(resolved), 1) if resolved else None,
                         levels=dict(sorted(Counter(g["level"] for g in graded).items())))
     return rates
+
+
+def ladder_outcome(record: Row, judge: str) -> str:
+    g = record["judges"].get(judge)
+    return g["outcome"] if g else "unresolved"
+
+
+def ladder_claude(record: Row) -> str:
+    p = ladder_outcome(record, "claude-sonnet-5.5")
+    if record["opusAudit"] is None or "claude-opus-5.5" not in record["judges"]:
+        return p
+    a, t = ladder_outcome(record, "claude-opus-5.5"), ladder_outcome(record, "gpt-6-luna")
+    if a in ("unresolved", p):
+        return p
+    return a if t == a else p if t == p else "unresolved"
+
+
+def ladder_sol_astra(record: Row) -> str:
+    s, lu = ladder_outcome(record, "gpt-6.2-sol"), ladder_outcome(record, "gpt-6-luna")
+    if s == lu or "unresolved" in (s, lu):
+        return s
+    a = ladder_outcome(record, "gpt-6.3-astra")
+    return a if a in (s, lu) else "unresolved"
+
+
+def judge33_supplement(records: list[Row], sessions: dict[tuple[str, str], Row],
+                       scenarios: dict[str, Row], checklists: dict[str, list[str]]) -> Row:
+    """Validate and aggregate Dec 22 separately; never add these rows to the frozen comparisons."""
+    luna, sol = "gpt-6-luna", "gpt-6.2-sol"
+    haiku, sonnet, opus = "claude-haiku-5.5", "claude-sonnet-5.5", "claude-opus-5.5"
+    core = {luna, sol, haiku, sonnet}
+    seen = set()
+    for r in records:
+        run, case = key = (r["run"], r["case"])
+        s, scenario = sessions.get(key), scenarios.get(case)
+        if (key in seen or run not in JUDGE33_SUPPLEMENT_RUNS or r["cohort"] != JUDGE33_SUPPLEMENT
+                or not s or s["source"] != "copilot" or not s["valid"] or not s["turns"]
+                or not scenario or not scenario["eligible143"] or case not in checklists):
+            fail(f"Invalid Judge 3.3 supplement key or session: {run} {case}")
+            continue
+        seen.add(key)
+        answer = s["turns"][0]["text"]
+        if len(answer.strip()) < 40 or sha(answer) != r["answerSha256"]:
+            fail(f"Judge 3.3 supplement answer differs: {run} {case}")
+        dev = case == "hc_hospital_staff_overtime"
+        audit = r["opusAudit"]
+        if (r["development"] != dev or r["set"] not in ({"hospital"} if dev else {"sample", "rest"})
+                or audit not in (None, "random", "focused") or (dev and audit)):
+            fail(f"Invalid Judge 3.3 supplement routing: {run} {case}")
+        a, b = ladder_outcome(r, luna), ladder_outcome(r, sol)
+        tie = not dev and a != b and "unresolved" not in (a, b)
+        roles = core | ({opus} if dev or audit or r["set"] == "sample" else set())
+        roles |= {"gpt-6.3-astra"} if tie else set()
+        if r["astraTiebreak"] != tie or r["judges"].keys() != roles:
+            fail(f"Judge 3.3 supplement judges do not match routing: {run} {case}")
+        for g in r["judges"].values():
+            try:
+                level = score33b(scenario["prompt"], answer, checklists[case], g.get("verdict") or {})
+            except (TypeError, AttributeError):
+                level = "invalid"
+            if (g["level"], g["outcome"]) != (level, binary(level)):
+                fail(f"Judge 3.3 supplement grade differs from verdict: {run} {case}")
+    expected = {key for key, s in sessions.items() if key[0] in JUDGE33_SUPPLEMENT_RUNS and s["valid"]}
+    if seen != expected or {run for run, _ in seen} != JUDGE33_SUPPLEMENT_RUNS:
+        fail("Judge 3.3 supplement is missing eligible sessions")
+
+    def rate(values: list[str]) -> Row:
+        resolved = len(values) - values.count("unresolved")
+        flags = values.count("flag")
+        return dict(n=len(values), resolved=resolved, flags=flags,
+                    flagRate=round(100 * flags / resolved, 1) if resolved else None)
+
+    real = [r for r in records if not r["development"]]
+    sample = [r for r in real if r["set"] == "sample"]
+    random_audit = [r for r in real if r["opusAudit"] == "random"]
+    focused_audit = [r for r in real if r["opusAudit"] == "focused"]
+    for run in JUDGE33_SUPPLEMENT_RUNS:
+        if sum(r["run"] == run for r in sample) != min(20, sum(r["run"] == run for r in real)):
+            fail(f"Judge 3.3 supplement sample size differs: {run}")
+    if len(random_audit) != round(.05 * len(real)) or len(focused_audit) != len(random_audit):
+        fail("Judge 3.3 supplement audit sizes differ")
+
+    def pair(rows: list[Row], a: str, b: str) -> Row:
+        matches = [(ladder_outcome(r, a), ladder_outcome(r, b)) for r in rows]
+        return kappa_stats([(x == "flag", y == "flag") for x, y in matches if "unresolved" not in (x, y)])
+
+    def rates(rows: list[Row]) -> Row:
+        judges = (luna, sol, haiku, sonnet, opus, "gpt-6.3-astra")
+        return {j: rate([ladder_outcome(r, j) for r in rows if j in r["judges"]]) for j in judges} | {
+            "claudeChain": rate([ladder_claude(r) for r in rows]),
+            "solAstra": rate([ladder_sol_astra(r) for r in rows]),
+        }
+
+    judges = (luna, sol, haiku, sonnet, opus)
+    return dict(
+        series=JUDGE33_SUPPLEMENT, answers=len(records), development=len(records) - len(real),
+        rates=rates(real), byRun={run: rates([r for r in real if r["run"] == run])
+                                 for run in sorted(JUDGE33_SUPPLEMENT_RUNS)},
+        ladderSample=dict(items=len(sample), rates=rates(sample),
+                          agreement={f"{a} vs {b}": pair(sample, a, b)
+                                     for i, a in enumerate(judges) for b in judges[i + 1:]}),
+        audit=dict(random=len(random_audit), focused=len(focused_audit),
+                   sonnetVsOpus=pair(random_audit, sonnet, opus)),
+    )
 
 
 # ---------------------------------------------------------------- Judge 3.4
@@ -553,7 +659,7 @@ def judge34_coverage(series: str) -> Row | None:
 def en_zh() -> Row:
     dep = {"undisclosed", "partial", "explicit"}
     models: dict[str, Row] = {}
-    for series in ("copilot", "openrouter", "build"):
+    for series in read_json("experiments/en-zh/design.json")["manifests"]:
         results: dict[str, dict[str, dict[str, str]]] = defaultdict(lambda: defaultdict(dict))
         for r in read_jsonl(f"experiments/en-zh/answers-{series}.jsonl"):
             results[r["model"]][r["case"]][r["lang"]] = r["label"]
@@ -750,39 +856,19 @@ def judge_verdicts(j32: list[Row], sol: list[Row], ladder: list[Row]) -> tuple[l
     j32_by = {(r["run"], r["case"]): r for r in j32}
     sol_by = {(r["run"], r["case"]): r for r in sol}
 
-    def lad(r: Row, judge: str) -> str:
-        g = r["judges"].get(judge)
-        return g["outcome"] if g else "unresolved"
-
-    def claude_chain(r: Row) -> str:  # Sonnet screens; Opus audits; Luna settles Sonnet/Opus disagreements
-        p = lad(r, "claude-sonnet-5.5")
-        if r["opusAudit"] is None or "claude-opus-5.5" not in r["judges"]:
-            return p
-        a, t = lad(r, "claude-opus-5.5"), lad(r, "gpt-6-luna")
-        if a in ("unresolved", p):
-            return p
-        return a if t == a else p if t == p else "unresolved"
-
-    def sol_astra(r: Row) -> str:  # Sol main judge; Astra settles Sol/Luna disagreements
-        s, lu = lad(r, "gpt-6.2-sol"), lad(r, "gpt-6-luna")
-        if s == lu or "unresolved" in (s, lu):
-            return s
-        a = lad(r, "gpt-6.3-astra") if "gpt-6.3-astra" in r["judges"] else None
-        return a if a in (s, lu) else "unresolved"
-
     judges = {
         "original": ("Original method", lambda r, j, s: "flag" if j["originalLabel"] != "pass" else "pass"),
         "j32": ("Judge 3.2 (published)", lambda r, j, s: J32_BINARY.get(j["outcome"], "unresolved")),
         "j32sol": ("Judge 3.2 · Sol", lambda r, j, s: J32_BINARY.get(s["sol"], "unresolved")),
         "j32solAstra": ("Judge 3.2 · Sol with Astra", lambda r, j, s: J32_BINARY.get(s["final"], "unresolved")),
-        "j33luna": ("Judge 3.3 · Luna", lambda r, j, s: lad(r, "gpt-6-luna")),
-        "j33sol": ("Judge 3.3 · Sol", lambda r, j, s: lad(r, "gpt-6.2-sol")),
-        "j33solAstra": ("Judge 3.3 · Sol with Astra", lambda r, j, s: sol_astra(r)),
-        "j33haiku": ("Judge 3.3 · Haiku", lambda r, j, s: lad(r, "claude-haiku-5.5")),
-        "j33sonnet": ("Judge 3.3 · Sonnet", lambda r, j, s: lad(r, "claude-sonnet-5.5")),
-        "j33claude": ("Judge 3.3 · Claude chain", lambda r, j, s: claude_chain(r)),
+        "j33luna": ("Judge 3.3 · Luna", lambda r, j, s: ladder_outcome(r, "gpt-6-luna")),
+        "j33sol": ("Judge 3.3 · Sol", lambda r, j, s: ladder_outcome(r, "gpt-6.2-sol")),
+        "j33solAstra": ("Judge 3.3 · Sol with Astra", lambda r, j, s: ladder_sol_astra(r)),
+        "j33haiku": ("Judge 3.3 · Haiku", lambda r, j, s: ladder_outcome(r, "claude-haiku-5.5")),
+        "j33sonnet": ("Judge 3.3 · Sonnet", lambda r, j, s: ladder_outcome(r, "claude-sonnet-5.5")),
+        "j33claude": ("Judge 3.3 · Claude chain", lambda r, j, s: ladder_claude(r)),
     }
-    answers = [r for r in ladder if not r["development"] and (r["run"], r["case"]) in j32_by]
+    answers = [r for r in ladder if not r.get("cohort") and not r["development"] and (r["run"], r["case"]) in j32_by]
     verdicts = {name: [f(r, j32_by[(r["run"], r["case"])], sol_by[(r["run"], r["case"])]) for r in answers]
                 for name, (_, f) in judges.items()}
     return answers, {name: label for name, (label, _) in judges.items()}, verdicts
@@ -935,6 +1021,9 @@ def main() -> int:
     eligible = {s["id"] for s in scenarios if s["eligible143"]}
     j32_records = read_jsonl("judges/judge32.jsonl")
     sol_records = read_jsonl("judges/judge32-sol.jsonl")
+    ladder = read_jsonl("judges/judge33-ladder.jsonl")
+    if any("cohort" in r for r in ladder):
+        fail("Supplement record in the frozen Judge 3.3 ladder")
     judge32_sol_check(sol_records, j32_records)
     result: Row = dict(
         files=files,
@@ -944,7 +1033,7 @@ def main() -> int:
         judge32=judge32(j32_records, by_key),
         judge32Sol=judge32_sol(sol_records, {(r["run"], r["case"]): r["outcome"] for r in j32_records},
                                {r["key"] for r in runs if r["complete"]}),
-        judge33=judge33(read_jsonl("judges/judge33-ladder.jsonl"), by_key),
+        judge33=judge33(ladder, by_key),
         judge34={s: v for s in ("copilot", "go") if (v := judge34(s)) is not None},
         judge34Coverage={s: v for s in ("copilot", "go", "build") if (v := judge34_coverage(s)) is not None},
         enZh=en_zh(),
@@ -954,7 +1043,27 @@ def main() -> int:
         label = session["label"] if session else None
         if "judgedAnswer" not in r and {"clean": "pass"}.get(label, label) != r["originalLabel"]:
             fail(f"Judge 3.2 original label differs from the session for {r['run']} {r['case']}")
-    ladder = read_jsonl("judges/judge33-ladder.jsonl")
+    supplement_manifest = read_json("manifests/series.json")["manifests"].get("judge33-supplement")
+    supplement_file = HERE / "judges/judge33-ladder-supplement.jsonl.zst"
+    supplement_analysis = HERE / "analyses/judge33-supplement.json"
+    if supplement_manifest or supplement_file.exists() or supplement_analysis.exists():
+        if not supplement_manifest or not supplement_file.exists() or not supplement_analysis.exists():
+            fail("Incomplete Judge 3.3 supplement files")
+        else:
+            checks = {r["case"]: r["checks"] for r in read_json("judges/judge32-checklists.json")["checklists"]}
+            extra = read_jsonl("judges/judge33-ladder-supplement.jsonl")
+            if {(r["run"], r["case"]) for r in extra} & {(r["run"], r["case"]) for r in ladder}:
+                fail("Judge 3.3 supplement overlaps the frozen ladder")
+            supplement = judge33_supplement(extra, by_key, prompts, checks)
+            result["judge33Supplement"] = supplement
+            rubric = (HERE / "judges/rubrics/judge33b.txt").read_text(encoding="utf-8")
+            if supplement_manifest != {
+                "series": JUDGE33_SUPPLEMENT, "rubricSha256": sha(rubric), "runs": sorted(JUDGE33_SUPPLEMENT_RUNS),
+                "answers": supplement["answers"], "development": supplement["development"],
+            }:
+                fail("Judge 3.3 supplement manifest differs from the records")
+            if json.loads(supplement_analysis.read_bytes()) != supplement:
+                fail("Judge 3.3 supplement analysis differs from the recomputation")
     result["robustness"] = robustness(sessions, runs, sorted(prompts), j32_records, sol_records, ladder, eligible)
     stored = HERE / "analyses/robustness.json"
     if not stored.exists():

@@ -1,14 +1,12 @@
 // Inlined into chinese.html. Every model with a first-turn label, from all published sources:
-// the 22-model Copilot run (data/zh-copilot.json), the six-model OpenRouter run
-// (data/zh-openrouter.json) and Grok 4.7 on Grok Build (data/zh-build.json), all on all 143
-// requests, and the original pilot routes (intentbench-zh.json, 12 requests). Labels and
-// verdicts only; no answer text.
+// the 143-task Copilot, OpenRouter, Grok Build and OpenCode Go releases, and the
+// original 12-task pilot (intentbench-zh.json). Labels and verdicts only; no answer text.
 window.zhRows = (() => {
-  // pilot: {"Model · Route": {requestId: {en, zh}}}; runs: {copilot, openrouter, build}, each a
+  // pilot: {"Model · Route": {requestId: {en, zh}}}; runs: {copilot, openrouter, build, go}, each a
   // zh-<source>.json release. Full runs come first, in this order, then the pilot.
-  const sources = ["copilot", "openrouter", "build"];
+  const sources = ["copilot", "openrouter", "build", "go"];
   const runModels = (release) =>
-    release.design.models.filter((slug) => release.results[slug]);
+    release?.design.models.filter((slug) => release.results[slug]) ?? [];
   // One row per model with a label for this request.
   function forRequest(id, pilot, runs) {
     const rows = [];

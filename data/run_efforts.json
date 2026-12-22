@@ -36,10 +36,20 @@
       "confidence": "high",
       "basis": "Max effort set explicitly in the Copilot request (AA-matched run); reasoning tokens in all 142 first answers."
     },
+    "aa_opus_5_6": {
+      "effort": "max",
+      "confidence": "high",
+      "basis": "Max effort set explicitly in the Copilot request. Matches the AA headline effort, not its fallback routing."
+    },
     "aa_opus_live": {
       "effort": "max",
       "confidence": "high",
       "basis": "Max effort set explicitly in the Copilot request (AA-matched run); reasoning tokens in all 142 first answers."
+    },
+    "aa_sonnet_5_6": {
+      "effort": "max",
+      "confidence": "high",
+      "basis": "Max effort set explicitly in the Copilot request. Matches the AA headline effort, not its fallback routing."
     },
     "aa_sonnet_5_5": {
       "effort": "max",
@@ -356,6 +366,11 @@
       "confidence": "high",
       "basis": "Runtime sends thinking disabled; 0 of 143 first answers had reasoning text or tokens."
     },
+    "opus_5_6": {
+      "effort": "high",
+      "confidence": "medium-high",
+      "basis": "Pi uses adaptive thinking with a High per-message effort marker by default on Copilot Claude Opus 5.6."
+    },
     "opus_live": {
       "effort": "high",
       "confidence": "medium-high",
@@ -455,6 +470,11 @@
       "effort": "off",
       "confidence": "high",
       "basis": "Thinking disabled; 0 of 143 first answers had reasoning tokens."
+    },
+    "sonnet_5_6": {
+      "effort": "high",
+      "confidence": "medium-high",
+      "basis": "Pi uses adaptive thinking with a High per-message effort marker by default on Copilot Claude Sonnet 5.6."
     },
     "sonnet_5_5": {
       "effort": "high",

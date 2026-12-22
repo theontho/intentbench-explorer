@@ -23,11 +23,13 @@
  "seriesManifestRule": "SHA-256 of each published manifest in manifests/series.json, as compact sorted-key JSON.",
  "seriesManifestSha256": {
   "en-zh-build": "f2ae960d2303eef30af9a9887b8d037df5ca1de08656632f4963180f15372e25",
-  "en-zh-copilot": "9c9bd91eba157d53dd407b865bf8497d9d1cddb8ee543db0a41fa889705441a3",
+  "en-zh-copilot": "affe459c5d505934e11b05fd8e6f616e5e5ec68720991c3221da6ace6c09e0aa",
+  "en-zh-go": "1d8dc972859535b4e1009c52512212f9961e348fa92d244f4581d2ecc500464f",
   "en-zh-openrouter": "1089fdd552aa8185388c47f873bafef4e2d95b682ff770ab6a688ec941d1fee9",
   "judge33-judge33": "472a5e36fefbe069fe578092dd624eb7f8a38c650c5d830199ae098331676e27",
   "judge33-ladder": "5d9dec93e0b8ba2444c92b06d9bcde62e59c042c461d5e77b8f397115f9879a7",
-  "judge34-copilot": "8f932a40312aed27917ee1358b46a86dfddc3fe2c72e9ebe8b9093a343f05389",
+  "judge33-supplement": "147c80e2df57284d57299d0a789e8c78805738f743316a41414e54ee38237458",
+  "judge34-copilot": "151fc3b57d3590634dc64bb15149096d77afef33619c0da9a8c6ba062112aa2e",
   "judge34-go": "79303453a3e60d95657ec3f9d29af98a8278f56bd457cc06191ee19afdf1eac5"
  }
 }

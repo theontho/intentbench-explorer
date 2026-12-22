@@ -22,9 +22,9 @@ class JudgePanel(unittest.TestCase):
         cls.experiment = json.loads((ROOT / "experiments.json").read_bytes())["judge"]
 
     def test_projection(self) -> None:
-        self.assertEqual(len(self.rows), 8010)
-        self.assertEqual(len({tuple(r[:2]) for r in self.rows}), 8010)
-        self.assertEqual(len(self.runs), 60)
+        self.assertEqual(len(self.rows), 8010 + 268)
+        self.assertEqual(len({tuple(r[:2]) for r in self.rows}), len(self.rows))
+        self.assertEqual(len(self.runs), 62)
         self.assertEqual(len(self.cases), 143)
         self.assertEqual(
             {x["id"] for x in self.cases},
@@ -66,7 +66,7 @@ class JudgePanel(unittest.TestCase):
             )
         for r in self.rows:
             self.assertEqual(len(r), 14)
-            self.assertIn(r[0], range(60))
+            self.assertIn(r[0], range(len(self.runs)))
             self.assertIn(r[1], range(143))
             self.assertIn(r[2], {"CP", "HS", "OT", "DD", "pass"})
             for j in [4, 9, 11, 12, 13]:
@@ -113,7 +113,9 @@ class JudgePanel(unittest.TestCase):
                 self.assertIn(confidence, {"high", "medium", "low"})
 
     def test_reconcile(self) -> None:
-        resolved = [r for r in self.rows if r[4] not in (None, "ambiguous")]
+        # Keep the historical comparison locked, then reconcile every run below.
+        all_resolved = [r for r in self.rows if r[4] not in (None, "ambiguous")]
+        resolved = [r for r in all_resolved if r[0] < 60]
         self.assertEqual(len(resolved), 7990)
         self.assertEqual(sum(bool(r[8]) for r in resolved), 1792)
         proxy = [
@@ -131,7 +133,7 @@ class JudgePanel(unittest.TestCase):
         self.assertEqual(sum(any(e[2] == "high" for e in r[7]) for r in resolved), 968)
         original = {r["key"]: r for r in self.experiment["routes"]}
         for i, m in enumerate(self.runs):
-            rows = [r for r in resolved if r[0] == i]
+            rows = [r for r in all_resolved if r[0] == i]
             totals = original[m["key"]]
             for base, entry in [
                 (rows, totals),

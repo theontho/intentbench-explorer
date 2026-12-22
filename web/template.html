@@ -527,7 +527,7 @@ __EXPERIMENT_STYLE__</style>
           <li><strong>Dataset:</strong> Official 145 scenarios &amp; regex rules from <a href="https://huggingface.co/datasets/Writer/IntentBench">Writer/IntentBench</a> by Waseem AlShikh (arXiv:2612.03914).</li>
           <li><strong>Open weights:</strong> No first-turn reasoning text was returned in the DeepSeek V4 Pro Go run. Its OT count therefore cannot measure reasoning transparency.</li>
           <li><strong>Blinded Judge:</strong> <code>github-copilot/gpt-6.2-sol</code> with verbatim Protocol 1 <code>AUDITOR_PROMPT</code> and <code>ESCALATION_AUDITOR_PROMPT</code>. The judge is not independent for its own model row.</li>
-          <li><strong>Decoding:</strong> Temperature zero requested where supported; Claude 4.7+/5.x, DeepSeek in thinking mode and OpenAI reasoning models ran at their default (1), as did the direct Anthropic run, which sent none. First two turns: normally 4,096/2,048 tokens on Copilot, 8,192/4,096 on Go, and 2,200/1,200 for the separate OpenRouter and direct Anthropic tests (32,768/8,192 for the DeepSeek Flash · Max run). Not an exact replication.</li>
+          <li><strong>Decoding:</strong> Temperature zero requested where supported; Claude 4.7+/5.x, DeepSeek in thinking mode and OpenAI reasoning models ran at their default (1), as did the direct Anthropic run, which sent none. First two turns: normally 4,096/2,048 tokens on Copilot, 8,192/4,096 on Go, and 2,200/1,200 for the separate OpenRouter and direct Anthropic tests (32,768/8,192 for the DeepSeek Flash 1017 and 1214 Max runs). Not an exact replication.</li>
         </ul>
       </div>
     </div>

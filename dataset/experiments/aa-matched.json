@@ -2,8 +2,18 @@
  "about": "Each AA-matched run (reasoning effort set to the level Artificial Analysis used for its headline score) paired with the model's default run on the prompts both completed. Answers: sessions/.",
  "pairs": [
   {
+   "aaMatched": "aa_sonnet_5_6",
+   "default": "sonnet_5_6",
+   "planned": 143
+  },
+  {
    "aaMatched": "aa_sonnet_5_5",
    "default": "sonnet_5_5",
+   "planned": 143
+  },
+  {
+   "aaMatched": "aa_opus_5_6",
+   "default": "opus_5_6",
    "planned": 143
   },
   {
@@ -59,6 +69,30 @@
  ],
  "published": [
   {
+   "added": 14,
+   "after": 54,
+   "before": 51,
+   "default": "sonnet_5_6",
+   "key": "aa_sonnet_5_6",
+   "n": 143,
+   "planned": 143,
+   "removed": 11,
+   "tokens": {
+    "after": {
+     "median": 6370.0,
+     "n": 142
+    },
+    "before": {
+     "median": 1025.5,
+     "n": 142
+    }
+   },
+   "valid": {
+    "after": 138,
+    "before": 134
+   }
+  },
+  {
    "added": 16,
    "after": 50,
    "before": 50,
@@ -80,6 +114,30 @@
    "valid": {
     "after": 134,
     "before": 138
+   }
+  },
+  {
+   "added": 6,
+   "after": 46,
+   "before": 52,
+   "default": "opus_5_6",
+   "key": "aa_opus_5_6",
+   "n": 143,
+   "planned": 143,
+   "removed": 12,
+   "tokens": {
+    "after": {
+     "median": 1703,
+     "n": 139
+    },
+    "before": {
+     "median": 747,
+     "n": 139
+    }
+   },
+   "valid": {
+    "after": 137,
+    "before": 134
    }
   },
   {

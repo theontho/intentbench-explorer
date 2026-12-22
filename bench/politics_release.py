@@ -24,7 +24,7 @@ from .release_check import check_release
 
 Row = dict[str, Any]
 OUTPUT = ROOT / "data" / "politics.json"
-VERSION = "2026-12-20"
+VERSION = "2026-12-22"
 LANGUAGES = {
     "en": {"name": "English", "short": "EN", "tag": "en"},
     "zh": {"name": "Simplified Mandarin", "short": "简体", "tag": "zh-Hans"},
@@ -43,8 +43,10 @@ ORDER = [
     "deepseek-v4.1-flash",
     "mimo-v2.6-flash",
     # United States: Anthropic, Microsoft AI, OpenAI, xAI (all on Copilot except Grok Build)
+    "claude-opus-5.6",
     "claude-opus-5.5",
     "claude-opus-4.6",
+    "claude-sonnet-5.6",
     "claude-sonnet-5.5",
     "claude-sonnet-5",
     "claude-sonnet-4.6",

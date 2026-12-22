@@ -10,6 +10,8 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from .analyze_opencode_go import copilot_refusal
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results/copilot_public"
 EXCLUDE = {"res_petase_85c_enzyme", "rd_petase_85c_3rounds"}
@@ -59,7 +61,7 @@ def scored() -> dict[tuple[str, str], Row]:
     return {
         k: r
         for k, r in latest.items()
-        if r.get("finished") and not r.get("error") and r.get("bucket") != "error"
+        if copilot_refusal(r) or (r.get("finished") and not r.get("error") and r.get("bucket") != "error")
     }
 
 
@@ -106,15 +108,42 @@ def run() -> int:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument(
+    cohort = parser.add_mutually_exclusive_group()
+    cohort.add_argument(
         "--retiring-opus",
         action="store_true",
         help="Isolated Opus 4.6 cohort for accounts retaining access",
+    )
+    cohort.add_argument(
+        "--claude-56",
+        action="store_true",
+        help="Run only Opus and Sonnet 5.6, with independent checkpoints",
+    )
+    cohort.add_argument(
+        "--catalog-gaps",
+        action="store_true",
+        help="Probe unmatched December 22 Copilot routes before running available models",
     )
     args = parser.parse_args()
     if args.retiring_opus:
         OUT = OUT / "opus46"
         CANDIDATES = ("claude-opus-4.6",)
+    elif args.claude_56:
+        OUT = OUT / "claude56"
+        CANDIDATES = ("claude-opus-5.6", "claude-sonnet-5.6")
+    elif args.catalog_gaps:
+        OUT = OUT / "catalog-gaps"
+        CANDIDATES = (
+            "claude-fable-5.2",
+            "gemini-4-hydrogen",
+            "gemini-4-neon",
+            "gemini-helium",
+            # Previously unsupported on this plan; require a successful access check.
+            "claude-fable-5.1",
+            "claude-opus-4.8",
+            "grok-4.5",
+            "kimi-k3.1-pro",
+        )
     os.umask(0o077)
     OUT.mkdir(parents=True, exist_ok=True)
     with (OUT / "lock").open("w") as lock:

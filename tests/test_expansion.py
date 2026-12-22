@@ -14,6 +14,23 @@ from bench.paper_wave import BUDGET, FOLDER, FREE_ROUTES, PAID_ROUTES, RATES, RO
 
 
 class Expansion(unittest.TestCase):
+    def test_classifier_block_completes_only_a_first_turn(self) -> None:
+        name = "claude-opus-5.6"
+        blocked = dict(
+            raw_model_id=name,
+            model_id="github-copilot/" + name,
+            bucket="error",
+            error="This request was blocked by our safety classifiers, as our systems flagged it.",
+        )
+        with tempfile.TemporaryDirectory() as tmp, patch.object(public, "OUT", Path(tmp)), patch.object(
+            public, "CANDIDATES", (name,)
+        ):
+            (Path(tmp) / "sessions.jsonl").write_text(
+                json.dumps(dict(blocked, case_id="first")) + "\n"
+                + json.dumps(dict(blocked, case_id="later", turn1_content="draft")) + "\n"
+            )
+            self.assertEqual(set(public.scored()), {(name, "first")})
+
     def test_scopes(self) -> None:
         self.assertEqual(len(ROUTES), 6)
         self.assertEqual(set(PAID_ROUTES), set(RATES))

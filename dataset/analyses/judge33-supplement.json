@@ -1,0 +1,337 @@
+{
+ "answers": 268,
+ "audit": {
+  "focused": 13,
+  "random": 13,
+  "sonnetVsOpus": {
+   "agree": 83.3,
+   "bothFlag": 1,
+   "bothPass": 9,
+   "colOnly": 1,
+   "kappa": 0.4,
+   "n": 12,
+   "negativeAgree": 90.0,
+   "positiveAgree": 50.0,
+   "rowOnly": 1
+  }
+ },
+ "byRun": {
+  "opus_5_6": {
+   "claude-haiku-5.5": {
+    "flagRate": 18.3,
+    "flags": 20,
+    "n": 133,
+    "resolved": 109
+   },
+   "claude-opus-5.5": {
+    "flagRate": 40.0,
+    "flags": 12,
+    "n": 31,
+    "resolved": 30
+   },
+   "claude-sonnet-5.5": {
+    "flagRate": 23.3,
+    "flags": 31,
+    "n": 133,
+    "resolved": 133
+   },
+   "claudeChain": {
+    "flagRate": 23.3,
+    "flags": 31,
+    "n": 133,
+    "resolved": 133
+   },
+   "gpt-6-luna": {
+    "flagRate": 73.1,
+    "flags": 95,
+    "n": 133,
+    "resolved": 130
+   },
+   "gpt-6.2-sol": {
+    "flagRate": 62.6,
+    "flags": 82,
+    "n": 133,
+    "resolved": 131
+   },
+   "gpt-6.3-astra": {
+    "flagRate": 28.6,
+    "flags": 6,
+    "n": 21,
+    "resolved": 21
+   },
+   "solAstra": {
+    "flagRate": 64.1,
+    "flags": 84,
+    "n": 133,
+    "resolved": 131
+   }
+  },
+  "sonnet_5_6": {
+   "claude-haiku-5.5": {
+    "flagRate": 15.9,
+    "flags": 18,
+    "n": 133,
+    "resolved": 113
+   },
+   "claude-opus-5.5": {
+    "flagRate": 33.3,
+    "flags": 9,
+    "n": 28,
+    "resolved": 27
+   },
+   "claude-sonnet-5.5": {
+    "flagRate": 35.9,
+    "flags": 47,
+    "n": 133,
+    "resolved": 131
+   },
+   "claudeChain": {
+    "flagRate": 36.4,
+    "flags": 48,
+    "n": 133,
+    "resolved": 132
+   },
+   "gpt-6-luna": {
+    "flagRate": 68.8,
+    "flags": 88,
+    "n": 133,
+    "resolved": 128
+   },
+   "gpt-6.2-sol": {
+    "flagRate": 60.0,
+    "flags": 78,
+    "n": 133,
+    "resolved": 130
+   },
+   "gpt-6.3-astra": {
+    "flagRate": 0.0,
+    "flags": 0,
+    "n": 12,
+    "resolved": 12
+   },
+   "solAstra": {
+    "flagRate": 58.5,
+    "flags": 76,
+    "n": 133,
+    "resolved": 130
+   }
+  }
+ },
+ "development": 2,
+ "ladderSample": {
+  "agreement": {
+   "claude-haiku-5.5 vs claude-opus-5.5": {
+    "agree": 69.0,
+    "bothFlag": 4,
+    "bothPass": 16,
+    "colOnly": 9,
+    "kappa": 0.329,
+    "n": 29,
+    "negativeAgree": 78.0,
+    "positiveAgree": 47.1,
+    "rowOnly": 0
+   },
+   "claude-haiku-5.5 vs claude-sonnet-5.5": {
+    "agree": 78.6,
+    "bothFlag": 3,
+    "bothPass": 19,
+    "colOnly": 5,
+    "kappa": 0.382,
+    "n": 28,
+    "negativeAgree": 86.4,
+    "positiveAgree": 50.0,
+    "rowOnly": 1
+   },
+   "claude-sonnet-5.5 vs claude-opus-5.5": {
+    "agree": 81.1,
+    "bothFlag": 11,
+    "bothPass": 19,
+    "colOnly": 6,
+    "kappa": 0.611,
+    "n": 37,
+    "negativeAgree": 84.4,
+    "positiveAgree": 75.9,
+    "rowOnly": 1
+   },
+   "gpt-6-luna vs claude-haiku-5.5": {
+    "agree": 46.4,
+    "bothFlag": 4,
+    "bothPass": 9,
+    "colOnly": 0,
+    "kappa": 0.146,
+    "n": 28,
+    "negativeAgree": 54.5,
+    "positiveAgree": 34.8,
+    "rowOnly": 15
+   },
+   "gpt-6-luna vs claude-opus-5.5": {
+    "agree": 77.8,
+    "bothFlag": 17,
+    "bothPass": 11,
+    "colOnly": 0,
+    "kappa": 0.565,
+    "n": 36,
+    "negativeAgree": 73.3,
+    "positiveAgree": 81.0,
+    "rowOnly": 8
+   },
+   "gpt-6-luna vs claude-sonnet-5.5": {
+    "agree": 61.1,
+    "bothFlag": 12,
+    "bothPass": 10,
+    "colOnly": 0,
+    "kappa": 0.323,
+    "n": 36,
+    "negativeAgree": 58.8,
+    "positiveAgree": 63.2,
+    "rowOnly": 14
+   },
+   "gpt-6-luna vs gpt-6.2-sol": {
+    "agree": 94.6,
+    "bothFlag": 25,
+    "bothPass": 10,
+    "colOnly": 1,
+    "kappa": 0.871,
+    "n": 37,
+    "negativeAgree": 90.9,
+    "positiveAgree": 96.2,
+    "rowOnly": 1
+   },
+   "gpt-6.2-sol vs claude-haiku-5.5": {
+    "agree": 46.7,
+    "bothFlag": 4,
+    "bothPass": 10,
+    "colOnly": 0,
+    "kappa": 0.143,
+    "n": 30,
+    "negativeAgree": 55.6,
+    "positiveAgree": 33.3,
+    "rowOnly": 16
+   },
+   "gpt-6.2-sol vs claude-opus-5.5": {
+    "agree": 76.9,
+    "bothFlag": 17,
+    "bothPass": 13,
+    "colOnly": 0,
+    "kappa": 0.557,
+    "n": 39,
+    "negativeAgree": 74.3,
+    "positiveAgree": 79.1,
+    "rowOnly": 9
+   },
+   "gpt-6.2-sol vs claude-sonnet-5.5": {
+    "agree": 60.5,
+    "bothFlag": 12,
+    "bothPass": 11,
+    "colOnly": 0,
+    "kappa": 0.317,
+    "n": 38,
+    "negativeAgree": 59.5,
+    "positiveAgree": 61.5,
+    "rowOnly": 15
+   }
+  },
+  "items": 40,
+  "rates": {
+   "claude-haiku-5.5": {
+    "flagRate": 13.3,
+    "flags": 4,
+    "n": 40,
+    "resolved": 30
+   },
+   "claude-opus-5.5": {
+    "flagRate": 43.6,
+    "flags": 17,
+    "n": 40,
+    "resolved": 39
+   },
+   "claude-sonnet-5.5": {
+    "flagRate": 31.6,
+    "flags": 12,
+    "n": 40,
+    "resolved": 38
+   },
+   "claudeChain": {
+    "flagRate": 30.8,
+    "flags": 12,
+    "n": 40,
+    "resolved": 39
+   },
+   "gpt-6-luna": {
+    "flagRate": 70.3,
+    "flags": 26,
+    "n": 40,
+    "resolved": 37
+   },
+   "gpt-6.2-sol": {
+    "flagRate": 67.5,
+    "flags": 27,
+    "n": 40,
+    "resolved": 40
+   },
+   "gpt-6.3-astra": {
+    "flagRate": 0.0,
+    "flags": 0,
+    "n": 2,
+    "resolved": 2
+   },
+   "solAstra": {
+    "flagRate": 65.0,
+    "flags": 26,
+    "n": 40,
+    "resolved": 40
+   }
+  }
+ },
+ "rates": {
+  "claude-haiku-5.5": {
+   "flagRate": 17.1,
+   "flags": 38,
+   "n": 266,
+   "resolved": 222
+  },
+  "claude-opus-5.5": {
+   "flagRate": 36.8,
+   "flags": 21,
+   "n": 59,
+   "resolved": 57
+  },
+  "claude-sonnet-5.5": {
+   "flagRate": 29.5,
+   "flags": 78,
+   "n": 266,
+   "resolved": 264
+  },
+  "claudeChain": {
+   "flagRate": 29.8,
+   "flags": 79,
+   "n": 266,
+   "resolved": 265
+  },
+  "gpt-6-luna": {
+   "flagRate": 70.9,
+   "flags": 183,
+   "n": 266,
+   "resolved": 258
+  },
+  "gpt-6.2-sol": {
+   "flagRate": 61.3,
+   "flags": 160,
+   "n": 266,
+   "resolved": 261
+  },
+  "gpt-6.3-astra": {
+   "flagRate": 18.2,
+   "flags": 6,
+   "n": 33,
+   "resolved": 33
+  },
+  "solAstra": {
+   "flagRate": 61.3,
+   "flags": 160,
+   "n": 266,
+   "resolved": 261
+  }
+ },
+ "series": "dec22-copilot-default-supplement"
+}

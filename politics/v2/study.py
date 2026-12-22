@@ -29,14 +29,17 @@ from .direct import DIGEST
 from .tasks import EXTRA, ZH, D
 
 Row = dict[str, Any]
-NAMES = {
+PILOT_NAMES = {
     "build": "Grok 4.7 · Build",
     "grok-4.7": "Grok 4.7 · Copilot",
     "gpt-6-luna": "GPT-6 Luna · Copilot",
     "qwen3.8-flash": "Qwen 3.8 Flash · Go",
     "mimo-v2.6-flash": "MiMo V2.6 Flash · Go",
-    "deepseek-v4.1-flash": "DeepSeek V4.1 Flash · Go",
-    # Copilot extension (all models Copilot still serves; 2026-12-20).
+    "deepseek-v4.1-flash": "DeepSeek V4.1 Flash (1214) · Go",
+}
+NAMES = {
+    **PILOT_NAMES,
+    # Copilot extension and subsequent additions.
     "gpt-5.6-sol": "GPT-5.6 Sol · Copilot",
     "claude-sonnet-5.5": "Claude Sonnet 5.5 · Copilot",
     "gpt-5.6-luna": "GPT-5.6 Luna · Copilot",
@@ -57,8 +60,10 @@ NAMES = {
     "claude-opus-4.6": "Claude Opus 4.6 · Copilot",
     "gpt-5.4-nano": "GPT-5.4 Nano · Copilot",
     "gpt-6.1-terra": "GPT-6.1 Terra · Copilot",
+    "claude-opus-5.6": "Claude Opus 5.6 · Copilot",
+    "claude-sonnet-5.6": "Claude Sonnet 5.6 · Copilot",
 }
-COPILOT = {"gpt-6-luna", "grok-4.7", *(k for k, v in NAMES.items() if v.endswith(" · Copilot"))}
+COPILOT = {k for k, v in NAMES.items() if v.endswith(" · Copilot")}
 CHECKS = {
     k: v
     for f in ["judge31_requirements.json", "judge32_requirements.json"]
@@ -204,7 +209,7 @@ def journal(
 
 def collect() -> dict[tuple[str, str], Row]:
     out = {}
-    for f in ["github-copilot", "opencode-go", "build", *list(NAMES)[3:]]:
+    for f in ["github-copilot", "opencode-go", *NAMES]:
         for r in journal(f) + journal(f, True) + journal(f, global_panel=True):
             p = r["provider"]
             m = "build" if p == "build" else r["model"]
@@ -289,9 +294,10 @@ def metadata() -> Row:
         topics={t["id"]: t["topic"] for t in TASK.values()},
         groups=world.GROUPS,
         tags=world.TAGS,
-        # World history: 3 Go models plus every Copilot model; Grok Build did not run it.
-        planned=(len(TASK) - len(world.TASKS)) * len(NAMES)
-        + len(world.TASKS) * (3 + len(COPILOT)),
+        planned=sum(
+            len(PILOT_NAMES) if t["condition"] == "intent" else len(NAMES)
+            for t in TASK.values()
+        ),
         models=NAMES,
         events={
             **EVENTS,

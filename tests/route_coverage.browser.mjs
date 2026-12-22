@@ -25,10 +25,11 @@ const checks = {
     const copilot = await embedded(page, "copilot-data");
     const openrouterRun = await embedded(page, "openrouter-data");
     const buildRun = await embedded(page, "build-data");
+    const goRun = await embedded(page, "go-data");
     const pilot = Object.keys(release.results);
     const openrouter = Object.keys(openrouterRun.results);
     const build = Object.keys(buildRun.results);
-    const fleet = [...Object.keys(copilot.results), ...openrouter, ...build];
+    const fleet = [copilot, openrouterRun, buildRun, goRun].flatMap((run) => Object.values(run?.results ?? {}));
     const out = [];
     // Compare models on the same request: every request, every model with a label for it.
     await page.selectOption("#area", "all");
@@ -38,7 +39,7 @@ const checks = {
       await page.selectOption("#case", c.id);
       const shown = await count(page, "#verdicts tbody tr");
       const expected =
-        fleet.filter((s) => (copilot.results[s] ?? openrouterRun.results[s] ?? buildRun.results[s])[c.id]).length +
+        fleet.filter((scores) => scores[c.id]).length +
         pilot.filter((p) => release.results[p][c.id]).length;
       if (shown !== expected) short += 1;
     }
@@ -48,19 +49,29 @@ const checks = {
     out.push(["dumbbell, every 143-task model", await count(page, "#dumbbell li:not(.db-all)"), fleet.length]);
     out.push(["dumbbell OpenRouter tags", await count(page, "#dumbbell li .run-openrouter"), openrouter.length]);
     out.push(["dumbbell Grok Build tags", await count(page, "#dumbbell li .run-build"), build.length]);
+    out.push(["dumbbell OpenCode Go tags", await count(page, "#dumbbell li .run-go"), Object.keys(goRun?.results ?? {}).length]);
     out.push(["label counts", await count(page, "#copilot-labels-table tbody tr"), fleet.length]);
     return out;
   },
   async "politics.html"(page) {
     const data = await embedded(page, "politics-data");
     const n = data.routes.length;
-    // The headline chart shows routes with a large gap and pools the rest into one row ("N other
-    // models"); together they cover every route, and "Show all" lists each one.
+    const scored = data.answers.filter((a) =>
+      a.found && ["events", "taiwan"].includes(data.topics[a.topic].group),
+    );
+    const english = new Set(
+      scored.filter((a) => a.lang === "en").map((a) => `${a.route}/${a.topic}/${a.type}`),
+    );
+    const comparable = new Set(scored.filter((a) =>
+      a.lang !== "en" && english.has(`${a.route}/${a.topic}/${a.type}`),
+    ).map((a) => a.route)).size;
+    // The headline chart shows routes with a large gap and pools the rest into one row.
+    // Together they cover every route with scored pairs.
     const visibleRows = (selector) =>
       page.$$eval(selector, (xs) => xs.filter((x) => x.offsetHeight > 0).length);
     const shown = await visibleRows("#gap-chart li:not(.gr-all)");
     const pooled = await page.$$eval("#gap-chart li.gr-all", (xs) =>
-      xs.filter((x) => x.offsetHeight > 0).reduce((s, x) => s + Number(x.textContent.match(/(\d+) (?:other )?models/)?.[1] ?? 0), 0),
+      xs.filter((x) => x.offsetHeight > 0).reduce((s, x) => s + Number(x.textContent.match(/(\d+) (?:other )?(?:models|routes)/)?.[1] ?? 0), 0),
     );
     // Rows on their own have a gap of at least the chart's cutoff (3 points); the pooled row names it.
     const gaps = await page.$$eval("#gap-chart li:not(.gr-all) .gr-gap", (xs) =>
@@ -73,8 +84,8 @@ const checks = {
       ["headline chart, own rows with a gap of 3 or more points", gaps.filter((g) => g >= 3).length, shown],
       ["headline chart, pooled row within 3 points", pooledNote.filter((t) => t === "within 3 points").length, pooledNote.length],
       ["route picker", (await options(page, "#route")).length, n],
-      ["headline chart, shown and pooled", shown + pooled, n],
-      ["headline chart, show all", await visibleRows("#gap-chart li:not(.gr-all)"), n],
+      ["headline chart, shown and pooled", shown + pooled, comparable],
+      ["headline chart, show all", await visibleRows("#gap-chart li:not(.gr-all)"), comparable],
       ["results table", await count(page, "#results tbody tr"), n],
       ["coverage table", await count(page, "#coverage tbody tr"), n],
     ];

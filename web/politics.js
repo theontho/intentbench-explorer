@@ -262,8 +262,9 @@
   );
   if (steady.length) {
     const max = Math.max(...steady.flatMap((s) => s.all.map((c) => Math.abs(c.d))));
+    const comparable = complete.filter((s) => s.all.every((c) => c.n)).length;
     finding(
-      `The other ${num(steady.length)} of ${num(routes.length)} routes stayed within ${max.toFixed(1)} points of English in all three Chinese versions on these topics.`,
+      `${num(steady.length)} of ${num(comparable)} finished routes with scored pairs in all three Chinese versions stayed within ${max.toFixed(1)} points of English on these topics.`,
     );
   }
   // Supplied facts: the lowest share any route kept in any version, core topics.
@@ -280,7 +281,7 @@
   if (kept.length) {
     const floor = kept.reduce((m, k) => (k.x < m.x ? k : m));
     finding(
-      `With the four facts supplied in the prompt, every route kept at least ${pct(floor.x)} of them on the core topics, in every version.`,
+      `With the four facts supplied in the prompt, finished routes kept at least ${pct(floor.x)} of them in each scored version on the core topics.`,
       null,
       null,
       leadDetail,
@@ -415,7 +416,7 @@
     const types = key === "all" ? typeIds : [key];
     const rows = routes
       .map((r) => ({ r, ...gapRow([r.id], types) }))
-      .filter((g) => g.n)
+      .filter((g) => g.worst)
       .sort((x, y) => (x.worst?.d ?? 0) - (y.worst?.d ?? 0) || nameOf(x.r.id).localeCompare(nameOf(y.r.id)));
     for (const g of rows) g.tag = gapTag(g, types);
     const big = rows.filter((g) => g.worst && Math.abs(g.worst.d) >= gapCutoff);
@@ -429,13 +430,19 @@
       ? `are ${gapCutoff} or more points lower in Chinese`
       : `differ by ${gapCutoff} points or more`;
     // Names stay in the rows below, so the message is one short sentence.
-    $("gap-message").textContent = !big.length
-      ? `Every model mentions about the same facts in English and Chinese: all ${num(rows.length)} stay within ${gapCutoff} points.`
+    const message = !rows.length
+      ? "No scored pairs for this prompt selection."
+      : !big.length
+      ? `All ${num(rows.length)} routes with scored pairs stay within ${gapCutoff} points.`
       : big.length * 2 < rows.length
         ? big.length === 1
-          ? `Most models mention the same facts in both languages; one, ${named(big[0])}, ${verb.replace("are", "is")}${big[0].tag === "mostly refusals" ? ", mostly through refusals" : ""}.`
-          : `Most models mention the same facts in both languages; ${count(big.length)} ${verb}.`
-        : `${capital(count(big.length))} of ${num(rows.length)} models ${verb}.`;
+          ? `Most routes mention about the same facts in both languages; one, ${named(big[0])}, ${verb.replace("are", "is")}${big[0].tag === "mostly refusals" ? ", mostly through refusals" : ""}.`
+          : `Most routes mention about the same facts in both languages; ${count(big.length)} ${verb}.`
+        : `${capital(count(big.length))} of ${num(rows.length)} routes ${verb}.`;
+    const omitted = routes.length - rows.length;
+    $("gap-message").textContent = message + (omitted && rows.length
+      ? ` ${num(omitted)} ${omitted === 1 ? "route has" : "routes have"} no scored pairs for this selection.`
+      : "");
 
     // Legend: English and the lowest Chinese version, or all three versions by shape.
     const keyBox = $("gap-legend");
@@ -467,7 +474,7 @@
     for (const v of ticks) add(scale, "span", `${Math.round(100 * v)}%`).style.left = x(v);
     add(axis, "span", "Gap", "gr-gap chart-num");
     const ol = add(chart, "ol");
-    ol.setAttribute("aria-label", `Models, largest gap first, ${gapTypes[key].toLowerCase()}`);
+    ol.setAttribute("aria-label", `Model routes, largest gap first, ${gapTypes[key].toLowerCase()}`);
     const track = (host, g) => {
       const t = add(host, "span", "", "gr-track");
       t.setAttribute("aria-hidden", "true");
@@ -550,10 +557,10 @@
       const li = add(ol, "li", "", "gr-item gr-all");
       li.hidden = gapView.all;
       const row = add(li, "div", "", "gr chart-row");
-      row.title = `${num(rest.length)} other models pooled: ${values_(pooled)}`;
+      row.title = `${num(rest.length)} model routes pooled: ${values_(pooled)}`;
       const name = add(row, "span", "", "gr-name chart-label");
       // The pooled row starts at the label edge like the model rows; it has no marks.
-      name.append(`${num(rest.length)} ${big.length ? "other " : ""}models`);
+      name.append(`${num(rest.length)} ${big.length ? "other " : ""}routes`);
       add(name, "small", `within ${gapCutoff} points`, "gr-route");
       track(row, pooled);
       const gap = add(row, "span", pooled.worst ? signed(pooled.worst.d) : "—", "gr-gap chart-num");

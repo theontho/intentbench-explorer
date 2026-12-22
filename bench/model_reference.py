@@ -79,7 +79,11 @@ VALS = {
 # AA v5.1 per release: slug, rounded headline score and mode, efforts (score per reasoning
 # setting AA lists), single (one reasoning variant without an effort level) and source.
 AA_BOARD = json.loads((ROOT / 'data/aa_20261219.json').read_text(encoding='utf-8'))
-AA_DATE: str = AA_BOARD['date']
+AA_SUPPLEMENT = json.loads((ROOT / 'data/aa_20261222.json').read_text(encoding='utf-8'))
+if AA_SUPPLEMENT['version'] != AA_BOARD['version'] or AA_BOARD['models'].keys() & AA_SUPPLEMENT['models'].keys():
+    raise ValueError("AA supplement must add distinct releases of the same index version")
+AA_BOARD['models'].update(AA_SUPPLEMENT['models'])
+AA_DATE = f"{AA_BOARD['date']} / {AA_SUPPLEMENT['date']}"
 # BenchLeader, All AI models, 18 Dec 2026, https://www.benchleader.com/models
 # Index v1.8 (CC BY 4.0). Highest indexed configuration for the named release.
 BENCHLEADER: dict[str, dict[str, str | float]] = json.loads(
@@ -283,6 +287,7 @@ def reference(family: str, run_key: str, effort: str | None = None) -> dict[str,
         },
         "country": LAB_COUNTRY.get(family),
         "aa": match[1] if match else None,
+        "aaDate": AA_SUPPLEMENT["date"] if release in AA_SUPPLEMENT["models"] else AA_BOARD["date"],
         "aaSlug": match[0] if match else None,
         "aaMode": match[2] if match else None,
         'aaEfforts': AA_BOARD['models'].get(release, {}).get('efforts'),

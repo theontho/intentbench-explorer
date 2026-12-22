@@ -28,10 +28,10 @@ def items(vetting: Row) -> list[Row]:
     return [
         dict(
             title="Judge 3.4 request wording, OpenCode Go (partial)",
-            coverage=f"{c['answered']:,} of {c['trials']:,} planned requests answered; {c['cutoff']} stopped at the 4,096-token "
-                     f"cutoff and {c['error']} returned errors. Graded: " + ", ".join(f"{n} {g.get(k, 0):,}" for k, n in JUDGES.items())
+            coverage=f"{c['answered']:,} of {c['trials']:,} planned requests answered; {c['cutoff']} hit the output limit "
+                     f"and {c['error']} returned errors. Graded: " + ", ".join(f"{n} {g.get(k, 0):,}" for k, n in JUDGES.items())
                      + f"; GPT-6.3 Astra settled {g.get('gpt-6.3-astra', 0)} Sol/Luna disagreements.",
-            missing=f"Retries of the {c['cutoff']} cut-off requests at 16,384 tokens (the Copilot series' rule), the {c['error']} errored "
+            missing=f"One 16,384-token retry for each remaining eligible blank cutoff outside DeepSeek V4.1 Flash (1214), the {c['error']} errored "
                     f"requests, Sonnet and Sol grades on the answers only Luna graded, and Astra tie-breaks for any new Sol/Luna "
                     f"disagreement. Graded coverage differs across request versions for {uneven}.",
             resume="Generation: vetting/run34.ts with IB34_SERIES=go and --fill-cutoffs, then --run. Grading: vetting/grade34.ts "
@@ -55,10 +55,10 @@ def items(vetting: Row) -> list[Row]:
             cost="Low to moderate: 333 CLI requests on a subscription and about 1,000 grading calls.",
         ),
         dict(
-            title="English vs. Chinese on the OpenCode Go Chinese-lab models (not run)",
-            coverage="Not run. The English vs. Chinese study covers 22 Copilot models, six OpenRouter models and Grok 4.7 on Grok "
-                     "Build; the original 12-request pilot is the only data for the OpenCode Go models.",
-            missing="All 143 prompt pairs for each OpenCode Go model.",
+            title="English vs. Chinese on the remaining OpenCode Go models",
+            coverage="DeepSeek V4.1 Flash (1214) has a full OpenCode Go run. Qwen 3.8 Flash and MiMo V2.6 Flash have only "
+                     "the original 12-request pilot.",
+            missing="The full 143 prompt pairs for the other OpenCode Go models.",
             resume="lang/plan.py to prepare a series and lang/run.ts with LANG_SERIES set to it, then lang/judge.ts and lang/plan.py "
                    "--save; not yet released. The public equivalents are dataset/experiments/en-zh/design.json (143 prompt pairs, "
                    "checklists, manifests and labels) and dataset/judges/rubrics/judge32-observation.txt; dataset/verify.py "

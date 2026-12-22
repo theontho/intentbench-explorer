@@ -89,7 +89,10 @@ try {
     if (model.provider !== provider || model.id !== id) throw Error("Route");
     let consecutiveErrors = 0;
     const remaining = tasks
-      .slice()
+      // The English/Simplified business pilot used only the original six routes.
+      .filter((t) =>
+        t.condition !== "intent" || go || ["grok-4.7", "gpt-6-luna"].includes(id),
+      )
       .sort((a, b) => hash(a.key).localeCompare(hash(b.key)))
       .filter((t) => !seen.has(id + "/" + t.key))
       .values();

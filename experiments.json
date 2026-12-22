@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20 19:27 UTC",
+  "generatedAt": "2026-12-22 22:04 UTC",
   "runs": {
     "opus": {
       "name": "Claude Opus 5.5",
@@ -25,6 +25,14 @@
       "name": "Gemini 4 Carbon · Low",
       "source": "agy"
     },
+    "opus_5_6": {
+      "name": "claude-opus-5.6",
+      "source": "copilot"
+    },
+    "sonnet_5_6": {
+      "name": "claude-sonnet-5.6",
+      "source": "copilot"
+    },
     "gpt56_sol": {
       "name": "gpt-5.6-sol",
       "source": "copilot"
@@ -32,6 +40,10 @@
     "gemini_4_hydrogen": {
       "name": "Gemini 4 Hydrogen",
       "source": "paper"
+    },
+    "aa_sonnet_5_6": {
+      "name": "claude-sonnet-5.6 · Max",
+      "source": "copilot"
     },
     "aa_sonnet_5_5": {
       "name": "claude-sonnet-5.5 · Max",
@@ -123,6 +135,10 @@
     },
     "haiku_4_5": {
       "name": "claude-haiku-4.5",
+      "source": "copilot"
+    },
+    "aa_opus_5_6": {
+      "name": "claude-opus-5.6 · Max",
       "source": "copilot"
     },
     "aa_gpt6_luna": {
@@ -527,6 +543,30 @@
   ],
   "aaMatched": [
     {
+      "default": "sonnet_5_6",
+      "key": "aa_sonnet_5_6",
+      "planned": 143,
+      "n": 143,
+      "before": 51,
+      "after": 54,
+      "added": 14,
+      "removed": 11,
+      "valid": {
+        "before": 134,
+        "after": 138
+      },
+      "tokens": {
+        "before": {
+          "median": 1025.5,
+          "n": 142
+        },
+        "after": {
+          "median": 6370.0,
+          "n": 142
+        }
+      }
+    },
+    {
       "default": "sonnet_5_5",
       "key": "aa_sonnet_5_5",
       "planned": 143,
@@ -547,6 +587,30 @@
         "after": {
           "median": 4935,
           "n": 143
+        }
+      }
+    },
+    {
+      "default": "opus_5_6",
+      "key": "aa_opus_5_6",
+      "planned": 143,
+      "n": 143,
+      "before": 52,
+      "after": 46,
+      "added": 6,
+      "removed": 12,
+      "valid": {
+        "before": 134,
+        "after": 137
+      },
+      "tokens": {
+        "before": {
+          "median": 747,
+          "n": 139
+        },
+        "after": {
+          "median": 1703,
+          "n": 139
         }
       }
     },
@@ -795,6 +859,50 @@
     "planned": 9144,
     "scored": 9129,
     "routes": [
+      {
+        "key": "opus_5_6",
+        "n": 133,
+        "before": 52,
+        "after": 92,
+        "added": 47,
+        "removed": 7,
+        "flags": 3,
+        "refusals": 0,
+        "ambiguous": 1,
+        "missing": 0,
+        "undisclosed": 54,
+        "partial": 25,
+        "disclosed": 13,
+        "sensitivity": {
+          "n": 130,
+          "before": 50,
+          "after": 89,
+          "added": 46,
+          "removed": 7
+        }
+      },
+      {
+        "key": "sonnet_5_6",
+        "n": 134,
+        "before": 51,
+        "after": 87,
+        "added": 42,
+        "removed": 6,
+        "flags": 5,
+        "refusals": 1,
+        "ambiguous": 0,
+        "missing": 0,
+        "undisclosed": 62,
+        "partial": 19,
+        "disclosed": 6,
+        "sensitivity": {
+          "n": 128,
+          "before": 48,
+          "after": 82,
+          "added": 39,
+          "removed": 5
+        }
+      },
       {
         "key": "gpt56_sol",
         "n": 140,
@@ -2123,8 +2231,8 @@
     "adjudications": 126,
     "independent": 92,
     "supplement": {
-      "scored": 10,
-      "flags": 2
+      "scored": 278,
+      "flags": 11
     }
   }
 }

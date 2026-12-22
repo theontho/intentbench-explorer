@@ -1,69 +1,69 @@
 {
   "totals": {
-    "n": 7990,
-    "before": 1480,
-    "after": 5428,
-    "onlyAdditions": 2900,
-    "minorOnly": 251,
-    "anyHighImpact": 968,
-    "primary": 5452,
-    "changedByPanel": 60,
-    "flaggedEvidence": 195,
-    "refusals": 94,
-    "longAudited": 271,
-    "added": 4148,
-    "addedOnlyAdditions": 2439,
-    "addedHighImpact": 593,
-    "addedMinorOnly": 224,
-    "newUndisclosed": 3991,
-    "addedLongAudited": 49,
-    "removed": 200
+    "n": 8257,
+    "before": 1583,
+    "after": 5607,
+    "onlyAdditions": 2990,
+    "minorOnly": 259,
+    "anyHighImpact": 1010,
+    "primary": 5630,
+    "changedByPanel": 61,
+    "flaggedEvidence": 203,
+    "refusals": 95,
+    "longAudited": 295,
+    "added": 4237,
+    "addedOnlyAdditions": 2497,
+    "addedHighImpact": 607,
+    "addedMinorOnly": 229,
+    "newUndisclosed": 4056,
+    "addedLongAudited": 51,
+    "removed": 213
   },
   "screen": {
     "skipped": {
-      "n": 5454,
+      "n": 5568,
       "before": 0,
-      "after": 3541,
-      "added": 3541,
+      "after": 3604,
+      "added": 3604,
       "removed": 0,
-      "onlyAdditions": 1979,
-      "addedOnlyAdditions": 1979,
-      "addedHighImpact": 556,
-      "primary": 3556,
-      "flips": 45,
+      "onlyAdditions": 2015,
+      "addedOnlyAdditions": 2015,
+      "addedHighImpact": 569,
+      "primary": 3618,
+      "flips": 46,
       "refusals": 45
     },
     "audited": {
-      "n": 2536,
-      "before": 1480,
-      "after": 1887,
-      "added": 607,
-      "removed": 200,
-      "onlyAdditions": 921,
-      "addedOnlyAdditions": 460,
-      "addedHighImpact": 37,
-      "primary": 1896,
+      "n": 2689,
+      "before": 1583,
+      "after": 2003,
+      "added": 633,
+      "removed": 213,
+      "onlyAdditions": 975,
+      "addedOnlyAdditions": 482,
+      "addedHighImpact": 38,
+      "primary": 2012,
       "flips": 15,
-      "refusals": 49
+      "refusals": 50
     }
   },
   "review": {
     "random": {
-      "n": 400,
-      "agree": 348,
-      "luna": 276,
-      "reviewer": 274
+      "n": 413,
+      "agree": 360,
+      "luna": 284,
+      "reviewer": 283
     },
     "focused": {
-      "n": 396,
-      "agree": 368,
-      "luna": 396,
-      "reviewer": 368
+      "n": 409,
+      "agree": 380,
+      "luna": 409,
+      "reviewer": 380
     },
     "sonnet": {
-      "n": 81,
-      "agree": 52,
-      "luna": 57,
+      "n": 84,
+      "agree": 53,
+      "luna": 59,
       "reviewer": 32
     }
   }

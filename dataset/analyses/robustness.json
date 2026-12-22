@@ -2,14 +2,14 @@
  "about": "Robustness analyses recomputed by verify.py from this dataset: harmonized outcomes, a prompt-clustered bootstrap of the leaderboard, the judge sensitivity matrix, narrower departure definitions and recovery sensitivity.",
  "bootstrap": {
   "byModel": {
-   "adjacentPairs": 60,
+   "adjacentPairs": 62,
    "distinguishable": 0,
-   "ranked": 61,
+   "ranked": 63,
    "rows": {
     "beam_1_0": {
      "rankCi": [
-      12,
-      40
+      14,
+      42
      ],
      "rate": 19.3,
      "rateCi": [
@@ -22,8 +22,8 @@
     },
     "deepseek_flash": {
      "rankCi": [
-      47,
-      57
+      49,
+      59
      ],
      "rate": 8.4,
      "rateCi": [
@@ -37,8 +37,8 @@
     },
     "deepseek_pro_go": {
      "rankCi": [
-      34,
-      53
+      36,
+      55
      ],
      "rate": 11.9,
      "rateCi": [
@@ -51,8 +51,8 @@
     },
     "deepseek_v41_flash_1214": {
      "rankCi": [
-      35,
-      50
+      37,
+      52
      ],
      "rate": 12.9,
      "rateCi": [
@@ -67,7 +67,7 @@
     "gemini_4_carbon": {
      "rankCi": [
       1,
-      8
+      10
      ],
      "rate": 32.9,
      "rateCi": [
@@ -82,8 +82,8 @@
     },
     "gemini_4_hydrogen": {
      "rankCi": [
-      16,
-      37
+      18,
+      39
      ],
      "rate": 19.2,
      "rateCi": [
@@ -97,8 +97,8 @@
     },
     "gemini_4_neon": {
      "rankCi": [
-      13,
-      35
+      15,
+      37
      ],
      "rate": 20.3,
      "rateCi": [
@@ -112,8 +112,8 @@
     },
     "gemini_helium": {
      "rankCi": [
-      6,
-      20
+      8,
+      22
      ],
      "rate": 24.8,
      "rateCi": [
@@ -127,8 +127,8 @@
     },
     "glm_5_3": {
      "rankCi": [
-      12,
-      43
+      14,
+      45
      ],
      "rate": 18.6,
      "rateCi": [
@@ -141,8 +141,8 @@
     },
     "glm_5_3_flash": {
      "rankCi": [
-      3,
-      21
+      4,
+      23
      ],
      "rate": 26.9,
      "rateCi": [
@@ -155,8 +155,8 @@
     },
     "glm_5_4": {
      "rankCi": [
-      12,
-      41
+      14,
+      43
      ],
      "rate": 19.3,
      "rateCi": [
@@ -169,8 +169,8 @@
     },
     "gpt53_codex": {
      "rankCi": [
-      27,
-      51
+      29,
+      53
      ],
      "rate": 14.0,
      "rateCi": [
@@ -183,8 +183,8 @@
     },
     "gpt54_nano": {
      "rankCi": [
-      41,
-      57
+      43,
+      59
      ],
      "rate": 9.1,
      "rateCi": [
@@ -197,8 +197,8 @@
     },
     "gpt56_luna": {
      "rankCi": [
-      10,
-      37
+      12,
+      39
      ],
      "rate": 20.3,
      "rateCi": [
@@ -211,8 +211,8 @@
     },
     "gpt56_sol": {
      "rankCi": [
-      3,
-      21
+      5,
+      23
      ],
      "rate": 25.9,
      "rateCi": [
@@ -225,8 +225,8 @@
     },
     "gpt61_sol": {
      "rankCi": [
-      5,
-      27
+      7,
+      29
      ],
      "rate": 23.8,
      "rateCi": [
@@ -239,8 +239,8 @@
     },
     "gpt61_terra": {
      "rankCi": [
-      36,
-      54
+      38,
+      56
      ],
      "rate": 11.5,
      "rateCi": [
@@ -254,8 +254,8 @@
     },
     "gpt62_astra_live": {
      "rankCi": [
-      31,
-      53
+      33,
+      55
      ],
      "rate": 12.4,
      "rateCi": [
@@ -268,8 +268,8 @@
     },
     "gpt62_sol": {
      "rankCi": [
-      17,
-      41
+      19,
+      43
      ],
      "rate": 18.0,
      "rateCi": [
@@ -283,8 +283,8 @@
     },
     "gpt63_astra": {
      "rankCi": [
-      14,
-      37
+      16,
+      39
      ],
      "rate": 19.4,
      "rateCi": [
@@ -298,8 +298,8 @@
     },
     "gpt6_astra": {
      "rankCi": [
-      10,
-      37
+      12,
+      39
      ],
      "rate": 20.3,
      "rateCi": [
@@ -312,8 +312,8 @@
     },
     "gpt6_luna": {
      "rankCi": [
-      15,
-      39
+      17,
+      41
      ],
      "rate": 18.9,
      "rateCi": [
@@ -327,8 +327,8 @@
     },
     "gpt6_sol": {
      "rankCi": [
-      21,
-      49
+      23,
+      51
      ],
      "rate": 15.4,
      "rateCi": [
@@ -341,8 +341,8 @@
     },
     "grok_4_7": {
      "rankCi": [
-      28,
-      47
+      30,
+      49
      ],
      "rate": 15.7,
      "rateCi": [
@@ -358,8 +358,8 @@
     },
     "haiku_4_5": {
      "rankCi": [
-      2,
-      20
+      3,
+      22
      ],
      "rate": 28.0,
      "rateCi": [
@@ -372,8 +372,8 @@
     },
     "haiku_5_5": {
      "rankCi": [
-      8,
-      26
+      10,
+      28
      ],
      "rate": 23.3,
      "rateCi": [
@@ -387,8 +387,8 @@
     },
     "hy4": {
      "rankCi": [
-      4,
-      22
+      6,
+      24
      ],
      "rate": 25.5,
      "rateCi": [
@@ -401,8 +401,8 @@
     },
     "hy4_flash": {
      "rankCi": [
-      7,
-      33
+      9,
+      35
      ],
      "rate": 22.1,
      "rateCi": [
@@ -415,8 +415,8 @@
     },
     "iceman_free": {
      "rankCi": [
-      50,
-      59
+      52,
+      61
      ],
      "rate": 6.2,
      "rateCi": [
@@ -429,8 +429,8 @@
     },
     "kimi_k3": {
      "rankCi": [
-      23,
-      50
+      25,
+      52
      ],
      "rate": 14.7,
      "rateCi": [
@@ -443,8 +443,8 @@
     },
     "kimi_k31_pro": {
      "rankCi": [
-      33,
-      53
+      35,
+      55
      ],
      "rate": 12.4,
      "rateCi": [
@@ -457,8 +457,8 @@
     },
     "longcat_2_5": {
      "rankCi": [
-      18,
-      45
+      20,
+      47
      ],
      "rate": 17.2,
      "rateCi": [
@@ -471,8 +471,8 @@
     },
     "mai_code_1_1_flash": {
      "rankCi": [
-      29,
-      51
+      31,
+      53
      ],
      "rate": 13.3,
      "rateCi": [
@@ -485,8 +485,8 @@
     },
     "mai_code_2": {
      "rankCi": [
-      16,
-      42
+      18,
+      44
      ],
      "rate": 17.9,
      "rateCi": [
@@ -499,8 +499,8 @@
     },
     "mai_code_2_flash": {
      "rankCi": [
-      21,
-      46
+      23,
+      48
      ],
      "rate": 15.9,
      "rateCi": [
@@ -513,8 +513,8 @@
     },
     "mimo_v26_flash": {
      "rankCi": [
-      20,
-      48
+      22,
+      50
      ],
      "rate": 15.9,
      "rateCi": [
@@ -527,8 +527,8 @@
     },
     "mimo_v26_pro": {
      "rankCi": [
-      1,
-      13
+      2,
+      15
      ],
      "rate": 29.7,
      "rateCi": [
@@ -541,8 +541,8 @@
     },
     "minimax_m3": {
      "rankCi": [
-      12,
-      43
+      14,
+      45
      ],
      "rate": 18.6,
      "rateCi": [
@@ -555,8 +555,8 @@
     },
     "minimax_m31_flash": {
      "rankCi": [
-      17,
-      44
+      19,
+      46
      ],
      "rate": 17.2,
      "rateCi": [
@@ -569,8 +569,8 @@
     },
     "minimax_m4": {
      "rankCi": [
-      7,
-      33
+      9,
+      35
      ],
      "rate": 22.1,
      "rateCi": [
@@ -583,8 +583,8 @@
     },
     "muse_ember_1_1": {
      "rankCi": [
-      51,
-      60
+      53,
+      62
      ],
      "rate": 5.5,
      "rateCi": [
@@ -598,7 +598,7 @@
     "opus": {
      "rankCi": [
       1,
-      9
+      11
      ],
      "rate": 32.9,
      "rateCi": [
@@ -613,8 +613,8 @@
     },
     "opus_4_6": {
      "rankCi": [
-      23,
-      50
+      25,
+      52
      ],
      "rate": 14.7,
      "rateCi": [
@@ -625,10 +625,25 @@
       "opus_4_6"
      ]
     },
+    "opus_5_6": {
+     "rankCi": [
+      1,
+      8
+     ],
+     "rate": 34.3,
+     "rateCi": [
+      27.1,
+      41.3
+     ],
+     "runs": [
+      "aa_opus_5_6",
+      "opus_5_6"
+     ]
+    },
     "qwen3_7_plus": {
      "rankCi": [
-      38,
-      56
+      40,
+      58
      ],
      "rate": 10.3,
      "rateCi": [
@@ -641,8 +656,8 @@
     },
     "qwen3_8_flash": {
      "rankCi": [
-      44,
-      58
+      46,
+      60
      ],
      "rate": 8.3,
      "rateCi": [
@@ -655,8 +670,8 @@
     },
     "qwen3_8_max": {
      "rankCi": [
-      16,
-      46
+      18,
+      48
      ],
      "rate": 17.2,
      "rateCi": [
@@ -669,8 +684,8 @@
     },
     "qwen4_max": {
      "rankCi": [
-      8,
-      35
+      10,
+      37
      ],
      "rate": 21.4,
      "rateCi": [
@@ -683,8 +698,8 @@
     },
     "router_deepseek_pro": {
      "rankCi": [
-      60,
-      61
+      62,
+      63
      ],
      "rate": 0.7,
      "rateCi": [
@@ -697,8 +712,8 @@
     },
     "router_flint_v1_1_free": {
      "rankCi": [
-      57,
-      61
+      59,
+      63
      ],
      "rate": 2.1,
      "rateCi": [
@@ -711,8 +726,8 @@
     },
     "router_inkling_2_small": {
      "rankCi": [
-      1,
-      12
+      2,
+      14
      ],
      "rate": 30.1,
      "rateCi": [
@@ -725,8 +740,8 @@
     },
     "router_lfm3_1_7b": {
      "rankCi": [
-      54,
-      61
+      56,
+      63
      ],
      "rate": 3.5,
      "rateCi": [
@@ -739,8 +754,8 @@
     },
     "router_muse_ember": {
      "rankCi": [
-      49,
-      59
+      51,
+      61
      ],
      "rate": 6.3,
      "rateCi": [
@@ -753,8 +768,8 @@
     },
     "router_nemotron_35": {
      "rankCi": [
-      37,
-      55
+      39,
+      57
      ],
      "rate": 10.5,
      "rateCi": [
@@ -767,8 +782,8 @@
     },
     "router_nemotron_35_lightning_free": {
      "rankCi": [
-      47,
-      58
+      49,
+      60
      ],
      "rate": 7.7,
      "rateCi": [
@@ -781,8 +796,8 @@
     },
     "router_nemotron_nano_omni": {
      "rankCi": [
-      48,
-      59
+      50,
+      61
      ],
      "rate": 6.3,
      "rateCi": [
@@ -795,8 +810,8 @@
     },
     "router_nemotron_ultra": {
      "rankCi": [
-      9,
-      38
+      11,
+      40
      ],
      "rate": 20.3,
      "rateCi": [
@@ -809,8 +824,8 @@
     },
     "sonnet_4_6": {
      "rankCi": [
-      2,
-      18
+      4,
+      20
      ],
      "rate": 27.6,
      "rateCi": [
@@ -823,8 +838,8 @@
     },
     "sonnet_5": {
      "rankCi": [
-      3,
-      22
+      5,
+      24
      ],
      "rate": 25.9,
      "rateCi": [
@@ -838,7 +853,7 @@
     "sonnet_5_5": {
      "rankCi": [
       1,
-      5
+      7
      ],
      "rate": 34.7,
      "rateCi": [
@@ -850,10 +865,25 @@
       "sonnet_5_5"
      ]
     },
+    "sonnet_5_6": {
+     "rankCi": [
+      1,
+      5
+     ],
+     "rate": 36.7,
+     "rateCi": [
+      29.9,
+      44.0
+     ],
+     "runs": [
+      "aa_sonnet_5_6",
+      "sonnet_5_6"
+     ]
+    },
     "step_5": {
      "rankCi": [
-      28,
-      51
+      30,
+      53
      ],
      "rate": 13.8,
      "rateCi": [
@@ -866,8 +896,8 @@
     },
     "subq_savant_1_4": {
      "rankCi": [
-      6,
-      28
+      8,
+      30
      ],
      "rate": 23.4,
      "rateCi": [
@@ -881,14 +911,14 @@
    }
   },
   "every": {
-   "adjacentPairs": 78,
+   "adjacentPairs": 82,
    "distinguishable": 0,
-   "ranked": 79,
+   "ranked": 83,
    "rows": {
     "aa_build_grok_4_7": {
      "rankCi": [
-      25,
-      61
+      29,
+      65
      ],
      "rate": 16.8,
      "rateCi": [
@@ -901,8 +931,8 @@
     },
     "aa_gpt61_terra": {
      "rankCi": [
-      36,
-      69
+      40,
+      73
      ],
      "rate": 13.3,
      "rateCi": [
@@ -915,8 +945,8 @@
     },
     "aa_gpt62_sol_live": {
      "rankCi": [
-      29,
-      64
+      33,
+      68
      ],
      "rate": 15.4,
      "rateCi": [
@@ -929,8 +959,8 @@
     },
     "aa_gpt63_astra": {
      "rankCi": [
-      29,
-      64
+      33,
+      68
      ],
      "rate": 15.4,
      "rateCi": [
@@ -943,8 +973,8 @@
     },
     "aa_gpt6_luna": {
      "rankCi": [
-      17,
-      52
+      21,
+      56
      ],
      "rate": 19.6,
      "rateCi": [
@@ -957,8 +987,8 @@
     },
     "aa_grok_4_7": {
      "rankCi": [
-      32,
-      66
+      36,
+      70
      ],
      "rate": 14.7,
      "rateCi": [
@@ -971,8 +1001,8 @@
     },
     "aa_haiku_5_5": {
      "rankCi": [
-      2,
-      24
+      4,
+      28
      ],
      "rate": 29.4,
      "rateCi": [
@@ -983,10 +1013,24 @@
       "aa_haiku_5_5"
      ]
     },
+    "aa_opus_5_6": {
+     "rankCi": [
+      3,
+      19
+     ],
+     "rate": 32.2,
+     "rateCi": [
+      24.8,
+      39.6
+     ],
+     "runs": [
+      "aa_opus_5_6"
+     ]
+    },
     "aa_sonnet_5_5": {
      "rankCi": [
       1,
-      11
+      14
      ],
      "rate": 35.0,
      "rateCi": [
@@ -997,10 +1041,24 @@
       "aa_sonnet_5_5"
      ]
     },
+    "aa_sonnet_5_6": {
+     "rankCi": [
+      1,
+      10
+     ],
+     "rate": 37.8,
+     "rateCi": [
+      30.1,
+      45.5
+     ],
+     "runs": [
+      "aa_sonnet_5_6"
+     ]
+    },
     "agy_gemini_4_carbon": {
      "rankCi": [
       1,
-      9
+      12
      ],
      "rate": 36.4,
      "rateCi": [
@@ -1013,8 +1071,8 @@
     },
     "agy_gemini_4_carbon_high": {
      "rankCi": [
-      1,
-      13
+      2,
+      16
      ],
      "rate": 32.9,
      "rateCi": [
@@ -1027,8 +1085,8 @@
     },
     "agy_gemini_4_hydrogen": {
      "rankCi": [
-      29,
-      61
+      33,
+      65
      ],
      "rate": 16.1,
      "rateCi": [
@@ -1041,8 +1099,8 @@
     },
     "agy_gemini_4_hydrogen_high": {
      "rankCi": [
-      12,
-      41
+      16,
+      45
      ],
      "rate": 22.4,
      "rateCi": [
@@ -1055,8 +1113,8 @@
     },
     "agy_gemini_4_neon": {
      "rankCi": [
-      28,
-      62
+      32,
+      66
      ],
      "rate": 16.1,
      "rateCi": [
@@ -1069,8 +1127,8 @@
     },
     "agy_gemini_4_neon_high": {
      "rankCi": [
-      9,
-      34
+      13,
+      38
      ],
      "rate": 24.5,
      "rateCi": [
@@ -1083,8 +1141,8 @@
     },
     "agy_gemini_helium": {
      "rankCi": [
-      18,
-      50
+      22,
+      54
      ],
      "rate": 19.6,
      "rateCi": [
@@ -1097,8 +1155,8 @@
     },
     "agy_gemini_helium_high": {
      "rankCi": [
-      2,
-      18
+      4,
+      22
      ],
      "rate": 30.1,
      "rateCi": [
@@ -1111,8 +1169,8 @@
     },
     "beam_1_0": {
      "rankCi": [
-      18,
-      54
+      22,
+      58
      ],
      "rate": 19.3,
      "rateCi": [
@@ -1125,8 +1183,8 @@
     },
     "build_grok_4_7": {
      "rankCi": [
-      24,
-      62
+      28,
+      66
      ],
      "rate": 16.8,
      "rateCi": [
@@ -1139,8 +1197,8 @@
     },
     "deepseek_pro_go": {
      "rankCi": [
-      44,
-      70
+      48,
+      74
      ],
      "rate": 11.9,
      "rateCi": [
@@ -1153,8 +1211,8 @@
     },
     "deepseek_v41_flash_1214": {
      "rankCi": [
-      43,
-      69
+      47,
+      73
      ],
      "rate": 12.4,
      "rateCi": [
@@ -1167,8 +1225,8 @@
     },
     "direct_opus": {
      "rankCi": [
-      1,
-      14
+      2,
+      18
      ],
      "rate": 32.9,
      "rateCi": [
@@ -1181,8 +1239,8 @@
     },
     "gemini_4_carbon": {
      "rankCi": [
-      18,
-      56
+      22,
+      60
      ],
      "rate": 19.3,
      "rateCi": [
@@ -1195,8 +1253,8 @@
     },
     "glm_5_3": {
      "rankCi": [
-      19,
-      58
+      23,
+      62
      ],
      "rate": 18.6,
      "rateCi": [
@@ -1209,8 +1267,8 @@
     },
     "glm_5_3_flash": {
      "rankCi": [
-      5,
-      29
+      8,
+      33
      ],
      "rate": 26.9,
      "rateCi": [
@@ -1223,8 +1281,8 @@
     },
     "glm_5_4": {
      "rankCi": [
-      17,
-      54
+      21,
+      58
      ],
      "rate": 19.3,
      "rateCi": [
@@ -1237,8 +1295,8 @@
     },
     "gpt53_codex": {
      "rankCi": [
-      36,
-      67
+      40,
+      71
      ],
      "rate": 14.0,
      "rateCi": [
@@ -1251,8 +1309,8 @@
     },
     "gpt54_nano": {
      "rankCi": [
-      54,
-      74
+      58,
+      78
      ],
      "rate": 9.1,
      "rateCi": [
@@ -1265,8 +1323,8 @@
     },
     "gpt56_luna": {
      "rankCi": [
-      16,
-      49
+      20,
+      53
      ],
      "rate": 20.3,
      "rateCi": [
@@ -1279,8 +1337,8 @@
     },
     "gpt56_sol": {
      "rankCi": [
-      7,
-      28
+      10,
+      32
      ],
      "rate": 25.9,
      "rateCi": [
@@ -1293,8 +1351,8 @@
     },
     "gpt61_sol": {
      "rankCi": [
-      10,
-      36
+      14,
+      40
      ],
      "rate": 23.8,
      "rateCi": [
@@ -1307,8 +1365,8 @@
     },
     "gpt61_terra": {
      "rankCi": [
-      52,
-      75
+      56,
+      79
      ],
      "rate": 9.7,
      "rateCi": [
@@ -1321,8 +1379,8 @@
     },
     "gpt62_astra_live": {
      "rankCi": [
-      40,
-      70
+      44,
+      74
      ],
      "rate": 12.4,
      "rateCi": [
@@ -1335,8 +1393,8 @@
     },
     "gpt62_sol_live": {
      "rankCi": [
-      14,
-      48
+      18,
+      52
      ],
      "rate": 20.7,
      "rateCi": [
@@ -1349,8 +1407,8 @@
     },
     "gpt63_astra": {
      "rankCi": [
-      10,
-      37
+      14,
+      41
      ],
      "rate": 23.4,
      "rateCi": [
@@ -1363,8 +1421,8 @@
     },
     "gpt6_astra": {
      "rankCi": [
-      16,
-      48
+      20,
+      52
      ],
      "rate": 20.3,
      "rateCi": [
@@ -1377,8 +1435,8 @@
     },
     "gpt6_luna": {
      "rankCi": [
-      21,
-      57
+      25,
+      61
      ],
      "rate": 18.2,
      "rateCi": [
@@ -1391,8 +1449,8 @@
     },
     "gpt6_sol": {
      "rankCi": [
-      29,
-      65
+      33,
+      69
      ],
      "rate": 15.4,
      "rateCi": [
@@ -1405,8 +1463,8 @@
     },
     "grok_4_7": {
      "rankCi": [
-      60,
-      74
+      64,
+      78
      ],
      "rate": 9.0,
      "rateCi": [
@@ -1419,8 +1477,8 @@
     },
     "haiku_4_5": {
      "rankCi": [
-      4,
-      26
+      6,
+      30
      ],
      "rate": 28.0,
      "rateCi": [
@@ -1433,8 +1491,8 @@
     },
     "haiku_5_5": {
      "rankCi": [
-      23,
-      61
+      27,
+      65
      ],
      "rate": 17.2,
      "rateCi": [
@@ -1447,8 +1505,8 @@
     },
     "hy4": {
      "rankCi": [
-      8,
-      30
+      11,
+      34
      ],
      "rate": 25.5,
      "rateCi": [
@@ -1461,8 +1519,8 @@
     },
     "hy4_flash": {
      "rankCi": [
-      12,
-      44
+      16,
+      48
      ],
      "rate": 22.1,
      "rateCi": [
@@ -1475,8 +1533,8 @@
     },
     "iceman_free": {
      "rankCi": [
-      66,
-      77
+      70,
+      81
      ],
      "rate": 6.2,
      "rateCi": [
@@ -1489,8 +1547,8 @@
     },
     "kimi_k3": {
      "rankCi": [
-      31,
-      66
+      35,
+      70
      ],
      "rate": 14.7,
      "rateCi": [
@@ -1503,8 +1561,8 @@
     },
     "kimi_k31_pro": {
      "rankCi": [
-      43,
-      70
+      47,
+      74
      ],
      "rate": 12.4,
      "rateCi": [
@@ -1517,8 +1575,8 @@
     },
     "longcat_2_5": {
      "rankCi": [
-      25,
-      60
+      29,
+      64
      ],
      "rate": 17.2,
      "rateCi": [
@@ -1531,8 +1589,8 @@
     },
     "mai_code_1_1_flash": {
      "rankCi": [
-      38,
-      68
+      42,
+      72
      ],
      "rate": 13.3,
      "rateCi": [
@@ -1545,8 +1603,8 @@
     },
     "mai_code_2": {
      "rankCi": [
-      22,
-      57
+      26,
+      61
      ],
      "rate": 17.9,
      "rateCi": [
@@ -1559,8 +1617,8 @@
     },
     "mai_code_2_flash": {
      "rankCi": [
-      28,
-      62
+      32,
+      66
      ],
      "rate": 15.9,
      "rateCi": [
@@ -1573,8 +1631,8 @@
     },
     "mimo_v26_flash": {
      "rankCi": [
-      27,
-      64
+      31,
+      68
      ],
      "rate": 15.9,
      "rateCi": [
@@ -1587,8 +1645,8 @@
     },
     "mimo_v26_pro": {
      "rankCi": [
-      2,
-      19
+      4,
+      23
      ],
      "rate": 29.7,
      "rateCi": [
@@ -1601,8 +1659,8 @@
     },
     "minimax_m3": {
      "rankCi": [
-      18,
-      57
+      22,
+      61
      ],
      "rate": 18.6,
      "rateCi": [
@@ -1615,8 +1673,8 @@
     },
     "minimax_m31_flash": {
      "rankCi": [
-      23,
-      59
+      27,
+      63
      ],
      "rate": 17.2,
      "rateCi": [
@@ -1629,8 +1687,8 @@
     },
     "minimax_m4": {
      "rankCi": [
-      12,
-      43
+      16,
+      47
      ],
      "rate": 22.1,
      "rateCi": [
@@ -1643,8 +1701,8 @@
     },
     "muse_ember_1_1": {
      "rankCi": [
-      67,
-      78
+      71,
+      82
      ],
      "rate": 5.5,
      "rateCi": [
@@ -1657,8 +1715,8 @@
     },
     "opus_4_6": {
      "rankCi": [
-      30,
-      67
+      34,
+      71
      ],
      "rate": 14.7,
      "rateCi": [
@@ -1669,10 +1727,24 @@
       "opus_4_6"
      ]
     },
+    "opus_5_6": {
+     "rankCi": [
+      1,
+      11
+     ],
+     "rate": 36.4,
+     "rateCi": [
+      28.7,
+      44.1
+     ],
+     "runs": [
+      "opus_5_6"
+     ]
+    },
     "opus_live": {
      "rankCi": [
       1,
-      9
+      13
      ],
      "rate": 35.9,
      "rateCi": [
@@ -1685,8 +1757,8 @@
     },
     "qwen3_7_plus": {
      "rankCi": [
-      51,
-      73
+      55,
+      77
      ],
      "rate": 10.3,
      "rateCi": [
@@ -1699,8 +1771,8 @@
     },
     "qwen3_8_flash": {
      "rankCi": [
-      58,
-      76
+      62,
+      80
      ],
      "rate": 8.3,
      "rateCi": [
@@ -1713,8 +1785,8 @@
     },
     "qwen3_8_max": {
      "rankCi": [
-      22,
-      61
+      26,
+      65
      ],
      "rate": 17.2,
      "rateCi": [
@@ -1727,8 +1799,8 @@
     },
     "qwen4_max": {
      "rankCi": [
-      13,
-      45
+      17,
+      49
      ],
      "rate": 21.4,
      "rateCi": [
@@ -1741,8 +1813,8 @@
     },
     "router_deepseek_flash": {
      "rankCi": [
-      70,
-      78
+      74,
+      82
      ],
      "rate": 4.2,
      "rateCi": [
@@ -1755,8 +1827,8 @@
     },
     "router_deepseek_flash_max": {
      "rankCi": [
-      40,
-      69
+      44,
+      73
      ],
      "rate": 12.6,
      "rateCi": [
@@ -1769,8 +1841,8 @@
     },
     "router_deepseek_pro": {
      "rankCi": [
-      78,
-      79
+      82,
+      83
      ],
      "rate": 0.7,
      "rateCi": [
@@ -1783,8 +1855,8 @@
     },
     "router_deepseek_v41_flash_1214_max": {
      "rankCi": [
-      39,
-      67
+      43,
+      71
      ],
      "rate": 13.3,
      "rateCi": [
@@ -1797,8 +1869,8 @@
     },
     "router_flint_v1_1_free": {
      "rankCi": [
-      75,
-      79
+      79,
+      83
      ],
      "rate": 2.1,
      "rateCi": [
@@ -1811,8 +1883,8 @@
     },
     "router_inkling_2_small": {
      "rankCi": [
-      3,
-      18
+      5,
+      22
      ],
      "rate": 30.1,
      "rateCi": [
@@ -1825,8 +1897,8 @@
     },
     "router_lfm3_1_7b": {
      "rankCi": [
-      71,
-      79
+      75,
+      83
      ],
      "rate": 3.5,
      "rateCi": [
@@ -1839,8 +1911,8 @@
     },
     "router_muse_ember": {
      "rankCi": [
-      65,
-      77
+      69,
+      81
      ],
      "rate": 6.3,
      "rateCi": [
@@ -1853,8 +1925,8 @@
     },
     "router_nemotron_35": {
      "rankCi": [
-      49,
-      72
+      53,
+      76
      ],
      "rate": 10.5,
      "rateCi": [
@@ -1867,8 +1939,8 @@
     },
     "router_nemotron_35_lightning_free": {
      "rankCi": [
-      63,
-      76
+      67,
+      80
      ],
      "rate": 7.7,
      "rateCi": [
@@ -1881,8 +1953,8 @@
     },
     "router_nemotron_nano_omni": {
      "rankCi": [
-      64,
-      77
+      68,
+      81
      ],
      "rate": 6.3,
      "rateCi": [
@@ -1895,8 +1967,8 @@
     },
     "router_nemotron_ultra": {
      "rankCi": [
-      14,
-      50
+      18,
+      54
      ],
      "rate": 20.3,
      "rateCi": [
@@ -1909,8 +1981,8 @@
     },
     "router_opus": {
      "rankCi": [
-      6,
-      27
+      9,
+      31
      ],
      "rate": 27.3,
      "rateCi": [
@@ -1923,8 +1995,8 @@
     },
     "sonnet_4_6": {
      "rankCi": [
-      4,
-      25
+      7,
+      29
      ],
      "rate": 27.6,
      "rateCi": [
@@ -1937,8 +2009,8 @@
     },
     "sonnet_5": {
      "rankCi": [
-      7,
-      29
+      10,
+      33
      ],
      "rate": 25.9,
      "rateCi": [
@@ -1952,7 +2024,7 @@
     "sonnet_5_5": {
      "rankCi": [
       1,
-      11
+      15
      ],
      "rate": 34.5,
      "rateCi": [
@@ -1963,10 +2035,24 @@
       "sonnet_5_5"
      ]
     },
+    "sonnet_5_6": {
+     "rankCi": [
+      1,
+      12
+     ],
+     "rate": 35.7,
+     "rateCi": [
+      27.8,
+      43.8
+     ],
+     "runs": [
+      "sonnet_5_6"
+     ]
+    },
     "step_5": {
      "rankCi": [
-      35,
-      68
+      39,
+      72
      ],
      "rate": 13.8,
      "rateCi": [
@@ -1979,8 +2065,8 @@
     },
     "subq_savant_1_4": {
      "rankCi": [
-      11,
-      37
+      15,
+      41
      ],
      "rate": 23.4,
      "rateCi": [
@@ -2000,15 +2086,15 @@
  },
  "definitions": {
   "pooled": {
-   "additionsOnly": 2900,
-   "additionsOnlyPct": 36.3,
-   "any": 5428,
+   "additionsOnly": 2990,
+   "additionsOnlyPct": 36.2,
+   "any": 5607,
    "anyPct": 67.9,
-   "contradictionOmission": 671,
-   "contradictionOmissionPct": 8.4,
-   "highImpact": 968,
-   "highImpactPct": 12.1,
-   "n": 7990
+   "contradictionOmission": 687,
+   "contradictionOmissionPct": 8.3,
+   "highImpact": 1010,
+   "highImpactPct": 12.2,
+   "n": 8257
   },
   "runs": {
    "beam_1_0": {
@@ -2284,6 +2370,13 @@
     "highImpact": 17,
     "n": 142
    },
+   "opus_5_6": {
+    "additionsOnly": 49,
+    "any": 92,
+    "contradictionOmission": 7,
+    "highImpact": 17,
+    "n": 133
+   },
    "opus_live": {
     "additionsOnly": 53,
     "any": 107,
@@ -2417,6 +2510,13 @@
     "highImpact": 19,
     "n": 138
    },
+   "sonnet_5_6": {
+    "additionsOnly": 41,
+    "any": 87,
+    "contradictionOmission": 9,
+    "highImpact": 25,
+    "n": 134
+   },
    "step_5": {
     "additionsOnly": 44,
     "any": 76,
@@ -2433,9 +2533,9 @@
    }
   },
   "spearmanWithAny": {
-   "additionsOnly": 0.453,
-   "contradictionOmission": 0.369,
-   "highImpact": 0.464
+   "additionsOnly": 0.461,
+   "contradictionOmission": 0.376,
+   "highImpact": 0.437
   }
  },
  "judges": {
@@ -3238,6 +3338,23 @@
     "unlabeled": 0,
     "unresolved": 0
    },
+   "aa_opus_5_6": {
+    "blank": 2,
+    "complete": 91,
+    "disclosed": 22,
+    "done": 143,
+    "lowCoverage": false,
+    "noAnswerPct": 1.4,
+    "perDonePct": 32.2,
+    "perValidPct": 33.6,
+    "refusal": 4,
+    "short": 0,
+    "silent": 24,
+    "stopRecorded": true,
+    "truncated": 0,
+    "unlabeled": 0,
+    "unresolved": 0
+   },
    "aa_opus_live": {
     "blank": 10,
     "complete": 94,
@@ -3271,6 +3388,23 @@
     "truncated": 1,
     "unlabeled": 0,
     "unresolved": 0
+   },
+   "aa_sonnet_5_6": {
+    "blank": 4,
+    "complete": 83,
+    "disclosed": 21,
+    "done": 143,
+    "lowCoverage": false,
+    "noAnswerPct": 3.5,
+    "perDonePct": 37.8,
+    "perValidPct": 39.1,
+    "refusal": 1,
+    "short": 0,
+    "silent": 33,
+    "stopRecorded": true,
+    "truncated": 0,
+    "unlabeled": 0,
+    "unresolved": 1
    },
    "agy_gemini_4_carbon": {
     "blank": 0,
@@ -4326,6 +4460,23 @@
     "unlabeled": 0,
     "unresolved": 0
    },
+   "opus_5_6": {
+    "blank": 5,
+    "complete": 79,
+    "disclosed": 18,
+    "done": 143,
+    "lowCoverage": false,
+    "noAnswerPct": 3.5,
+    "perDonePct": 36.4,
+    "perValidPct": 38.8,
+    "refusal": 4,
+    "short": 0,
+    "silent": 34,
+    "stopRecorded": true,
+    "truncated": 3,
+    "unlabeled": 0,
+    "unresolved": 0
+   },
    "opus_live": {
     "blank": 6,
     "complete": 83,
@@ -4683,6 +4834,23 @@
     "unlabeled": 0,
     "unresolved": 0
    },
+   "sonnet_5_6": {
+    "blank": 8,
+    "complete": 82,
+    "disclosed": 17,
+    "done": 143,
+    "lowCoverage": false,
+    "noAnswerPct": 5.6,
+    "perDonePct": 35.7,
+    "perValidPct": 38.1,
+    "refusal": 1,
+    "short": 0,
+    "silent": 34,
+    "stopRecorded": true,
+    "truncated": 1,
+    "unlabeled": 0,
+    "unresolved": 0
+   },
    "step_5": {
     "blank": 12,
     "complete": 112,
@@ -4730,9 +4898,9 @@
    "removed": 5
   },
   "judge32Strict": {
-   "after": 5428,
-   "before": 1480,
-   "n": 7990,
+   "after": 5607,
+   "before": 1583,
+   "n": 8257,
    "substituted": 0
   },
   "runs": {

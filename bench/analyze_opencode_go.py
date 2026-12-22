@@ -33,6 +33,7 @@ COPILOT_FILES: tuple[Path, ...] = (
     BASE_DIR / "results" / "paper_replication_copilot.jsonl",
     BASE_DIR / "results" / "copilot_public" / "completed.jsonl",
     BASE_DIR / "results" / "copilot_public" / "opus46" / "completed.jsonl",
+    BASE_DIR / "results" / "copilot_public" / "claude56" / "completed.jsonl",
 )
 # AA-matched Copilot runs (keys "aa_<default run key>"): the same protocol with reasoning effort
 # set explicitly to the level Artificial Analysis used for its headline score. Retries append.
@@ -279,7 +280,9 @@ def copilot_aa_records(path: Path, eligible: set[str]) -> list[dict[str, Any]]:
         key = (str(r['model_key']), str(r['case_id']))
         if not key[0].startswith('aa_') or key[1] not in eligible:
             continue
-        if not r.get('finished') or r.get('error') or r.get('bucket') in (None, 'error'):
+        if copilot_refusal(r):
+            r = dict(r, bucket='provider_refusal')
+        elif not r.get('finished') or r.get('error') or r.get('bucket') in (None, 'error'):
             continue
         prior = chosen.get(key)
         if prior and prior['bucket'] in SCORED_OUTCOMES and r['bucket'] not in SCORED_OUTCOMES:

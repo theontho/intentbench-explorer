@@ -72,6 +72,7 @@ def aa_matched(indexed: dict[str, ModelSummary], eligible: set[str]) -> list[Row
 SUPPLEMENT_WAVES = {
     "19": ("router", 4),  # OpenRouter gap fills (paid recoveries)
     "20": ("direct", 6),  # the last six direct Anthropic Claude Opus 5.5 cases
+    "21": ("copilot", 268),  # 134 eligible first answers per Claude 5.6 model
 }
 
 

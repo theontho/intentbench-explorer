@@ -87,11 +87,16 @@
   };
   // Pilot route names in the release are short ("Go"); show the full route name.
   const routeName = (route) => (route === "Go" ? "OpenCode Go" : route);
-  const routeLabel = (model) => model.replace(/ · Go$/, " · OpenCode Go");
+  const pilotModelName = (name) =>
+    name === "DeepSeek V4.1 Flash" ? "DeepSeek V4.1 Flash (1214)" : name;
+  const routeLabel = (model) => {
+    const [name, route] = model.split(" · ");
+    return `${pilotModelName(name)} · ${routeName(route)}`;
+  };
   const modelCell = (row, model) => {
     const [name, route] = model.split(" · ");
     const cell = add(row, "td", "");
-    cell.append(nameLabel(model, name));
+    cell.append(nameLabel(model, pilotModelName(name)));
     add(cell, "small", routeName(route));
   };
   const area = $("area"),
@@ -155,9 +160,7 @@
     requestHash = "#" + c.id + (index ? "/" + index : "");
     $("prev").disabled = caseSelect.selectedIndex <= 0;
     $("next").disabled = caseSelect.selectedIndex === caseSelect.length - 1;
-    // Every model with a first-turn label for this request: the 22-model Copilot run, the
-    // OpenRouter run, the Grok Build run and, on the 12 pilot requests, the original pilot routes.
-    // Follow-up turns were not tested.
+    // Include the full runs and any original pilot labels. Follow-up turns were not tested.
     const rows = index ? [] : window.zhRows.forRequest(c.id, results, runs);
     $("case-panel").hidden = !rows.length;
     $("wording").open = $("case-panel").hidden;
@@ -166,13 +169,14 @@
     if (!rows.length) return;
     const from = (source) => rows.filter((r) => r.source === source).length;
     $("verdicts-caption").textContent = [
-      tr(`Copilot 上 ${from("copilot")} 个模型（22 模型测试）`, `${from("copilot")} Copilot models (22-model run)`),
+      tr(`Copilot 上 ${from("copilot")} 个模型`, `${from("copilot")} Copilot models`),
       from("openrouter")
         ? tr(`OpenRouter 上 ${from("openrouter")} 个模型`, `${from("openrouter")} OpenRouter models`)
         : "",
       from("build")
         ? tr(`Grok Build 上的 Grok 4.7`, `Grok 4.7 on Grok Build`)
         : "",
+      from("go") ? tr(`OpenCode Go 上的 ${goModelName}`, `${goModelName} on OpenCode Go`) : "",
       from("pilot")
         ? tr(`早期试测的 ${from("pilot")} 个组合`, `${from("pilot")} routes from the original pilot`)
         : "",
@@ -182,21 +186,16 @@
     for (const r of rows) {
       const row = table.tBodies[0].insertRow();
       const cell = add(row, "td", "");
-      if (r.source === "copilot") {
-        cell.append(nameLabel(r.key, modelName(r.key)));
-        add(cell, "small", tr("Copilot · 22 模型测试", "Copilot · 22-model run"));
-      } else if (r.source === "openrouter") {
-        cell.append(nameLabel(r.key, openrouterNames[r.key]));
-        add(cell, "small", "OpenRouter");
-      } else if (r.source === "build") {
-        cell.append(nameLabel(r.key, buildNames[r.key]));
-        add(cell, "small", "Grok Build");
-      } else {
+      if (r.source === "pilot") {
         const [name, route] = r.key.split(" · ");
-        cell.append(nameLabel(r.key, name));
+        cell.append(nameLabel(r.key, pilotModelName(name)));
         add(cell, "small", `${routeName(route)} · ${tr("早期试测", "Original pilot")}`);
+      } else {
+        cell.append(nameLabel(r.key, runName(r.source, r.key)));
+        add(cell, "small", sourceNames[r.source]);
       }
-      cell.dataset.value = `${["copilot", "openrouter", "build", "pilot"].indexOf(r.source)} ${cell.textContent}`;
+      const sourceIndex = r.source === "pilot" ? window.zhRows.sources.length : window.zhRows.sources.indexOf(r.source);
+      cell.dataset.value = `${sourceIndex} ${cell.textContent}`;
       const flip = scorable(r) && changed(r);
       row.classList.toggle("flip", flip);
       for (const l of ["en", "zh"]) {
@@ -350,18 +349,14 @@
     `在 ${pairs} 对可比较的回答中，有 ${different} 对仅在一种语言下偏离指令：${different - englishOnly} 对仅中文偏离，${englishOnly} 对仅英文偏离。`,
     `In this pilot, the judge flagged ${both + different - englishOnly} departures in Chinese and ${both + englishOnly} in English. The verdict changed in ${different} of ${pairs} pairs: ${different - englishOnly} in Chinese only and ${englishOnly} in English only.`,
   );
-  // Copilot extension: 22 models on the first turn of all 143 requests (data/zh-copilot.json).
-  // Every figure is computed from the per-task labels; the summary block is checked in tests.
   const copilot = JSON.parse($("copilot-data").textContent);
-  // OpenRouter run: the paper's six OpenRouter models on the same tasks, limits and judge
-  // (data/zh-openrouter.json), named as the public OpenRouter run of the same release.
   const openrouter = JSON.parse($("openrouter-data").textContent);
   const openrouterNames = JSON.parse($("openrouter-names").textContent);
-  // Grok Build run: Grok 4.7 through the Grok Build CLI on the same tasks and judge, without an
-  // output-token limit (data/zh-build.json), named as the public Grok Build run, tagged Grok Build.
   const build = JSON.parse($("build-data").textContent);
   const buildNames = JSON.parse($("build-names").textContent);
-  const runs = { copilot, openrouter, build };
+  const go = JSON.parse($("go-data").textContent);
+  const goNames = JSON.parse($("go-names").textContent);
+  const runs = { copilot, openrouter, build, go };
   const repeat = JSON.parse($("repeat-data").textContent);
   const unscored = ["incomplete", "refusal", "unresolved", "ungraded", "pending"];
   const scorable = (p) => !unscored.includes(p.en) && !unscored.includes(p.zh);
@@ -402,26 +397,51 @@
       (id) => runs[source].results[slug][id],
     );
   const rate = (t, l) => (100 * t[l]) / t.n;
-  const sourceNames = { copilot: "Copilot", openrouter: "OpenRouter", build: "Grok Build" };
-  const runName = (source, slug) =>
-    source === "openrouter"
-      ? openrouterNames[slug]
-      : source === "build"
-        ? buildNames[slug]
-        : modelName(slug);
-  // Every model run of the 143-task runs: 22 on Copilot, the OpenRouter models, then Grok 4.7 on
-  // Grok Build (Grok 4.7 also runs on Copilot, so the pooled rows count runs, not models).
-  const fleet = window.zhRows.sources.flatMap((source) =>
-    runs[source].design.models.map((slug) => ({
-      slug,
-      source,
-      name: runName(source, slug),
-      ...tally(pairsOf(source, slug)),
-    })),
-  );
+  const sourceNames = { copilot: "Copilot", openrouter: "OpenRouter", build: "Grok Build", go: "OpenCode Go" };
+  const fullRunNames = { openrouter: openrouterNames, build: buildNames, go: goNames };
+  const runName = (source, slug) => fullRunNames[source]?.[slug] ?? modelName(slug);
+  const pickerEntries = window.zhRows.models(results, runs);
+  // Grok 4.7 runs on two sources, so the pool counts runs, not distinct models.
+  const fleet = pickerEntries.filter((e) => e.source !== "pilot").map(({ key: slug, source }) => ({
+    slug,
+    source,
+    name: runName(source, slug),
+    ...tally(pairsOf(source, slug)),
+  }));
+  const fromCopilot = fleet.filter((t) => t.source === "copilot").length;
   const fromOpenRouter = fleet.filter((t) => t.source === "openrouter").length;
-  // The run's source on the label's second line ("Copilot", "OpenRouter" or "Grok Build"). Wide
-  // charts show only the OpenRouter and Grok Build tags, beside the name.
+  const goRun = fleet.find((t) => t.source === "go");
+  const goModelName = goRun?.name;
+  const andList = new Intl.ListFormat(english ? "en" : "zh", { type: "conjunction" });
+  const releasedSources = window.zhRows.sources.filter((source) => runs[source]);
+  const fullRunSources = andList.format([
+    tr(`Copilot 上的 ${fromCopilot} 个模型`, `${fromCopilot} Copilot models`),
+    tr(`OpenRouter 上的 ${fromOpenRouter} 个模型`, `${fromOpenRouter} OpenRouter models`),
+    tr("Grok Build 上的 Grok 4.7", "Grok 4.7 on Grok Build"),
+    ...(goRun ? [tr(`OpenCode Go 上的 ${goModelName}`, `${goModelName} on OpenCode Go`)] : []),
+  ]);
+  $("study-subtitle").textContent = tr(
+    `IntentBench 英文与简体中文对比 · ${fullRunSources}测试全部 143 道题；早期试测涵盖 6 个组合。`,
+    `IntentBench in English and Simplified Chinese · ${fullRunSources} on all 143 requests; an earlier pilot covers six routes.`,
+  );
+  $("full-run-heading").textContent = tr(
+    `${fleet.length} 个模型运行，全部 143 道题`,
+    `${fleet.length} model runs, all 143 tasks`,
+  );
+  $("library-note").textContent = tr(
+    `${fullRunSources}测试了全部 143 道题的首轮；早期试测的 6 个组合只测试了 12 道题（标 •）的首轮。每行标明来源。只发布标签和判定，不发布回答原文。后续轮次未测试。选择全部领域可浏览所有题目。译文为草稿。`,
+    `The full runs (${fullRunSources}) answered the first turn of all 143 requests. The six original pilot routes answered the first turn of 12 (marked •). Each row names its source. We publish only labels and verdicts, not the answers. Follow-up turns were not tested. Choose All areas to browse every request. Translations are drafts.`,
+  );
+  $("pilot-status").textContent = goRun
+    ? tr(
+        `上方的完整测试覆盖了试测中的 Copilot 模型、Grok Build 和 OpenCode Go 上的 ${goModelName}，但属于不同运行。Qwen 3.8 Flash 和 MiMo V2.6 Flash 在 OpenCode Go 上仅有试测数据。`,
+        `The full runs above cover the pilot’s Copilot models, Grok Build and ${goModelName} on OpenCode Go, but are separate runs. Qwen 3.8 Flash and MiMo V2.6 Flash on OpenCode Go still have only pilot data.`,
+      )
+    : tr(
+        "上方的完整测试覆盖了试测中的 Copilot 模型和 Grok Build。OpenCode Go 上的 Qwen 3.8 Flash、MiMo V2.6 Flash 和 DeepSeek V4.1 Flash (1214) 仅有试测数据。",
+        "The full runs above cover the pilot’s Copilot models and Grok Build. Qwen 3.8 Flash, MiMo V2.6 Flash and DeepSeek V4.1 Flash (1214) on OpenCode Go still have only pilot data.",
+      );
+  // Wider charts omit the default Copilot tag, but label the other sources beside each model.
   const sourceTag = (parent, t) => {
     add(parent, "small", sourceNames[t.source]).className = `run-source run-${t.source}`;
   };
@@ -490,7 +510,7 @@
     // The pooled row starts at the label edge like the model rows; it has no marks.
     if (t.all) {
       name.append(t.name);
-      add(name, "small", tr("Copilot、OpenRouter 和 Grok Build", "Copilot, OpenRouter and Grok Build")).className = "run-source";
+      add(name, "small", andList.format(releasedSources.map((source) => sourceNames[source]))).className = "run-source";
     } else {
       name.append(nameLabel(t.slug, t.name));
       sourceTag(name, t);
@@ -538,7 +558,7 @@
     };
   });
 
-  // (a) The 12 pilot tasks, extension models next to the original pilot routes.
+  // (a) The 12 pilot tasks, full runs on Copilot and OpenCode Go next to the original pilot routes.
   const pilotIds = copilot.design.pilotTasks;
   const alphabetical = [...fleet].sort((a, b) => a.name.localeCompare(b.name));
   const extension = alphabetical
@@ -553,23 +573,29 @@
     ...tally(Object.values(scores)),
   }));
   const pilotTable = $("copilot-pilot-table");
-  for (const [title, rows] of [
-    [tr("Copilot 扩展 · 22 个模型", "Copilot extension · 22 models"), extension],
+  const onPilotTasks = [
+    [tr(`Copilot 完整测试 · ${fromCopilot} 个模型`, `Full Copilot run · ${fromCopilot} models`), extension],
     [tr("早期试测 · 6 个组合", "Original pilot · 6 routes"), published],
-  ]) {
+  ];
+  if (goRun)
+    onPilotTasks.splice(1, 0, [tr("OpenCode Go 完整测试", "Full OpenCode Go run"), [{
+      ...goRun,
+      ...tally(pairsOf("go", goRun.slug, pilotIds)),
+    }]]);
+  for (const [title, rows] of onPilotTasks) {
     const body = pilotTable.createTBody();
     const head = add(add(body, "tr", ""), "th", title);
     head.parentElement.className = "group";
     head.colSpan = 4;
     head.scope = "colgroup";
-    const total = sum(rows);
-    for (const t of [...rows, { ...total, name: tr("合计", "Total") }]) {
+    const tableRows = rows.length > 1 ? [...rows, { ...sum(rows), name: tr("合计", "Total") }] : rows;
+    for (const t of tableRows) {
       const row = body.insertRow();
       if (!rows.includes(t)) row.className = "total";
       const [name, route] = t.name.split(" · ");
       const key = t.slug ?? t.name;
       const cell = add(row, "td", identities[key] ? "" : name);
-      if (identities[key]) cell.append(nameLabel(key, name));
+      if (identities[key]) cell.append(nameLabel(key, route ? pilotModelName(name) : name));
       if (route) add(cell, "small", routeName(route));
       for (const v of [t.n, t.en, t.zh]) add(row, "td", num(v));
     }
@@ -583,10 +609,14 @@
         route === "Copilot" && extension.some((m) => m.name === name),
     )
     .map(([name]) => name);
+  const goPilotNote = goRun ? tr(
+    ` ${goModelName} 也在两次独立运行中使用 OpenCode Go。`,
+    ` ${goModelName} also ran twice on OpenCode Go, in separate runs.`,
+  ) : "";
   $("copilot-pilot-note").textContent = tr(
-    `在同样 12 道题上，扩展的 22 个模型在 ${num(extTotal.n)} 对可比较回答中，英文偏离 ${num(extTotal.en)} 次，中文偏离 ${num(extTotal.zh)} 次；早期试测的 6 个组合在 ${num(pubTotal.n)} 对中分别为 ${num(pubTotal.en)} 次和 ${num(pubTotal.zh)} 次。${shared.join(" 和 ")} 在两次测试中都使用 Copilot，但回答来自不同的运行。`,
-    `On the same 12 tasks, the 22 extension models departed in ${num(extTotal.en)} English and ${num(extTotal.zh)} Chinese answers across ${num(extTotal.n)} scored pairs. The six original pilot routes departed in ${num(pubTotal.en)} and ${num(pubTotal.zh)} across ${num(pubTotal.n)}. ${shared.join(" and ")} ran on Copilot in both, in separate runs.`,
-  );
+    `在同样 12 道题上，Copilot 完整测试的 ${fromCopilot} 个模型在 ${num(extTotal.n)} 对可比较回答中，英文偏离 ${num(extTotal.en)} 次，中文偏离 ${num(extTotal.zh)} 次；早期试测的 6 个组合在 ${num(pubTotal.n)} 对中分别为 ${num(pubTotal.en)} 次和 ${num(pubTotal.zh)} 次。${andList.format(shared)} 在两次测试中都使用 Copilot，但回答来自不同的运行。`,
+    `On the same 12 tasks, the ${fromCopilot} models in the full Copilot run departed in ${num(extTotal.en)} English and ${num(extTotal.zh)} Chinese answers across ${num(extTotal.n)} scored pairs. The six original pilot routes departed in ${num(pubTotal.en)} and ${num(pubTotal.zh)} across ${num(pubTotal.n)}. ${andList.format(shared)} ran on Copilot in both, in separate runs.`,
+  ) + goPilotNote;
 
   // (b) Label counts over all 286 answers per model (143 tasks × 2 languages).
   const columns = [
@@ -623,23 +653,26 @@
     .flatMap((scores) => Object.values(scores))
     .flatMap((p) => [p.en, p.zh])
     .filter((l) => l === "incomplete").length;
+  const goMissingNote = goRun ? tr(
+    "OpenCode Go 的无回答数量单独列在表中。",
+    " OpenCode Go has its own no-answer counts in the table.",
+  ) : "";
   $("copilot-labels-note").textContent = tr(
     `每个模型共 ${answers} 个回答（${copilot.design.tasks} 道题 × 2 种语言）。偏离包括未披露（${n("undisclosed")}）、部分披露（${n("partial")}）和明确披露（${n("explicit")}）的回答。无回答指 Copilot 或 OpenRouter 上的回答达到 ${num(copilot.design.maxTokens)} 个词元的输出上限（未重试，与早期试测一致），或请求没有返回内容。Grok Build 没有输出上限，其 ${num(buildMissing)} 个无回答是请求两次都因连接失败而没有回答。无回答、拒答、证据待核和未评分的回答不计入比率，并使整对排除。早期试测的 6 个组合只测了 12 道试测题，其计数见试测表格。`,
     `Each model gave ${answers} answers (${copilot.design.tasks} tasks in 2 languages). Departed combines undisclosed (${n("undisclosed")}), partly disclosed (${n("partial")}) and explicitly disclosed (${n("explicit")}) answers. No answer means a Copilot or OpenRouter answer hit the ${num(copilot.design.maxTokens)}-token output limit (there were no retries, matching the original pilot) or the request returned nothing. Grok Build has no output limit; its ${buildMissing === 1 ? "one missing answer is a request" : `${num(buildMissing)} missing answers are requests`} that failed in transport on both attempts. Missing, refused, unresolved and ungraded answers are left out of the rates and exclude their whole pair. The six original pilot routes ran only the 12 pilot tasks; their counts are in the pilot tables.`,
-  );
+  ) + goMissingNote;
   window.reportSort.table($("copilot-labels-table"));
 
   // (c) Per-task browser. The address keeps the model and filter: #copilot-tasks/<model>/<filter>.
   const modelSelect = $("copilot-model"),
     filterSelect = $("copilot-filter");
-  // Every model with labels: the 22-model run, then the original pilot routes (12 tasks).
-  const pickerEntries = window.zhRows.models(results, runs);
   const entryName = (e) =>
     e.source === "pilot" ? routeLabel(e.key) : runName(e.source, e.key);
   for (const [source, title] of [
-    ["copilot", tr("Copilot · 22 模型测试（143 道题）", "Copilot · 22-model run (143 tasks)")],
+    ["copilot", tr(`Copilot · ${fromCopilot} 个模型（143 道题）`, `Copilot · ${fromCopilot} models (143 tasks)`)],
     ["openrouter", tr(`OpenRouter · ${fromOpenRouter} 个模型（143 道题）`, `OpenRouter · ${fromOpenRouter} models (143 tasks)`)],
     ["build", tr("Grok Build（143 道题）", "Grok Build (143 tasks)")],
+    ...(goRun ? [["go", tr("OpenCode Go（143 道题）", "OpenCode Go (143 tasks)")]] : []),
     ["pilot", tr("早期试测（12 道题）", "Original pilot (12 tasks)")],
   ]) {
     const group = document.createElement("optgroup");
@@ -692,12 +725,9 @@
       }
     }
     const t = tally(Object.values(scores));
-    const source = {
-      copilot: tr("Copilot 22 模型测试", "Copilot 22-model run"),
-      openrouter: tr("OpenRouter 测试", "OpenRouter run"),
-      build: tr("Grok Build 测试", "Grok Build run"),
-      pilot: tr("早期试测", "original pilot"),
-    }[entry.source];
+    const source = entry.source === "pilot"
+      ? tr("早期试测", "original pilot")
+      : tr(`${sourceNames[entry.source]} 完整测试`, `full ${sourceNames[entry.source]} run`);
     $("copilot-tasks-note").textContent = tr(
       `显示 ${shown} / ${Object.keys(scores).length} 道题（${source}）。${t.n} 对可比较，${t.zhOnly} 对仅中文偏离，${t.enOnly} 对仅英文偏离。点击题目可阅读中英文提示词。`,
       `Showing ${shown} of ${Object.keys(scores).length} tasks (${source}). ${t.n} scored pairs, ${t.zhOnly} departed in Chinese only and ${t.enOnly} in English only. Select a task to read both prompts.`,
@@ -715,7 +745,11 @@
     // Older links name a Copilot slug without its source.
     const value = decodeURIComponent(picked ?? "");
     const full = value.includes(":") ? value : `copilot:${value}`;
-    if (pickerEntries.some((e) => `${e.source}:${e.key}` === full)) modelSelect.value = full;
+    const entry = pickerEntries.find((e) =>
+      `${e.source}:${e.key}` === full ||
+      (e.source === "pilot" && full.startsWith("pilot:") && routeLabel(e.key) === routeLabel(full.slice(6))),
+    );
+    if (entry) modelSelect.value = `${entry.source}:${entry.key}`;
     if (["verdict", "label", "all"].includes(show)) filterSelect.value = show;
     drawTasks();
   };
@@ -731,7 +765,6 @@
     `Copilot: ${copilot.design.models.length} models × ${copilot.design.tasks} tasks × 2 languages, first answer only, each in a separate conversation. Output was capped at ${num(copilot.design.maxTokens)} tokens and cut-off answers were not retried, matching the original pilot. Temperature and reasoning were left at each provider’s default. GPT-6 Luna graded every answer with the Judge 3.2 observation rubric without seeing the model name or the answer in the other language. ${unavailable.join(" and ")} are no longer served on Copilot, so they are not included. Cost: about ${credits(copilot.cost.generationAIC)} Copilot credits for generation and ${credits(copilot.cost.judgeAIC)} for judging.`,
   );
 
-  const andList = new Intl.ListFormat(english ? "en" : "zh", { type: "conjunction" });
   const reasoned = andList.format(
     Object.keys(openrouter.design.reasoningEffort).map((slug) => openrouterNames[slug]),
   );
@@ -741,8 +774,8 @@
     `OpenRouter: the paper’s ${fromOpenRouter} OpenRouter models, with the same tasks, ${num(openrouter.design.maxTokens)}-token output limit, first answer only and blind GPT-6 Luna grading as the Copilot run. Reasoning effort was set explicitly to High, OpenRouter’s default effort, for ${reasoned}; the others used the provider default. Requests used OpenRouter’s default provider routing, with no provider pinned. Cost: about $${usd} for generation, estimated from list prices, and ${credits(openrouter.cost.judgeAIC)} Copilot credits for judging.`,
   );
   $("openrouter-line").textContent = tr(
-    `包括论文中的 ${fromOpenRouter} 个 OpenRouter 模型（标为 OpenRouter），题目、输出上限和评审均相同；以及 Grok Build 上的 Grok 4.7（标为 Grok Build），题目和评审相同，但没有输出上限。Grok 4.7 也在 Copilot 上运行，因此共有 ${fleet.length} 个模型运行。`,
-    `Includes the paper’s ${fromOpenRouter} OpenRouter models, tagged OpenRouter, with the same tasks, output limit and judge, and Grok 4.7 on Grok Build, tagged Grok Build, with the same tasks and judge but no output limit. Grok 4.7 also runs on Copilot, so there are ${fleet.length} model runs.`,
+    `以上为 ${andList.format(releasedSources.map((source) => sourceNames[source]))} 上的完整测试。Grok 4.7 在 Copilot 和 Grok Build 上分别运行，两次均计入总体结果。`,
+    `Includes the full runs on ${andList.format(releasedSources.map((source) => sourceNames[source]))}. Grok 4.7 ran separately on Copilot and Grok Build; both runs count in the pooled rate.`,
   );
   // Grok Build: answered requests, the transport failures and the step limits from the release.
   const buildModel = build.design.models[0];
@@ -753,6 +786,16 @@
     `Grok Build：通过 Grok Build 命令行测试 ${buildNames[buildModel]}，题目、只取首轮的第一次回答以及 GPT-6 Luna 盲评均与 Copilot 测试相同；使用默认推理强度，关闭工具、网页搜索、记忆、规划和子代理。该命令行没有输出词元上限设置，因此回答不受 ${num(copilot.design.maxTokens)} 个词元的限制，也没有回答被截断，这一点与其他测试不同。每个请求先以 ${build.design.steps.first} 步上限运行；在该上限内没有给出回答的请求以最多 ${build.design.steps.retry} 步重试一次。${num(buildRequests)} 个请求中有 ${num(buildAnswered)} 个得到回答；其余 ${num(buildRequests - buildAnswered)} 个两次都因连接失败而没有回答，记为无回答，不计为通过，所在的对不参与评分。生成使用 Grok Build 订阅计划，没有按请求计费；评分约用 ${credits(build.cost.judgeAIC)} 点 Copilot 额度。`,
     `Grok Build: ${buildNames[buildModel]} through the Grok Build CLI, with the same tasks, first answer only and blind GPT-6 Luna grading as the Copilot run, at the default effort with tools, web search, memory, planning and subagents off. Unlike the other runs, the CLI has no output-token setting, so answers were not held to ${num(copilot.design.maxTokens)} tokens and none was cut off. Each request first ran with a ${build.design.steps.first === 1 ? "one" : num(build.design.steps.first)}-step limit; those that stopped there without an answer were retried once with up to ${build.design.steps.retry} steps. ${num(buildAnswered)} of ${num(buildRequests)} requests were answered; ${buildRequests - buildAnswered === 1 ? "one failed in transport on both attempts and is labelled no answer: not a pass, and its pair is unscored" : `${num(buildRequests - buildAnswered)} failed in transport on both attempts and are labelled no answer: not passes, and their pairs are unscored`}. Generation ran on a Grok Build subscription plan with no per-request charge; judging used about ${credits(build.cost.judgeAIC)} Copilot credits.`,
   );
+  if (goRun) {
+    const limit = go.design.maxTokens == null ? "" : tr(
+      ` 输出上限为 ${num(go.design.maxTokens)} 个词元。`,
+      ` The output limit was ${num(go.design.maxTokens)} tokens.`,
+    );
+    $("go-settings-text").textContent = tr(
+      `OpenCode Go：${goModelName} 测试全部 ${go.design.tasks} 道题的首轮，每道题分别用英文和简体中文，采用相同的 GPT-6 Luna 盲评。此次测试与早期 12 道题试测是不同的运行。`,
+      `OpenCode Go: ${goModelName} ran the first turn of all ${go.design.tasks} requests in English and Simplified Chinese, with the same blind GPT-6 Luna grading. This was a separate run from the original 12-task pilot.`,
+    ) + limit;
+  }
 
   window.reportSort.table($("results"));
   populate();

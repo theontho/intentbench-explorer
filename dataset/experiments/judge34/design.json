@@ -7305,12 +7305,14 @@
      "claude-opus-4.6",
      "gpt-5.4-nano",
      "gpt-6.1-terra",
-     "grok-4.7"
+     "grok-4.7",
+     "claude-opus-5.6",
+     "claude-sonnet-5.6"
     ],
     "provider": "github-copilot"
    },
    "tasks": "b314ff8906063d950a7ddaeb095fec2711e711996886c0c2795ded86a5a3c4e1",
-   "trials": 8640,
+   "trials": 9360,
    "unresolved": "D3, invalid, conflict, quote, rule, missing, refusal and length cutoffs are unresolved; never a pass"
   },
   "go": {

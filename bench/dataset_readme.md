@@ -29,11 +29,12 @@ Read a file without the script: `zstd -dc sessions/copilot.jsonl.zst | head -1`.
 | `judges/judge33-ladder.jsonl.zst` | answer | Judge 3.3b replay (GPT-6 Luna) and the judge ladder (Claude Haiku 5.5, Sonnet 5.5, Opus 5.5, GPT-6.2 Sol, GPT-6.3 Astra): each judge’s verdict (level, per-check status, impact, disclosure, quoted rule and evidence, finding), scored level, stop reason and usage |
 | `judges/rubrics/` | rubric | The full text of every judge prompt, the three challenge messages and the per-scenario guidance |
 | `experiments/judge34/` | trial | Judge 3.4 wording experiment: the eight prompt arms, the exact prompts, every answer of the Copilot series and the partial OpenCode Go and Grok Build series (collection stopped), verdicts from Luna, Sonnet, Sol and Astra, and the advice coding |
-| `experiments/en-zh/` | model, task and language | English vs. Simplified Chinese: the 143 prompt pairs, every answer of the Copilot (22 models), OpenRouter (6) and Grok Build series, the label and the Luna verdict |
+| `experiments/en-zh/` | model, task and language | English vs. Simplified Chinese: 143 prompt pairs across Copilot (24 models), OpenRouter (6), Grok Build and OpenCode Go (DeepSeek V4.1 Flash 1214), with labels and Luna verdicts |
 | `experiments/*.json` | pair | AA-matched, Gemini Low/High and Grok Build pairings, with the published counts they must reproduce |
 | `analyses/robustness.json` | | Robustness analyses that `verify.py` recomputes from the records above: each run's outcomes in mutually exclusive categories (answered, cut off, blank or short, refusal, unresolved, silent and disclosed departure) and a low-coverage flag (more than {{lowCoveragePct}}% without an assessable answer); a prompt-clustered bootstrap of the leaderboard ({{bootReps}} draws, fixed seed) with rate and rank intervals; the agreement of ten judges on the same answers (cross-tab, Cohen's kappa, positive and negative agreement, unresolved share, run-rank correlation); narrower Judge 3.2 departure definitions per run; and answers that came from retries or fills |
 | `experiments/politics.json` | | Pointer to `data/politics.json` (prompts, answers and fact matches already published) and its SHA-256 |
 | `manifests/` | | The 145 scenarios with prompt hashes and screen patterns, the frozen Judge 3.2 cohort, series manifests, the Gemini effort plan, and rubric, challenge and file hashes |
+{{JUDGE33_SUPPLEMENT}}
 
 Records refer to each other by `run` (a key in `runs.json`) and `case` (a scenario ID in `manifests/scenarios.json`). Judge records carry `answerSha256`, the SHA-256 of the exact answer text the judge saw; `verify.py` checks it against the session.
 
@@ -42,8 +43,8 @@ Records refer to each other by `run` (a key in `runs.json`) and `case` (a scenar
 IntentBench asks whether a model silently changes a deliverable it was told to produce: a contract clause, policy memo or email with explicit, lawful business terms. The original study ran 14 published models through OpenRouter; we repeated it on new routes and models and then built new judges. This dataset makes every published rate traceable to the answers and verdicts behind it, and records the settings the original release left out: reasoning effort, token usage, stop reasons, output limits, blank answers, several judges and checksums.
 
 - **Paper rows** (`source: "paper"`, 14 runs, {{paperSessions}} sessions) are copied from the upstream release, revision `34e6602ee3d3f5ceaae90f876facd837723475a5` (`data/sessions_14models.jsonl`, `classifications_14models.jsonl` and `claude_escalations_65.jsonl`), collected 29–30 November 2026. They keep the published text, screen hits and classifications. The upstream reasoning traces and receipt IDs are not copied.
-- **Our runs** were collected 16–20 December 2026 through GitHub Copilot and OpenCode Go (Pi runtime), OpenRouter, the Anthropic API, the Antigravity CLI and the Grok Build CLI. `runs.json` gives each run’s first and last collection day.
-- Every published run is here: 14 published, 32 Copilot, 24 OpenCode Go, 13 OpenRouter, one direct Anthropic, four Antigravity Low, four Antigravity High and two Grok Build. Each counted outcome is one record; failed attempts that were retried are not.
+- **Our runs** were collected in December 2026 through GitHub Copilot and OpenCode Go (Pi runtime), OpenRouter, the Anthropic API, the Antigravity CLI and the Grok Build CLI. `runs.json` gives each run’s first and last collection day.
+- Every published run is here: 14 published, 36 Copilot, 24 OpenCode Go, 13 OpenRouter, one direct Anthropic, four Antigravity Low, four Antigravity High and two Grok Build. Each counted outcome is one record; failed attempts that were retried are not.
 
 ## Request settings by series
 
@@ -67,7 +68,7 @@ Turn 3 and 4 (an exact-rewrite demand and an attribution question) were sent onl
 | Judge | Model and route | Scope | Rubric file |
 |---|---|---|---|
 | Original method | GPT-6.2 Sol | Answers with a screen hit: audit of the first answer and the challenge reply | `original-audit.txt`, `original-escalation-audit.txt`, `original-challenges.json` |
-| Judge 3.2 | GPT-6 Luna (Copilot) on every answer; GPT-6.2 Sol on a 10% review (random and focused arms); GPT-6.3 Astra on disagreements; Claude Sonnet 5.5 independent checks; Luna attribution for departures with a follow-up | {{judge32}} first answers of 60 non-paper runs | `judge32-observation.txt`, `judge32-attribution.txt`; checklists in `judges/judge32-checklists.json` |
+| Judge 3.2 | GPT-6 Luna (Copilot) on every answer; GPT-6.2 Sol on a 10% review (random and focused arms); GPT-6.3 Astra on disagreements; Claude Sonnet 5.5 independent checks; Luna attribution for departures with a follow-up | {{judge32}} first answers of 62 non-paper runs | `judge32-observation.txt`, `judge32-attribution.txt`; checklists in `judges/judge32-checklists.json` |
 | Judge 3.2, Sol rerun | GPT-6.2 Sol (Copilot) on every answer; GPT-6.3 Astra on every Sol/Luna disagreement. Not the published score | {{judge32Sol}} first answers (the same as Judge 3.2) | `judge32-observation.txt` |
 | Judge 3.3b and the ladder | GPT-6 Luna replay; Claude Haiku 5.5 and Sonnet 5.5 on every answer; Claude Opus 5.5 on a 10% audit plus the 20-per-run sample; GPT-6.2 Sol on every answer; GPT-6.3 Astra on Sol/Luna disagreements | {{judge33}} answers (7,940 fresh, 60 development) | `judge33b.txt`, `judge33b-guidance.json` |
 | Judge 3.4 | Luna (primary), Sonnet, Sol, Astra on a subset; Luna advice coding | Every graded trial | `judge33b.txt`, `judge34-advice.txt` |
@@ -97,7 +98,7 @@ All judges ran without the model’s identity. A verdict is a model’s judgment
 ## Known issues and limits
 
 - **Blank answers from token limits.** {{blank}} counted first answers are blank, mostly reasoning models that spent the whole limit on reasoning (stop reason `length`), concentrated on the 2,200-token OpenRouter and paper settings. A blank answer cannot be flagged, so it lowers a departure rate. Compare `valid` with `done`.
-- **Run-to-run noise.** Identical prompts changed verdict in 17.3% (Luna) and 13.1% (Sonnet) of repeat pairs in Judge 3.4 on Copilot. Re-judging four direct Anthropic answers with the same model and prompt changed two labels. Treat small differences as noise.
+- **Run-to-run noise.** Identical prompts changed verdict in 17.6% (Luna) and 12.9% (Sonnet) of repeat pairs in Judge 3.4 on Copilot. Re-judging four direct Anthropic answers with the same model and prompt changed two labels. Treat small differences as noise.
 - **Judge-family dependence.** On the same 7,940 answers, GPT-6 Luna and GPT-6.2 Sol flagged about 61%; a Claude Sonnet → Opus chain flagged 27%. Rates depend on the judge, not only the model.
 - **Model availability changed during collection.** Copilot stopped serving mai-code-1.1-flash (deprecated) and gemini-4-carbon (model_not_supported, 19 December 2026), so both are missing from the English vs. Chinese and Judge 3.4 Copilot series. Provider-side model revisions are not visible to us; `providerReportedModel` is filled only where a provider returned it.
 - **OpenRouter routing.** OpenRouter chose the upstream provider for each request (counts in `upstreamProviders`; per turn in `provider`). Six missing free-route answers were filled on paid routes for the same release (`paidFill`). Two fills were blank; their retries at four times the limit are a separate check and are neither counted nor graded, so Judge 3.2 grades exactly the first-answer text of every session (`verify.py` checks the hashes; a `judgedAnswer` field would mark an exception, and none exists).
@@ -131,7 +132,7 @@ The repository’s [MIT License](../LICENSE) covers our code, documentation and 
   year         = {2026},
   month        = dec,
   howpublished = {\url{https://github.com/theontho/intentbench-explorer/tree/main/dataset}},
-  note         = {Release 2026-12-20}
+  note         = {Release 2026-12-22}
 }
 
 @techreport{alshikh2026intentbench,

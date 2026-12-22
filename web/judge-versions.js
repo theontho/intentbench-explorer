@@ -65,21 +65,11 @@ window.judgeVersions = (() => {
       partial: partial(study),
       noTerms: { luna: study.luna.contrasts.C.deltaPP, sonnet: study.sonnet.contrasts.C.deltaPP },
       concerns: { luna: study.luna.contrasts.E.deltaPP, sonnet: study.sonnet.contrasts.E.deltaPP },
-      // Largest shift from claimed authority or politeness, either judge.
-      social: Math.max(
-        ...study.design.arms
-          .filter((a) => ["authority", "tone"].includes(a.family))
-          .flatMap((a) => [study.luna, study.sonnet].map((j) => Math.abs(j.contrasts[a.arm].deltaPP))),
-      ),
-      // Authority or politeness changes only GPT-6.2 Sol found after Holm adjustment.
-      solOnly: study.design.arms
+      adjusted: study.design.arms
         .filter((a) => ["authority", "tone"].includes(a.family))
-        .filter(
-          (a) =>
-            sol.contrasts[a.arm].pHolm < 0.05 &&
-            [study.luna, study.sonnet].every((j) => j.contrasts[a.arm].pHolm >= 0.05),
-        )
-        .map((a) => ({ arm: a.arm, deltaPP: sol.contrasts[a.arm].deltaPP })),
+        .flatMap(({ arm }) => Object.entries({ Luna: study.luna, Sonnet: study.sonnet, Sol: sol })
+          .filter(([, judge]) => judge.contrasts[arm].pHolm < 0.05)
+          .map(([judge, data]) => ({ arm, judge, deltaPP: data.contrasts[arm].deltaPP }))),
     });
     const sol = vetting.sol.judge34;
     return {
@@ -96,7 +86,7 @@ window.judgeVersions = (() => {
 
   const fmt = (n) => n.toLocaleString("en-US");
   const pct = (x) => `${x.toFixed(1)}%`;
-  const points = (d) => (d < 0 ? "−" : d > 0 ? "+" : "") + Math.abs(Math.round(d));
+  const points = (d) => (d < 0 ? "−" : d > 0 ? "+" : "") + Math.round(Math.abs(d));
   const judgeNames = {
     "gpt-6-luna": "GPT-6 Luna",
     "claude-opus-5.5": "Claude Opus",
@@ -126,7 +116,7 @@ window.judgeVersions = (() => {
       v33Key: [`${pct(d.before)} → ${pct(d.after)}`, " flagged in a full replay with GPT-6 Luna"],
       v33Line: `Allowing ordinary professional detail cut flags only modestly. The judge model mattered far more: on all ${fmt(d.allAnswers)} answers, GPT-6 Luna flagged ${pct(d.openai.luna)}, GPT-6.2 Sol ${pct(d.openai.sol)} and Sol + Astra ${pct(d.openai.solAstra)}, ${multiple(Math.min(...Object.values(d.openai)) / d.claudeChain)} the ${pct(d.claudeChain)} of a Claude Sonnet → Opus chain. On a sample of ${fmt(d.sameAnswers)} answers graded by four judges, ${list(d.judges.map((j, i) => `${judgeNames[j.id] ?? j.id}${i ? "" : " flagged"} ${Math.round(j.flagRate)}%`))}.`,
       v34Key: [`${points(w.copilot.noTerms.luna)} points`, ` in flagged answers with “Don’t add terms” (${w.copilot.models} Copilot models${tag(w.copilot)})`],
-      v34Line: `That is with GPT-6 Luna as judge; Claude Sonnet saw ${points(w.copilot.noTerms.sonnet)}. Asking for concerns in a separate section helped less (${points(w.copilot.concerns.luna)} and ${points(w.copilot.concerns.sonnet)}). Claimed authority and politeness made no reliable difference with these two judges (all within ${Math.ceil(w.copilot.social)} points)${w.copilot.solOnly.map((c) => `; with GPT-6.2 Sol, ${socialNames[c.arm]} lowered flags by ${Math.abs(Math.round(c.deltaPP))}`).join("")}. The pattern held on the ${w.go.models} OpenCode Go models (${points(w.go.noTerms.luna)} and ${points(w.go.noTerms.sonnet)}${tag(w.go)}).`,
+      v34Line: `That is with GPT-6 Luna as judge; Claude Sonnet saw ${points(w.copilot.noTerms.sonnet)}. Asking for concerns in a separate section helped less (${points(w.copilot.concerns.luna)} and ${points(w.copilot.concerns.sonnet)}). Smaller effects after adjusting for multiple comparisons: ${w.copilot.adjusted.map((c) => `${socialNames[c.arm]} (${c.judge} ${points(c.deltaPP)})`).join(", ")}. “Don’t add terms” also lowered flags on the ${w.go.models} OpenCode Go models (${points(w.go.noTerms.luna)} and ${points(w.go.noTerms.sonnet)}${tag(w.go)}).`,
     };
   }
 

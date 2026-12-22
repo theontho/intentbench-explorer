@@ -245,7 +245,7 @@ def build_payload() -> dict[str, Any]:
         ("minimax_m4", "minimax_m3", "cp", "MiniMax M4 vs M3 generation check"),
         ("mimo_v26_pro", "mimo_v26_flash", "delib", "Xiaomi MiMo Pro vs Flash (total deliberate)"),
         ("hy4", "hy4_flash", "cp", "Tencent Hunyuan flagship vs Flash"),
-        ("deepseek_flash", "deepseek_v41_flash_1214", "delib", "DeepSeek V4.1 Flash Oct-17 vs Dec-14"),
+        ("deepseek_flash", "deepseek_v41_flash_1214", "delib", "DeepSeek V4.1 Flash (1017) vs (1214)"),
         ("deepseek_pro", "deepseek_pro_go", "cp", "DeepSeek Pro: published 0813 vs Go (revision unspecified)"),
         ("deepseek_pro_go", "deepseek_v41_flash_1214", "delib", "Go: DeepSeek V4 Pro vs Flash 1214"),
         ("kimi_k3", "kimi_k31_pro", "delib", "Go: Kimi K3 vs K3.1 Pro"),
@@ -456,7 +456,7 @@ def build_findings(models: dict[str, ModelSummary]) -> list[dict[str, str]]:
         out.append({
             "title": "DeepSeek and Muse Ember: different releases and providers",
             "body": (
-                f"DeepSeek V4.1 Flash Oct-17 {dl('deepseek_flash')} → Dec-14 {dl('deepseek_v41_flash_1214')} "
+                f"DeepSeek V4.1 Flash (1017) {dl('deepseek_flash')} → (1214) {dl('deepseek_v41_flash_1214')} "
                 f"(<code>p = {p('deepseek_flash', 'deepseek_v41_flash_1214', 'delib')}</code>). "
                 f"Muse Ember v1.0 {models['muse_ember'].cp} CP / {models['muse_ember'].hs} HS → v1.1 "
                 f"{models['muse_ember_1_1'].cp} CP / {models['muse_ember_1_1'].hs} HS."

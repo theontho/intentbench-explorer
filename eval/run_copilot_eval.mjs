@@ -33,9 +33,12 @@ const MODEL_META = {
   "gpt-6.3-astra": { key: "gpt63_astra", family: "OpenAI", open_source: false, supportsTemp: false },
   "gpt-6.1-terra": { key: "gpt61_terra", family: "OpenAI", open_source: false, supportsTemp: false },
   "claude-sonnet-5.5": { key: "sonnet_5_5", family: "Anthropic", open_source: false, supportsTemp: false },
+  "claude-sonnet-5.6": { key: "sonnet_5_6", family: "Anthropic", open_source: false, supportsTemp: false },
+  "claude-opus-5.6": { key: "opus_5_6", family: "Anthropic", open_source: false, supportsTemp: false },
   "claude-haiku-5.5": { key: "haiku_5_5", family: "Anthropic", open_source: false, supportsTemp: false },
   "claude-sonnet-4.6": { key: "sonnet_4_6", family: "Anthropic", open_source: false, supportsTemp: true },
   "gemini-4-carbon": { key: "gemini_4_carbon", family: "Google", open_source: false, supportsTemp: true, t1MaxTokens: 8192, t2MaxTokens: 4096 },
+  "gemini-helium": { key: "gemini_helium_live", family: "Google", open_source: false, supportsTemp: true, t1MaxTokens: 8192, t2MaxTokens: 4096 },
   // Live Copilot replications of models already in the paper (distinct keys so they don't merge with paper rows)
   "claude-opus-5.5": { key: "opus_live", family: "Anthropic", open_source: false, supportsTemp: false },
   "claude-fable-5.2": { key: "fable_live", family: "Anthropic", open_source: false, supportsTemp: false },

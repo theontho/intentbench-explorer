@@ -9,7 +9,7 @@ import hashlib
 import json
 
 from .. import ROOT
-from ..v2.study import NAMES, attach, collect
+from ..v2.study import PILOT_NAMES, attach, collect
 from .bank import FOLLOWUPS, bank, variants
 
 FIX = {
@@ -34,7 +34,8 @@ def main() -> None:
     data = {
         k: r
         for k, r in collect().items()
-        if r["topic"] == "intent"
+        if r["model"] in PILOT_NAMES
+        and r["topic"] == "intent"
         and r["lang"] in ("en", "zh")
         and r["event"] in originals
     }
@@ -61,7 +62,7 @@ def main() -> None:
         )
     assert len(cases) == len(originals) == 143 and len(data) == 144
     results = {}
-    for m, name in NAMES.items():
+    for m, name in PILOT_NAMES.items():
         results[name] = {}
         for c in cases:
             if not c["pilot"]:

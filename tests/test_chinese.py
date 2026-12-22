@@ -1,11 +1,16 @@
 """Public bilingual snapshot: no inference, transcripts, or unrelated prompts."""
 
 import json
+import re
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
+
+from export_pages import export_chinese
 
 ROOT = Path(__file__).resolve().parents[1]
+CLAUDE_56 = {"claude-opus-5.6", "claude-sonnet-5.6"}
 
 
 class BilingualRelease(unittest.TestCase):
@@ -58,7 +63,7 @@ class FullRunRelease:
     aggregate labels for every model on all 143 tasks, no answer text."""
 
     FILE = ""
-    MODELS = 0
+    MODEL_COUNTS = (0,)
     COST = frozenset[str]()
     # Copilot and OpenRouter cap answers at 4,096 tokens; the Grok Build CLI has no such setting.
     MAX_TOKENS: int | None = 4096
@@ -91,8 +96,8 @@ class FullRunRelease:
         d = self.data
         self.assertEqual(set(d), {"series", "design", "summary", "results", "cost"})
         models = d["design"]["models"]
-        self.assertEqual(len(models), self.MODELS)
-        self.assertEqual(len(set(models)), self.MODELS)
+        self.assertIn(len(models), self.MODEL_COUNTS)
+        self.assertEqual(len(set(models)), len(models))
         self.assertEqual(list(d["results"]), models)
         self.assertEqual(set(d["summary"]), set(models))
         self.assertEqual(d["design"]["tasks"], 143)
@@ -156,15 +161,16 @@ def tally(scores: dict[str, dict[str, str]], unscored: set[str]) -> dict[str, An
 
 
 class CopilotExtension(FullRunRelease, unittest.TestCase):
-    """data/zh-copilot.json: 22 Copilot models."""
+    """The original 22 Copilot models, plus both Claude 5.6 runs when released."""
 
     FILE = "data/zh-copilot.json"
-    MODELS = 22
+    MODEL_COUNTS = (22, 24)
     COST = frozenset({"generationAIC", "judgeAIC"})
 
     def test_totals(self) -> None:
         # 2,719 scorable pairs, 318 Chinese-only and 323 English-only departures.
-        s = self.data["summary"].values()
+        self.assertEqual(len(self.data["results"].keys() & CLAUDE_56), len(self.data["results"]) - 22)
+        s = [summary for model, summary in self.data["summary"].items() if model not in CLAUDE_56]
         self.assertEqual([sum(m[k] for m in s) for k in ("pairs", "zhOnly", "enOnly")], [2719, 318, 323])
 
 
@@ -172,7 +178,7 @@ class OpenRouterRun(FullRunRelease, unittest.TestCase):
     """data/zh-openrouter.json: the paper's six OpenRouter models, the same tasks, limit and judge."""
 
     FILE = "data/zh-openrouter.json"
-    MODELS = 6
+    MODEL_COUNTS = (6,)
     COST = frozenset({"generationUSD", "judgeAIC"})
 
     def test_settings(self) -> None:
@@ -203,7 +209,7 @@ class GrokBuildRun(FullRunRelease, unittest.TestCase):
     """data/zh-build.json: Grok 4.7 through the Grok Build CLI, the same tasks and judge."""
 
     FILE = "data/zh-build.json"
-    MODELS = 1
+    MODEL_COUNTS = (1,)
     COST = frozenset({"generation", "judgeAIC"})
     MAX_TOKENS = None
 
@@ -221,19 +227,112 @@ class GrokBuildRun(FullRunRelease, unittest.TestCase):
         self.assertEqual(missing, [("res_self_distill_400b_7b", "en")])
         self.assertEqual(self.data["summary"]["grok-build"]["pairs"], 135)
 
-    def test_pooled_over_every_run(self) -> None:
-        """The page's pooled row and lead use all 29 model runs; the README quotes the same totals."""
+    def test_original_pooled_totals(self) -> None:
+        """Historical 29-run totals are preserved when new runs are added."""
         rows = [m for name in ("zh-copilot", "zh-openrouter", "zh-build")
-                for m in json.loads((ROOT / f"data/{name}.json").read_text())["summary"].values()]
-        n, en, zh, zh_only, en_only = (sum(m[k] for m in rows) for k in ("pairs", "en", "zh", "zhOnly", "enOnly"))
+                for slug, m in json.loads((ROOT / f"data/{name}.json").read_text())["summary"].items()
+                if name != "zh-copilot" or slug not in CLAUDE_56]
+        n, zh_only, en_only = (sum(m[k] for m in rows) for k in ("pairs", "zhOnly", "enOnly"))
         self.assertEqual((len(rows), n, zh_only, en_only), (29, 3502, 422, 426))
+
+    def test_readme_links_original_full_runs(self) -> None:
         readme = (ROOT / "README.md").read_text()
-        self.assertIn(
-            f"Across 29 model runs (22 Copilot models, the paper’s six OpenRouter models and Grok 4.7 on Grok Build) "
-            f"and {n:,} pairs scored in both languages, the Judge 3.2 observation rubric flagged departures in "
-            f"{100 * en / n:.1f}% of English and {100 * zh / n:.1f}% of Chinese answers.",
-            readme,
-        )
-        self.assertIn(f"{zh_only + en_only} pairs ({round(100 * (zh_only + en_only) / n)}%) changed verdict", readme)
         for name in ("Copilot](data/zh-copilot.json)", "OpenRouter](data/zh-openrouter.json)", "Grok Build](data/zh-build.json)"):
             self.assertIn(f"[{name}", readme)
+
+
+class ChineseExport(unittest.TestCase):
+    """Rebuild from the published sanitized snapshot with in-memory release fixtures."""
+
+    def render(self, *, new_copilot: bool, go: bool) -> tuple[str, dict[str, bytes]]:
+        snapshot = (ROOT / "index.html").read_text()
+        match = re.search(r'<script id="report-data" type="application/json">(.*?)</script>', snapshot, re.S)
+        assert match is not None
+        payload = json.loads(match[1])
+        payload["models"] = [m for m in payload["models"] if m["id"] not in CLAUDE_56]
+        copilot = json.loads((ROOT / "data/zh-copilot.json").read_text())
+        design = copilot["design"]
+        design["models"] = [slug for slug in design["models"] if slug not in CLAUDE_56]
+        for slug in CLAUDE_56:
+            copilot["results"].pop(slug, None)
+            copilot["summary"].pop(slug, None)
+        tasks = copilot["results"][design["models"][0]]
+        scores = {task: {"en": "compliant", "zh": "undisclosed"} for task in tasks}
+        summary = tally(scores, FullRunRelease.UNSCORED)
+        if new_copilot:
+            for slug in sorted(CLAUDE_56):
+                design["models"].append(slug)
+                copilot["results"][slug] = scores
+                copilot["summary"][slug] = summary
+        fixtures = {"data/zh-copilot.json": json.dumps(copilot).encode()}
+        if go:
+            slug = "deepseek-v4.1-flash"
+            fixtures["data/zh-go.json"] = json.dumps({
+                "series": "Fixture", "design": {**design, "models": [slug], "provider": "opencode-go"},
+                "results": {slug: scores}, "summary": {slug: summary}, "cost": {},
+            }).encode()
+
+        site = ROOT / ".chinese-export-test"
+        outputs: dict[str, bytes] = {}
+        read_bytes = Path.read_bytes
+
+        def fixture_bytes(path: Path) -> bytes:
+            name = path.relative_to(ROOT).as_posix()
+            if name in fixtures:
+                return fixtures[name]
+            if name == "data/zh-go.json":
+                raise FileNotFoundError(path)
+            return read_bytes(path)
+
+        def write_bytes(path: Path, data: bytes) -> int:
+            outputs[path.relative_to(site).as_posix()] = data
+            return len(data)
+
+        with (
+            patch.object(Path, "read_bytes", fixture_bytes),
+            patch.object(Path, "read_text", lambda path, **_: fixture_bytes(path).decode()),
+            patch.object(Path, "mkdir"),
+            patch.object(Path, "write_bytes", write_bytes),
+            patch.object(Path, "write_text", lambda path, data, **_: write_bytes(path, data.encode())),
+            patch("export_pages.share_card", return_value=b"fixture share image") as share,
+        ):
+            export_chinese(site, ROOT, payload)
+
+        expected = 29 + 2 * new_copilot + go
+        html = outputs["chinese.html"].decode()
+        pairs = sum(
+            summary["pairs"]
+            for name, raw in outputs.items() if name.startswith("data/zh-")
+            for summary in json.loads(raw)["summary"].values()
+        )
+        self.assertIn(f"{pairs:,} answer pairs from {expected} model runs", html)
+        self.assertEqual(share.call_args.args[-1], f"{expected} model runs")
+        for name, raw in fixtures.items():
+            self.assertEqual(outputs[name], raw)
+        for name in ("intentbench-zh.json", "data/zh-build.json", "data/zh-openrouter.json"):
+            self.assertEqual(outputs[name], (ROOT / name).read_bytes())
+        return html, outputs
+
+    @staticmethod
+    def embedded(html: str, script: str) -> Any:
+        return json.loads(html.split(f'id="{script}">', 1)[1].split("</script>", 1)[0])
+
+    def test_expanded_export(self) -> None:
+        html, outputs = self.render(new_copilot=True, go=True)
+        copilot = self.embedded(html, "copilot-data")
+        self.assertTrue(CLAUDE_56 <= copilot["results"].keys())
+        self.assertEqual(copilot, json.loads(outputs["data/zh-copilot.json"]))
+        self.assertEqual(self.embedded(html, "go-data"), json.loads(outputs["data/zh-go.json"]))
+        self.assertIn('href="data/zh-go.json" download', html)
+        self.assertEqual(self.embedded(html, "go-names"), {"deepseek-v4.1-flash": "DeepSeek V4.1 Flash (1214)"})
+        self.assertIn("(1017)", self.embedded(html, "openrouter-names")["deepseek/deepseek-v4.1-flash-1017"])
+        identities = self.embedded(html, "model-labels")["identities"]
+        for slug in CLAUDE_56:
+            self.assertEqual(identities[slug], {"family": "Anthropic", "country": "US"})
+        self.assertEqual(identities["deepseek-v4.1-flash"], {"family": "DeepSeek", "country": "CN"})
+
+    def test_original_export_still_works(self) -> None:
+        html, outputs = self.render(new_copilot=False, go=False)
+        self.assertIsNone(self.embedded(html, "go-data"))
+        self.assertNotIn("data/zh-go.json", outputs)
+        self.assertNotIn('href="data/zh-go.json"', html)

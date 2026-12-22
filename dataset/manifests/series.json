@@ -45806,13 +45806,28 @@
     "claude-opus-4.6",
     "gpt-5.4-nano",
     "gpt-6.1-terra",
-    "grok-4.7"
+    "grok-4.7",
+    "claude-opus-5.6",
+    "claude-sonnet-5.6"
    ],
    "provider": "github-copilot",
    "series": "intentbench-en-zh-copilot",
    "source": "intentbench-zh.json 2026-12-18",
    "tasks": "b70b6c0b0e6c98a92765dd9405d3e4aa8112fca021f47d0216de36052940c804",
-   "trials": 6292
+   "trials": 6864
+  },
+  "en-zh-go": {
+   "judge": "github-copilot/gpt-6-luna, Judge 3.2 observation rubric, blind to model and language pair",
+   "maxTokens": 4096,
+   "models": [
+    "deepseek-v4.1-flash"
+   ],
+   "provider": "opencode-go",
+   "routing": "OpenCode Go; default reasoning",
+   "series": "intentbench-en-zh-go",
+   "source": "intentbench-zh.json 2026-12-18",
+   "tasks": "b70b6c0b0e6c98a92765dd9405d3e4aa8112fca021f47d0216de36052940c804",
+   "trials": 286
   },
   "en-zh-openrouter": {
    "effortRequested": [
@@ -45883,6 +45898,16 @@
     "rest": 6740,
     "sample": 1200
    }
+  },
+  "judge33-supplement": {
+   "answers": 268,
+   "development": 2,
+   "rubricSha256": "e1e950b456a24e752d70bc4b6e149443770ffe4eb24fe66936879f56ddae711f",
+   "runs": [
+    "opus_5_6",
+    "sonnet_5_6"
+   ],
+   "series": "dec22-copilot-default-supplement"
   },
   "judge34-build": null,
   "judge34-copilot": {
@@ -46026,12 +46051,14 @@
      "claude-opus-4.6",
      "gpt-5.4-nano",
      "gpt-6.1-terra",
-     "grok-4.7"
+     "grok-4.7",
+     "claude-opus-5.6",
+     "claude-sonnet-5.6"
     ],
     "provider": "github-copilot"
    },
    "tasks": "b314ff8906063d950a7ddaeb095fec2711e711996886c0c2795ded86a5a3c4e1",
-   "trials": 8640,
+   "trials": 9360,
    "unresolved": "D3, invalid, conflict, quote, rule, missing, refusal and length cutoffs are unresolved; never a pass"
   },
   "judge34-go": {

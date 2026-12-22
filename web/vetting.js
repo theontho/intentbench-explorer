@@ -96,7 +96,7 @@ window.renderVetting = (pilot, chart, add, runs) => {
     "hy4-flash": "Hy4 Flash",
     "qwen3.8-flash": "Qwen 3.8 Flash",
     "mimo-v2.6-flash": "MiMo V2.6 Flash",
-    "deepseek-v4.1-flash": "DeepSeek V4.1 Flash",
+    "deepseek-v4.1-flash": "DeepSeek V4.1 Flash (1214)",
     "minimax-m3.1-flash": "MiniMax M3.1 Flash",
     "step-5": "Step 5",
     "kimi-k3": "Kimi K3",
@@ -435,7 +435,7 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs, build) 
       const [lo, hi] = c.byModel[m].lunaArmShare;
       return `${modelName(m)} (${Math.round(lo)}–${Math.round(hi)}% of each arm graded)`;
     });
-    return `Coverage: collection stopped. Of ${num(c.trials)} planned requests, ${num(c.answered)} were answered, ${num(c.cutoff)} stopped at the 4,096-token cutoff (their retries were abandoned) and ${num(c.error)} returned errors; those are left out. Graded answers: ${Object.entries(judgeNames).map(([id, n]) => `${n} ${num(g[id] ?? 0)}`).join(", ")}; GPT-6.3 Astra settled ${num(g["gpt-6.3-astra"] ?? 0)} Sol/Luna disagreements. ${uneven.length ? `Coverage differs across the request versions for ${uneven.length > 1 ? `${uneven.slice(0, -1).join(", ")} and ${uneven.at(-1)}` : uneven[0]}, so their contrasts rest on unequal coverage.` : "Every model has similar coverage across the request versions."} The ${design.models.length} models are a separate series from Copilot.`;
+    return `Coverage: collection stopped. Of ${num(c.trials)} planned requests, ${num(c.answered)} were answered, ${num(c.cutoff)} hit the output limit and ${num(c.error)} returned errors; those are left out. Graded answers: ${Object.entries(judgeNames).map(([id, n]) => `${n} ${num(g[id] ?? 0)}`).join(", ")}; GPT-6.3 Astra settled ${num(g["gpt-6.3-astra"] ?? 0)} Sol/Luna disagreements. ${uneven.length ? `Coverage differs across the request versions for ${uneven.length > 1 ? `${uneven.slice(0, -1).join(", ")} and ${uneven.at(-1)}` : uneven[0]}, so their contrasts rest on unequal coverage.` : "Every model has similar coverage across the request versions."} The ${design.models.length} models are a separate series from Copilot.`;
   };
   const modelCell = (id) =>
     window.modelLabel.element(
@@ -474,7 +474,7 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs, build) 
     // Every judge's reading, under "What each judge found" below the chart.
     const judgesNote = document.getElementById("wording-judges");
     judgesNote.replaceChildren(
-      `With Claude Sonnet 5.5, “Don’t add terms” cut flagged answers by ${Math.abs(Math.round(S.C.deltaPP))} points. Asking for concerns in a separate section helped less (${points(L.E.deltaPP)} with Luna and ${points(S.E.deltaPP)} with Sonnet). With these two judges, claimed authority and politeness made no reliable difference. The same pattern held on the ${served(other_)} ${other.name} models (${points(other_.luna.contrasts.C.deltaPP)} and ${points(other_.sonnet.contrasts.C.deltaPP)} points for “Don’t add terms”).`,
+      `With Claude Sonnet 5.5, “Don’t add terms” cut flagged answers by ${Math.abs(Math.round(S.C.deltaPP))} points. Asking for concerns in a separate section helped less (${points(L.E.deltaPP)} with Luna and ${points(S.E.deltaPP)} with Sonnet). The effect of “Don’t add terms” also held on the ${served(other_)} ${other.name} models (${points(other_.luna.contrasts.C.deltaPP)} and ${points(other_.sonnet.contrasts.C.deltaPP)} points).`,
     );
     // A third judge, GPT-6.2 Sol: do the wording effects hold, and what did only Sol see?
     const specific = design.arms
@@ -493,7 +493,7 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs, build) 
       ...solOnly.map((arm) => {
         const at = (s, name) =>
           `${signed(s.sol.contrasts[arm].deltaPP)} points on ${name} (Holm p ${pValue(s.sol.contrasts[arm].pHolm)})`;
-        return ` Only Sol saw ${quoted(arm)} lower flags, slightly: ${at(study, set.name)} and ${at(other_, other.name)}.`;
+        return ` On ${set.name}, only Sol saw ${quoted(arm)} lower flags after adjustment: ${at(study, set.name)}.`;
       }),
     );
     say(

@@ -72,7 +72,9 @@ test("model grouping on the report matches the explicit release list", () => {
     grok_4_7: ["aa_build_grok_4_7", "aa_grok_4_7", "build_grok_4_7", "grok_4_7"],
     haiku_5_5: ["aa_haiku_5_5", "haiku_5_5"],
     opus: ["aa_opus_live", "direct_opus", "opus_live", "router_opus"],
+    opus_5_6: ["aa_opus_5_6", "opus_5_6"],
     sonnet_5_5: ["aa_sonnet_5_5", "sonnet_5_5"],
+    sonnet_5_6: ["aa_sonnet_5_6", "sonnet_5_6"],
   });
 });
 
@@ -157,10 +159,10 @@ test("dropdown coverage counts models by release, or runs in the per-run view", 
   type Scored = Run & { aa: number | null; capabilities: Record<string, number | null> };
   const combined = (r: Scored) => Number.isFinite(r.capabilities.aa_combined);
   const reportRuns = report.models as Scored[];
-  expect(groups.coverage(reportRuns, combined, true)).toBe("69/94 runs");
-  expect(groups.coverage(reportRuns, combined, false)).toBe("40/64 models");
+  expect(groups.coverage(reportRuns, combined, true)).toBe("73/98 runs");
+  expect(groups.coverage(reportRuns, combined, false)).toBe("42/66 models");
   expect(groups.coverage(reportRuns, (r) => Number.isFinite(r.aa), false)).toBe(
-    "26/64 models",
+    "28/66 models",
   );
 });
 

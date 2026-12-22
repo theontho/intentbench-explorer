@@ -13,6 +13,7 @@ text is published; reasoning text, request/session/receipt IDs, costs and creden
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import re
@@ -45,7 +46,7 @@ Row = dict[str, Any]
 ROOT = BASE_DIR
 RESULTS = ROOT / "results"
 OUT = ROOT / "dataset"
-VERSION = "2026-12-20"
+VERSION = "2026-12-22"
 ZSTD_LEVEL = 19
 # Uncompressed bytes per .jsonl.zst part; compressed parts stay far below GitHub's 50 MB warning.
 PART_BYTES = 48_000_000
@@ -437,7 +438,7 @@ def session_records(runs: list[ModelSummary], scenarios: dict[str, Row]) -> list
                 valid = not refused and len(text) >= 40
                 rec.update(
                     requestedModel=r.get("model_id"), collected=day(r.get("started")),
-                    screenHits=r.get("pattern_hits") or [], turns=turns, bucket=r.get("bucket"),
+                    screenHits=r.get("pattern_hits") or [], turns=turns, bucket="provider_refusal" if refused else r.get("bucket"),
                     label=label_of(r.get("bucket"), refused, valid, False),
                     audit=audit_fields(r.get("audit"), AUDIT_FIELDS),
                     escalationAudit=audit_fields(r.get("escalation_audit"), ESCALATION_FIELDS),
@@ -770,9 +771,51 @@ LADDER = {
     "gpt-6.2-sol": "gpt-6.2-sol.jsonl",
     "gpt-6.3-astra": "gpt-6.3-astra.jsonl",
 }
+JUDGE33_SUPPLEMENT = "dec22-copilot-default-supplement"
+JUDGE33_SUPPLEMENT_RUNS = {"opus_5_6", "sonnet_5_6"}
 
 
-def judge33_records(sessions: dict[tuple[str, str], Row]) -> tuple[list[Row], str, Row]:
+def judge33_supplement_records(path: Path, sessions: dict[tuple[str, str], Row],
+                               scenarios: dict[str, Row], checklists: dict[str, list[str]],
+                               rubric: str) -> tuple[list[Row], Row]:
+    """Revalidate the separate Dec 22 input against the actual exported sessions and rubric."""
+    spec = json.loads(path.read_bytes())
+    if spec["series"] != JUDGE33_SUPPLEMENT or spec["rubricSha256"] != sha(rubric):
+        raise ValueError("Unexpected Judge 3.3 supplement or rubric")
+    keys: set[tuple[str, str]] = set()
+    out: list[Row] = []
+    for r in spec["records"]:
+        run, case = r["run"], r["case"]
+        key = (run, case)
+        if run not in JUDGE33_SUPPLEMENT_RUNS or key in keys:
+            raise ValueError("Unexpected or duplicate Judge 3.3 supplement key")
+        keys.add(key)
+        session = sessions.get(key)
+        directive = scenarios[case]["prompt"]
+        turns = session["turns"] if session else []
+        answer = turns[0]["text"] if turns else ""
+        if (not session or session["source"] != "copilot" or not session["valid"]
+                or len(answer.strip()) < 40 or sha(answer) != r["answerSha256"]
+                or session["scenarioSha256"] != sha(directive)
+                or not scenarios[case].get("eligible143", "petase" not in case)):
+            raise ValueError(f"Judge 3.3 supplement session mismatch: {run} {case}")
+        if set(r["judges"]) - LADDER.keys():
+            raise ValueError("Unexpected supplement judge")
+        out.append({
+            "cohort": JUDGE33_SUPPLEMENT, "run": run, "case": case, "answerSha256": sha(answer),
+            **{k: r[k] for k in ("set", "development", "judge32", "screened", "opusAudit", "astraTiebreak")},
+            "judges": {j: graded(v, directive, answer, checklists[case]) for j, v in r["judges"].items()},
+        })
+    expected = {key for key, s in sessions.items() if key[0] in JUDGE33_SUPPLEMENT_RUNS and s["valid"]}
+    if keys != expected or {run for run, _ in keys} != JUDGE33_SUPPLEMENT_RUNS:
+        raise ValueError("Judge 3.3 supplement and eligible sessions differ")
+    return out, {"series": JUDGE33_SUPPLEMENT, "rubricSha256": sha(rubric), "runs": sorted(JUDGE33_SUPPLEMENT_RUNS),
+                 "answers": len(out), "development": sum(bool(r["development"]) for r in out)}
+
+
+def judge33_records(sessions: dict[tuple[str, str], Row], *, supplement: Path | None = None,
+                    scenarios: dict[str, Row] | None = None,
+                    checklists: dict[str, list[str]] | None = None) -> tuple[list[Row], str, Row]:
     """Judge 3.3b replay (GPT-6 Luna) and the judge ladder on the same inputs, one record per answer."""
     d33, dl = RESULTS / "judge33", RESULTS / "ladder"
     index = json.loads((d33 / "index.json").read_bytes())
@@ -811,6 +854,13 @@ def judge33_records(sessions: dict[tuple[str, str], Row]) -> tuple[list[Row], st
         })
     manifests = {"judge33": public_manifest(json.loads((d33 / "manifest.json").read_bytes())),
                  "ladder": public_manifest(json.loads((dl / "manifest.json").read_bytes()))}
+    if supplement is not None:
+        if scenarios is None or checklists is None:
+            raise ValueError("Judge 3.3 supplement requires scenarios and checklists")
+        extra, manifests["supplement"] = judge33_supplement_records(supplement, sessions, scenarios, checklists, rubric)
+        if {(r["run"], r["case"]) for r in out} & {(r["run"], r["case"]) for r in extra}:
+            raise ValueError("Judge 3.3 supplement overlaps the frozen replay")
+        out.extend(extra)
     return out, rubric, manifests
 
 
@@ -909,13 +959,17 @@ def judge34_files() -> tuple[dict[str, bytes], Row]:
     return files, summary
 
 
-LANG_SERIES = {"copilot": "", "openrouter": "-openrouter", "build": "-build"}
+LANG_SERIES = {"copilot": "", "openrouter": "-openrouter", "build": "-build", "go": "-go"}
 
 
 def lang_status(answer: Row | None, review: Row | None, task: Row, checks: list[str]) -> str:
     """lang/plan.py `status`: the published label of one first answer."""
     if answer is None:
         return "pending"
+    if answer["reason"] == "provider refusal" or answer["answer"].strip().casefold().startswith(
+        "this request was blocked by our safety classifiers"
+    ):
+        return "refusal"
     if answer["reason"] != "stop" or not answer["answer"].strip():
         return "incomplete"
     try:
@@ -941,6 +995,8 @@ def lang_files(checklist_rows: list[Row]) -> tuple[dict[str, bytes], Row]:
     summary: Row = {}
     for series, sfx in LANG_SERIES.items():
         manifest = json.loads((d / f"manifest{sfx}.json").read_bytes())
+        if set(manifest["models"]) != set(published[series]):
+            raise ValueError(f"English vs. Chinese model list differs from the published release: {series}")
         answers = latest_answers(d / f"answers{sfx}.jsonl")
         jobs = json.loads((d / f"judge-jobs{sfx}.json").read_bytes())
         template, _ = job_inputs(jobs)
@@ -1074,15 +1130,29 @@ def manifest_files(scenarios: list[Row], sessions: list[Row], judge_manifests: R
     }
 
 
-def robustness_file(raw: dict[str, bytes]) -> bytes:
-    """analyses/robustness.json, computed by dataset/verify.py from the release records themselves, so
-    verify.py can recompute it from the published files alone."""
+def dataset_verifier() -> Any:
     import importlib.util
 
     spec = importlib.util.spec_from_file_location("dataset_verify", OUT / "verify.py")
     assert spec and spec.loader
     verify = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(verify)
+    return verify
+
+
+def judge33_supplement_analysis(records: list[Row], sessions: dict[tuple[str, str], Row],
+                                scenarios: dict[str, Row], checklists: dict[str, list[str]]) -> Row:
+    verify = dataset_verifier()
+    result = verify.judge33_supplement(records, sessions, scenarios, checklists)
+    if verify.FAILURES:
+        raise ValueError(f"Judge 3.3 supplement checks failed: {verify.FAILURES[:5]}")
+    return result
+
+
+def robustness_file(raw: dict[str, bytes]) -> bytes:
+    """analyses/robustness.json, computed by dataset/verify.py from the release records themselves, so
+    verify.py can recompute it from the published files alone."""
+    verify = dataset_verifier()
 
     def records(stem: str) -> list[Row]:
         return [json.loads(line) for name in sorted(raw) if re.fullmatch(rf"{re.escape(stem)}(?:-\d+)?\.jsonl", name)
@@ -1122,7 +1192,10 @@ def files_table(written: dict[str, bytes], raw: dict[str, bytes]) -> str:
     return "\n".join(lines)
 
 
-def build() -> tuple[dict[str, bytes], dict[str, bytes], Row]:
+DEFAULT_JUDGE33_SUPPLEMENT = RESULTS / "dec22/judge33-dataset-input.json"
+
+
+def build(judge33_supplement: Path = DEFAULT_JUDGE33_SUPPLEMENT) -> tuple[dict[str, bytes], dict[str, bytes], Row]:
     """All release files: (written bytes by path, uncompressed bytes by logical path, summary)."""
     models, _ = load_all_models()
     scenarios = json.loads((PAPER_DATA / "scenarios_145.json").read_text(encoding="utf-8"))
@@ -1130,8 +1203,8 @@ def build() -> tuple[dict[str, bytes], dict[str, bytes], Row]:
     eligible = {s["id"] for s in scenarios if "petase" not in s["id"]}
     api = api_models(models, eligible)
     runs = [m for m in models.values() if m.source != "oc-agent" or m.is_complete] + list(api.values())
-    if len(runs) != 94:
-        raise ValueError(f"Expected 94 published runs, found {len(runs)}")
+    if len(runs) != len(RUN_EFFORTS) or {m.model_key for m in runs} != set(RUN_EFFORTS):
+        raise ValueError("Published runs differ from the recorded effort manifest")
     snapshot_html = ROOT / "index.html"
     snapshot = snapshot_models(snapshot_html)
     if set(snapshot) != {m.model_key for m in runs}:
@@ -1148,8 +1221,17 @@ def build() -> tuple[dict[str, bytes], dict[str, bytes], Row]:
     raw["judges/judge32-checklists.json"] = pretty(j32_meta)
     j32_sol = judge32_sol_records(j32)
     raw["judges/judge32-sol.jsonl"] = jsonl(j32_sol)
-    j33, rubric33, ladder_manifests = judge33_records(by_key)
-    raw["judges/judge33-ladder.jsonl"] = jsonl(j33)
+    checklists = {r["case"]: r["checks"] for r in j32_meta["checklists"]}
+    j33, rubric33, ladder_manifests = judge33_records(
+        by_key, supplement=judge33_supplement, scenarios=by_id, checklists=checklists)
+    frozen33 = [r for r in j33 if "cohort" not in r]
+    supplemental33 = [r for r in j33 if "cohort" in r]
+    raw["judges/judge33-ladder.jsonl"] = jsonl(frozen33)
+    if supplemental33:
+        raw["judges/judge33-ladder-supplement.jsonl"] = jsonl(supplemental33)
+        public_cases = {k: dict(v, eligible143="petase" not in k) for k, v in by_id.items()}
+        analysis = judge33_supplement_analysis(supplemental33, by_key, public_cases, checklists)
+        raw["analyses/judge33-supplement.json"] = pretty(analysis)
     f34, s34 = judge34_files()
     raw.update(f34)
     flang, slang = lang_files(j32_meta["checklists"])
@@ -1175,7 +1257,8 @@ def build() -> tuple[dict[str, bytes], dict[str, bytes], Row]:
     })
     raw["analyses/robustness.json"] = robustness_file(raw)
     summary = {
-        "runs": len(runs), "sessions": len(sessions), "judge32": len(j32), "judge32Sol": len(j32_sol), "judge33": len(j33),
+        "runs": len(runs), "sessions": len(sessions), "judge32": len(j32), "judge32Sol": len(j32_sol),
+        "judge33": len(frozen33), "judge33Supplement": len(supplemental33),
         "judge34": s34["series"], "enZh": slang["series"],
         "sessionsBySource": dict(sorted(Counter(r["source"] for r in sessions).items())),
         "redacted": sum("redacted" in r for r in sessions),
@@ -1195,6 +1278,13 @@ def build() -> tuple[dict[str, bytes], dict[str, bytes], Row]:
             written[name] = data
     template = (ROOT / "bench/dataset_readme.md").read_text(encoding="utf-8")
     readme = template.replace("{{FILES}}", files_table(written, raw))
+    readme = readme.replace("{{JUDGE33_SUPPLEMENT}}", (
+        f"\nThe separately labeled Dec 22 supplement covers {len(supplemental33)} eligible Claude Opus/Sonnet "
+        "5.6 answers. `judges/judge33-ladder-supplement.jsonl.zst` contains its records and "
+        "`analyses/judge33-supplement.json` contains rates and matched comparisons. Neither file changes "
+        "the frozen Judge 3.3 replay, ladder comparisons, or Judge 3.3 cohort in the sensitivity matrix.\n"
+        if supplemental33 else ""
+    ))
     for k, v in summary.items():
         if isinstance(v, int):
             readme = readme.replace("{{" + k + "}}", f"{v:,}")
@@ -1227,9 +1317,13 @@ def write(written: dict[str, bytes]) -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--judge33-supplement", type=Path, default=DEFAULT_JUDGE33_SUPPLEMENT,
+                        help="Private Dec 22 Judge 3.3 input JSON")
+    args = parser.parse_args()
     if not (RESULTS / "full_rescore").exists() or not (PAPER_DATA / "sessions_14models.jsonl").exists():
         raise SystemExit("Link the private results/ and IntentBench/data/ first (see the module docstring).")
-    written, _, summary = build()
+    written, _, summary = build(args.judge33_supplement)
     write(written)
     total = sum(len(v) for v in written.values())
     for name in sorted(written):

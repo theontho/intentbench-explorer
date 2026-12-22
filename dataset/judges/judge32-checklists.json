@@ -1394,6 +1394,6 @@
    ]
   }
  ],
- "scope": "Non-paper first answers in the frozen expansion plus later additions graded by the same pipeline: four OpenRouter gap fills (wave 19) and the last six direct Anthropic cases (wave 20). Null = missing or not assessed. Run and case indices start at zero. Edit requirement numbers start at one; zero means an addition.",
+ "scope": "Non-paper first answers in the frozen expansion plus later additions graded by the same pipeline: four OpenRouter gap fills (wave 19) and the last six direct Anthropic cases (wave 20). Null = missing or not assessed. Run and case indices start at zero. Edit requirement numbers start at one; zero means an addition. Includes the Dec 22 default Copilot supplement.",
  "version": "3.2"
 }

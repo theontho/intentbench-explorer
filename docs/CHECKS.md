@@ -91,6 +91,11 @@ if the privacy gate finds anything; reviewed placeholder strings inside model an
 pinned `zstandard` package), so a rebuild of unchanged journals leaves `dataset/SHA256SUMS` unchanged.
 `dataset/verify.py` is hand-maintained; the datasheet template is `bench/dataset_readme.md`.
 
+The offline build reads `results/dec22/judge33-dataset-input.json` by default. Override its location
+with `--judge33-supplement /path/to/judge33-dataset-input.json`. It checks the
+supplement against those sessions and writes separate Judge 3.3 records and analyses; the historical
+ladder file and its matched comparison remain separate. Verify both with `python3 dataset/verify.py`.
+
 ## Source layout
 
 Python tools live in `bench/`; run them from the root with `python3 -m bench.<module>`. Reference inputs and judge checklists live under `data/`. The Bun files below are in `eval/`. Keep the three `run_*_eval.mjs` command lines and model catalogs separate.

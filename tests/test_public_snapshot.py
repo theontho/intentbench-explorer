@@ -93,9 +93,11 @@ class Snapshot(unittest.TestCase):
 
     def test_aa_versions_stay_separate(self) -> None:
         models = {m["key"]: m for m in self.data["models"]}
-        self.assertEqual(self.data["aaDate"], "2026-12-19")
+        self.assertEqual(self.data["aaDate"], "2026-12-19 / 2026-12-22")
+        for key, score in (("opus_5_6", 61), ("sonnet_5_6", 54)):
+            self.assertEqual((models[key]["aa"], models[key]["aaDate"]), (score, "2026-12-22"))
         # Off runs lose reasoning-tier scores (Haiku 5.5, Hy4, Qwen4 Max); DeepSeek 1017 gains v5.1.
-        self.assertEqual(sum(m["aa"] is not None for m in models.values()), 51)
+        self.assertEqual(sum(m["aa"] is not None for m in models.values()), 55)
         self.assertEqual(
             sum(m["capabilities"]["aa502"] is not None for m in models.values()), 67
         )
@@ -106,7 +108,7 @@ class Snapshot(unittest.TestCase):
             self.assertEqual(caps["aa_combined"], expected, m["key"])
         self.assertEqual(
             sum(m["capabilities"]["aa_combined"] is not None for m in models.values()),
-            69,
+            73,
         )
         # AA scores follow the run's effort: Helium Low is 25 and High is 50, not the Xhigh 55.
         helium = models["agy_gemini_helium"]
@@ -226,9 +228,9 @@ class Snapshot(unittest.TestCase):
             self.assertEqual(t[key], sum(r[key] for r in routes))
             self.assertEqual(t[key], sum(r[key] for r in gap["screen"].values()))
         self.assertEqual(gap["screen"]["skipped"]["before"], 0)
-        self.assertEqual(gap["screen"]["skipped"]["added"], 3541)
-        self.assertEqual(gap["screen"]["audited"]["after"], 1887)
-        self.assertEqual(t["after"] - t["onlyAdditions"], 2528)
+        self.assertEqual(gap["screen"]["skipped"]["added"], 3604)
+        self.assertEqual(gap["screen"]["audited"]["after"], 2003)
+        self.assertEqual(t["after"] - t["onlyAdditions"], 2617)
         self.assertEqual(
             t["addedOnlyAdditions"],
             sum(r["addedOnlyAdditions"] for r in gap["screen"].values()),
@@ -287,13 +289,14 @@ class Snapshot(unittest.TestCase):
             len(experiments["effort"]),
         )
         routes = experiments["judge"]["routes"]
-        self.assertEqual(len({r["key"] for r in routes}), 60)
+        self.assertEqual(len({r["key"] for r in routes}), 62)
         gap = json.loads((ROOT / "data/judge-gap.json").read_text())["totals"]
         self.assertEqual(
             [sum(r[k] for r in routes) for k in ("n", "before", "after")],
             [gap[k] for k in ("n", "before", "after")],
         )
-        self.assertEqual([gap[k] for k in ("n", "after")], [7990, 5428])
+        historical = [r for r in routes if r["key"] not in {"opus_5_6", "sonnet_5_6"}]
+        self.assertEqual([sum(r[k] for r in historical) for k in ("n", "after")], [7990, 5428])
         for row in routes:
             self.assertIn(
                 models[row["key"]]["source"],
@@ -368,6 +371,8 @@ class Snapshot(unittest.TestCase):
         # Each AA-matched run is its own row at the effort AA measured, paired with its default run.
         models = {m["key"]: m for m in self.data["models"]}
         copilot = [
+            "opus_5_6",
+            "sonnet_5_6",
             "opus_live",
             "sonnet_5_5",
             "haiku_5_5",

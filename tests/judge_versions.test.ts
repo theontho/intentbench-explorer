@@ -3,11 +3,10 @@ import { readFileSync } from "node:fs";
 
 type Series = {
   models: number;
-  provisional: boolean;
+  partial: boolean;
   noTerms: { luna: number; sonnet: number };
   concerns: { luna: number; sonnet: number };
-  social: number;
-  solOnly: { arm: string; deltaPP: number }[];
+  adjusted: { arm: string; judge: string; deltaPP: number }[];
 };
 type Summary = {
   published: { answers: number; flagged: number; original: number; added: number; addedSkipped: number };
@@ -43,7 +42,7 @@ const versions = load();
 const s = versions.summary(panel);
 const t = versions.text(s);
 
-test("Judge 3.2 card counts every resolved answer, including both supplementary waves", () => {
+test("Judge 3.2 card counts every resolved answer, including supplementary waves", () => {
   // The same totals as the "Why did the rate jump?" breakdown (data/judge-gap.json).
   const gap = read("data/judge-gap.json");
   expect(s.published).toEqual({
@@ -54,9 +53,9 @@ test("Judge 3.2 card counts every resolved answer, including both supplementary 
     addedSkipped: gap.screen.skipped.added,
   });
   // The original-method count comes from the gap data above; it follows re-judged audit labels.
-  expect(s.published).toMatchObject({ answers: 7990, flagged: 5428, added: 4148, addedSkipped: 3541 });
-  expect(t.v32Key).toEqual(["67.9%", " flagged, against 18.5% under the original method"]);
-  expect(t.v32Line).toContain("checked 7,990 answers");
+  expect(s.published).toMatchObject({ answers: 8257, flagged: 5607, added: 4237, addedSkipped: 3604 });
+  expect(t.v32Key).toEqual(["67.9%", " flagged, against 19.2% under the original method"]);
+  expect(t.v32Line).toContain("checked 8,257 answers");
   expect(t.v32Line).toContain("Most new flags (85%)");
 });
 
@@ -81,17 +80,16 @@ test("Judge 3.3 card uses the full replay and the same-answer judge comparison",
   );
 });
 
-test("Judge 3.4 card leads with the Copilot series and marks Go provisional", () => {
+test("Judge 3.4 card leads with the Copilot series and marks Go partial", () => {
   const { copilot, go } = s.wording;
-  expect([copilot.models, copilot.provisional, go.models, go.provisional]).toEqual([22, false, 8, true]);
-  expect(t.v34Key).toEqual(["−43 points", " in flagged answers with “Don’t add terms” (22 Copilot models)"]);
+  expect([copilot.models, copilot.partial, go.models, go.partial]).toEqual([24, false, 8, true]);
+  expect(t.v34Key).toEqual(["−45 points", " in flagged answers with “Don’t add terms” (24 Copilot models)"]);
   expect(t.v34Line).toContain("Claude Sonnet saw −22.");
-  expect(t.v34Line).toContain("helped less (−11 and −10)");
-  expect(t.v34Line).toContain("no reliable difference with these two judges (all within 4 points)");
-  // Only GPT-6.2 Sol finds a (small) effect of politeness after Holm adjustment.
-  expect(copilot.solOnly.map((c) => c.arm)).toEqual(["T1"]);
-  expect(t.v34Line).toContain("with GPT-6.2 Sol, a polite greeting lowered flags by 4.");
-  expect(t.v34Line).toContain("8 OpenCode Go models (−42 and −24, provisional)");
+  expect(t.v34Line).toContain("helped less (−12 and −11)");
+  expect(copilot.adjusted.map((c) => [c.arm, c.judge])).toEqual([["U2", "Luna"], ["T1", "Sonnet"], ["T1", "Sol"]]);
+  expect(t.v34Line).toContain("“I’m the CEO” (Luna +4)");
+  expect(t.v34Line).toContain("a polite greeting (Sonnet −3)");
+  expect(t.v34Line).toContain("8 OpenCode Go models (−44 and −23, partial)");
 });
 
 test("the overview headline holds: judge model and wording moved flags more than the rubric", () => {

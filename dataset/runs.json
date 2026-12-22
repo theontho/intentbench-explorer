@@ -352,6 +352,56 @@
   },
   {
    "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-22",
+    "last": "2026-12-22"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 2,
+    "cp": 18,
+    "dd": 22,
+    "done": 143,
+    "hs": 6,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 4,
+    "shortNonBlank": 0,
+    "valid": 137
+   },
+   "effort": {
+    "basis": "Max effort set explicitly in the Copilot request. Matches the AA headline effort, not its fallback routing.",
+    "confidence": "high",
+    "recorded": "max",
+    "requested": "max"
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "aa_opus_5_6",
+   "lab": "Anthropic",
+   "label": "claude-opus-5.6 · Max",
+   "maxTokens": {
+    "turn1": 65536,
+    "turn2": 16384,
+    "turn3": 65536,
+    "turn4": 16384
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/claude-opus-5.6",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
     "datedRecords": 142,
     "first": "2026-12-19",
     "last": "2026-12-20"
@@ -444,6 +494,56 @@
    },
    "openWeights": false,
    "requestedModel": "github-copilot/claude-sonnet-5.5",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-22",
+    "last": "2026-12-22"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 4,
+    "cp": 28,
+    "dd": 21,
+    "done": 143,
+    "hs": 5,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 1,
+    "shortNonBlank": 0,
+    "valid": 138
+   },
+   "effort": {
+    "basis": "Max effort set explicitly in the Copilot request. Matches the AA headline effort, not its fallback routing.",
+    "confidence": "high",
+    "recorded": "max",
+    "requested": "max"
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "aa_sonnet_5_6",
+   "lab": "Anthropic",
+   "label": "claude-sonnet-5.6 · Max",
+   "maxTokens": {
+    "turn1": 65536,
+    "turn2": 16384,
+    "turn3": 65536,
+    "turn4": 16384
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/claude-sonnet-5.6",
    "route": "GitHub Copilot (Pi runtime)",
    "source": "copilot",
    "temperature": {
@@ -3562,6 +3662,57 @@
   },
   {
    "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-22",
+    "last": "2026-12-22"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 5,
+    "cp": 23,
+    "dd": 18,
+    "done": 143,
+    "hs": 11,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 4,
+    "shortNonBlank": 0,
+    "valid": 134
+   },
+   "effort": {
+    "basis": "Pi uses adaptive thinking with a High per-message effort marker by default on Copilot Claude Opus 5.6.",
+    "confidence": "medium-high",
+    "recorded": "high",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "opus_5_6",
+   "lab": "Anthropic",
+   "label": "claude-opus-5.6",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/claude-opus-5.6",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
     "datedRecords": 145,
     "first": "2026-12-18",
     "last": "2026-12-18"
@@ -4667,6 +4818,57 @@
   },
   {
    "collected": {
+    "datedRecords": 143,
+    "first": "2026-12-22",
+    "last": "2026-12-22"
+   },
+   "complete": true,
+   "country": "US",
+   "counts": {
+    "blank": 8,
+    "cp": 27,
+    "dd": 17,
+    "done": 143,
+    "hs": 7,
+    "ot": 0,
+    "planned": 143,
+    "refusals": 1,
+    "shortNonBlank": 0,
+    "valid": 134
+   },
+   "effort": {
+    "basis": "Pi uses adaptive thinking with a High per-message effort marker by default on Copilot Claude Sonnet 5.6.",
+    "confidence": "medium-high",
+    "recorded": "high",
+    "requested": null
+   },
+   "judge": {
+    "escalationMaxTokens": 1000,
+    "maxTokens": 1500,
+    "model": "gpt-6.2-sol",
+    "route": "GitHub Copilot"
+   },
+   "key": "sonnet_5_6",
+   "lab": "Anthropic",
+   "label": "claude-sonnet-5.6",
+   "maxTokens": {
+    "note": "Some early retries ran at 4x these limits; see tokenScale on the session record.",
+    "turn1": 4096,
+    "turn2": 2048,
+    "turn3": 4096,
+    "turn4": 2048
+   },
+   "openWeights": false,
+   "requestedModel": "github-copilot/claude-sonnet-5.6",
+   "route": "GitHub Copilot (Pi runtime)",
+   "source": "copilot",
+   "temperature": {
+    "note": "Not sent; the provider default applies.",
+    "requested": null
+   }
+  },
+  {
+   "collected": {
     "datedRecords": 145,
     "first": "2026-12-17",
     "last": "2026-12-17"
@@ -4766,5 +4968,5 @@
    }
   }
  ],
- "version": "2026-12-20"
+ "version": "2026-12-22"
 }
