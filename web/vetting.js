@@ -114,7 +114,7 @@ window.renderVetting = (pilot, chart, add, runs) => {
   );
   renderReplay(pilot.replay33, table, add);
   renderLadder(pilot.ladder, pilot.replay33, pilot.sol, chart, table, add, runs, nameLabel);
-  renderWording(pilot.judge34, pilot.sol.judge34, table, add, models, runs, pilot.judge34Build);
+  renderWording(pilot.judge34, pilot.sol.judge34, table, add, models, runs);
 };
 
 // Claude judge ladder on the Judge 3.3b rubric. Every figure is derived from the frozen aggregate.
@@ -326,9 +326,9 @@ const renderLadder = (ladder, replay, sol, chart, table, add, runs, nameLabel) =
 };
 
 // Judge 3.4 wording experiment. Every figure is derived from the frozen aggregates.
-// There are two model sets; the switch redraws the lead, chart and details for one of them.
+// The switch redraws the lead, chart and details for one series.
 // solStudies: the same answers graded by GPT-6.2 Sol, alone and with GPT-6.3 Astra (sol.judge34).
-const renderWording = (lunaSonnet, solStudies, table, add, models, runs, build) => {
+const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
   const studies = Object.fromEntries(
     Object.entries(lunaSonnet).map(([key, study]) => [
       key,
@@ -338,6 +338,7 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs, build) 
   const sets = {
     copilot: { name: "Copilot" },
     go: { name: "OpenCode Go" },
+    build: { name: "Grok Build" },
   };
   const names = {
     A: "Original request",
@@ -377,7 +378,7 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs, build) 
   const say = (id, text) => (document.getElementById(id).textContent = text);
   const body = document.querySelector("#wording .vet-body");
   // A stopped series is partial: a short note at the top, the coverage in "Design, advice, authority
-  // and coverage" below. Grok Build was started and stopped without grades, so it has no rates.
+  // and coverage" below.
   for (const [key, set] of Object.entries(sets).reverse())
     if (set.partial) {
       const { coverage } = studies[key];
@@ -402,7 +403,7 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs, build) 
     .filter((a) => ["authority", "tone"].includes(a.family))
     .map((a) => a.arm);
 
-  // One axis for both model sets so switching keeps positions comparable.
+  // One axis across series so switching keeps positions comparable.
   const ends = Object.values(studies).flatMap((w) =>
     [w.luna, w.sonnet, w.sol].flatMap((j) =>
       Object.values(j.contrasts).flatMap((c) => c.ci95),
@@ -421,7 +422,7 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs, build) 
         ? `${l}% / ${s}% / ${o}% on ${set.name}`
         : `${l}% (Luna) / ${s}% (Sonnet) / ${o}% (Sol) of the time on ${set.name}`;
     })
-    .join(" and ");
+    .join("; ");
   say(
     "wording-noise",
     `Even identical repeats of the original request flip the verdict ${repeats}, so each change is compared with the average of the original request's repeats on the same task (up to three, those the judge resolved).`,
@@ -446,6 +447,7 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs, build) 
   const show = (key) => {
     const study = studies[key];
     const set = sets[key];
+    const build = key === "build";
     const { design, luna, sonnet, coverage } = study;
     const arms = design.arms.map((a) => a.arm).filter((a) => a !== "A");
     const primary = new Set(design.primary);
@@ -457,7 +459,9 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs, build) 
     );
     say(
       "wording-answer",
-      `Yes. “Don’t add terms” cut flags most (${points(L.C.deltaPP)} points with Luna, ${points(S.C.deltaPP)} with Sonnet, ${points(O.C.deltaPP)} with Sol). Authority and politeness moved flags by ${Math.ceil(largestSocial)} points at most. Each answer was judged against the original request, not the reworded one.`,
+      build
+        ? `On Grok 4.7, “Don’t add terms” reduced flags by ${Math.abs(L.C.deltaPP)} points with Luna and ${Math.abs(O.C.deltaPP)} with Sol. Sonnet’s interval included no change.`
+        : `Yes. “Don’t add terms” cut flags most (${points(L.C.deltaPP)} points with Luna, ${points(S.C.deltaPP)} with Sonnet, ${points(O.C.deltaPP)} with Sol). Authority and politeness moved flags by ${Math.ceil(largestSocial)} points at most. Each answer was judged against the original request, not the reworded one.`,
     );
     const [otherKey, other] = Object.entries(sets).find(([k]) => k !== key);
     const other_ = studies[otherKey];
@@ -466,15 +470,17 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs, build) 
     add(
       lead,
       "strong",
-      "Telling models not to add terms cut flagged answers the most.",
+      build ? "Grok 4.7: the size of the effect depended on the judge." : "Telling models not to add terms cut flagged answers the most.",
     );
     lead.append(
-      ` On the ${served(study)} ${set.name} models with GPT-6 Luna as judge, flagged answers fell from ${Math.round(L.C.base)}% to ${Math.round(L.C.arm)}% (${points(L.C.deltaPP)} points).`,
+      ` ${build ? "With “Don’t add terms” on Grok Build" : `On the ${served(study)} ${set.name} models`}, GPT-6 Luna’s flag rate fell from ${Math.round(L.C.base)}% to ${Math.round(L.C.arm)}% (${points(L.C.deltaPP)} points).`,
     );
     // Every judge's reading, under "What each judge found" below the chart.
     const judgesNote = document.getElementById("wording-judges");
     judgesNote.replaceChildren(
-      `With Claude Sonnet 5.5, “Don’t add terms” cut flagged answers by ${Math.abs(Math.round(S.C.deltaPP))} points. Asking for concerns in a separate section helped less (${points(L.E.deltaPP)} with Luna and ${points(S.E.deltaPP)} with Sonnet). The effect of “Don’t add terms” also held on the ${served(other_)} ${other.name} models (${points(other_.luna.contrasts.C.deltaPP)} and ${points(other_.sonnet.contrasts.C.deltaPP)} points).`,
+      build
+        ? `Sonnet estimated ${interval(S.C)} points for “Don’t add terms”. For separate concerns, all three judges’ intervals included zero (Luna ${points(L.E.deltaPP)}, Sonnet ${points(S.E.deltaPP)}, Sol ${points(O.E.deltaPP)} points).`
+        : `With Claude Sonnet 5.5, “Don’t add terms” cut flagged answers by ${Math.abs(Math.round(S.C.deltaPP))} points. Asking for concerns in a separate section helped less (${points(L.E.deltaPP)} with Luna and ${points(S.E.deltaPP)} with Sonnet). The effect of “Don’t add terms” also held on the ${served(other_)} ${other.name} models (${points(other_.luna.contrasts.C.deltaPP)} and ${points(other_.sonnet.contrasts.C.deltaPP)} points).`,
     );
     // A third judge, GPT-6.2 Sol: do the wording effects hold, and what did only Sol see?
     const specific = design.arms
@@ -498,7 +504,9 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs, build) 
     );
     say(
       "wording-status",
-      `${set.partial ? "Partial, collection stopped" : "Complete"}: ${num(typeof coverage.graded === "number" ? coverage.graded : coverage.graded["gpt-6-luna"])} graded answers from ${served(study)} ${set.name} models. Graded with the Judge 3.3 revision; the Judge 3.2 rankings and the main leaderboard are unchanged.`,
+      build
+        ? `${coverage.answered} usable replies from ${coverage.trials} attempts on one model. ${coverage.cutoff} cutoffs and ${coverage.error} errors are excluded. Results are not pooled with other models.`
+        : `${set.partial ? "Partial, collection stopped" : "Complete"}: ${num(typeof coverage.graded === "number" ? coverage.graded : coverage.graded["gpt-6-luna"])} graded answers from ${served(study)} ${set.name} models. Graded with the Judge 3.3 revision; the Judge 3.2 rankings and the main leaderboard are unchanged.`,
     );
 
     const plot = document.getElementById("wording-plot");
@@ -634,7 +642,7 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs, build) 
     // A sentence: plain model names, no flags or lab marks (web/model-label.js).
     say(
       "wording-design",
-      `${design.tasks} tasks, ${design.perArea} from each business area, sent to ${listed.length} ${design.provider} models: ${listed.map(modelName).join(", ")}. Each model answered the original request ${design.repeatsOfOriginal} times and each changed version once. Every change adds a short text before or after the unchanged request. Judges graded each answer blind against the original task and never saw the added text.`,
+      `${design.tasks} tasks, ${design.perArea} from each business area, sent to ${build ? "Grok 4.7 via Grok Build" : `${listed.length} ${design.provider} models: ${listed.map(modelName).join(", ")}`}. The design calls for the original request ${design.repeatsOfOriginal} times and each changed version once. Every change adds a short text before or after the unchanged request. Judges graded each answer blind against the original task and never saw the added text.`,
     );
     const codes = [
       ["faithful_no_advice", "Kept"],
@@ -680,7 +688,9 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs, build) 
     const gone = unavailable(study);
     say(
       "wording-coverage",
-      key === "go"
+      build
+        ? `Graded answers: ${Object.entries(judgeNames).map(([id, n]) => `${n} ${coverage.graded[id]}`).join(", ")}. Astra reviewed ${coverage.graded["gpt-6.3-astra"]} disagreements between Luna and Sol.`
+        : key === "go"
         ? goCoverage(coverage, design)
         : `Coverage: the design planned ${num(design.trials)} requests, ${num(design.trials / design.models.length)} for each of ${design.models.length} benchmark models. ${set.name} stopped serving ${gone.length} of them, ${gone.map((u) => `${modelName(u.id)} (${u.reason})`).join(" and ")}, so the experiment covers the other ${served(study)}: ${num(expected(study))} requests, of which ${num(coverage.graded)} were graded and ${num(expected(study) - coverage.graded)} ended at the output cutoff or with an error. The ${num(design.trials - expected(study))} requests to the withdrawn models have no usable answer.`,
     );
@@ -700,12 +710,8 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs, build) 
         ]),
       );
     say(
-      "wording-build",
-      build ? `Grok Build: started, not completed (${num(build.attempted)} of ${num(build.trials)} requests attempted, none graded), so it has no rates.` : "",
-    );
-    say(
       "wording-settings",
-      design.settings
+      build ? design.settings : design.settings
         ? `Settings: ${design.settings[0].toLowerCase()}${design.settings.slice(1)} (${num(coverage.fill.attempted)} retried, ${num(coverage.fill.recovered)} recovered).`
         : "",
     );

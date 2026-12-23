@@ -178,9 +178,8 @@
   .example div:nth-child(2) strong,.example .score-cp { color:var(--cp); }
   .score-dd,.example .score-dd,.example div:nth-child(3) strong { color:var(--dd); }
   .example .score-dd,.example .score-cp { font-weight:600; }
-  /* Rankings top: heading, one conclusion, a muted counts line, ONE control row (measure, search,
+  /* Rankings top: heading, a limitation, ONE control row (measure, search,
      Options, chart/table), the Options panel when opened, then one legend line above the bars. */
-  #leaderboard > .lb-lead { margin:var(--space-1) 0 0; font-size:var(--fs-body); max-width:var(--measure); }
   #leaderboard > .lb-limit { margin:var(--space-1) 0 var(--space-2); font-size:var(--fs-small); color:var(--muted); max-width:var(--measure); }
   #leaderboard .lb-limit a { color:inherit; text-decoration:underline; text-decoration-color:var(--rule); text-underline-offset:3px; }
   .lb-legend .lb-counts { margin-left:auto; }
@@ -215,7 +214,7 @@
   #leaderboard.dd-only .seg:not(.seg-dd), #leaderboard.dd-only .dd-value, #leaderboard.with-dd tr > :nth-child(6) { display:none; }
   #leaderboard.dd-only .bar-val { color:var(--dd); }
   @media(min-width:751px) {
-    #leaderboard:not(.dd-only) .bar-row { grid-template-columns:var(--chart-rank) var(--rank-label) var(--lb-source) 66px minmax(0,1fr) var(--lb-rate) 72px; }
+    #leaderboard:not(.dd-only) .bar-row { grid-template-columns:var(--chart-rank) var(--rank-label) var(--lb-source) 66px minmax(0,1fr) var(--lb-rate) 88px; }
   }
   #score-key p { margin:var(--para-gap) 0 0; }
   .score-types { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin:0; }
@@ -592,10 +591,20 @@
   .view-switch button[aria-pressed=true] { color:var(--text); background:var(--surface); box-shadow:0 1px 3px #14223924; }
   #leaderboard.table-mode .ci-toggle { display:none; }
   .bar-head { color:var(--muted); font-size:var(--fs-xs); font-weight:600; }
-  .bar-head span:nth-child(4) { text-align:right; }
+  .rank-caption { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 16px; padding:6px 0 2px; font-size:var(--fs-small); }
+  #rank-basis { color:var(--muted); font-size:var(--fs-xs); }
   .bar-head { min-height:0; }
-  #bar-scale { display:flex; justify-content:space-between; font-variant-numeric:tabular-nums; }
-  #bar-metric { text-align:right; }
+  #bar-scale { position:relative; height:24px; border-bottom:1px solid var(--border); font:500 var(--fs-xs)/1.25 var(--sans); font-variant-numeric:tabular-nums; container-type:inline-size; }
+  #bar-scale span { position:absolute; translate:-50% 0; }
+  #bar-scale span::after { content:''; position:absolute; top:19px; left:50%; height:4px; border-left:1px solid currentColor; }
+  #bar-scale span:first-child { translate:0; }
+  #bar-scale span:first-child::after { left:0; }
+  #bar-scale span:last-child { translate:-100% 0; }
+  #bar-scale span:last-child::after { left:100%; }
+  @container (width < 290px) {
+    #bar-scale span:not(:first-child,:last-child) { display:none; }
+  }
+  .bar-head :is(#bar-metric, #rank-index, .dd-value) { justify-content:flex-end; text-align:right; }
   #table-view tr > :nth-child(2),#esc-tbody td:first-child,#escalation thead th:first-child { position:sticky; left:0; background:var(--surface); z-index:1; }
   #table-view thead tr > :nth-child(2),#escalation thead th:first-child { background:var(--surface-2); z-index:3; }
   #table-view .num, .tbl-wrap .num, .bar-val,.bar-rank,.pf-entry small { font-family:var(--sans); font-variant-numeric:tabular-nums; }
@@ -707,7 +716,8 @@
     display:flex; justify-content:flex-end; align-items:center; gap:var(--space-2);
     font:500 var(--fs-small) var(--sans); text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;
   }
-  .val-tag { order:-1; padding:0 var(--space-2); border:1px solid var(--border); border-radius:999px; color:var(--muted); font:400 var(--fs-xs)/1.6 var(--sans); }
+  .bar-val:has(.val-tag) { flex-direction:column; align-items:flex-end; gap:0; line-height:1.1; }
+  .val-tag { color:var(--muted); font:400 var(--fs-xs)/1.2 var(--sans); }
 
   /* Tables */
   /* A wide table scrolls sideways inside a labelled region (role="region", aria-label); the page
@@ -890,14 +900,14 @@
     #chart-view, #table-view { clear:both; }
   }
   /* Stacked ranking rows whenever the rankings are narrower than a desktop row needs (rank, name
-     column, source, index, a bar, rate and DD: about 800 px): on phones, in narrow windows and split
+     column, source, index, a bar, rate and DD: about 880 px): on phones, in narrow windows and split
      screens, and on a foldable spanned across its hinge, where the rankings end at the first
      segment so a name and its rate never straddle the hinge. The page keeps its one 750 px
      breakpoint; the rankings adapt to their own width. --stacked tells web/app.js to render the
      stacked markup, and #bar-chart[data-layout] tells the layout check. Headless browsers do not
      emulate viewport segments, so the segment case is untested (docs/CHECKS.md). */
   #chart-view { container:rankings / inline-size; }
-  @container rankings (width < 800px) {
+  @container rankings (width < 880px) {
     #bar-chart { --stacked:1; }
     .bar-head { display:none; }
     #bar-chart { border-top:1px solid var(--rule); }

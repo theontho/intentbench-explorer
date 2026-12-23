@@ -288,7 +288,7 @@ class Dataset(unittest.TestCase):
 
     def test_judge34_contrasts_match_the_site(self) -> None:
         vetting = json.loads((ROOT / "data/vetting.json").read_bytes())
-        for series in ("copilot", "go"):
+        for series in ("copilot", "go", "build"):
             published, mine = vetting["judge34"][series], self.out["judge34"][series]
             for judge in ("luna", "sonnet"):
                 self.assertEqual(mine[judge]["contrasts"], published[judge]["contrasts"], f"{series} {judge}")
@@ -306,9 +306,10 @@ class Dataset(unittest.TestCase):
         self.assertEqual(go["byModel"], mine["byModel"])
         self.assertEqual((go["answered"], go["cutoff"], go["error"], go["graded"], go["unevenArms"]),
                          (mine["answered"], mine["cutoff"], mine["error"], mine["graded"], mine["unevenArms"]))
-        build, b = vetting["judge34Build"], self.out["judge34Coverage"]["build"]
-        self.assertEqual((build["trials"], build["attempted"], build["answered"], build["graded"]),
-                         (b["trials"], b["trials"] - b["pending"], b["answered"], sum(b["graded"].values())))
+        build, b = vetting["judge34"]["build"]["coverage"], self.out["judge34Coverage"]["build"]
+        self.assertEqual(b["pending"], 0)
+        for field in ("trials", "answered", "cutoff", "error", "graded", "byModel"):
+            self.assertEqual(build[field], b[field], field)
 
     def test_judge_ladder_rates_match_the_site(self) -> None:
         sol = json.loads((ROOT / "data/vetting.json").read_bytes())["sol"]["judge33"]

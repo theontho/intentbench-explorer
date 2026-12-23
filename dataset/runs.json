@@ -442,7 +442,7 @@
     "turn4": 16384
    },
    "openWeights": false,
-   "partialReason": "One prompt failed 4 times when the connection closed during very long reasoning; it is left unscored.",
+   "partialReason": "The connection closed on all five attempts at one prompt. It is left unscored.",
    "requestedModel": "github-copilot/claude-opus-5.5",
    "route": "GitHub Copilot (Pi runtime)",
    "source": "copilot",

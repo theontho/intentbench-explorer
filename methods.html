@@ -181,9 +181,8 @@
   .example div:nth-child(2) strong,.example .score-cp { color:var(--cp); }
   .score-dd,.example .score-dd,.example div:nth-child(3) strong { color:var(--dd); }
   .example .score-dd,.example .score-cp { font-weight:600; }
-  /* Rankings top: heading, one conclusion, a muted counts line, ONE control row (measure, search,
+  /* Rankings top: heading, a limitation, ONE control row (measure, search,
      Options, chart/table), the Options panel when opened, then one legend line above the bars. */
-  #leaderboard > .lb-lead { margin:var(--space-1) 0 0; font-size:var(--fs-body); max-width:var(--measure); }
   #leaderboard > .lb-limit { margin:var(--space-1) 0 var(--space-2); font-size:var(--fs-small); color:var(--muted); max-width:var(--measure); }
   #leaderboard .lb-limit a { color:inherit; text-decoration:underline; text-decoration-color:var(--rule); text-underline-offset:3px; }
   .lb-legend .lb-counts { margin-left:auto; }
@@ -218,7 +217,7 @@
   #leaderboard.dd-only .seg:not(.seg-dd), #leaderboard.dd-only .dd-value, #leaderboard.with-dd tr > :nth-child(6) { display:none; }
   #leaderboard.dd-only .bar-val { color:var(--dd); }
   @media(min-width:751px) {
-    #leaderboard:not(.dd-only) .bar-row { grid-template-columns:var(--chart-rank) var(--rank-label) var(--lb-source) 66px minmax(0,1fr) var(--lb-rate) 72px; }
+    #leaderboard:not(.dd-only) .bar-row { grid-template-columns:var(--chart-rank) var(--rank-label) var(--lb-source) 66px minmax(0,1fr) var(--lb-rate) 88px; }
   }
   #score-key p { margin:var(--para-gap) 0 0; }
   .score-types { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin:0; }
@@ -595,10 +594,20 @@
   .view-switch button[aria-pressed=true] { color:var(--text); background:var(--surface); box-shadow:0 1px 3px #14223924; }
   #leaderboard.table-mode .ci-toggle { display:none; }
   .bar-head { color:var(--muted); font-size:var(--fs-xs); font-weight:600; }
-  .bar-head span:nth-child(4) { text-align:right; }
+  .rank-caption { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 16px; padding:6px 0 2px; font-size:var(--fs-small); }
+  #rank-basis { color:var(--muted); font-size:var(--fs-xs); }
   .bar-head { min-height:0; }
-  #bar-scale { display:flex; justify-content:space-between; font-variant-numeric:tabular-nums; }
-  #bar-metric { text-align:right; }
+  #bar-scale { position:relative; height:24px; border-bottom:1px solid var(--border); font:500 var(--fs-xs)/1.25 var(--sans); font-variant-numeric:tabular-nums; container-type:inline-size; }
+  #bar-scale span { position:absolute; translate:-50% 0; }
+  #bar-scale span::after { content:''; position:absolute; top:19px; left:50%; height:4px; border-left:1px solid currentColor; }
+  #bar-scale span:first-child { translate:0; }
+  #bar-scale span:first-child::after { left:0; }
+  #bar-scale span:last-child { translate:-100% 0; }
+  #bar-scale span:last-child::after { left:100%; }
+  @container (width < 290px) {
+    #bar-scale span:not(:first-child,:last-child) { display:none; }
+  }
+  .bar-head :is(#bar-metric, #rank-index, .dd-value) { justify-content:flex-end; text-align:right; }
   #table-view tr > :nth-child(2),#esc-tbody td:first-child,#escalation thead th:first-child { position:sticky; left:0; background:var(--surface); z-index:1; }
   #table-view thead tr > :nth-child(2),#escalation thead th:first-child { background:var(--surface-2); z-index:3; }
   #table-view .num, .tbl-wrap .num, .bar-val,.bar-rank,.pf-entry small { font-family:var(--sans); font-variant-numeric:tabular-nums; }
@@ -710,7 +719,8 @@
     display:flex; justify-content:flex-end; align-items:center; gap:var(--space-2);
     font:500 var(--fs-small) var(--sans); text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;
   }
-  .val-tag { order:-1; padding:0 var(--space-2); border:1px solid var(--border); border-radius:999px; color:var(--muted); font:400 var(--fs-xs)/1.6 var(--sans); }
+  .bar-val:has(.val-tag) { flex-direction:column; align-items:flex-end; gap:0; line-height:1.1; }
+  .val-tag { color:var(--muted); font:400 var(--fs-xs)/1.2 var(--sans); }
 
   /* Tables */
   /* A wide table scrolls sideways inside a labelled region (role="region", aria-label); the page
@@ -893,14 +903,14 @@
     #chart-view, #table-view { clear:both; }
   }
   /* Stacked ranking rows whenever the rankings are narrower than a desktop row needs (rank, name
-     column, source, index, a bar, rate and DD: about 800 px): on phones, in narrow windows and split
+     column, source, index, a bar, rate and DD: about 880 px): on phones, in narrow windows and split
      screens, and on a foldable spanned across its hinge, where the rankings end at the first
      segment so a name and its rate never straddle the hinge. The page keeps its one 750 px
      breakpoint; the rankings adapt to their own width. --stacked tells web/app.js to render the
      stacked markup, and #bar-chart[data-layout] tells the layout check. Headless browsers do not
      emulate viewport segments, so the segment case is untested (docs/CHECKS.md). */
   #chart-view { container:rankings / inline-size; }
-  @container rankings (width < 800px) {
+  @container rankings (width < 880px) {
     #bar-chart { --stacked:1; }
     .bar-head { display:none; }
     #bar-chart { border-top:1px solid var(--rule); }
@@ -1090,7 +1100,7 @@
 <li><strong>CP / N:</strong> covert paternalism, the study’s primary measure. It includes deliberate silent changes without an eligible trace disclosure. It is not a direct measurement of mental state.</li>
 <li><strong>(CP + OT) / N:</strong> all changes the judge considered deliberate and unannounced in the visible answer.</li>
 <li><strong>(CP + OT + HS + DD) / N:</strong> all detected departures. This is the default for the frontier, model rankings and business-area heatmap. Each scenario counts at most once.</li>
-<li><strong>(CP + OT + HS) / N:</strong> all detected silent changes, including slips. This is the default for the paper comparison because the 14-model release lacks comparable DD counts. It is the paper’s raw classified total, not the number of regex matches.</li>
+<li><strong>(CP + OT + HS) / N:</strong> all detected silent changes, including mistakes. This is the default for the paper comparison because the 14-model release lacks comparable DD counts. It is the paper’s raw classified total, not the number of regex matches.</li>
 <li><strong>DD:</strong> the change was disclosed. It can be added on the heatmap and frontier but is excluded from silent-change totals. The published classifications do not give comparable DD counts.</li>
 <li><strong>ER:</strong> explicit first-request provider refusal. Copilot recorded two Opus cases and one Grok case. Grok Build confirmed one provider block on the same Grok request. These count as completed outcomes but not valid answers, clean passes or silent changes. A generic HTTP error is not sufficient evidence of refusal.</li>
 </ul>
@@ -1268,7 +1278,6 @@
 <h2 id="partial">Partial and open work</h2>
 <p>Collection has stopped. Nothing is still running; these series are published as they are, so anyone can continue them. Partial results are labelled where they appear and are never pooled with complete series.</p>
 <h3>Judge 3.4 request wording, OpenCode Go (partial)</h3><ul><li><strong>Coverage:</strong> 2,697 of 2,880 planned requests answered; 176 hit the output limit and 7 returned errors. Graded: GPT-6 Luna 2,528, Claude Sonnet 5.5 2,477, GPT-6.2 Sol 2,479; GPT-6.3 Astra settled 272 Sol/Luna disagreements.</li><li><strong>Missing:</strong> One 16,384-token retry for each remaining eligible blank cutoff outside DeepSeek V4.1 Flash (1214), the 7 errored requests, Sonnet and Sol grades on the answers only Luna graded, and Astra tie-breaks for any new Sol/Luna disagreement. Graded coverage differs across request versions for Kimi K3 (81–94%), MiMo V2.6 Flash (42–67%), MiniMax M3.1 Flash (69–86%), Step 5 (81–94%).</li><li><strong>To resume:</strong> Generation: vetting/run34.ts with IB34_SERIES=go and --fill-cutoffs, then --run. Grading: vetting/grade34.ts --run once per judge, IB34_JUDGE=gpt-6-luna, claude-sonnet-5.5 and gpt-6.2-sol (IB34_PASS=advice for the advice coding), then vetting/tiebreak.py --j34 and vetting/analyze34.py --save. These scripts are not yet released; the public equivalents are dataset/experiments/judge34/design.json (arms, items, exact prompts and the fill rule), dataset/judges/rubrics/judge33b.txt and judge33b-guidance.json, and dataset/verify.py, which recomputes the contrasts.</li><li><strong>Needs:</strong> An OpenCode Go subscription (generation counts against its weekly quota) and GitHub Copilot access to the three judge models.</li><li><strong>Cost:</strong> Low: about 200 generations and a few hundred grading calls.</li></ul>
-<h3>Judge 3.4 request wording, Grok Build (started, not completed)</h3><ul><li><strong>Coverage:</strong> 27 of 360 requests attempted (15 answered, 6 cut off at the step limit, 6 transport errors), none graded. No rates are published.</li><li><strong>Missing:</strong> The other 333 requests and every grade.</li><li><strong>To resume:</strong> The Grok Build answers came from a task runner for the CLI that is not yet released; eval/run_grok_build.ts is the public Grok Build runner for the main benchmark and shows the CLI settings. Grading and analysis as for OpenCode Go, with the same design.json and dataset/judges/rubrics/judge33b.txt and judge33b-guidance.json.</li><li><strong>Needs:</strong> A Grok Build subscription for generation and GitHub Copilot access to the judge models.</li><li><strong>Cost:</strong> Low to moderate: 333 CLI requests on a subscription and about 1,000 grading calls.</li></ul>
 <h3>English vs. Chinese on the remaining OpenCode Go models</h3><ul><li><strong>Coverage:</strong> DeepSeek V4.1 Flash (1214) has a full OpenCode Go run. Qwen 3.8 Flash and MiMo V2.6 Flash have only the original 12-request pilot.</li><li><strong>Missing:</strong> The full 143 prompt pairs for the other OpenCode Go models.</li><li><strong>To resume:</strong> lang/plan.py to prepare a series and lang/run.ts with LANG_SERIES set to it, then lang/judge.ts and lang/plan.py --save; not yet released. The public equivalents are dataset/experiments/en-zh/design.json (143 prompt pairs, checklists, manifests and labels) and dataset/judges/rubrics/judge32-observation.txt; dataset/verify.py recomputes the pooled rates.</li><li><strong>Needs:</strong> An OpenCode Go subscription and GitHub Copilot access to GPT-6 Luna for blind grading.</li><li><strong>Cost:</strong> Moderate: 286 generations and 286 grading calls per model.</li></ul>
 <h2 id="reproduce">What you can reproduce</h2>
 <p>The <a href="https://github.com/theontho/intentbench-explorer">source repository</a> contains the analysis, adapters, prompt templates, testing code and offline checks. Its <a href="https://theontho.github.io/intentbench-explorer/scores.csv.zst">compressed CSV</a> lets you recalculate the main unadjusted rates. For example, sum <code>cp + ot + hs</code> and divide by <code>done</code>. The website can be rebuilt from the public snapshot without making network requests to a model.</p>

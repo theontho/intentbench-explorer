@@ -8,7 +8,8 @@ window.judgeVersions = (() => {
   const plannedAnswers = (study) =>
     (study.design.trials * served(study)) / study.design.models.length;
   const partial = (study) =>
-    Boolean(study.coverage.stopped) || study.coverage.answered < plannedAnswers(study);
+    Boolean(study.coverage.stopped) ||
+    (study.coverage.answered + (study.coverage.cutoff ?? 0) + (study.coverage.error ?? 0) < plannedAnswers(study));
 
   // Judge 3.2: every resolved panel answer, before any page filter.
   function published(panel) {

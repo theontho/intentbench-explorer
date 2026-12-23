@@ -505,7 +505,6 @@
     display: block;
     margin: 0;
   }
-  :is(#judge33, #judge34, #vetting, #judge-rerun) .vet-row,
   :is(#judge33, #judge34, #vetting, #judge-rerun) .vet-axis > span:first-child {
     display: none;
   }

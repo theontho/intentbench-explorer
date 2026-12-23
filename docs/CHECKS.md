@@ -109,6 +109,21 @@ Edit the UI in `web/template.html`, `web/style.css`, `web/app.js`,
 to embed them and the current data into a standalone `report.html`. Do not
 edit the generated file directly.
 
+## Copilot catalog access (22 December 2026)
+
+The eight catalog entries without Copilot results were each tried on the first eligible
+benchmark prompt using the exact model ID. None returned an answer on the tested account.
+These are access results, not refusals or benchmark scores.
+
+| Copilot response | Model IDs |
+|---|---|
+| `model_deprecated` | `claude-opus-4.8`, `grok-4.5` |
+| `model_not_supported` | `claude-fable-5.1`, `claude-fable-5.2`, `gemini-4-hydrogen`, `gemini-4-neon`, `gemini-helium`, `kimi-k3.1-pro` |
+
+`bench.run_copilot_public --catalog-gaps` continues into full runs for successful pilots.
+For access checks alone, use `eval/run_copilot_eval.mjs` with `--limit 1` and an isolated
+output journal.
+
 ## Copilot budget runner (live requests, not part of the checks)
 
 `IB_WORKERS=16 bun eval/copilot_budget.ts` starts or resumes the experiment. Only run

@@ -103,7 +103,11 @@ class Pilot(unittest.TestCase):
     def test_wording_series(self) -> None:
         # Copilot is complete apart from two models Copilot no longer serves; Go is provisional.
         series = self.data["judge34"]
-        self.assertEqual(list(series), ["copilot", "go"])
+        self.assertEqual(list(series), ["copilot", "go", "build"])
+        build = series["build"]
+        self.assertEqual(build["design"]["models"], ["grok-build"])
+        self.assertEqual(build["design"]["arms"], series["copilot"]["design"]["arms"])
+        self.assertEqual(build["coverage"]["status"], {"stop": 336, "length": 6, "error": 18})
         copilot, go = series["copilot"], series["go"]
         self.assertEqual(copilot["design"]["provider"], "GitHub Copilot")
         self.assertEqual(go["design"]["provider"], "OpenCode Go")
@@ -154,8 +158,8 @@ class Pilot(unittest.TestCase):
             self.assertLessEqual(r["resolved"], cells * 3)
         c = w["coverage"]
         self.assertEqual(sum(c["status"].values()), design["trials"])
-        if c.get("stopped"):
-            # A stopped series: every request was attempted; cut-offs and errors are left out.
+        if isinstance(c["graded"], dict):
+            # Go and Build report usable replies and separate counts for each judge.
             self.assertEqual((c["answered"], c["cutoff"], c["error"]),
                              (c["status"]["stop"], c["status"]["length"], c["status"]["error"]))
             self.assertEqual(sum(m["trials"] for m in c["byModel"].values()), design["trials"])
@@ -195,6 +199,12 @@ class Pilot(unittest.TestCase):
             self.assertLessEqual(r["unanimous"], r["cells"])
             # The page's short answer depends on these orderings.
             k = j["contrasts"]
+            if w["design"]["provider"] == "Grok Build CLI":
+                self.assertLess(k["C"]["deltaPP"], 0)
+                self.assertEqual(k["C"]["ci95"][1] < 0, judge == "luna")
+                self.assertLessEqual(k["E"]["ci95"][0], 0)
+                self.assertGreaterEqual(k["E"]["ci95"][1], 0)
+                continue
             self.assertEqual(min(k, key=lambda a: k[a]["deltaPP"]), "C")
             for arm in primary:
                 self.assertLess(k[arm]["ci95"][1], 0)
@@ -347,6 +357,8 @@ class Pilot(unittest.TestCase):
             self.assertIn("experimental", series.pop("series"))
             design = dict(series.pop("design"))
             extra = {"unavailable": list, "settings": str} if name == "copilot" else {}
+            if name == "build":
+                extra["settings"] = str
             for key, kind in extra.items():
                 self.assertIsInstance(design.pop(key), kind)
             self.assertEqual(
@@ -370,8 +382,9 @@ class Pilot(unittest.TestCase):
             if name == "copilot":
                 self.assertIn("no longer served", coverage.pop("pendingNote"))
             else:
-                self.assertIn("DeepSeek V4.1 Flash (1214)", coverage.pop("stoppedNote"))
-                self.assertIs(coverage.pop("stopped"), True)
+                self.assertIn("DeepSeek V4.1 Flash (1214)" if name == "go" else "360 planned trials",
+                              coverage.pop("stoppedNote"))
+                self.assertIs(coverage.pop("stopped"), name == "go")
                 self.assertTrue(all(isinstance(m, str) for m in coverage.pop("unevenArms")))
             wording[name] = {**series, "coverage": coverage}
         ladder = dict(self.data["ladder"])
@@ -400,8 +413,6 @@ class Pilot(unittest.TestCase):
             "haikuRule": rule,
             "disagreement": disagreement,
         }
-        build = dict(self.data["judge34Build"])
-        self.assertEqual(build.pop("status"), "started, not completed")
         sol = dict(self.data["sol"])
         self.assertIn("experimental", sol.pop("series"))
         self.assertTrue(
@@ -412,7 +423,6 @@ class Pilot(unittest.TestCase):
                     "judge34": wording,
                     "ladder": ladder,
                     "sol": sol,
-                    "judge34Build": build,
                 }
             )
         )
@@ -439,7 +449,7 @@ class Pilot(unittest.TestCase):
 
     def test_sol_judge34(self) -> None:
         sol = self.data["sol"]["judge34"]
-        self.assertEqual(set(sol), {"copilot", "go"})
+        self.assertEqual(set(sol), {"copilot", "go", "build"})
         for name, series in sol.items():
             design = self.data["judge34"][name]["design"]
             arms = [a["arm"] for a in design["arms"]]
@@ -458,14 +468,14 @@ class Pilot(unittest.TestCase):
                         if "pHolm" in c:
                             self.assertGreaterEqual(c["pHolm"], c["p"])
                     for arm in ("B", "C", "D", "E"):
-                        self.assertLess(j["contrasts"][arm]["ci95"][1], 0)
+                        self.assertEqual(j["contrasts"][arm]["ci95"][1] < 0, not (name == "build" and arm == "E"))
                     r = j["repeatability"]
                     self.assertLessEqual(r["unanimous"], r["cells"])
                     self.assertAlmostEqual(r["flipRate"], 100 - r["pairwiseAgreement"], 1)
             # Sonnet also finds a greeting effect on the expanded Copilot series.
             t1 = series["sol"]["contrasts"]["T1"]
             self.assertLess(t1["deltaPP"], 0)
-            self.assertLess(t1["pHolm"], 0.05)
+            self.assertEqual(t1["pHolm"] < 0.05, name != "build")
             self.assertGreaterEqual(self.data["judge34"][name]["luna"]["contrasts"]["T1"]["pHolm"], 0.05)
             sonnet = self.data["judge34"][name]["sonnet"]["contrasts"]["T1"]
             self.assertEqual(sonnet["pHolm"] < 0.05, name == "copilot")

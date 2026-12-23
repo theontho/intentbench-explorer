@@ -21,7 +21,6 @@ def items(vetting: Row) -> list[Row]:
     """Each stopped or unrun series: title, coverage, what is missing, how to resume, accounts and cost."""
     c = vetting["judge34"]["go"]["coverage"]
     g = c["graded"]
-    b = vetting["judge34Build"]
     uneven = ", ".join(f"{model_name(m)} ({c['byModel'][m]['lunaArmShare'][0]:.0f}–{c['byModel'][m]['lunaArmShare'][1]:.0f}%)"
                        for m in c["unevenArms"])
     rubric = "dataset/judges/rubrics/judge33b.txt and judge33b-guidance.json"
@@ -42,17 +41,6 @@ def items(vetting: Row) -> list[Row]:
             accounts="An OpenCode Go subscription (generation counts against its weekly quota) and GitHub Copilot access to "
                      "the three judge models.",
             cost="Low: about 200 generations and a few hundred grading calls.",
-        ),
-        dict(
-            title="Judge 3.4 request wording, Grok Build (started, not completed)",
-            coverage=f"{b['attempted']} of {b['trials']} requests attempted ({b['answered']} answered, {b['cutoff']} cut off at the step "
-                     f"limit, {b['error']} transport errors), none graded. No rates are published.",
-            missing=f"The other {b['trials'] - b['attempted']} requests and every grade.",
-            resume="The Grok Build answers came from a task runner for the CLI that is not yet released; eval/run_grok_build.ts "
-                   "is the public Grok Build runner for the main benchmark and shows the CLI settings. Grading and analysis as for "
-                   f"OpenCode Go, with the same design.json and {rubric}.",
-            accounts="A Grok Build subscription for generation and GitHub Copilot access to the judge models.",
-            cost="Low to moderate: 333 CLI requests on a subscription and about 1,000 grading calls.",
         ),
         dict(
             title="English vs. Chinese on the remaining OpenCode Go models",

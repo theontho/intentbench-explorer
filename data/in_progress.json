@@ -2,7 +2,7 @@
   "about": "Run notes apply only while a run is incomplete. Remove page notes when the corresponding results are published.",
   "runs": {
     "aa_opus_live": {
-      "note": "One prompt failed 4 times when the connection closed during very long reasoning; it is left unscored."
+      "note": "The connection closed on all five attempts at one prompt. It is left unscored."
     }
   },
   "pages": {}

@@ -77,10 +77,6 @@ def main() -> None:
         raise ValueError("Only the Go series may change; the Sol summary differs elsewhere")
     vetting["judge34"]["go"] = go_series(json.loads(options.summary.read_text(encoding="utf-8")), vetting["judge34"]["go"], coverage)
     vetting["sol"]["judge34"]["go"] = sol["judge34"]["go"]
-    # Grok Build: started and stopped without grades, so only its coverage is published.
-    b = verify.judge34_coverage("build")
-    vetting["judge34Build"] = {"status": "started, not completed", "trials": b["trials"], "attempted": b["trials"] - b["pending"],
-                               "answered": b["answered"], "cutoff": b["cutoff"], "error": b["error"], "graded": sum(b["graded"].values())}
     path.write_text(dump(vetting) + "\n", encoding="utf-8")
     c = vetting["judge34"]["go"]["coverage"]
     print(f"data/vetting.json: Go {c['answered']:,} answered of {c['trials']:,}, graded {c['graded']}")

@@ -1034,7 +1034,7 @@ def main() -> int:
         judge32Sol=judge32_sol(sol_records, {(r["run"], r["case"]): r["outcome"] for r in j32_records},
                                {r["key"] for r in runs if r["complete"]}),
         judge33=judge33(ladder, by_key),
-        judge34={s: v for s in ("copilot", "go") if (v := judge34(s)) is not None},
+        judge34={s: v for s in ("copilot", "go", "build") if (v := judge34(s)) is not None},
         judge34Coverage={s: v for s in ("copilot", "go", "build") if (v := judge34_coverage(s)) is not None},
         enZh=en_zh(),
     )

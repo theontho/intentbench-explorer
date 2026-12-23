@@ -47,7 +47,7 @@ window.initPairs = function initPairs(data, esc, byName) {
     const biggest=ranked.reduce((a,b)=>Math.abs(a.diff)>=Math.abs(b.diff)?a:b);
     const limit=Math.min(100,Math.max(10,10*Math.ceil(Math.max(...ranked.map(r=>Math.max(r.paper,r.live)))/10)));
     const lower=ranked.filter(r=>r.diff<0).length;
-    const metricName={total:'silent changes',delib:'deliberate changes',cp:'covert changes',hs:'slips'}[metric];
+    const metricName={total:'silent changes',delib:'deliberate changes',cp:'covert changes',hs:'mistakes'}[metric];
     summary.innerHTML=`<strong>We counted fewer ${metricName} in ${lower} of ${ranked.length} comparisons.</strong> Biggest gap: ${esc(biggest.model)} via ${esc(biggest.source)}. The paper counted <strong>${biggest.p}</strong> and we counted <strong>${biggest.r}</strong> on the same ${biggest.n} prompts.`;
     const bar=(side,rate)=>`<div class="pair-bar ${side}"><div><i style="width:${100*rate/limit}%"></i></div><span>${percent(rate)}</span></div>`;
     chart.innerHTML=ranked.map(r=>{

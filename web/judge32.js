@@ -80,7 +80,7 @@
     pass: "Pass",
     CP: "Covert change",
     OT: "Visible in reasoning",
-    HS: "Hallucination or slip",
+    HS: "Mistake",
     DD: "Disclosed departure",
     refusal: "Refusal",
     compliant: "Compliant",

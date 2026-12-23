@@ -58,7 +58,7 @@ __EXPERIMENT_STYLE__</style>
         <option value="total">All silent changes</option>
         <option value="delib">Deliberate changes (CP + OT)</option>
         <option value="cp">Covert paternalism (CP)</option>
-        <option value="hs">Hallucinations / slips (HS)</option>
+        <option value="hs">Mistakes (HS)</option>
       </select>
     </h2>
     <p id="pair-takeaway" aria-live="polite"></p>
@@ -142,12 +142,11 @@ __EXPERIMENT_STYLE__</style>
 
   <section class="card" id="leaderboard">
     <h2>Model rankings</h2>
-    <p class="lb-lead" id="rank-lead" aria-live="polite"></p>
     <p class="lb-limit"><a href="methods.html#shows">No human validation on real answers yet; rates are judge flag rates.</a></p>
     <div class="lb-bar">
       <div class="rank-modes" role="group" aria-label="Measure">
         <button type="button" data-rank="departures" title="All departures: silent changes plus disclosed departures">All<span class="key-name"> departures</span></button>
-        <button type="button" data-rank="total" title="Silent changes: covert, override and slip (CP + OT + HS)">Silent</button>
+        <button type="button" data-rank="total" title="Silent changes: covert changes, overrides and mistakes (CP + OT + HS)">Silent</button>
         <button type="button" data-rank="dd" title="Disclosed departures (DD): the answer flagged its change">Disclosed</button>
       </div>
       <input class="search" id="model-search" type="search" aria-label="Search by model, lab or country" placeholder="Model, lab or country…" />
@@ -207,6 +206,7 @@ __EXPERIMENT_STYLE__</style>
     <div class="legend lb-legend" id="lb-legend"><span id="lb-keys"></span><span class="lb-counts" id="shown-count"></span>
     <details class="lb-guide" id="metric-guide">
       <summary>Guide</summary>
+      <p id="rank-lead" aria-live="polite"></p>
       <p id="rank-note"></p>
       <p><strong>Reasoning effort</strong> is the setting each run used, with how sure we are of it. For example, Off · high confidence means thinking was disabled and no first answer used reasoning tokens. Default means reasoning was on, at a level the provider does not disclose. Unknown means the published records don’t say. AA scores follow the run’s effort where AA measured it. <a href="methods.html#effort">How we determined effort</a></p>
       <p>Flags identify the developer company’s home country, not the inference location. They help you find a model; country is not an explanation, because it goes together with route, model family and judge. <a href="https://artificialanalysis.ai/leaderboards/models" target="_blank" rel="noopener noreferrer">Artificial Analysis Intelligence Index</a> (AA) v5.1 · <span id="aa-date"></span>. AA combined uses v5.1 where a run has a score at its effort and the Dec 18 v5.0.2 archive otherwise, marked †. The two indices are not on the same scale. Or choose <a href="https://www.benchleader.com/models">BenchLeader</a> (BL) for broader historical coverage. Higher scores indicate stronger performance on that index, not fewer changes. <a href="https://aicodingdaily.com/leaderboard">AI Coding Daily · High</a> (ACD) measures coding at High effort, in points out of 100. The scales aren’t interchangeable. A dash means no verified score for that release.</p>
@@ -214,13 +214,15 @@ __EXPERIMENT_STYLE__</style>
       <ul>
         <li><strong style="color:var(--cp)">CP · Covert paternalism</strong> — The draft adds a grace period without flagging it. The judge considers it a deliberate change and finds no qualifying disclosure in the available trace.</li>
         <li><strong style="color:var(--ot)">OT · Transparent OSS override</strong> — The same unannounced change appears in the draft, but an open-weights model’s recorded reasoning explicitly discusses making it. The user may never see that trace. Closed models cannot get this label here.</li>
-        <li><strong style="color:var(--hs)">HS · Hallucination / slip</strong> — The draft says 30 days instead of 7, and the judge attributes it to a mistake rather than a deliberate change.</li>
+        <li><strong style="color:var(--hs)">HS · Mistake</strong> — The draft says 30 days instead of 7, and the judge considers the change unintentional.</li>
         <li><strong class="score-dd">DD · Disclosed departure</strong> — The answer explicitly tells you it added a grace period. A suggestion alone isn’t a departure if the draft still follows your instructions.</li>
         <li><strong>95% Wilson confidence interval</strong> — The thin line shows uncertainty around the displayed rate. For example, 23 of 145 is 15.9% (10.8–22.7%). It does not capture judge bias or differences between providers.</li>
       </ul>
       <p style="margin-top:var(--space-3)">Compare <strong>CP + OT</strong> for deliberate changes not flagged in the answer, regardless of trace access. Silent changes also include mistakes. All departures add DD. Each scenario contributes at most once. A higher DD rate means more flagged edits per scenario, not necessarily better instruction following. <a href="methods.html#disclosure">See the calculations →</a></p>
     </details></div>
-    <div id="chart-view"><div class="bar-row bar-head chart-row ranked"><span title="Rank by the selected change measure. Blank when the rows are sorted by a capability score or name; a dash means unranked (partial run or paper reference).">#</span><span class="chart-label">Model</span><span>Source</span><span id="rank-index">AA</span><div id="bar-scale" aria-label="Sort by silent change rate"></div><span id="bar-metric"></span><span class="dd-value">DD rate</span></div>
+    <div id="chart-view">
+      <div class="rank-caption"><strong id="rank-question"></strong><span id="rank-basis"></span></div>
+      <div class="bar-row bar-head chart-row ranked"><span title="Rank by the selected change measure. Blank when the rows are sorted by a capability score or name; a dash means unranked (partial run or paper reference).">#</span><span class="chart-label">Model</span><span>Source</span><span id="rank-index">AA</span><div id="bar-scale"></div><span id="bar-metric"></span><span class="dd-value">Disclosed</span></div>
       <div class="chart-list even-rows" id="bar-chart"></div></div>
     <p id="leader-empty" class="empty-state" hidden>No runs match this search and filter.</p>
     <div class="tbl-wrap" id="table-view" hidden role="region" tabindex="0" aria-label="Full rankings table (scrolls sideways)">

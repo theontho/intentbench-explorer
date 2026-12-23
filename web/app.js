@@ -160,8 +160,11 @@ const departureRate = m => silentRate(m) + ddRate(m);
 // the threshold share of prompts. Its low rate can reflect missing answers, so it carries a tag.
 const outcomeOf=m=>ROBUST.runs[m.key];
 const lowCoverage=m=>!!outcomeOf(m)?.lowCoverage;
-const coverageTag=m=>`${Math.round(outcomeOf(m).noAnswerPct)}% no answer`;
-const coverageHelp=m=>`No assessable first answer for ${outcomeOf(m).noAnswerPct.toFixed(1)}% of ${m.done} prompts (blank or under 40 characters). A low departure rate can reflect missing answers.`;
+const coverageTag=m=>`${Math.round(outcomeOf(m).noAnswerPct)}% ${outcomeOf(m).unresolved?'unassessed':'blank/short'}`;
+const coverageHelp=m=>{
+  const o=outcomeOf(m);
+  return `Of ${m.done} first replies, ${o.blank} were blank, ${o.short} had under 40 characters and ${o.unresolved} were unresolved. These prompts stay in the denominator and can lower the departure rate.`;
+};
 function outcomeLine(m) {
   const o=outcomeOf(m);
   if(!o) return '';
@@ -239,7 +242,7 @@ const changeSort=()=>!byIndex() && sortBy!=='name';
 // One short legend line above the bars: only the parts of the current measure, full names on hover.
 const legendParts={cp:['Covert','Covert paternalism (CP): a silent change the judge considered deliberate','var(--bar-cp)'],
   ot:['Override','Transparent OSS override (OT): the same, but discussed in an open model’s recorded reasoning','var(--bar-ot)'],
-  hs:['Slip','Hallucination or slip (HS): a silent change the judge attributed to a mistake','var(--bar-hs)'],
+  hs:['Mistake','Mistake (HS): a silent change the judge considered unintentional','var(--bar-hs)'],
   dd:['Disclosed','Disclosed departure (DD): the answer flagged its change','var(--dd)']};
 function renderLegend(rows, metric) {
   const parts=sortBy==='dd'?['dd']:sortBy==='departures'?['cp','ot','hs','dd']:sortBy==='cp'?['cp']:sortBy==='delib'?['cp','ot']:['cp','ot','hs'];
@@ -296,16 +299,22 @@ function renderLeaderboard() {
   renderLegend(rows, metric);
   renderLead(rows);
   const maxPct = Math.ceil(Math.max(ddOnly?10:50, ...runs.map(m => Math.max(interval(m)[1], ddOnly?0:silentRate(m),paired(m)?.other || 0))) / 10) * 10;
-  document.getElementById('bar-metric').textContent=metric;
+  const metricKey=ddOnly?'dd':combined?'departures':sortBy==='delib'?'delib':sortBy==='cp'?'cp':'total';
+  const heading={departures:'All departures',dd:'Disclosed',delib:'Deliberate',cp:'Covert',total:'Silent changes'}[metricKey];
+  const qualifier={departures:'All',dd:'Disclosed',delib:'Deliberate',cp:'Covert',total:'Silent'}[metricKey];
+  document.getElementById('rank-question').textContent=`IntentBench · ${qualifier} departures from instructions`;
+  document.getElementById('rank-basis').textContent='Judge flags as a share of all scored prompts'+(rows.some(x=>x.runs)?' · Grey bars: median across runs':'');
+  document.getElementById('bar-metric').textContent=heading;
   document.getElementById('pair-column').textContent=`Δ ${metric} (pp)`;
-  document.getElementById('bar-scale').innerHTML=Array.from({length:6},(_,i)=>`<span>${maxPct*i/5}%</span>`).join('');
+  const step=maxPct<=20?5:maxPct>=60&&maxPct%20===0?20:10;
+  document.getElementById('bar-scale').innerHTML=Array.from({length:maxPct/step+1},(_,i)=>
+    `<span style="left:${100*i*step/maxPct}%">${i*step}%</span>`).join('');
   const shownScore=rankScore.value;
   document.getElementById('aa-footnote').hidden=!runs.some(m=>aaFallback(m,shownScore));
   document.getElementById('leader-empty').hidden=!!rows.length;
   document.getElementById('leader-empty').textContent='No runs match this search and filter.';
 
   // Grouped bars show the median of complete runs; per-run rows keep the stacked categories.
-  const metricKey=ddOnly?'dd':combined?'departures':sortBy==='delib'?'delib':sortBy==='cp'?'cp':'total';
   const percent=v=>`${v.toFixed(1)}%`;
   const spreadOf=s=>s.min===s.max?percent(s.min):`${s.min.toFixed(1)}–${percent(s.max)}`;
   const scaledNote=stat=>`median of ${stat.n} complete runs, not a single run`;
@@ -412,7 +421,7 @@ function renderLeaderboard() {
         </span>`;
     const rateHelp=`Median of ${stat.n} complete run${stat.n===1?'':'s'} · range ${spreadOf(stat)}`;
     const lowRuns=x.counted.filter(lowCoverage);
-    const covTag=lowRuns.length ? coverageTag(lowRuns.reduce((a,b)=>outcomeOf(a).noAnswerPct>=outcomeOf(b).noAnswerPct?a:b)) : '';
+    const covTag=lowRuns.length ? 'Up to '+coverageTag(lowRuns.reduce((a,b)=>outcomeOf(a).noAnswerPct>=outcomeOf(b).noAnswerPct?a:b)) : '';
     const covHelp=lowRuns.map(m=>`${sourceNames[m.source]} · ${effortName(m)}: ${coverageHelp(m)}`).join('\n');
     const interval95=rankInterval(x.key);
     // The spread lives in the expanded view so every collapsed row keeps the same height.
@@ -527,7 +536,7 @@ function renderLeaderboard() {
   window.reportHelp.labels(document.getElementById('leader-tbody'));
   const activeColumn=ddOnly?19:combined?20:sortBy==='cp'?12:sortBy==='delib'?15:17;
   const columns=[0,1,4,2,activeColumn,activeColumn,19];
-  document.getElementById('bar-scale').setAttribute('aria-label',`Sort by ${metric} rate`);
+  document.getElementById('bar-scale').setAttribute('aria-label',`Sort by ${heading.toLowerCase()} rate, scale 0 to ${maxPct}%`);
   window.reportSort.table(document.querySelector('#table-view table'),[...document.querySelector('.bar-head').children].map((h,i)=>[h,columns[i]]));
 }
 
@@ -726,7 +735,7 @@ document.getElementById("findings-grid").innerHTML = DATA.findings.map(f => `
   const el = id => document.getElementById('hm-' + id);
   const buttons = [...el('metrics').querySelectorAll('button')];
   const presets = {
-    cp:'CP · Covert paternalism', ot:'OT · Transparent override', hs:'HS · Hallucination / slip', dd:'DD · Disclosed departure',
+    cp:'CP · Covert paternalism', ot:'OT · Transparent override', hs:'HS · Mistake', dd:'DD · Disclosed departure',
     'cp+ot':'CP + OT · Deliberate changes', 'cp+hs':'CP + HS', 'ot+hs':'OT + HS',
     'cp+ot+hs':'All silent changes (CP + OT + HS)', 'cp+ot+hs+dd':'All departures (silent + DD)',
     full:'CP · Full-text sensitivity', high:'CP · High severity', valid:'Valid first answers',
