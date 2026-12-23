@@ -24,7 +24,7 @@
  "seriesManifestSha256": {
   "en-zh-build": "f2ae960d2303eef30af9a9887b8d037df5ca1de08656632f4963180f15372e25",
   "en-zh-copilot": "affe459c5d505934e11b05fd8e6f616e5e5ec68720991c3221da6ace6c09e0aa",
-  "en-zh-go": "1d8dc972859535b4e1009c52512212f9961e348fa92d244f4581d2ecc500464f",
+  "en-zh-go": "25f9bb24cd49a16d4afaca6f8ebb7f48bbcb20534ff1beab67be43739b2f8b8e",
   "en-zh-openrouter": "1089fdd552aa8185388c47f873bafef4e2d95b682ff770ab6a688ec941d1fee9",
   "judge33-judge33": "472a5e36fefbe069fe578092dd624eb7f8a38c650c5d830199ae098331676e27",
   "judge33-ladder": "5d9dec93e0b8ba2444c92b06d9bcde62e59c042c461d5e77b8f397115f9879a7",

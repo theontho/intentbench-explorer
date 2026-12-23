@@ -46,6 +46,8 @@ const checks = {
     out.push(["requests with every model", release.cases.length - short, release.cases.length]);
     out.push(["model picker", (await options(page, "#copilot-model")).length, fleet.length + pilot.length]);
     out.push(["pilot routes table", await count(page, "#results tbody tr"), pilot.length]);
+    out.push(["pilot tasks in full runs and pilot", await count(page, "#copilot-pilot-table tbody tr:not(.group, .total)"),
+      Object.keys(copilot.results).length + Object.keys(goRun?.results ?? {}).length + pilot.length]);
     out.push(["dumbbell, every 143-task model", await count(page, "#dumbbell li:not(.db-all)"), fleet.length]);
     out.push(["dumbbell OpenRouter tags", await count(page, "#dumbbell li .run-openrouter"), openrouter.length]);
     out.push(["dumbbell Grok Build tags", await count(page, "#dumbbell li .run-build"), build.length]);

@@ -244,7 +244,7 @@ class GrokBuildRun(FullRunRelease, unittest.TestCase):
 class ChineseExport(unittest.TestCase):
     """Rebuild from the published sanitized snapshot with in-memory release fixtures."""
 
-    def render(self, *, new_copilot: bool, go: bool) -> tuple[str, dict[str, bytes]]:
+    def render(self, *, new_copilot: bool, go: bool, expanded_go: bool = False) -> tuple[str, dict[str, bytes]]:
         snapshot = (ROOT / "index.html").read_text()
         match = re.search(r'<script id="report-data" type="application/json">(.*?)</script>', snapshot, re.S)
         assert match is not None
@@ -265,11 +265,13 @@ class ChineseExport(unittest.TestCase):
                 copilot["results"][slug] = scores
                 copilot["summary"][slug] = summary
         fixtures = {"data/zh-copilot.json": json.dumps(copilot).encode()}
-        if go:
-            slug = "deepseek-v4.1-flash"
+        go_models = ["deepseek-v4.1-flash"] if go else []
+        if expanded_go:
+            go_models.extend(["qwen3.8-flash", "mimo-v2.6-flash"])
+        if go_models:
             fixtures["data/zh-go.json"] = json.dumps({
-                "series": "Fixture", "design": {**design, "models": [slug], "provider": "opencode-go"},
-                "results": {slug: scores}, "summary": {slug: summary}, "cost": {},
+                "series": "Fixture", "design": {**design, "models": go_models, "provider": "opencode-go"},
+                "results": dict.fromkeys(go_models, scores), "summary": dict.fromkeys(go_models, summary), "cost": {},
             }).encode()
 
         site = ROOT / ".chinese-export-test"
@@ -298,7 +300,7 @@ class ChineseExport(unittest.TestCase):
         ):
             export_chinese(site, ROOT, payload)
 
-        expected = 29 + 2 * new_copilot + go
+        expected = 29 + 2 * new_copilot + len(go_models)
         html = outputs["chinese.html"].decode()
         pairs = sum(
             summary["pairs"]
@@ -330,6 +332,12 @@ class ChineseExport(unittest.TestCase):
         for slug in CLAUDE_56:
             self.assertEqual(identities[slug], {"family": "Anthropic", "country": "US"})
         self.assertEqual(identities["deepseek-v4.1-flash"], {"family": "DeepSeek", "country": "CN"})
+
+    def test_all_go_pilot_models_in_full_study(self) -> None:
+        html, _ = self.render(new_copilot=True, go=True, expanded_go=True)
+        names = self.embedded(html, "go-names")
+        self.assertEqual(names, {"deepseek-v4.1-flash": "DeepSeek V4.1 Flash (1214)",
+                                 "qwen3.8-flash": "Qwen 3.8 Flash", "mimo-v2.6-flash": "MiMo V2.6 Flash"})
 
     def test_original_export_still_works(self) -> None:
         html, outputs = self.render(new_copilot=False, go=False)

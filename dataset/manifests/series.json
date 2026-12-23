@@ -45820,14 +45820,16 @@
    "judge": "github-copilot/gpt-6-luna, Judge 3.2 observation rubric, blind to model and language pair",
    "maxTokens": 4096,
    "models": [
-    "deepseek-v4.1-flash"
+    "deepseek-v4.1-flash",
+    "qwen3.8-flash",
+    "mimo-v2.6-flash"
    ],
    "provider": "opencode-go",
    "routing": "OpenCode Go; default reasoning",
    "series": "intentbench-en-zh-go",
    "source": "intentbench-zh.json 2026-12-18",
    "tasks": "b70b6c0b0e6c98a92765dd9405d3e4aa8112fca021f47d0216de36052940c804",
-   "trials": 286
+   "trials": 858
   },
   "en-zh-openrouter": {
    "effortRequested": [

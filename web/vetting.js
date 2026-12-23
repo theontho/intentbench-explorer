@@ -441,7 +441,7 @@ const renderWording = (lunaSonnet, solStudies, table, add, models, runs) => {
   const body = document.querySelector("#wording .vet-body");
   const partialNotes = {
     copilot: "Copilot 原计划使用 26 个模型，实际使用了 24 个；另外两个旧模型已不再由 Copilot 提供。",
-    go: "OpenCode Go 首轮收集因达到每周限额而停止。后续对 DeepSeek V4.1 Flash (1214) 的 23 条空白截断请求进行了重试，补回 15 条可评审的回答。其余 7 个模型保持不变。",
+    go: "OpenCode Go 首轮收集因达到每周限额而停止。DeepSeek V4.1 Flash (1214) 的 23 条空白截断重试补回了 15 条可评审的回答。随后对其他模型的 106 条空白截断和 4 条错误进行重试，补回 64 条可评审的回答。Kimi K3 未补测或重新评审。两条非 Kimi 的 Luna 评审连续两次达到输出上限。",
     build: "全部 360 次计划请求均已尝试。仍有 6 次截断和 18 次错误未解决；续跑未重放任何请求，也未补跑截断请求。",
   };
   // A stopped series is partial: a short note at the top, the coverage in "Design, advice, authority

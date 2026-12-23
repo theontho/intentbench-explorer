@@ -246,7 +246,7 @@ ZH_OPENROUTER_RUNS = {
 # The English vs. Chinese Grok Build series: Grok 4.7 through the Grok Build CLI, shown as the
 # public Grok Build run of the same release, tagged Grok Build.
 ZH_BUILD_RUNS = {'grok-build': 'build_grok_4_7'}
-ZH_GO_RUNS = {'deepseek-v4.1-flash': 'deepseek_v41_flash_1214'}
+ZH_GO_RUNS = {slug: PAGE_RUNS[slug] for slug in ('deepseek-v4.1-flash', 'qwen3.8-flash', 'mimo-v2.6-flash')}
 
 # The Claude 5.6 runs may not be in the main report. In that case reuse only the
 # developer and country of the corresponding 5.5 runs, not their displayed names or results.
@@ -295,10 +295,10 @@ def export_chinese(site: Path, base: Path, payload: dict[str, Any]) -> None:
         raise ValueError('Unexpected Grok Build models in the English vs. Chinese release')
     go_file = base / 'data/zh-go.json'
     try:
-        go = zh_release(go_file, task_ids, 1)
+        go = zh_release(go_file, task_ids, 1, 2, 3)
     except FileNotFoundError:
         go = None
-    if go is not None and go['results'].keys() != ZH_GO_RUNS.keys():
+    if go is not None and not go['results'].keys() <= ZH_GO_RUNS.keys():
         raise ValueError('Unexpected OpenCode Go models in the English vs. Chinese release')
     # Judge 3.4 repeat runs: how often identical prompts changed verdict (Luna, Sonnet judges).
     repeat = json.loads((base / 'data/vetting.json').read_text(encoding='utf-8'))['judge34']['copilot']
@@ -313,9 +313,10 @@ def export_chinese(site: Path, base: Path, payload: dict[str, Any]) -> None:
     # The Grok Build run is named without its route ("Grok 4.7"); the page tags it Grok Build.
     html = html.replace('__BUILD__', safe_json(build))
     html = html.replace('__BUILD_NAMES__', safe_json({slug: run_names[key].removesuffix(' · Build') for slug, key in ZH_BUILD_RUNS.items()}))
-    go_runs = ZH_GO_RUNS if go is not None else {}
+    go_runs = {slug: ZH_GO_RUNS[slug] for slug in go['results']} if go is not None else {}
     html = html.replace('__GO__', safe_json(go))
-    html = html.replace('__GO_NAMES__', safe_json({slug: run_names[key].replace(' v4.1 ', ' V4.1 ') for slug, key in go_runs.items()}))
+    go_names = {key: name.removesuffix(' · Go') for name, key in PAGE_RUNS.items() if name.endswith(' · Go')}
+    html = html.replace('__GO_NAMES__', safe_json({slug: go_names[key] for slug, key in go_runs.items()}))
     html = html.replace('__GO_HIDDEN__', 'hidden' if go is None else '')
     html = html.replace('__GO_HREF__', 'href="data/zh-go.json"' if go is not None else '')
     copilot_runs = ZH_COPILOT_IDENTITIES | {m['id']: m['key'] for m in payload['models'] if m['source'] == 'copilot'}

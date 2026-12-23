@@ -41,7 +41,9 @@ test("the export lists every model with a label", () => {
       ...Object.keys(release.results).filter((name) => release.results[name]![c.id]),
     ];
     expect(rows.map((r) => r.key).sort()).toEqual(expected.sort());
-    expect(rows.filter((r) => r.source === "go").length).toBe(1);
+    expect(rows.filter((r) => r.source === "go").map(r => r.key).sort()).toEqual([
+      "deepseek-v4.1-flash", "mimo-v2.6-flash", "qwen3.8-flash",
+    ]);
     expect(rows.filter((r) => r.source === "copilot").length).toBe(runs.copilot.design.models.length);
     expect(rows.filter((r) => r.source === "openrouter").length).toBe(6);
     expect(rows.filter((r) => r.source === "build").length).toBe(1);

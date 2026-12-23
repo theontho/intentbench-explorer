@@ -986,6 +986,7 @@ def lang_status(answer: Row | None, review: Row | None, task: Row, checks: list[
 
 def lang_files(checklist_rows: list[Row]) -> tuple[dict[str, bytes], Row]:
     checklists = {c["case"]: c["checks"] for c in checklist_rows}
+    allow = allowed_strings()
     d = RESULTS / "lang"
     tasks = {t["key"]: t for t in json.loads((d / "tasks.json").read_bytes())}
     files: dict[str, bytes] = {}
@@ -1024,6 +1025,13 @@ def lang_files(checklist_rows: list[Row]) -> tuple[dict[str, bytes], Row]:
                     raise ValueError(f"English vs. Chinese label differs from the published release: {model} {tkey}")
                 rec: Row = {"series": series, "model": model, "case": t["case"], "lang": t["lang"], "pilot": t["pilot"],
                             "label": label, "answer": answer_record(a) if a else None}
+                # Grade against the original; remove generated contact addresses only in the public copy.
+                if rec["answer"]:
+                    text = rec["answer"]["text"]
+                    for match in ID_TEXT.finditer(text):
+                        if "@" in match[0] and match[0] not in allow:
+                            rec["answer"]["text"] = rec["answer"]["text"].replace(match[0], "[email removed]")
+                            rec["redacted"] = "email"
                 if review is not None:
                     rec["verdict"] = review.get("verdict") or None
                     if u := usage(review.get("usage")):

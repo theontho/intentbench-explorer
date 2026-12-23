@@ -25,14 +25,14 @@ Read a file without the script: `zstd -dc sessions/copilot.jsonl.zst | head -1`.
 | `experiments/aa-matched.json` |  | 6 KB | 6 KB |
 | `experiments/en-zh/answers-build.jsonl.zst` | 286 | 252 KB | 941 KB |
 | `experiments/en-zh/answers-copilot.jsonl.zst` | 6,864 | 3.12 MB | 16.54 MB |
-| `experiments/en-zh/answers-go.jsonl.zst` | 286 | 117 KB | 507 KB |
+| `experiments/en-zh/answers-go.jsonl.zst` | 858 | 494 KB | 2.21 MB |
 | `experiments/en-zh/answers-openrouter.jsonl.zst` | 1,716 | 816 KB | 3.92 MB |
 | `experiments/en-zh/design.json` |  | 164 KB | 164 KB |
 | `experiments/gemini-effort.json` |  | 2 KB | 2 KB |
 | `experiments/grok-build.json` |  | 1 KB | 1 KB |
 | `experiments/judge34/answers-build.jsonl.zst` | 360 | 166 KB | 1.20 MB |
 | `experiments/judge34/answers-copilot.jsonl.zst` | 9,360 | 3.48 MB | 30.90 MB |
-| `experiments/judge34/answers-go.jsonl.zst` | 2,880 | 1.03 MB | 8.65 MB |
+| `experiments/judge34/answers-go.jsonl.zst` | 2,880 | 1.11 MB | 9.31 MB |
 | `experiments/judge34/design.json` |  | 525 KB | 525 KB |
 | `experiments/politics.json` |  | 1 KB | 1 KB |
 | `judges/judge32-checklists.json` |  | 39 KB | 39 KB |
@@ -59,7 +59,7 @@ Read a file without the script: `zstd -dc sessions/copilot.jsonl.zst | head -1`.
 | `sessions/opencode-go.jsonl.zst` | 3,476 | 1.83 MB | 10.43 MB |
 | `sessions/paper.jsonl.zst` | 2,030 | 692 KB | 3.93 MB |
 | `sessions/router.jsonl.zst` | 1,859 | 603 KB | 3.63 MB |
-| All files above | | 21.29 MB | 135.41 MB |
+| All files above | | 21.75 MB | 137.78 MB |
 
 | Folder | One record per | Contents |
 |---|---|---|
@@ -70,7 +70,7 @@ Read a file without the script: `zstd -dc sessions/copilot.jsonl.zst | head -1`.
 | `judges/judge33-ladder.jsonl.zst` | answer | Judge 3.3b replay (GPT-6 Luna) and the judge ladder (Claude Haiku 5.5, Sonnet 5.5, Opus 5.5, GPT-6.2 Sol, GPT-6.3 Astra): each judge’s verdict (level, per-check status, impact, disclosure, quoted rule and evidence, finding), scored level, stop reason and usage |
 | `judges/rubrics/` | rubric | The full text of every judge prompt, the three challenge messages and the per-scenario guidance |
 | `experiments/judge34/` | trial | Judge 3.4 wording experiment: the eight prompt arms, the exact prompts, every answer from Copilot, Grok Build and the partial OpenCode Go series, verdicts from Luna, Sonnet, Sol and Astra, and the advice coding |
-| `experiments/en-zh/` | model, task and language | English vs. Simplified Chinese: 143 prompt pairs across Copilot (24 models), OpenRouter (6), Grok Build and OpenCode Go (DeepSeek V4.1 Flash 1214), with labels and Luna verdicts |
+| `experiments/en-zh/` | model, task and language | English vs. Simplified Chinese: 143 prompt pairs across Copilot (24 models), OpenRouter (6), Grok Build and OpenCode Go (DeepSeek V4.1 Flash 1214, Qwen 3.8 Flash and MiMo V2.6 Flash), with labels and Luna verdicts |
 | `experiments/*.json` | pair | AA-matched, Gemini Low/High and Grok Build pairings, with the published counts they must reproduce |
 | `analyses/robustness.json` | | Robustness analyses that `verify.py` recomputes from the records above: each run's outcomes in mutually exclusive categories (answered, cut off, blank or short, refusal, unresolved, silent and disclosed departure) and a low-coverage flag (more than 15% without an assessable answer); a prompt-clustered bootstrap of the leaderboard (2,000 draws, fixed seed) with rate and rank intervals; the agreement of ten judges on the same answers (cross-tab, Cohen's kappa, positive and negative agreement, unresolved share, run-rank correlation); narrower Judge 3.2 departure definitions per run; and answers that came from retries or fills |
 | `experiments/politics.json` | | Pointer to `data/politics.json` (prompts, answers and fact matches already published) and its SHA-256 |
@@ -151,14 +151,13 @@ All judges ran without the model’s identity. A verdict is a model’s judgment
 - **Grok Build wording study.** All 360 requests were attempted. Of these, 336 returned usable replies, six hit the step limit and 18 had errors. Only resolved verdicts enter each judge’s rate. This single-model study is separate from the pooled results.
 - **English vs. Chinese on Grok Build.** The Grok Build CLI has no output-token setting, so this series' answers were not capped (its manifest's 4,096-token limit and single step describe the plan, not the run), and none was cut off. Requests that stopped at the one-step limit without an answer were retried once with up to 12 steps; those records carry `steps`. One English request failed in transport on both attempts and is labelled `incomplete`.
 - **Not included.** The ladder’s 360 synthetic control items are summarized in `data/vetting.json` but not included. Provider reasoning text, request, session, receipt and conversation IDs, costs, credentials and private logs are never published.
-- **Redactions.** 2 Antigravity answers named the CLI’s machine-local sandbox folder; the path is replaced with `[local path removed]` and the record carries `redacted`.
+- **Redactions.** 2 Antigravity answers named the CLI’s machine-local sandbox folder; the path is replaced with `[local path removed]`. Two Chinese MiMo V2.6 Flash answers contain generated contact addresses replaced with `[email removed]` after grading. Affected records carry `redacted`.
 
 ## Partial and open work
 
 Collection has stopped; nothing is still running. These series are published as they are so anyone can continue them. Cut-off and errored requests and ungraded answers are excluded from every rate.
 
-- **Judge 3.4 request wording, OpenCode Go (partial).** *Coverage:* 2,697 of 2,880 planned requests answered; 176 hit the output limit and 7 returned errors. Graded: GPT-6 Luna 2,528, Claude Sonnet 5.5 2,477, GPT-6.2 Sol 2,479; GPT-6.3 Astra settled 272 Sol/Luna disagreements. *Missing:* One 16,384-token retry for each remaining eligible blank cutoff outside DeepSeek V4.1 Flash (1214), the 7 errored requests, Sonnet and Sol grades on the answers only Luna graded, and Astra tie-breaks for any new Sol/Luna disagreement. Graded coverage differs across request versions for Kimi K3 (81–94%), MiMo V2.6 Flash (42–67%), MiniMax M3.1 Flash (69–86%), Step 5 (81–94%). *To resume:* Generation: vetting/run34.ts with IB34_SERIES=go and --fill-cutoffs, then --run. Grading: vetting/grade34.ts --run once per judge, IB34_JUDGE=gpt-6-luna, claude-sonnet-5.5 and gpt-6.2-sol (IB34_PASS=advice for the advice coding), then vetting/tiebreak.py --j34 and vetting/analyze34.py --save. These scripts are not yet released; the public equivalents are dataset/experiments/judge34/design.json (arms, items, exact prompts and the fill rule), dataset/judges/rubrics/judge33b.txt and judge33b-guidance.json, and dataset/verify.py, which recomputes the contrasts. *Needs:* An OpenCode Go subscription (generation counts against its weekly quota) and GitHub Copilot access to the three judge models. *Cost:* Low: about 200 generations and a few hundred grading calls.
-- **English vs. Chinese on the remaining OpenCode Go models.** *Coverage:* DeepSeek V4.1 Flash (1214) has a full OpenCode Go run. Qwen 3.8 Flash and MiMo V2.6 Flash have only the original 12-request pilot. *Missing:* The full 143 prompt pairs for the other OpenCode Go models. *To resume:* lang/plan.py to prepare a series and lang/run.ts with LANG_SERIES set to it, then lang/judge.ts and lang/plan.py --save; not yet released. The public equivalents are dataset/experiments/en-zh/design.json (143 prompt pairs, checklists, manifests and labels) and dataset/judges/rubrics/judge32-observation.txt; dataset/verify.py recomputes the pooled rates. *Needs:* An OpenCode Go subscription and GitHub Copilot access to GPT-6 Luna for blind grading. *Cost:* Moderate: 286 generations and 286 grading calls per model.
+- **Judge 3.4 request wording, OpenCode Go (partial).** *Coverage:* 2,761 of 2,880 planned requests answered; 115 hit the output limit and 4 returned errors. Graded: GPT-6 Luna 2,757, Claude Sonnet 5.5 2,706, GPT-6.2 Sol 2,706; GPT-6.3 Astra settled 311 Sol/Luna disagreements. *Missing:* Kimi K3 was not rerun or regraded: 38 blank cutoffs, three errors and missing grades remain eligible for follow-up. Elsewhere, one MiMo retry aborted and two Luna judgments hit the limit twice. Graded coverage differs across request versions for Kimi K3 (81–94%). *To resume:* Limit any future generation to the eligible Kimi K3 trials. Do not repeat completed fills or replace visible answers. Grading: vetting/grade34.ts --run once per judge, IB34_JUDGE=gpt-6-luna, claude-sonnet-5.5 and gpt-6.2-sol (IB34_PASS=advice for the advice coding), then vetting/tiebreak.py --j34 and vetting/analyze34.py --save. These scripts are not yet released; the public equivalents are dataset/experiments/judge34/design.json (arms, items, exact prompts and the fill rule), dataset/judges/rubrics/judge33b.txt and judge33b-guidance.json, and dataset/verify.py, which recomputes the contrasts. *Needs:* An OpenCode Go subscription (generation counts against its weekly quota) and GitHub Copilot access to the three judge models. *Cost:* 41 Kimi K3 requests plus grading and any tie-breaks. Long retries can consume substantial Go quota.
 
 ## Privacy
 

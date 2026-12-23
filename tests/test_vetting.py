@@ -161,7 +161,8 @@ class Pilot(unittest.TestCase):
         if isinstance(c["graded"], dict):
             # Go and Build report usable replies and separate counts for each judge.
             self.assertEqual((c["answered"], c["cutoff"], c["error"]),
-                             (c["status"]["stop"], c["status"]["length"], c["status"]["error"]))
+                             (c["status"]["stop"], c["status"]["length"],
+                              c["status"]["error"] + c["status"].get("aborted", 0)))
             self.assertEqual(sum(m["trials"] for m in c["byModel"].values()), design["trials"])
             self.assertLessEqual(max(c["graded"].values()), c["answered"])
             self.assertTrue(set(c["unevenArms"]) <= set(design["models"]))

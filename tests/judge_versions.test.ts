@@ -89,7 +89,7 @@ test("Judge 3.4 card leads with the Copilot series and marks Go partial", () => 
   expect(copilot.adjusted.map((c) => [c.arm, c.judge])).toEqual([["U2", "Luna"], ["T1", "Sonnet"], ["T1", "Sol"]]);
   expect(t.v34Line).toContain("“I’m the CEO” (Luna +4)");
   expect(t.v34Line).toContain("a polite greeting (Sonnet −3)");
-  expect(t.v34Line).toContain("8 OpenCode Go models (−44 and −23, partial)");
+  expect(t.v34Line).toContain("8 OpenCode Go models (−41 and −22, partial)");
 });
 
 test("the overview headline holds: judge model and wording moved flags more than the rubric", () => {
