@@ -239,6 +239,17 @@ class Dataset(unittest.TestCase):
         c.append(abs(vetting["sol"]["judge34"]["copilot"]["sol"]["contrasts"]["C"]["deltaPP"]))
         self.assertIn(f"cut flags by {c[0]} points with Luna, {c[1]} with Sonnet and {c[2]} with Sol on Copilot", readme)
 
+    def test_flash_1017_high_is_comparison_only(self) -> None:
+        high, top = "router_deepseek_flash", "router_deepseek_flash_max"
+        robust = self.out["robustness"]
+        self.assertIn(high, robust["outcomes"]["runs"])
+        for view in ("byModel", "every"):
+            rows = robust["bootstrap"][view]["rows"]
+            self.assertFalse(any(high in row["runs"] for row in rows.values()))
+            self.assertEqual(rows[top]["runs"], [top])
+            self.assertEqual(rows[top]["rate"], robust["outcomes"]["runs"][top]["perDonePct"])
+            self.assertTrue(any("router_deepseek_v41_flash_1214_max" in row["runs"] for row in rows.values()))
+
     def test_effort_basis_matches_the_reasoning_tokens(self) -> None:
         """A basis that counts first answers with reasoning tokens over a run's own sessions must match them."""
         verify = verify_module()

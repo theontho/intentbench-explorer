@@ -1,7 +1,7 @@
 // Shared by the report and methods page. Keep rows and their tooltips intact.
 window.reportSort = (() => {
   const states = new WeakMap();
-  const collator = new Intl.Collator("en", {
+  const collator = new Intl.Collator(document.documentElement.lang, {
     numeric: true,
     sensitivity: "base",
   });

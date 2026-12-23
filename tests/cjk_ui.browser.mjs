@@ -19,7 +19,7 @@ const reveal = ["#gap-all", "#gap-versions", "#gap-type button"];
 
 const scan = () => {
   const cjk = /[\u2e80-\u2fff\u3000-\u30ff\u3100-\u312f\u3190-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]/u;
-  const content = ".prompt, .answer, [data-content]";
+  const content = ".prompt, .answer, [data-content], #lang[lang='zh-Hans']";
   const skip = "script, style, audio, noscript";
   const where = (el) => `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""} in #${el.closest("[id]")?.id ?? "?"}`;
   const found = [];

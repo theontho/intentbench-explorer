@@ -53,9 +53,10 @@ window.modelGroups = (() => {
   // Dropdown coverage such as "45/64 models": releases (the unit of the model counts
   // in the status lines) or runs with a score, out of all of them.
   function coverage(runs, hasScore, perRun) {
-    if (perRun) return `${runs.filter(hasScore).length}/${runs.length} runs`;
+    const zh = window.reportLocale?.zh;
+    if (perRun) return `${runs.filter(hasScore).length}/${runs.length} ${zh ? "次运行" : "runs"}`;
     const models = (list) => new Set(list.map((run) => releaseKey(run.key))).size;
-    return `${models(runs.filter(hasScore))}/${models(runs)} models`;
+    return `${models(runs.filter(hasScore))}/${models(runs)} ${zh ? "个模型" : "models"}`;
   }
   return { releaseKey, groupKey, median, summary, group, everyRun, coverage };
 })();

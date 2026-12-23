@@ -3,7 +3,8 @@
 // the lab mark, then the name. Prose (sentences, findings, notes, captions) uses plain() instead.
 // Each page calls use(logos) once.
 window.modelLabel = (() => {
-  const countries = { US: ["🇺🇸", "United States"], CN: ["🇨🇳", "China"] };
+  const tr = window.reportLocale?.tr ?? ((en) => en);
+  const countries = { US: ["🇺🇸", tr("United States", "美国")], CN: ["🇨🇳", tr("China", "中国")] };
   // Single-colour marks are drawn with the text colour so they stay visible in dark mode.
   const monochrome = [
     "Anthropic",
@@ -24,15 +25,15 @@ window.modelLabel = (() => {
       (c) =>
         ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
     );
-  const country = (code) => countries[code] || ["🌐", "Unknown"];
+  const country = (code) => countries[code] || ["🌐", tr("Unknown", "未知")];
   // Pages without the report's help popover fall back to native titles.
   const hint = (text) => (window.reportHelp ? "" : ` title="${esc(text)}"`);
   function flag(m) {
     const [icon, name] = country(m?.country);
     const help = m?.country
-      ? "Developer company’s home country, not the hosting region."
-      : "Developer country not verified.";
-    return `<span class="origin" role="img" aria-label="Developer country: ${name}" data-label="${name}" data-help="${help}"${hint(name)}>${icon}</span>`;
+      ? tr("Developer company’s home country, not the hosting region.", "开发公司所在的国家，不是服务部署地区。")
+      : tr("Developer country not verified.", "尚未核实开发公司所在的国家。");
+    return `<span class="origin" role="img" aria-label="${tr("Developer country: ", "开发公司所在国家：")}${name}" data-label="${name}" data-help="${help}"${hint(name)}>${icon}</span>`;
   }
   // marker: decorative copy for chart points, where the point itself carries the name.
   function logo(family, marker = false) {
@@ -42,7 +43,7 @@ window.modelLabel = (() => {
       lab === "Other" ? "?" : lab.split(" ").map((w) => w[0]).join("").slice(0, 2);
     const help = marker
       ? 'aria-hidden="true"'
-      : `data-label="${esc(lab)}" data-help="${src ? "Developer or model family" : "No verified logo available"}"${hint(lab)}`;
+      : `data-label="${esc(lab)}" data-help="${src ? tr("Developer or model family", "开发者或模型系列") : tr("No verified logo available", "暂无经核实的标志")}"${hint(lab)}`;
     const named = marker ? "" : ` role="img" aria-label="${esc(lab)}"`;
     if (!src) return `<span class="lab-logo fallback"${named} ${help}>${esc(initials)}</span>`;
     if (monochrome.includes(lab))

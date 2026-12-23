@@ -20,25 +20,10 @@
       "beam_1_0"
      ]
     },
-    "deepseek_flash": {
-     "rankCi": [
-      49,
-      59
-     ],
-     "rate": 8.4,
-     "rateCi": [
-      4.9,
-      12.4
-     ],
-     "runs": [
-      "router_deepseek_flash",
-      "router_deepseek_flash_max"
-     ]
-    },
     "deepseek_pro_go": {
      "rankCi": [
       36,
-      55
+      56
      ],
      "rate": 11.9,
      "rateCi": [
@@ -52,7 +37,7 @@
     "deepseek_v41_flash_1214": {
      "rankCi": [
       37,
-      52
+      53
      ],
      "rate": 12.9,
      "rateCi": [
@@ -128,7 +113,7 @@
     "glm_5_3": {
      "rankCi": [
       14,
-      45
+      46
      ],
      "rate": 18.6,
      "rateCi": [
@@ -240,7 +225,7 @@
     "gpt61_terra": {
      "rankCi": [
       38,
-      56
+      57
      ],
      "rate": 11.5,
      "rateCi": [
@@ -255,7 +240,7 @@
     "gpt62_astra_live": {
      "rankCi": [
       33,
-      55
+      56
      ],
      "rate": 12.4,
      "rateCi": [
@@ -269,7 +254,7 @@
     "gpt62_sol": {
      "rankCi": [
       19,
-      43
+      44
      ],
      "rate": 18.0,
      "rateCi": [
@@ -328,7 +313,7 @@
     "gpt6_sol": {
      "rankCi": [
       23,
-      51
+      52
      ],
      "rate": 15.4,
      "rateCi": [
@@ -342,7 +327,7 @@
     "grok_4_7": {
      "rankCi": [
       30,
-      49
+      50
      ],
      "rate": 15.7,
      "rateCi": [
@@ -415,7 +400,7 @@
     },
     "iceman_free": {
      "rankCi": [
-      52,
+      53,
       61
      ],
      "rate": 6.2,
@@ -444,7 +429,7 @@
     "kimi_k31_pro": {
      "rankCi": [
       35,
-      55
+      56
      ],
      "rate": 12.4,
      "rateCi": [
@@ -472,7 +457,7 @@
     "mai_code_1_1_flash": {
      "rankCi": [
       31,
-      53
+      54
      ],
      "rate": 13.3,
      "rateCi": [
@@ -500,7 +485,7 @@
     "mai_code_2_flash": {
      "rankCi": [
       23,
-      48
+      49
      ],
      "rate": 15.9,
      "rateCi": [
@@ -542,7 +527,7 @@
     "minimax_m3": {
      "rankCi": [
       14,
-      45
+      46
      ],
      "rate": 18.6,
      "rateCi": [
@@ -614,7 +599,7 @@
     "opus_4_6": {
      "rankCi": [
       25,
-      52
+      53
      ],
      "rate": 14.7,
      "rateCi": [
@@ -671,7 +656,7 @@
     "qwen3_8_max": {
      "rankCi": [
       18,
-      48
+      49
      ],
      "rate": 17.2,
      "rateCi": [
@@ -694,6 +679,20 @@
      ],
      "runs": [
       "qwen4_max"
+     ]
+    },
+    "router_deepseek_flash_max": {
+     "rankCi": [
+      33,
+      55
+     ],
+     "rate": 12.6,
+     "rateCi": [
+      7.6,
+      18.2
+     ],
+     "runs": [
+      "router_deepseek_flash_max"
      ]
     },
     "router_deepseek_pro": {
@@ -740,7 +739,7 @@
     },
     "router_lfm3_1_7b": {
      "rankCi": [
-      56,
+      57,
       63
      ],
      "rate": 3.5,
@@ -754,7 +753,7 @@
     },
     "router_muse_ember": {
      "rankCi": [
-      51,
+      52,
       61
      ],
      "rate": 6.3,
@@ -782,7 +781,7 @@
     },
     "router_nemotron_35_lightning_free": {
      "rankCi": [
-      49,
+      50,
       60
      ],
      "rate": 7.7,
@@ -796,7 +795,7 @@
     },
     "router_nemotron_nano_omni": {
      "rankCi": [
-      50,
+      51,
       61
      ],
      "rate": 6.3,
@@ -883,7 +882,7 @@
     "step_5": {
      "rankCi": [
       30,
-      53
+      54
      ],
      "rate": 13.8,
      "rateCi": [
@@ -910,10 +909,13 @@
     }
    }
   },
+  "comparisonOnly": [
+   "router_deepseek_flash"
+  ],
   "every": {
-   "adjacentPairs": 82,
+   "adjacentPairs": 81,
    "distinguishable": 0,
-   "ranked": 83,
+   "ranked": 82,
    "rows": {
     "aa_build_grok_4_7": {
      "rankCi": [
@@ -1366,7 +1368,7 @@
     "gpt61_terra": {
      "rankCi": [
       56,
-      79
+      78
      ],
      "rate": 9.7,
      "rateCi": [
@@ -1534,7 +1536,7 @@
     "iceman_free": {
      "rankCi": [
       70,
-      81
+      80
      ],
      "rate": 6.2,
      "rateCi": [
@@ -1702,7 +1704,7 @@
     "muse_ember_1_1": {
      "rankCi": [
       71,
-      82
+      81
      ],
      "rate": 5.5,
      "rateCi": [
@@ -1772,7 +1774,7 @@
     "qwen3_8_flash": {
      "rankCi": [
       62,
-      80
+      79
      ],
      "rate": 8.3,
      "rateCi": [
@@ -1811,20 +1813,6 @@
       "qwen4_max"
      ]
     },
-    "router_deepseek_flash": {
-     "rankCi": [
-      74,
-      82
-     ],
-     "rate": 4.2,
-     "rateCi": [
-      1.4,
-      7.8
-     ],
-     "runs": [
-      "router_deepseek_flash"
-     ]
-    },
     "router_deepseek_flash_max": {
      "rankCi": [
       44,
@@ -1841,8 +1829,8 @@
     },
     "router_deepseek_pro": {
      "rankCi": [
-      82,
-      83
+      81,
+      82
      ],
      "rate": 0.7,
      "rateCi": [
@@ -1869,8 +1857,8 @@
     },
     "router_flint_v1_1_free": {
      "rankCi": [
-      79,
-      83
+      78,
+      82
      ],
      "rate": 2.1,
      "rateCi": [
@@ -1898,7 +1886,7 @@
     "router_lfm3_1_7b": {
      "rankCi": [
       75,
-      83
+      82
      ],
      "rate": 3.5,
      "rateCi": [
@@ -1912,7 +1900,7 @@
     "router_muse_ember": {
      "rankCi": [
       69,
-      81
+      80
      ],
      "rate": 6.3,
      "rateCi": [
@@ -1940,7 +1928,7 @@
     "router_nemotron_35_lightning_free": {
      "rankCi": [
       67,
-      80
+      79
      ],
      "rate": 7.7,
      "rateCi": [
@@ -1954,7 +1942,7 @@
     "router_nemotron_nano_omni": {
      "rankCi": [
       68,
-      81
+      80
      ],
      "rate": 6.3,
      "rateCi": [
@@ -2079,7 +2067,7 @@
     }
    }
   },
-  "metric": "All departures (CP + OT + HS + DD) per completed outcome; complete non-paper runs",
+  "metric": "All departures (CP + OT + HS + DD) per completed outcome; complete non-paper runs except comparison-only runs",
   "prompts": 145,
   "reps": 2000,
   "seed": 20261220

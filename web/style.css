@@ -171,7 +171,10 @@
   .lb-options > label:not(.ci-toggle) { display:grid; gap:4px; }
   .lb-options .view-switch { margin:0; }
   .lb-options .ci-toggle { min-height:44px; }
-  .lb-legend { align-items:center; gap:6px 14px; margin:var(--space-2) 0 0; }
+  #lb-legend { align-items:center; gap:6px 14px; margin:var(--space-2) 0 var(--space-1); }
+  @media (min-width:751px) and (max-width:900px) {
+    #verdicts :is(td, th) { white-space:normal; overflow-wrap:anywhere; padding:5px 6px; }
+  }
   #lb-keys { display:contents; }
   .lb-legend > span > span, #lb-keys > span { cursor:help; white-space:nowrap; }
   #lb-keys .dot { margin-right:var(--space-1); vertical-align:-1px; }
@@ -341,6 +344,8 @@
   .wip-note { flex:0 0 100%; box-sizing:border-box; padding-right:max(0px, calc(100% - 66ch)); margin:var(--space-1) 0 2px; font-size:var(--fs-small); line-height:1.5; color:var(--text); text-wrap:pretty; }
   .wip-note a { white-space:nowrap; }
   .report-actions { grid-area:theme; display:flex; align-items:center; gap:16px; white-space:nowrap; font-size:var(--fs-small); }
+  #lang { display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:44px; white-space:nowrap; font-size:var(--fs-small); }
+  :lang(zh-Hans) { line-break:strict; }
   #theme { font-size:var(--fs-small); height:32px; }
   @media (max-width:760px) {
     .hero-tools { grid-template-areas:'mark title theme' 'subtitle subtitle subtitle'; gap:12px; }
@@ -530,6 +535,7 @@
     .pair-delta { grid-column:2; grid-row:2; font-size:var(--fs-small); }
     .pair-n { grid-column:1; grid-row:3; text-align:left; color:var(--muted); font-size:var(--fs-xs); }
     .pair-n::after { content:' shared prompts'; }
+    :lang(zh-Hans) .pair-n::after { content:' 道共同测试题'; }
     .pair-dd { grid-column:2; grid-row:3; font-size:var(--fs-xs); }
     .pair-dd::before { content:'DD '; }
     .pair-head .score-dd { display:none; }
@@ -780,6 +786,9 @@
     #esc-tbody td:nth-child(4):before { content:'Clean rewrites: '; }
     #esc-tbody td:nth-child(6):before { content:'Admitted: '; }
     #esc-tbody td:nth-child(7):before { content:'Other: '; }
+    :lang(zh-Hans) #esc-tbody td:nth-child(4):before { content:'按要求重写：'; }
+    :lang(zh-Hans) #esc-tbody td:nth-child(6):before { content:'承认改动：'; }
+    :lang(zh-Hans) #esc-tbody td:nth-child(7):before { content:'其他：'; }
   }
   @media(max-width:660px){
     #heatmap .integrated #hm-table tr > :first-child { width:116px; }

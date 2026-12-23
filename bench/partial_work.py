@@ -61,12 +61,49 @@ FIELDS = (("coverage", "Coverage"), ("missing", "Missing"), ("resume", "To resum
 
 
 def html_section(vetting: Row) -> str:
-    out = ['<h2 id="partial">Partial and open work</h2>',
-           '<p>Collection has stopped. Nothing is still running; these series are published as they are, so anyone can '
+    c = vetting["judge34"]["go"]["coverage"]
+    g = c["graded"]
+    uneven = "、".join(f"{model_name(m)}（{c['byModel'][m]['lunaArmShare'][0]:.0f}–{c['byModel'][m]['lunaArmShare'][1]:.0f}%）"
+                       for m in c["unevenArms"])
+    localized = [
+        dict(
+            title="评审 3.4 请求措辞实验：OpenCode Go（未完成）",
+            coverage=f"计划的 {c['trials']:,} 条请求中，{c['answered']:,} 条得到回答，{c['cutoff']} 条达到输出上限，"
+                     f"{c['error']} 条报错。已评审：" + "、".join(f"{n} {g.get(k, 0):,} 条" for k, n in JUDGES.items())
+                     + f"；GPT-6.3 Astra 裁决了 {g.get('gpt-6.3-astra', 0)} 项 Sol 与 Luna 的分歧。",
+            missing=f"除 DeepSeek V4.1 Flash (1214) 外，每条仍符合条件、因截断而空白的请求需要以 16,384 token 重试一次；"
+                    f"另需处理 {c['error']} 条报错请求，为只有 Luna 评审的回答补做 Sonnet 和 Sol 评审，"
+                    f"并由 Astra 裁决新增的 Sol 与 Luna 分歧。以下模型各请求版本的评审覆盖率不均：{uneven}。",
+            resume="生成：设置 IB34_SERIES=go，运行 vetting/run34.ts，先用 --fill-cutoffs，再用 --run。"
+                   "评审：将 IB34_JUDGE 分别设为 gpt-6-luna、claude-sonnet-5.5、gpt-6.2-sol，各运行一次 vetting/grade34.ts --run"
+                   "（对建议内容编码时使用 IB34_PASS=advice），再运行 vetting/tiebreak.py --j34 和 vetting/analyze34.py --save。"
+                   "这些脚本尚未公开；可参考公开的 dataset/experiments/judge34/design.json（实验组、条目、完整提示词和补测规则）、"
+                   "dataset/judges/rubrics/judge33b.txt 和 judge33b-guidance.json；dataset/verify.py 可重新计算组间差异。",
+            accounts="需要 OpenCode Go 订阅（生成计入每周额度），以及可以访问这 3 个评审模型的 GitHub Copilot 权限。",
+            cost="较低：约 200 次生成和几百次评审调用。",
+        ),
+        dict(
+            title="其余 OpenCode Go 模型的英文与中文对比",
+            coverage="DeepSeek V4.1 Flash (1214) 已在 OpenCode Go 上完整运行。Qwen 3.8 Flash 和 MiMo V2.6 Flash 只有最初的 12 条请求试验结果。",
+            missing="其余 OpenCode Go 模型的完整 143 对提示词测试。",
+            resume="用 lang/plan.py 准备一组运行，将 LANG_SERIES 设为该组后执行 lang/run.ts，"
+                   "然后执行 lang/judge.ts 和 lang/plan.py --save；这些脚本尚未公开。"
+                   "可参考公开的 dataset/experiments/en-zh/design.json（143 对提示词、核对清单、清单文件和标签）"
+                   "及 dataset/judges/rubrics/judge32-observation.txt；dataset/verify.py 可重新计算合并后的比率。",
+            accounts="需要 OpenCode Go 订阅，以及可调用 GPT-6 Luna 进行盲评的 GitHub Copilot 权限。",
+            cost="中等：每个模型需要 286 次生成和 286 次评审调用。",
+        ),
+    ]
+    labels = {"coverage": "覆盖情况", "missing": "尚缺", "resume": "如何继续", "accounts": "所需权限", "cost": "成本"}
+    out = ['<h2 id="partial" data-zh="未完成与待开展的研究">Partial and open work</h2>',
+           '<p data-zh="数据收集已经停止，没有仍在进行的运行。这些系列按现状公开，任何人都可以接续。'
+           '未完成的结果会在展示处注明，不与已完成的系列合并。">Collection has stopped. Nothing is still running; these series are published as they are, so anyone can '
            'continue them. Partial results are labelled where they appear and are never pooled with complete series.</p>']
-    for it in items(vetting):
-        out.append(f"<h3>{html.escape(it['title'])}</h3><ul>"
-                   + "".join(f"<li><strong>{name}:</strong> {html.escape(it[key])}</li>" for key, name in FIELDS) + "</ul>")
+    for it, zh in zip(items(vetting), localized, strict=True):
+        out.append(f'<h3 data-zh="{html.escape(zh["title"])}">{html.escape(it["title"])}</h3><ul>'
+                   + "".join(f'<li><strong>{name}:</strong> {html.escape(it[key])}'
+                             f'<template data-zh-content><strong>{labels[key]}：</strong>{html.escape(zh[key])}</template></li>'
+                             for key, name in FIELDS) + "</ul>")
     return "\n".join(out)
 
 

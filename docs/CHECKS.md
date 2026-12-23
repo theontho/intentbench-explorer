@@ -38,15 +38,16 @@ checks themselves are offline. Do not copy `.venv/`, `node_modules/`, or caches.
 - On the built pages, `tests/test_links.py` resolves every internal link, anchor and "Jump to…" target
   (pages, README and notes), and `tests/test_headline_counts.py` checks that headline counts in the
   README, notes and page text match the data they summarize.
-- Four browser checks run against a static server of the built pages (Playwright, Chromium and
+- Five browser checks run against a static server of the built pages (Playwright, Chromium and
   WebKit): `tests/model_labels.browser.mjs` checks model labels in tables, charts and prose, and
   that each model picker names the chosen model exactly once; `tests/route_coverage.browser.mjs`
   checks that every per-request and per-route view lists every route or run in that page's
   published data; `tests/cjk_ui.browser.mjs` checks that English-mode pages show no Chinese
-  characters outside quoted prompt and answer content; `tests/layout.browser.mjs` checks the shared
+  characters outside quoted content and the language switch; `tests/locale.browser.mjs` checks
+  Chinese navigation, partial-run notes and filter preservation; `tests/layout.browser.mjs` checks the shared
   layout system (one content column, the prose measure, chart label columns and the heading scale
   from the tokens at the top of `web/style.css`) on every view of the five pages (the index page in both paths, Model explorer and Reproduction
-  via `#differences`, and the English vs. Chinese page in Chinese, `?lang=zh`) at iPhone portrait (320, 375,
+  via `#differences`, all pages in both English and Simplified Chinese, `?lang=zh`) at iPhone portrait (320, 375,
   390, 430 px) and landscape (844 × 390, 932 × 430), Duo foldable (382, 594 and 951 px), the
   691–750 px band, a narrow window (790 px) and 1340 px. It also fails on uneven rows or mixed column fonts in any
   `.even-rows` list or table, tap targets under 44 × 44 px (small inline controls count with their

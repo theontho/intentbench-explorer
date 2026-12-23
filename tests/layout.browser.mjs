@@ -55,8 +55,7 @@ const viewports = (
   .map((v) => v.split("x").map(Number))
   .map(([width, height]) => ({ width, height: height || 900 }));
 // Every view a reader can switch to: the index page shows one path at a time (#differences opens
-// the Reproduction path; every other Jump to… target is in the Model explorer path), and the
-// English vs. Chinese page has a Chinese view (?lang=zh). Other pages' hashes only open sections.
+// the Reproduction path; every other Jump to… target is in the Model explorer path).
 // Chart and table tops: from the heading to the first data row, in the default state (no disclosure or
 // Options panel open). head: the chart's heading; header: where the data starts (axis or column
 // header row); first: the first data row.
@@ -120,7 +119,8 @@ function chartTops(tops) {
   return out;
 }
 
-const pages = (process.env.PAGES || "index.html,judge32.html,chinese.html,politics.html,methods.html,index.html#differences,chinese.html?lang=zh").split(",");
+const routes = ["index.html", "judge32.html", "chinese.html", "politics.html", "methods.html", "index.html#differences"];
+const pages = process.env.PAGES?.split(",") ?? [...routes, ...routes.map(route => route.replace(".html", ".html?lang=zh"))];
 
 function measure() {
   const px = (value) => {
@@ -597,7 +597,8 @@ for (const name of browsers) {
     for (const file of pages) {
       await page.goto(base + file, { waitUntil: "load" });
       await page.waitForTimeout(600);
-      const tops = await page.evaluate(chartTops, TOPS.filter((t) => t.page.test(file)).map(({ page: _, ...t }) => t));
+      const route = file.replace("?lang=zh", "");
+      const tops = await page.evaluate(chartTops, TOPS.filter((t) => t.page.test(route)).map(({ page: _, ...t }) => t));
       await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
       await page.waitForTimeout(300);
       const report = await page.evaluate(measure);

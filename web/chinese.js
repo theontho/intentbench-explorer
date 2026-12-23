@@ -7,16 +7,12 @@
   window.modelLabel.use(logos);
   const nameLabel = (key, name) =>
     window.modelLabel.element(identities[key], name, { tag: "span" });
-  const english = new URLSearchParams(location.search).get("lang") !== "zh";
+  const english = !window.reportLocale.zh;
   const tr = (zh, en) => (english ? en : zh);
   if (!english) {
-    document.documentElement.lang = "zh-Hans";
     document.title = "中英文指令遵循对比 · IntentBench Explorer";
-    document.querySelectorAll("[data-zh]").forEach((el) => {
-      el.textContent = el.dataset.zh;
-    });
-    $("lang").textContent = "English";
-    $("lang").lang = "en";
+    $("copilot-labels-table").parentElement.setAttribute("aria-label", "各模型的标签计数（可横向滚动）");
+    $("results").parentElement.setAttribute("aria-label", "各渠道的早期试测结果（可横向滚动）");
   }
   // In progress: a page note from data/in_progress.json for a provisional result, removed once
   // its data is published. Collapsed when it has a detail (web/progress.js).
@@ -33,10 +29,7 @@
         ),
       );
   }
-  const syncLink = () => {
-    $("lang").href =
-      (english ? "chinese.html?lang=zh" : "chinese.html") + location.hash;
-  };
+  const syncLink = window.reportLocale.syncLink;
   $("theme").onchange = () =>
     (document.documentElement.dataset.theme = $("theme").value);
   const mascot = document.querySelector(".report-mark");

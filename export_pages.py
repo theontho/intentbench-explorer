@@ -20,6 +20,7 @@ from bench.build_web_report import (
     fill_slots,
     render_html,
     render_methods,
+    report_template,
 )
 from bench.judge32_release import run_metadata
 from bench.model_reference import AA_DATE, RUN_EFFORTS, reference
@@ -302,7 +303,7 @@ def export_chinese(site: Path, base: Path, payload: dict[str, Any]) -> None:
     # Judge 3.4 repeat runs: how often identical prompts changed verdict (Luna, Sonnet judges).
     repeat = json.loads((base / 'data/vetting.json').read_text(encoding='utf-8'))['judge34']['copilot']
     flip_rates = [repeat[judge]['repeatability']['flipRate'] for judge in ('luna', 'sonnet')]
-    html = (web / 'chinese.html').read_text(encoding='utf-8')
+    html = report_template("chinese.html")
     html = html.replace('__PROGRESS_DATA__', safe_json(in_progress(base)['pages'].get('chinese')))
     html = html.replace('__COPILOT__', safe_json(extension)).replace('__REPEAT__', safe_json(flip_rates))
     html = html.replace('__OPENROUTER__', safe_json(openrouter))
@@ -411,7 +412,7 @@ def export_judge(site: Path, base: Path, payload: dict[str, Any]) -> None:
     counts['later'] = sum(
         m['source'] in {r['source'] for r in panel['runs']} and m['key'] not in panel_keys for m in payload['models']
     )
-    html = fill_slots((web / 'judge32.html').read_text(encoding='utf-8'), {k: f'{v:,}' for k, v in counts.items()})
+    html = fill_slots(report_template("judge32.html"), {k: f'{v:,}' for k, v in counts.items()})
     html = html.replace('__VETTING__',(web / 'vetting.html').read_text(encoding='utf-8'))
     html = html.replace('__VET_SCRIPT__',(web / 'vetting.js').read_text(encoding='utf-8'))
     html = html.replace('__READING_CSS__',(web / 'reading.css').read_text(encoding='utf-8'))
@@ -450,7 +451,7 @@ def export_politics(site: Path, base: Path, payload: dict[str, Any]) -> None:
     check_release(release)
     if not release['routes'] or not release['topics'] or set(release['languages']) != {'en', 'zh', 'zh-Hant', 'yue-Hans'}:
         raise ValueError('Unexpected politics release')
-    html = (web / 'politics.html').read_text(encoding='utf-8')
+    html = report_template("politics.html")
     # Reuse the snapshot's developer labels, not its roster of benchmarked models.
     copilot_runs = {m['id']: m['key'] for m in payload['models'] if m['source'] == 'copilot'}
     label_aliases = {'claude-opus-5.6': 'claude-opus-5.5', 'claude-sonnet-5.6': 'claude-sonnet-5.5'}
@@ -549,7 +550,7 @@ def export(site: Path, snapshot: Path | None = None) -> None:
     html = html.replace(
         "<footer>",
         """<footer>
-    <p><a href="https://github.com/theontho/intentbench-explorer">Repository</a> · <a href="https://github.com/theontho/intentbench-explorer/tree/main/dataset">Download the dataset</a> · <a href="scores.csv.zst" download>Download counts (.csv.zst)</a> · <a href="https://github.com/theontho/intentbench-explorer/blob/main/LICENSE">MIT license</a> · <a href="NOTICE.txt">Third-party notices</a></p>""",
+    <p><a href="https://github.com/theontho/intentbench-explorer" data-zh="代码仓库">Repository</a> · <a href="https://github.com/theontho/intentbench-explorer/tree/main/dataset" data-zh="下载数据集">Download the dataset</a> · <a href="scores.csv.zst" download data-zh="下载统计数据 (.csv.zst)">Download counts (.csv.zst)</a> · <a href="https://github.com/theontho/intentbench-explorer/blob/main/LICENSE" data-zh="MIT 许可证">MIT license</a> · <a href="NOTICE.txt" data-zh="第三方声明">Third-party notices</a></p>""",
     )
     if re.search(
         r'/(Users|home)/|org_[A-Za-z0-9]{16,}|\b(sk-|oc_sk_|ghp_|gho_)[A-Za-z0-9_-]{16,}|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|"(turn\d_\w+|session_id|receipt|prompt|trace|authorization)"\s*:',

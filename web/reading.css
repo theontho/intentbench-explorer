@@ -187,6 +187,13 @@
   display: inline;
   margin-left: var(--space-2);
 }
+#judge34 #wording-models table {
+  table-layout: auto;
+}
+#judge34 #wording-models th {
+  min-width: 4rem;
+  overflow-wrap: normal;
+}
 :is(#judge33, #judge34, #vetting, #judge-rerun) table {
   table-layout: fixed;
   min-width: 0;
@@ -426,6 +433,9 @@
 #wording-authority tr > :first-child,
 #wording-advice tr > :first-child {
   width: 28%;
+}
+#judge34 #wording-rates:lang(zh-Hans) th {
+  padding-inline: 6px;
 }
 #wording-advice th,
 #wording-rates th {

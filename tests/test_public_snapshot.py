@@ -184,14 +184,14 @@ class Snapshot(unittest.TestCase):
         for section in ["pareto", "leaderboard", "escalation", "heatmap", "grok", "effort"]:
             self.assertIn(f"['{section}',", self.page)
         # Experiments start collapsed with their live finding as the summary line.
-        self.assertIn("['grok','Grok 4.7: Build vs. Copilot','#grok-lead']", self.page)
-        self.assertIn("['effort','Gemini: Low vs. High reasoning effort','#effort-lead']", self.page)
+        self.assertIn("['grok',appTr('Grok 4.7: Build vs. Copilot','Grok 4.7：Build 与 Copilot 对比'),'#grok-lead']", self.page)
+        self.assertIn("['effort',appTr('Gemini: Low vs. High reasoning effort','Gemini：Low 与 High 推理强度对比'),'#effort-lead']", self.page)
         # The overview cards link down to their sections; the old shortcut row is gone.
         self.assertNotIn('class="j-links"', judge)
-        self.assertIn('<p class="v-links"><a href="#rankings">Rankings ↓</a>', judge)
+        self.assertIn('<p class="v-links"><a href="#rankings" data-zh="排名 ↓">Rankings ↓</a>', judge)
         self.assertNotIn('id="share"', judge)
         for section in ["rankings", "replay", "ladder", "wording", "vetting", "calibration", "dimensions", "methods"]:
-            self.assertIn(f'<option value="{section}">', judge)
+            self.assertRegex(judge, rf'<option value="{section}"[^>]*>')
         # No share dialog or copy-link controls; the address bar carries the view.
         self.assertNotIn('id="share-open"', self.page)
         self.assertNotIn('id="share-dialog"', self.page)
@@ -200,7 +200,7 @@ class Snapshot(unittest.TestCase):
     def test_model_grouping_default(self) -> None:
         # One row per model is the default view; links add runs=every for per-run rows.
         judge = (ROOT / "judge32.html").read_text()
-        pressed = '<button type="button" aria-pressed="true" data-grouping="model">By model</button>'
+        pressed = '<button type="button" aria-pressed="true" data-grouping="model" data-zh="按模型">By model</button>'
         self.assertEqual(self.page.count(pressed), 3)
         self.assertEqual(judge.count(pressed), 1)
         self.assertNotIn('aria-pressed="true" data-grouping="run"', self.page + judge)
@@ -217,7 +217,7 @@ class Snapshot(unittest.TestCase):
         ]:
             select = re.search(rf'<select[^>]*id="{control}".*?</select>', self.page, re.S)
             assert select is not None
-            selected = re.findall(r'<option value="([^"]+)" selected>', select[0])
+            selected = re.findall(r'<option value="([^"]+)" selected\b[^>]*>', select[0])
             self.assertEqual(selected, [value], control)
 
     def test_judge_gap(self) -> None:

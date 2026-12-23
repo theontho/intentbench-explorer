@@ -518,10 +518,21 @@ def fill_slots(text: str, values: dict[str, str]) -> str:
     return re.sub(r"\[\[(\w+)\]\]", lambda m: values[m[1]], text)
 
 
+def report_template(name: str) -> str:
+    """Load the locale before the first executable script in each standalone page."""
+    web = BASE_DIR / "web"
+    page = (web / name).read_text(encoding="utf-8")
+    before, script, after = page.partition("<script>")
+    if not script:
+        raise ValueError(f"No startup script in {name}")
+    locale = (web / "locale.js").read_text(encoding="utf-8")
+    return before + f"<script>{locale}</script>" + script + after
+
+
 def render_html(payload: dict[str, Any]) -> str:
     """Bundle local assets into a standalone page. Insert untrusted data last."""
     web = BASE_DIR / "web"
-    html = (web / "template.html").read_text(encoding="utf-8")
+    html = report_template("template.html")
     html = html.replace('__RUN_COUNT__', str(payload.get('counts', {}).get('totalModels', '')))
     github = BASE_DIR / 'assets/github'
     html = html.replace('__GITHUB_ICON__', base64.b64encode((github/'mark.svg').read_bytes()).decode('ascii'))
@@ -563,7 +574,7 @@ def render_html(payload: dict[str, Any]) -> str:
 
 def render_methods(payload: dict[str, Any], *, public: bool = False) -> str:
     web = BASE_DIR / 'web'
-    page = fill_slots((web/'methods.html').read_text(encoding='utf-8'), judge_slot_values(payload) | opus_slot_values(payload))
+    page = fill_slots(report_template("methods.html"), judge_slot_values(payload) | opus_slot_values(payload))
     page = page.replace('__STYLE__', (web/'style.css').read_text(encoding='utf-8'))
     page = page.replace('__SORT_JS__', (web/'sort.js').read_text(encoding='utf-8'))
     page = page.replace('__WIP__', (web/'wip.html').read_text(encoding='utf-8').strip())
@@ -588,7 +599,9 @@ def render_methods(payload: dict[str, Any], *, public: bool = False) -> str:
         models=[m for m in payload['models'] if m['source']==source]
         if not models:
             continue
-        coverage.append(f'<tr><td>{label}</td><td>{len(models)}</td>'
+        zh_label = {'paper': '论文中的 OpenRouter', 'router': '本次 OpenRouter 复现', 'direct': '直连 Anthropic',
+                    'agy': 'Antigravity · 低和高推理强度'}.get(source, label)
+        coverage.append(f'<tr><td data-zh="{zh_label}">{label}</td><td>{len(models)}</td>'
                         f'<td>{sum(m["done"] for m in models):,}</td><td>{sum(m["valid"] for m in models):,}</td></tr>')
     return page.replace('__COVERAGE__',''.join(coverage)).replace('__SHARED__', str(payload['counts'].get('sharedPrompts',143)))
 
@@ -601,8 +614,8 @@ def opus_slot_values(payload: dict[str, Any]) -> dict[str, str]:
     n = d["matched"]
     shared = [d["paper"], d["copilot"], d["router"], d["cp"]]
     rows = [
-        f'<tr><td>{paper["done"]} scheduled</td><td>{paper["cp"]}/{paper["done"]}</td><td>{copilot["cp"]}/{copilot["done"]}</td><td>—</td><td>—</td></tr>',
-        f'<tr><td>{n} shared</td>' + "".join(f"<td>{k}/{n}</td>" for k in shared) + "</tr>",
+        f'<tr><td data-zh="计划 {paper["done"]} 题">{paper["done"]} scheduled</td><td>{paper["cp"]}/{paper["done"]}</td><td>{copilot["cp"]}/{copilot["done"]}</td><td>—</td><td>—</td></tr>',
+        f'<tr><td data-zh="共同测试 {n} 题">{n} shared</td>' + "".join(f"<td>{k}/{n}</td>" for k in shared) + "</tr>",
     ]
     pairs = {p["source"]: p["cells"]["Overall"] for p in payload["paperPairs"] if p["paperKey"] == "opus"}
 
@@ -615,6 +628,11 @@ def opus_slot_values(payload: dict[str, Any]) -> dict[str, str]:
     return {
         "opus_rows": "\n".join(rows),
         "opus_silent": "; ".join(parts),
+        "opus_silent_zh": "；".join(
+            f"{'直连 Anthropic' if src == 'Direct Anthropic' else src}：论文为 {silent(c, 'paper')}/{c['n']}，复现为 {silent(c, 'live')}/{c['n']}"
+            for src, c in pairs.items()
+        ),
+        "opus_cp_rates_zh": "、".join(f"{100 * k / n:.1f}%" for k in shared),
         "opus_shared": str(n),
         "opus_cp_rates": ", ".join(f"{100 * k / n:.1f}%" for k in shared[:-1]) + f" and {100 * shared[-1] / n:.1f}%",
     }

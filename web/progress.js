@@ -5,9 +5,10 @@
 // - partialRuns(): one collapsed list at the bottom of a ranking, "Partial runs (N), not ranked",
 //   with each run's count and reason (data/in_progress.json). Rows keep their own partial badges.
 window.reportProgress = (() => {
+  const { tr } = window.reportLocale;
   const icon =
     '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5V8l2.4 1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
-  const callout = (text, detail = "", label = "In progress") => {
+  const callout = (text, detail = "", label = tr("In progress", "进行中")) => {
     const line = document.createElement(detail ? "summary" : "p");
     const words = document.createElement("span");
     const title = document.createElement("strong");
@@ -44,17 +45,24 @@ window.reportProgress = (() => {
       const item = document.createElement("li");
       const strong = document.createElement("strong");
       strong.textContent = name;
-      item.append(strong, `: ${text}`);
+      item.append(strong, tr(": ", "："), text);
       list.append(item);
     }
     box.append(summary, list);
     return box;
   };
   // runs: [{ name, done, planned, note }]. Returns null when every run is complete.
-  const runLine = (r) => `${r.done} of ${r.planned} prompts.${r.note ? " " + r.note : ""}`;
+  const runNote = (note) => note === "The connection closed on all five attempts at one prompt. It is left unscored."
+      ? tr("One prompt lost its connection on all five attempts. No explicit refusal was received, so it is unscored.",
+           "有一道题尝试了五次，连接均中断。未收到明确的拒绝响应，因此该题不计分。")
+      : note;
+  const runLine = (r) => {
+    const count = tr(`${r.done} of ${r.planned} prompts.`, `已完成 ${r.done}/${r.planned} 道题。`);
+    return r.note ? count + tr(" ", "") + runNote(r.note) : count;
+  };
   const partialRuns = (runs) =>
     runs.length
-      ? disclosure(`Partial runs (${runs.length}), not ranked`, runs.map((r) => [r.name, runLine(r)]))
+      ? disclosure(tr(`Partial runs (${runs.length}), not ranked`, `未完成的运行（${runs.length} 次，不参与排名）`), runs.map((r) => [r.name, runLine(r)]))
       : null;
-  return { callout, partialRuns, disclosure, runLine };
+  return { callout, partialRuns, disclosure, runLine, runNote };
 })();

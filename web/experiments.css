@@ -194,6 +194,12 @@
   .experiment tr > :first-child {
     width: 40%;
   }
+  #grok-table tr > :first-child {
+    width: auto;
+  }
+  #grok-table td:not(:first-child) {
+    white-space: nowrap;
+  }
   .experiment th.sortable > button::after {
     margin-left: 1px;
   }

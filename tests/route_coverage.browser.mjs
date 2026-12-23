@@ -92,7 +92,8 @@ const checks = {
   },
   async "index.html"(page) {
     const data = await embedded(page, "report-data");
-    const runs = data.models;
+    const { bootstrap } = await embedded(page, "robustness-data");
+    const runs = data.models.filter(m => !bootstrap.comparisonOnly.includes(m.key));
     const withCases = new Set(data.cases.map((c) => c.model));
     await page.goto(base + "index.html?runs=every#leaderboard", { waitUntil: "load" });
     await page.waitForTimeout(600);

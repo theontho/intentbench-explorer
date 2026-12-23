@@ -40,6 +40,7 @@
   function sync() {
     const url = new URL(window.location.href);
     url.search = '';
+    if(window.reportLocale.zh) url.searchParams.set('lang','zh');
     for(const c of controls) if(c.value!==defaults.get(c.id)) url.searchParams.set(c.id,c.value);
     const filter=filters.find(b=>b.classList.contains('active'))?.dataset.filter;
     if(filter && filter!=='all') url.searchParams.set('filter',filter);
@@ -52,6 +53,7 @@
     // By model is the default, so only the per-run view needs a parameter.
     if (document.querySelector('[data-grouping="run"]').getAttribute('aria-pressed')==='true') url.searchParams.set('runs','every');
     if(url.href!==window.location.href) window.history.replaceState(null,'',url);
+    window.reportLocale.syncLink();
   }
   // Controls, chips, view switches and disclosures all settle before the next frame.
   for(const event of ['change','click']) document.addEventListener(event,()=>window.requestAnimationFrame(sync));

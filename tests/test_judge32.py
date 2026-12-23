@@ -155,7 +155,7 @@ class JudgePanel(unittest.TestCase):
         for page in ["index", "chinese", "politics"]:
             self.assertIn('<a class="judge-link" href="judge32.html">New judge</a>', (ROOT / f"{page}.html").read_text())
         self.assertIn('<a class="judge-link" aria-current="page" href="judge32.html">New judge</a>', doc)
-        self.assertIn("<title>New judge · I Know Better Than You</title>", doc)
+        self.assertIn('<title data-zh="新版评审 · 我比你更懂">New judge · I Know Better Than You</title>', doc)
         # Overview, then one section per judge version, then the pilots and the evidence.
         order = ["overview", "rankings", "judge33", "replay", "ladder", "judge34", "wording", "vetting",
                  "calibration", "discretion", "reversal", "dimensions", "motivation", "areas", "requests",

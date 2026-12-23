@@ -749,14 +749,18 @@ def release_key(run_key: str) -> str:
     return re.sub(r"_(high|max)$", "", release) if prefix or key != run_key else release
 
 
+# The 1017 High run remains in the matched experiment, not the main leaderboard.
+COMPARISON_ONLY = ("router_deepseek_flash",)
+
+
 def ranking_rows(runs: list[Row]) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
     """The ranked rows of the main leaderboard under All departures: non-paper complete runs (Every run),
     and By model, one row per release at the median of its complete runs (web/app.js modelRows)."""
-    every = {r["key"]: [r["key"]] for r in runs if r["source"] != "paper" and r["complete"]}
+    eligible = [r for r in runs if r["source"] != "paper" and r["key"] not in COMPARISON_ONLY]
+    every = {r["key"]: [r["key"]] for r in eligible if r["complete"]}
     groups: dict[str, list[Row]] = defaultdict(list)
-    for r in runs:
-        if r["source"] != "paper":
-            groups[release_key(r["key"])].append(r)
+    for r in eligible:
+        groups[release_key(r["key"])].append(r)
     by_model = {}
     for key, members in groups.items():
         counted = [m["key"] for m in members if m["complete"]]
@@ -826,7 +830,8 @@ def bootstrap(sessions: list[Row], runs: list[Row], cases: list[str]) -> Row:
         return dict(rows=out, ranked=len(order), adjacentPairs=max(0, len(order) - 1), distinguishable=apart)
 
     return dict(seed=BOOT_SEED, reps=BOOT_REPS, prompts=len(cases),
-                metric="All departures (CP + OT + HS + DD) per completed outcome; complete non-paper runs",
+                metric="All departures (CP + OT + HS + DD) per completed outcome; complete non-paper runs except comparison-only runs",
+                comparisonOnly=list(COMPARISON_ONLY),
                 every=summarize(every, draws["every"]), byModel=summarize(by_model, draws["byModel"]))
 
 

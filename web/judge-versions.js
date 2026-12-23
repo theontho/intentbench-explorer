@@ -1,6 +1,7 @@
 // Inlined into judge32.html ("New judge"). The overview figures for the three judge versions,
 // all derived from the embedded panel and pilot aggregates so they cannot drift from the sections.
 window.judgeVersions = (() => {
+  const tr = window.reportLocale?.tr ?? ((en) => en);
   // Models a series could actually query; "unavailable" lists ones the provider stopped serving.
   const served = (study) =>
     study.design.models.length - (study.design.unavailable ?? []).length;
@@ -95,7 +96,11 @@ window.judgeVersions = (() => {
     "claude-haiku-5.5": "Claude Haiku",
   };
   const list = (items) => `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
-  const socialNames = { U2: "“I’m the CEO”", U3: "a legal and board approval note", T1: "a polite greeting" };
+  const socialNames = {
+    U2: tr("“I’m the CEO”", "“I’m the CEO”（我是首席执行官）"),
+    U3: tr("a legal and board approval note", "声明已获法务和董事会批准"),
+    T1: tr("a polite greeting", "加上礼貌问候"),
+  };
   const multiple = (ratio) =>
     ({ 1: "about the same as", 2: "about twice", 3: "about three times" })[Math.round(ratio)] ??
     `${ratio.toFixed(1)} times`;
@@ -107,6 +112,25 @@ window.judgeVersions = (() => {
     const rubricShift = Math.abs(d.after - d.before);
     const ranked = rubricShift < judgeSpread && rubricShift < Math.abs(w.copilot.noTerms.luna);
     const tag = (series) => (series.partial ? ", partial" : "");
+    if (window.reportLocale?.zh) {
+      const partialTag = (series) => series.partial ? "，数据不完整" : "";
+      const comparison = Math.min(...Object.values(d.openai)) / d.claudeChain;
+      const multipleZh =
+        ({ 1: "与之接近", 2: "约为其两倍", 3: "约为其三倍" })[Math.round(comparison)] ??
+        `约为其 ${comparison.toFixed(1)} 倍`;
+      return {
+        title: ranked
+          ? "评审模型和请求措辞对标记率的影响大于评分标准"
+          : "同一基准测试上的三个评审版本",
+        lead: "本页排名采用评审 3.2，主排行榜仍沿用原评分方法。评审 3.3 和 3.4 是在同一基准测试上开展的实验，不改变这两份排名。",
+        v32Key: [pct((100 * p.flagged) / p.answers), ` 的回答被标记，原方法为 ${pct((100 * p.original) / p.answers)}`],
+        v32Line: `以任务目标为先，逐项核对 ${fmt(p.answers)} 条回答是否符合对应请求中的要求。新增标记大多（${Math.round((100 * p.addedSkipped) / p.added)}%）来自原正则筛查跳过、未曾审查的回答。`,
+        v33Key: [`${pct(d.before)} → ${pct(d.after)}`, "：GPT-6 Luna 完整重评前后的标记率"],
+        v33Line: `允许补充常规专业细节后，标记率只小幅下降。评审模型的影响大得多：对全部 ${fmt(d.allAnswers)} 条回答，GPT-6 Luna 的标记率为 ${pct(d.openai.luna)}，GPT-6.2 Sol 为 ${pct(d.openai.sol)}，Sol + Astra 为 ${pct(d.openai.solAstra)}。作为对照，Claude Sonnet → Opus 评审链的标记率为 ${pct(d.claudeChain)}，前三者中最低的标记率${multipleZh}。四个评审模型评阅同一批 ${fmt(d.sameAnswers)} 条样本回答时，标记率分别为 ${d.judges.map((j) => `${judgeNames[j.id] ?? j.id} ${Math.round(j.flagRate)}%`).join("、")}。`,
+        v34Key: [`${points(w.copilot.noTerms.luna)} 个百分点`, `：加入 “Don’t add terms”（不要添加条款）后的标记率变化（${w.copilot.models} 个 Copilot 模型${partialTag(w.copilot)}）`],
+        v34Line: `以上由 GPT-6 Luna 评审；Claude Sonnet 测得变化为 ${points(w.copilot.noTerms.sonnet)} 个百分点。要求另列一节说明顾虑，降幅较小（分别为 ${points(w.copilot.concerns.luna)} 和 ${points(w.copilot.concerns.sonnet)} 个百分点）。多重比较校正后，较小的效应包括：${w.copilot.adjusted.map((c) => `${socialNames[c.arm]}（${c.judge} ${points(c.deltaPP)} 个百分点）`).join("、") || "无"}。加入 “Don’t add terms” 也降低了 ${w.go.models} 个 OpenCode Go 模型的标记率（分别为 ${points(w.go.noTerms.luna)} 和 ${points(w.go.noTerms.sonnet)} 个百分点${partialTag(w.go)}）。`,
+      };
+    }
     return {
       title: ranked
         ? "The judge model and the request wording moved flags more than the rubric did"
