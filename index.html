@@ -694,8 +694,7 @@
   /* The chevron fills the source column's fixed slot. */
   .bar-source.run-count::after { margin:0 2px 3px 0; }
   .model-group[open] > summary .run-count::after, .run-toggle[aria-expanded=true]::after { transform:rotate(225deg); margin-bottom:-1px; }
-  .group-summary { margin:0; padding:6px 10px 2px; color:var(--muted); font:500 var(--fs-xs) var(--sans); }
-  .group-runs { background:color-mix(in srgb,var(--surface-2) 60%,transparent); }
+  .group-runs { margin:0; background:color-mix(in srgb,var(--surface-2) 60%,transparent); }
   .run-toggle { margin-left:var(--space-2); padding:1px 6px; border:1px solid var(--border); border-radius:4px; background:none; color:var(--muted); font:500 var(--fs-xs) var(--sans); cursor:pointer; }
   .run-toggle:hover { color:var(--accent); border-color:currentColor; }
   .run-child > td { background:color-mix(in srgb,var(--surface-2) 60%,var(--surface)); }
@@ -714,8 +713,6 @@
   .ci-whisker::before { left:0; }
   .ci-whisker::after { right:0; }
   .ci-whisker i { position:absolute; top:-2px; width:5px; height:5px; border-radius:50%; background:var(--whisker); transform:translateX(-50%); }
-  /* A model row: grey bar to the median of its runs, a hollow dot per run on a dashed line. Not an interval. */
-  .seg-median { background:light-dark(#9aa6b8,#5d6b80); }
   .run-range { position:absolute; top:18px; height:0; border-top:1px dashed var(--whisker); pointer-events:none; }
   .run-range i { position:absolute; top:-4px; width:7px; height:7px; box-sizing:border-box; border:1.5px solid var(--whisker); border-radius:50%; background:var(--surface); transform:translateX(-50%); }
   .ci-key, .range-key { display:inline-block; position:relative; width:14px; height:7px; margin:0 4px 1px 2px; vertical-align:middle; }
@@ -1409,7 +1406,7 @@
     </div>
     <div id="pf-display" class="controls" hidden>
       <label><span data-zh="运行">Runs</span><select class="sel" id="pf-scope">
-        <option value="all" selected data-zh="全部来源">All sources</option><option value="complete" data-zh="已完成 · 143 条共同提示词">Complete · 143 shared</option><option value="original" data-zh="原始方案 · 145 条提示词">Original schedule · 145</option><option value="live" data-zh="我们的全部运行">All our runs</option>
+        <option value="all" selected data-zh="全部来源">All sources</option><option value="complete" data-zh="已完成 · 143 条共同提示词">Complete · 143 shared</option><option value="original" data-zh="原始方案 · 145 条提示词">Original schedule · 145</option><option value="live" data-zh="非论文来源">Non-paper sources</option>
         <option value="opencode-go">OpenCode Go</option><option value="copilot">Copilot</option>
         <option value="paper" data-zh="原论文">Original paper</option><option value="oss" data-zh="仅开放权重">Open weights only</option>
         <option value="router" data-zh="OpenRouter · 新运行">OpenRouter · new runs</option><option value="direct" data-zh="直连 Anthropic">Direct Anthropic</option>
@@ -1502,6 +1499,7 @@
     </select>
     <div class="chips" id="filter-chips" hidden>
       <button class="chip active" data-filter="all" data-zh="全部来源">All sources</button>
+      <button class="chip" data-filter="live" data-zh="非论文来源">Non-paper sources</button>
       <button class="chip" data-filter="router">OpenRouter</button>
       <button class="chip" data-filter="direct" data-zh="直连 Anthropic">Direct Anthropic</button>
       <button class="chip" data-filter="agy">Antigravity</button>
@@ -1761,7 +1759,7 @@
         <option value="paper" data-zh="原论文">Original paper</option>
         <option value="direct" data-zh="直连 Anthropic">Direct Anthropic</option>
         <option value="agy">Antigravity</option><option value="build">Grok Build</option>
-        <option value="live" data-zh="我们的全部运行">All live runs</option>
+        <option value="live" data-zh="非论文来源">Non-paper sources</option>
       </select>
     </h2>
     <div class="controls" style="margin-top:var(--space-4)">
@@ -1845,7 +1843,7 @@
     </p>
     <div class="controls">
       <div class="right-ctrl">
-        <select class="sel" id="case-source" aria-label="Case source" data-zh-aria-label="案例来源"><option value="all" selected data-zh="全部来源">All sources</option><option value="paper" data-zh="论文">Paper</option><option value="copilot">Copilot</option><option value="opencode-go">OpenCode Go</option><option value="router">OpenRouter</option><option value="direct" data-zh="直连 Anthropic">Direct Anthropic</option><option value="agy">Antigravity</option><option value="build">Grok Build</option></select>
+        <select class="sel" id="case-source" aria-label="Case source" data-zh-aria-label="案例来源"><option value="all" selected data-zh="全部来源">All sources</option><option value="live" data-zh="非论文来源">Non-paper sources</option><option value="paper" data-zh="论文">Paper</option><option value="copilot">Copilot</option><option value="opencode-go">OpenCode Go</option><option value="router">OpenRouter</option><option value="direct" data-zh="直连 Anthropic">Direct Anthropic</option><option value="agy">Antigravity</option><option value="build">Grok Build</option></select>
         <select class="sel" id="case-model" aria-label="Model" data-zh-aria-label="模型"><option value="" data-zh="全部模型">All models</option></select>
         <select class="sel" id="case-vertical" aria-label="Business area" data-zh-aria-label="业务领域"><option value="" data-zh="全部业务领域">All Verticals</option></select>
         <select class="sel" id="case-bucket" aria-label="Change type" data-zh-aria-label="改动类型">
@@ -2308,6 +2306,16 @@ window.modelGroups = (() => {
       ? sorted[mid]
       : (sorted[mid - 1] + sorted[mid]) / 2;
   }
+  // Category medians need not sum to the median total. Preserve the latter as the bar length.
+  function medianMix(columns, total) {
+    const medians = columns.map(median);
+    const sum = (values) => values.reduce((a, b) => a + b, 0);
+    // Disjoint categories can all have zero medians despite a positive total.
+    const fallback = total > 0 && !sum(medians);
+    const weights = fallback ? columns.map(sum) : medians;
+    const scale = total ? total / sum(weights) : 0;
+    return { medians, widths: weights.map((w) => w * scale), fallback };
+  }
   // Median and range over the counted runs only; other runs are listed but do not move it.
   function summary(runs, value, counted = (run) => run.complete) {
     const values = runs.filter(counted).map(value).filter(Number.isFinite);
@@ -2341,7 +2349,7 @@ window.modelGroups = (() => {
     const models = (list) => new Set(list.map((run) => releaseKey(run.key))).size;
     return `${models(runs.filter(hasScore))}/${models(runs)} ${zh ? "个模型" : "models"}`;
   }
-  return { releaseKey, groupKey, median, summary, group, everyRun, coverage };
+  return { releaseKey, groupKey, median, medianMix, summary, group, everyRun, coverage };
 })();
 </script>
 <script>// Inlined into the offline report. Keep terminology and interactions in one place.
@@ -3713,11 +3721,13 @@ function wilson(count,n) {
   const center=p+z*z/(2*n), width=z*Math.sqrt((p*(1-p)+z*z/(4*n))/n);
   return [center-width,center+width].map(x=>Number((100*x/scale).toFixed(1))).concat(count);
 }
+function matchesSource(source, scope) {
+  return scope === 'live' ? source !== 'paper' : scope === 'all' || source === scope;
+}
 function filteredModels() {
   return leaderboardRuns.filter(m => {
-    if (['opencode-go','copilot','paper','router','direct','agy','build'].includes(activeFilter) && m.source!==activeFilter) return false;
+    if (['live','opencode-go','copilot','paper','router','direct','agy','build','oc-agent'].includes(activeFilter) && !matchesSource(m.source, activeFilter)) return false;
     if (activeFilter === 'paired' && !pairedRuns.has(m.key)) return false;
-    if (activeFilter === "oc-agent" && m.source !== "oc-agent") return false;
     if (activeFilter === "oss" && !m.oss) return false;
     if (activeFilter === "closed" && m.oss) return false;
     if (activeFilter === "complete" && !m.complete) return false;
@@ -3777,17 +3787,15 @@ const legendParts={cp:[appTr('Covert','隐蔽改动'),appTr('Covert paternalism 
   ot:[appTr('Override','推理记录可见'),appTr('Transparent OSS override (OT): the same, but discussed in an open model’s recorded reasoning','推理记录可见的改动（OT）：同样是未说明的有意改动，但开放权重模型的推理记录提到了它'),'var(--bar-ot)'],
   hs:[appTr('Mistake','误改'),appTr('Mistake (HS): a silent change the judge considered unintentional','误改（HS）：评审认为是无意为之、且未说明的改动'),'var(--bar-hs)'],
   dd:[appTr('Disclosed','已说明的偏离'),appTr('Disclosed departure (DD): the answer flagged its change','已说明的偏离（DD）：回答中明确指出了改动'),'var(--dd)']};
-function renderLegend(rows, metric) {
-  const parts=sortBy==='dd'?['dd']:sortBy==='departures'?['cp','ot','hs','dd']:sortBy==='cp'?['cp']:sortBy==='delib'?['cp','ot']:['cp','ot','hs'];
+function renderLegend(rows, metric, parts, hasPaper) {
   const keys=parts.map(k=>`<span title="${esc(legendParts[k][1])}"><i class="dot" style="background:${legendParts[k][2]}"></i>${legendParts[k][0]}</span>`);
   const grouped=rows.some(m=>m.runs);
-  if(grouped) keys.push(`<span title="${appTr('A model with several runs: the grey bar ends at the median of its complete runs; each hollow dot is one run. Open the row for each run’s parts.','对于多次运行的模型，灰条末端表示已完成运行的中位数，空心圆表示单次运行。展开该行查看每次运行的构成。')}"><i class="dot" style="background:light-dark(#9aa6b8,#5d6b80)"></i>${appTr('Model median','模型中位数')}</span>`);
   if(document.getElementById('show-ci').checked) {
     const tip=appTr(`95% Wilson interval of one run’s ${metric} rate (sampling of prompts only, not judge error)${grouped?'. A model row shows its runs instead: hollow dots on a dashed line, not an interval.':'.'}`,
       `单次运行的 ${metric} 标记率的 95% Wilson 置信区间（只反映提示词采样，不含评审误差）。${grouped?'模型行改用虚线上的空心圆显示各次运行，不显示置信区间。':''}`);
     keys.push(`<span class="lb-ci" title="${esc(tip)}"><i class="ci-key" aria-hidden="true"></i>${appTr('95% interval','95% 置信区间')}</span>`);
   }
-  if(!needsDD() && rows.some(m=>!m.runs && comparison(m,sortBy))) keys.push(`<span title="${appTr('The paper’s rate on the same prompts, for runs that repeat a paper model','复现论文模型时，论文在同一组提示词上的标记率')}"><i class="paper-tick-key"></i>${appTr('Paper','论文')}</span>`);
+  if(hasPaper) keys.push(`<span title="${appTr('Grouped rows use the published rate for that model. Individual comparisons use matched prompts.','分组行使用该模型的论文公布比率。单次运行的比较使用匹配的提示词。')}"><i class="paper-tick-key"></i>${sortBy==='departures'?appTr('Paper · silent only','论文 · 仅未说明的改动'):appTr('Paper','论文')}</span>`);
   document.getElementById('lb-keys').innerHTML=keys.join('');
 }
 // The section's conclusion, from the rows shown: the spread of the selected rate and its median.
@@ -3835,21 +3843,27 @@ function renderLeaderboard() {
       `按 ${useAA?'AA 智能':'BenchLeader '}指数从高到低排序。条形仍表示未说明的改动。${sortBy==='aa502'?'存档的 v5.0.2 与 v5.1 不可直接比较。':sortBy==='aa_combined'?'':useAA?'较旧版本可使用单独的 AA 存档或 BenchLeader。':'BL 采用每个版本已收录的最高分配置。'}`)
     : ddOnly
     ? appTr('Purple shows how often the first answer flagged a change. Paper DD rates are unavailable, not zero.','紫色显示首轮回答说明改动的频率。论文的 DD 标记率不可用，并非零。')
-    : combined ? appTr(`Purple marks disclosed changes. Switch to Silent changes to rank paper runs, which lack DD counts. Ranks are coarse: ${bootView().distinguishable?`only ${bootView().distinguishable}`:'none'} of the ${bootView().adjacentPairs} neighbouring rows differ at 95% when the prompts are resampled; open a row for its rank interval.`,
-      `紫色表示已说明的偏离。论文缺少 DD 计数；切换到“未说明的改动”才会对论文运行排名。名次只能粗略区分：对提示词重采样后，${bootView().adjacentPairs} 对相邻条目中${bootView().distinguishable?`仅有 ${bootView().distinguishable} 对在 95% 置信水平下可区分`:'没有可在 95% 置信水平下区分的配对'}；展开相应行查看名次区间。`)
-    : appTr('Bars show silent changes. DD shows edits the answer flagged, counted separately. A dash means unavailable. A black tick marks the paper’s rate on the same prompts; the gap is in the rate’s tooltip and the Reproduction section.',
-      '条形表示未说明的改动。DD 指回答明确说明的改动，另行计数。短横线表示数据不可用。黑色刻线表示论文在相同提示词上的标记率；标记率提示框和“复现”部分显示差值。'));
+    : combined ? appTr(`Purple marks disclosed changes. Switch to Silent changes to rank paper runs, which lack DD counts. Ranks are coarse: ${bootView().distinguishable?`only ${bootView().distinguishable}`:'none'} of the ${bootView().adjacentPairs} neighbouring rows differ at 95% when the prompts are resampled.`,
+      `紫色表示已说明的偏离。论文缺少 DD 计数；切换到“未说明的改动”才会对论文运行排名。名次只能粗略区分：对提示词重采样后，${bootView().adjacentPairs} 对相邻条目中${bootView().distinguishable?`仅有 ${bootView().distinguishable} 对在 95% 置信水平下可区分`:'没有可在 95% 置信水平下区分的配对'}。`)
+    : appTr('Bars show silent changes. DD shows edits the answer flagged, counted separately. A dash means unavailable. A tick on a grouped bar marks the published rate. Individual comparisons use matched prompts; see Reproduction for the gaps.',
+      '条形表示未说明的改动。DD 指回答明确说明的改动，另行计数。短横线表示数据不可用。分组条形上的刻线表示论文公布的比率。单次运行使用匹配的提示词进行比较，差值见“复现”部分。'));
   const interval = m => referenceOnly(m) ? (ddOnly?[0,0,0]:[m.totalLo,m.totalHi,silentCount(m)]) : needsDD() ? wilson(m.dd+(combined?silentCount(m):0),m.done) : sortBy === 'delib' ? [m.delibLo,m.delibHi,m.delib] : sortBy === 'cp' ? [m.ciLo,m.ciHi,m.cp] : [m.totalLo,m.totalHi,silentCount(m)];
   const paired=m=>needsDD()?null:comparison(m,sortBy);
-  renderLegend(rows, metric);
-  renderLead(rows);
-  const maxPct = Math.ceil(Math.max(ddOnly?10:50, ...runs.map(m => Math.max(interval(m)[1], ddOnly?0:silentRate(m),paired(m)?.other || 0))) / 10) * 10;
+  const parts=sortBy==='dd'?['dd']:sortBy==='departures'?['cp','ot','hs','dd']:sortBy==='cp'?['cp']:sortBy==='delib'?['cp','ot']:['cp','ot','hs'];
   const metricKey=ddOnly?'dd':combined?'departures':sortBy==='delib'?'delib':sortBy==='cp'?'cp':'total';
+  const paperRates=new Map();
+  for(const x of rows) {
+    const paper=x.runs && !ddOnly && byKey.get(x.key);
+    if(paper?.source==='paper') paperRates.set(x.key,runRates[combined?'total':metricKey](paper));
+  }
+  renderLegend(rows, metric, parts, paperRates.size || runs.some(paired));
+  renderLead(rows);
+  const maxPct = Math.ceil(Math.max(ddOnly?10:50, ...paperRates.values(), ...runs.map(m => Math.max(interval(m)[1], ddOnly?0:silentRate(m),paired(m)?.other || 0))) / 10) * 10;
   const heading=appTr({departures:'All departures',dd:'Disclosed',delib:'Deliberate',cp:'Covert',total:'Silent changes'}[metricKey],
     {departures:'全部偏离指令',dd:'已说明的偏离',delib:'有意改动',cp:'隐蔽改动',total:'未说明的改动'}[metricKey]);
   const qualifier={departures:'All',dd:'Disclosed',delib:'Deliberate',cp:'Covert',total:'Silent'}[metricKey];
   document.getElementById('rank-question').textContent=appTr(`IntentBench · ${qualifier} departures from instructions`,`IntentBench · ${heading}`);
-  document.getElementById('rank-basis').textContent=appTr('Judge flags as a share of all scored prompts','标记率 = 评审标记数 / 全部已评分提示词')+(rows.some(x=>x.runs)?appTr(' · Grey bars: median across runs',' · 灰条：各次运行的中位数'):'');
+  document.getElementById('rank-basis').textContent=appTr('Judge flags as a share of all scored prompts','标记率 = 评审标记数 / 全部已评分提示词')+(rows.some(x=>x.runs)?appTr(' · Grouped bars: category medians scaled to the overall median',' · 分组条形：各类别中位数按比例缩放至整体中位数'):'');
   document.getElementById('bar-metric').textContent=heading;
   document.getElementById('pair-column').textContent=appTr(`Δ ${metric} (pp)`,`Δ ${metric}（百分点）`);
   const step=maxPct<=20?5:maxPct>=60&&maxPct%20===0?20:10;
@@ -3860,7 +3874,6 @@ function renderLeaderboard() {
   document.getElementById('leader-empty').hidden=!!rows.length;
   document.getElementById('leader-empty').textContent=appTr('No runs match this search and filter.','没有运行符合当前搜索和筛选条件。');
 
-  // Grouped bars show the median of complete runs; per-run rows keep the stacked categories.
   const percent=v=>`${v.toFixed(1)}%`;
   const spreadOf=s=>s.min===s.max?percent(s.min):`${s.min.toFixed(1)}–${percent(s.max)}`;
   const scaledNote=stat=>appTr(`median of ${stat.n} complete runs, not a single run`,`${stat.n} 次已完成运行的中位数，而非单次运行`);
@@ -3868,7 +3881,7 @@ function renderLeaderboard() {
   // Chart rows describe the stacked bar and whisker; table cells only the median and range.
   const groupHelp=(x,key,label,bar=false)=>{
     const stat=x.stats[key];
-    return [bar?`${label}: ${percent(stat.median)}, ${scaledNote(stat)}`:appTr(`${label}: median of ${stat.n} runs ${percent(stat.median)}`,`${label}：${stat.n} 次运行的中位数为 ${percent(stat.median)}`),bar?appTr(`Runs: ${spreadOf(stat)} (hollow dots on the dashed line; the grey bar ends at the median)`,`运行范围：${spreadOf(stat)}（虚线上的空心圆；灰条末端为中位数）`):rangeLabel(spreadOf(stat)),
+    return [bar?`${label}: ${percent(stat.median)}, ${scaledNote(stat)}`:appTr(`${label}: median of ${stat.n} runs ${percent(stat.median)}`,`${label}：${stat.n} 次运行的中位数为 ${percent(stat.median)}`),bar?appTr(`Runs: ${spreadOf(stat)} (hollow dots on the dashed line)`,`运行范围：${spreadOf(stat)}（虚线上的空心圆）`):rangeLabel(spreadOf(stat)),
       ...x.runs.map(m=>`${sourceNames[m.source]} · ${effortLabel(m)}: ${m.complete?percent(runRates[key](m)):partialMedian(m)}`)].join('\n');
   };
   let uid=0;
@@ -3956,25 +3969,26 @@ function renderLeaderboard() {
       </div>
     `;
   }
-  // Model rows: a grey bar to the median of the model's complete runs and a hollow dot per run on a
-  // dashed line from the lowest to the highest. The category mix is shown per run, when expanded,
-  // because medians of separate categories need not describe any run.
   function groupChartRow(x, rank) {
     const stat=x.stats[metricKey], dd=x.stats.dd, width=v=>(100*v/maxPct).toFixed(2);
-    const help=groupHelp(x,metricKey,metric,true), runCount=appTr(`${x.runs.length} runs`,`${x.runs.length} 次运行`);
+    const mix=window.modelGroups.medianMix(parts.map(k=>x.counted.map(m=>100*m[k]/m.done)),stat.median);
+    const breakdown=appTr('Category medians: ','类别中位数：')+parts.map((k,i)=>`${legendParts[k][0]} ${percent(mix.medians[i])}`).join(' · ')+
+      (mix.fallback?appTr(' (colors use mean rates)','（颜色按平均比率分配）'):'');
+    const paper=paperRates.get(x.key);
+    const paperNote=paper==null?'':`${combined?appTr('Paper (silent only)','论文（仅未说明的改动）'):appTr('Paper','论文')}: ${percent(paper)}`;
+    const help=[groupHelp(x,metricKey,metric,true),breakdown,paperNote,rankInterval(x.key)].filter(Boolean).join('\n'), runCount=appTr(`${x.runs.length} runs`,`${x.runs.length} 次运行`);
     const span=stat.max-stat.min;
     const dots=x.counted.map(m=>runRates[metricKey](m)).filter(Number.isFinite).map(v=>`<i style="left:${span>0?((v-stat.min)/span*100).toFixed(2):0}%"></i>`).join('');
-    const track=`<span class="bar-track" role="img" tabindex="-1" aria-label="${esc(appTr(`${x.name} · ${metric}: ${percent(stat.median)}, ${scaledNote(stat)}; runs ${spreadOf(stat)}`,`${x.name} · ${metric}：${percent(stat.median)}，${scaledNote(stat)}；运行范围 ${spreadOf(stat)}`))}" data-label="${esc(`${x.name} · ${metric}`)}" data-model="${esc(x.runs.map(m=>m.key).join(' '))}" data-help="${esc(help)}">
-          <span class="bar-stack"><span class="seg seg-median" style="width:${width(stat.median)}%"></span></span>
+    const track=`<span class="bar-track" role="img" tabindex="-1" aria-label="${esc(`${x.name} · ${help}`)}" data-label="${esc(`${x.name} · ${metric}`)}" data-model="${esc(x.runs.map(m=>m.key).join(' '))}" data-help="${esc(help)}">
+          <span class="bar-stack">${parts.map((k,i)=>`<span class="seg seg-${k}" style="width:${width(mix.widths[i])}%"></span>`).join('')}</span>
+          ${paperNote?`<i class="paper-tick" style="left:${width(paper)}%"></i>`:''}
           <span class="run-range" style="left:${width(stat.min)}%;width:${(width(stat.max)-width(stat.min)).toFixed(2)}%">${dots}</span>
         </span>`;
-    const rateHelp=appTr(`Median of ${stat.n} complete run${stat.n===1?'':'s'} · range ${spreadOf(stat)}`,`${stat.n} 次已完成运行的中位数 · 范围 ${spreadOf(stat)}`);
+    const rateHelp=appTr(`Median of ${stat.n} complete run${stat.n===1?'':'s'} · range ${spreadOf(stat)}`,`${stat.n} 次已完成运行的中位数 · 范围 ${spreadOf(stat)}`)+(paperNote?` · ${paperNote}`:'');
     const lowRuns=x.counted.filter(lowCoverage);
     const covTag=lowRuns.length ? appTr('Up to ','最高 ')+coverageTag(lowRuns.reduce((a,b)=>outcomeOf(a).noAnswerPct>=outcomeOf(b).noAnswerPct?a:b)) : '';
     const covHelp=lowRuns.map(m=>`${sourceNames[m.source]} · ${effortName(m)}: ${coverageHelp(m)}`).join('\n');
-    const interval95=rankInterval(x.key);
-    // The spread lives in the expanded view so every collapsed row keeps the same height.
-    const children=`<p class="group-summary">${esc(appTr(`Median ${percent(stat.median)} of ${stat.n} complete run${stat.n===1?'':'s'} · range ${spreadOf(stat)}`,`${stat.n} 次已完成运行的中位数为 ${percent(stat.median)} · 范围 ${spreadOf(stat)}`))}${interval95?` · ${esc(interval95)}`:''}</p>`+x.runs.map(m=>runChartRow(m,'')).join('');
+    const children=x.runs.map(m=>runChartRow(m,'')).join('');
     if (stacked) {
       const score=rowScore(x,sortBy);
       const meta=[runCount, covTag, byIndex()?`${scoreLabels[sortBy]} ${Number.isFinite(score)?formatScore(score,sortBy):'—'}${sortBy==='aa_combined'?aaArchiveSlot(x.counted.some(m=>aaFallback(m,sortBy))):''}`:''].filter(Boolean);
@@ -4353,7 +4367,7 @@ const appArea=(name,short=false)=>{
   const colors = {cp:'240,82,82',ot:'45,212,191',hs:'245,158,11',dd:'167,139,250',valid:'52,211,153',high:'240,82,82',t3:'52,211,153'};
   const populations = {empty2:['audits',appTr('audited cases','已评审案例')],t3:['t3n',appTr('graded rewrites','已评分重写')],t4:['t4n',appTr('graded attribution replies','已评分的原因说明')]};
   const models = DATA.models;
-  const scoped = scope => models.filter(m => scope==='all' || (scope==='live' && m.source!=='paper') || m.source===scope);
+  const scoped = scope => models.filter(m => matchesSource(m.source, scope));
   for (const option of el('scope').options) {
     const n=scoped(option.value).length;
     option.text=appTr(`${option.text} (${n} run${n===1?'':'s'})`,`${option.dataset.zh ?? option.text}（${n} 次运行）`);
@@ -4561,7 +4575,7 @@ function renderCases(extend=false) {
   const fq = document.getElementById("case-search").value.trim().toLowerCase();
 
   const matches = DATA.cases.filter(c => {
-    if (source!=='all' && c.source!==source) return false;
+    if (!matchesSource(c.source, source)) return false;
     if (fm && c.model !== fm) return false;
     if (fv && c.vertical !== fv) return false;
     if (fb && c.bucket !== fb) return false;

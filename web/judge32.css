@@ -288,9 +288,6 @@
   background: var(--ink, var(--accent));
   border-radius: 2px;
 }
-.j-median i {
-  background: light-dark(#9aa6b8, #5d6b80);
-}
 .j-median u {
   z-index: 1;
   position: absolute;

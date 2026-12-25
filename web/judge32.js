@@ -920,16 +920,23 @@
         x.low === x.high
           ? pct(x.low, 1)
           : `${(100 * x.low).toFixed(1)}–${pct(x.high, 1)}`;
-      // A grey bar to the median of the counted runs and a hollow dot per run: medians of separate
-      // parts need not describe any run, so the parts appear per run when the row is opened.
-      const track = add(row, "span", "", "j-meter j-median");
+      const track = meter(row, x.rate, 1, m.id === "all" ? 1 : m.ink);
+      track.classList.add("j-median");
+      track.removeAttribute("aria-hidden");
       const scaled = tr(`median of ${x.counted.length} complete runs, not a single run`, `${x.counted.length} 次完整运行的中位数，不是单次运行`);
       track.setAttribute("role", "img");
       track.setAttribute(
         "aria-label",
         tr(`${m.label}: ${pct(x.rate, 1)}, ${scaled}; runs ${spread}`, `${m.label}：${pct(x.rate, 1)}，为${scaled}；各次运行范围 ${spread}`),
       );
-      add(track, "i").style.width = `${100 * x.rate}%`;
+      if (m.id === "all") {
+        const only = x.counted.map((y) => count(y.rs, (r) => r.only) / y.n);
+        const affected = x.counted.map((y, i) => y.rate - only[i]);
+        const mix = window.modelGroups.medianMix([only, affected], x.rate);
+        const section = add(track, "i");
+        paint(section, 3);
+        section.style.width = `${100 * mix.widths[0]}%`;
+      }
       for (const y of x.counted) add(track, "u").style.left = `${100 * y.rate}%`;
       row.title = tr(
         `${m.label}: ${scaled} · runs ${spread} (hollow dots)${x.members.length > x.counted.length ? " · partial runs are listed but not in the median" : ""}`,

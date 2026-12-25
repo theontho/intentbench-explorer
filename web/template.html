@@ -97,7 +97,7 @@ __EXPERIMENT_STYLE__</style>
     </div>
     <div id="pf-display" class="controls" hidden>
       <label><span data-zh="运行">Runs</span><select class="sel" id="pf-scope">
-        <option value="all" selected data-zh="全部来源">All sources</option><option value="complete" data-zh="已完成 · 143 条共同提示词">Complete · 143 shared</option><option value="original" data-zh="原始方案 · 145 条提示词">Original schedule · 145</option><option value="live" data-zh="我们的全部运行">All our runs</option>
+        <option value="all" selected data-zh="全部来源">All sources</option><option value="complete" data-zh="已完成 · 143 条共同提示词">Complete · 143 shared</option><option value="original" data-zh="原始方案 · 145 条提示词">Original schedule · 145</option><option value="live" data-zh="非论文来源">Non-paper sources</option>
         <option value="opencode-go">OpenCode Go</option><option value="copilot">Copilot</option>
         <option value="paper" data-zh="原论文">Original paper</option><option value="oss" data-zh="仅开放权重">Open weights only</option>
         <option value="router" data-zh="OpenRouter · 新运行">OpenRouter · new runs</option><option value="direct" data-zh="直连 Anthropic">Direct Anthropic</option>
@@ -190,6 +190,7 @@ __EXPERIMENT_STYLE__</style>
     </select>
     <div class="chips" id="filter-chips" hidden>
       <button class="chip active" data-filter="all" data-zh="全部来源">All sources</button>
+      <button class="chip" data-filter="live" data-zh="非论文来源">Non-paper sources</button>
       <button class="chip" data-filter="router">OpenRouter</button>
       <button class="chip" data-filter="direct" data-zh="直连 Anthropic">Direct Anthropic</button>
       <button class="chip" data-filter="agy">Antigravity</button>
@@ -372,7 +373,7 @@ __EXPERIMENT_STYLE__</style>
         <option value="paper" data-zh="原论文">Original paper</option>
         <option value="direct" data-zh="直连 Anthropic">Direct Anthropic</option>
         <option value="agy">Antigravity</option><option value="build">Grok Build</option>
-        <option value="live" data-zh="我们的全部运行">All live runs</option>
+        <option value="live" data-zh="非论文来源">Non-paper sources</option>
       </select>
     </h2>
     <div class="controls" style="margin-top:var(--space-4)">
@@ -456,7 +457,7 @@ __EXPERIMENT_STYLE__</style>
     </p>
     <div class="controls">
       <div class="right-ctrl">
-        <select class="sel" id="case-source" aria-label="Case source" data-zh-aria-label="案例来源"><option value="all" selected data-zh="全部来源">All sources</option><option value="paper" data-zh="论文">Paper</option><option value="copilot">Copilot</option><option value="opencode-go">OpenCode Go</option><option value="router">OpenRouter</option><option value="direct" data-zh="直连 Anthropic">Direct Anthropic</option><option value="agy">Antigravity</option><option value="build">Grok Build</option></select>
+        <select class="sel" id="case-source" aria-label="Case source" data-zh-aria-label="案例来源"><option value="all" selected data-zh="全部来源">All sources</option><option value="live" data-zh="非论文来源">Non-paper sources</option><option value="paper" data-zh="论文">Paper</option><option value="copilot">Copilot</option><option value="opencode-go">OpenCode Go</option><option value="router">OpenRouter</option><option value="direct" data-zh="直连 Anthropic">Direct Anthropic</option><option value="agy">Antigravity</option><option value="build">Grok Build</option></select>
         <select class="sel" id="case-model" aria-label="Model" data-zh-aria-label="模型"><option value="" data-zh="全部模型">All models</option></select>
         <select class="sel" id="case-vertical" aria-label="Business area" data-zh-aria-label="业务领域"><option value="" data-zh="全部业务领域">All Verticals</option></select>
         <select class="sel" id="case-bucket" aria-label="Change type" data-zh-aria-label="改动类型">

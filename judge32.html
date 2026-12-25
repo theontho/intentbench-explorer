@@ -690,8 +690,7 @@
   /* The chevron fills the source column's fixed slot. */
   .bar-source.run-count::after { margin:0 2px 3px 0; }
   .model-group[open] > summary .run-count::after, .run-toggle[aria-expanded=true]::after { transform:rotate(225deg); margin-bottom:-1px; }
-  .group-summary { margin:0; padding:6px 10px 2px; color:var(--muted); font:500 var(--fs-xs) var(--sans); }
-  .group-runs { background:color-mix(in srgb,var(--surface-2) 60%,transparent); }
+  .group-runs { margin:0; background:color-mix(in srgb,var(--surface-2) 60%,transparent); }
   .run-toggle { margin-left:var(--space-2); padding:1px 6px; border:1px solid var(--border); border-radius:4px; background:none; color:var(--muted); font:500 var(--fs-xs) var(--sans); cursor:pointer; }
   .run-toggle:hover { color:var(--accent); border-color:currentColor; }
   .run-child > td { background:color-mix(in srgb,var(--surface-2) 60%,var(--surface)); }
@@ -710,8 +709,6 @@
   .ci-whisker::before { left:0; }
   .ci-whisker::after { right:0; }
   .ci-whisker i { position:absolute; top:-2px; width:5px; height:5px; border-radius:50%; background:var(--whisker); transform:translateX(-50%); }
-  /* A model row: grey bar to the median of its runs, a hollow dot per run on a dashed line. Not an interval. */
-  .seg-median { background:light-dark(#9aa6b8,#5d6b80); }
   .run-range { position:absolute; top:18px; height:0; border-top:1px dashed var(--whisker); pointer-events:none; }
   .run-range i { position:absolute; top:-4px; width:7px; height:7px; box-sizing:border-box; border:1.5px solid var(--whisker); border-radius:50%; background:var(--surface); transform:translateX(-50%); }
   .ci-key, .range-key { display:inline-block; position:relative; width:14px; height:7px; margin:0 4px 1px 2px; vertical-align:middle; }
@@ -1302,9 +1299,6 @@
   inset: 0 auto 0 0;
   background: var(--ink, var(--accent));
   border-radius: 2px;
-}
-.j-median i {
-  background: light-dark(#9aa6b8, #5d6b80);
 }
 .j-median u {
   z-index: 1;
@@ -2330,7 +2324,7 @@
 <p class="j-muted j-defnote"><span id="definition"></span> <span id="ranking-note" aria-live="polite"></span></p>
 <div id="ranking-head" class="j-run j-header chart-row ranked"><span>#</span><button type="button" data-by="name" class="chart-label" data-zh="模型 / 来源">Model / route</button><span id="track-key"></span><button type="button" data-by="n" data-zh="已评分数">Scored</button><button type="button" data-by="rate" class="chart-num" data-zh="比率">Rate</button></div>
 <div id="rank-list" class="even-rows"></div><button type="button" class="chip" id="expand" data-zh="显示全部运行">Show all runs</button>
-<p class="j-muted">Open a model for counts and uncertainty. By model, a model with several runs ranks by the median of its complete runs: its grey bar ends at that median and each hollow dot is one run. Open it for each run’s parts. Partial runs and samples under 10 are unranked. <a href="index.html#judge-gap">Why scores changed →</a><template data-zh-content>展开模型可查看计数和不确定性。按模型排列时，多次运行的模型按其完整运行结果的中位数排名：灰色条形末端表示中位数，每个空心点表示一次运行。展开即可查看各次运行的明细。不完整的运行和样本数少于 10 的运行不参与排名。<a href="index.html#judge-gap">为什么评分变了 →</a></template></p>
+<p class="j-muted">Open a model for counts and uncertainty. Grouped bars end at the median rate of complete runs. Colors show category medians scaled to that rate. Each hollow dot is one run. Partial runs and samples under 10 are unranked. <a href="index.html#judge-gap">Why scores changed →</a><template data-zh-content>展开模型可查看计数和不确定性。分组条形末端表示完整运行比率的中位数，各类别中位数按比例缩放至该值。每个空心点表示一次运行。不完整的运行和样本数少于 10 的运行不参与排名。<a href="index.html#judge-gap">为什么评分变了 →</a></template></p>
 <div id="judge-rerun"><details id="sol-rerun" class="vet-test">
 <summary><b style="font-weight:inherit" data-zh="改用 GPT-6.2 Sol 作为主要评审，会改变这些排名吗？">Would GPT-6.2 Sol as the main judge change these rankings?</b><span id="sol-rerun-answer"></span></summary>
 <div class="vet-body"><p id="sol-rerun-lead"></p><p class="j-muted" id="sol-rerun-key"></p><div class="j-graph" id="sol-rerun-plot"></div><p id="sol-rerun-ranks"></p><p class="j-muted" id="sol-rerun-open"></p></div>
@@ -2845,6 +2839,16 @@ window.modelGroups = (() => {
       ? sorted[mid]
       : (sorted[mid - 1] + sorted[mid]) / 2;
   }
+  // Category medians need not sum to the median total. Preserve the latter as the bar length.
+  function medianMix(columns, total) {
+    const medians = columns.map(median);
+    const sum = (values) => values.reduce((a, b) => a + b, 0);
+    // Disjoint categories can all have zero medians despite a positive total.
+    const fallback = total > 0 && !sum(medians);
+    const weights = fallback ? columns.map(sum) : medians;
+    const scale = total ? total / sum(weights) : 0;
+    return { medians, widths: weights.map((w) => w * scale), fallback };
+  }
   // Median and range over the counted runs only; other runs are listed but do not move it.
   function summary(runs, value, counted = (run) => run.complete) {
     const values = runs.filter(counted).map(value).filter(Number.isFinite);
@@ -2878,7 +2882,7 @@ window.modelGroups = (() => {
     const models = (list) => new Set(list.map((run) => releaseKey(run.key))).size;
     return `${models(runs.filter(hasScore))}/${models(runs)} ${zh ? "个模型" : "models"}`;
   }
-  return { releaseKey, groupKey, median, summary, group, everyRun, coverage };
+  return { releaseKey, groupKey, median, medianMix, summary, group, everyRun, coverage };
 })();
 </script><script>// Shared by every page. Two pieces, both created only from completeness data, so they disappear
 // once a run or release is complete:
@@ -5047,16 +5051,23 @@ const renderReplay = (replay, table, add) => {
         x.low === x.high
           ? pct(x.low, 1)
           : `${(100 * x.low).toFixed(1)}–${pct(x.high, 1)}`;
-      // A grey bar to the median of the counted runs and a hollow dot per run: medians of separate
-      // parts need not describe any run, so the parts appear per run when the row is opened.
-      const track = add(row, "span", "", "j-meter j-median");
+      const track = meter(row, x.rate, 1, m.id === "all" ? 1 : m.ink);
+      track.classList.add("j-median");
+      track.removeAttribute("aria-hidden");
       const scaled = tr(`median of ${x.counted.length} complete runs, not a single run`, `${x.counted.length} 次完整运行的中位数，不是单次运行`);
       track.setAttribute("role", "img");
       track.setAttribute(
         "aria-label",
         tr(`${m.label}: ${pct(x.rate, 1)}, ${scaled}; runs ${spread}`, `${m.label}：${pct(x.rate, 1)}，为${scaled}；各次运行范围 ${spread}`),
       );
-      add(track, "i").style.width = `${100 * x.rate}%`;
+      if (m.id === "all") {
+        const only = x.counted.map((y) => count(y.rs, (r) => r.only) / y.n);
+        const affected = x.counted.map((y, i) => y.rate - only[i]);
+        const mix = window.modelGroups.medianMix([only, affected], x.rate);
+        const section = add(track, "i");
+        paint(section, 3);
+        section.style.width = `${100 * mix.widths[0]}%`;
+      }
       for (const y of x.counted) add(track, "u").style.left = `${100 * y.rate}%`;
       row.title = tr(
         `${m.label}: ${scaled} · runs ${spread} (hollow dots)${x.members.length > x.counted.length ? " · partial runs are listed but not in the median" : ""}`,

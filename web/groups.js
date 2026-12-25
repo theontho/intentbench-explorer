@@ -25,6 +25,16 @@ window.modelGroups = (() => {
       ? sorted[mid]
       : (sorted[mid - 1] + sorted[mid]) / 2;
   }
+  // Category medians need not sum to the median total. Preserve the latter as the bar length.
+  function medianMix(columns, total) {
+    const medians = columns.map(median);
+    const sum = (values) => values.reduce((a, b) => a + b, 0);
+    // Disjoint categories can all have zero medians despite a positive total.
+    const fallback = total > 0 && !sum(medians);
+    const weights = fallback ? columns.map(sum) : medians;
+    const scale = total ? total / sum(weights) : 0;
+    return { medians, widths: weights.map((w) => w * scale), fallback };
+  }
   // Median and range over the counted runs only; other runs are listed but do not move it.
   function summary(runs, value, counted = (run) => run.complete) {
     const values = runs.filter(counted).map(value).filter(Number.isFinite);
@@ -58,5 +68,5 @@ window.modelGroups = (() => {
     const models = (list) => new Set(list.map((run) => releaseKey(run.key))).size;
     return `${models(runs.filter(hasScore))}/${models(runs)} ${zh ? "个模型" : "models"}`;
   }
-  return { releaseKey, groupKey, median, summary, group, everyRun, coverage };
+  return { releaseKey, groupKey, median, medianMix, summary, group, everyRun, coverage };
 })();

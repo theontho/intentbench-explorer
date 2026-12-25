@@ -691,8 +691,7 @@
   /* The chevron fills the source column's fixed slot. */
   .bar-source.run-count::after { margin:0 2px 3px 0; }
   .model-group[open] > summary .run-count::after, .run-toggle[aria-expanded=true]::after { transform:rotate(225deg); margin-bottom:-1px; }
-  .group-summary { margin:0; padding:6px 10px 2px; color:var(--muted); font:500 var(--fs-xs) var(--sans); }
-  .group-runs { background:color-mix(in srgb,var(--surface-2) 60%,transparent); }
+  .group-runs { margin:0; background:color-mix(in srgb,var(--surface-2) 60%,transparent); }
   .run-toggle { margin-left:var(--space-2); padding:1px 6px; border:1px solid var(--border); border-radius:4px; background:none; color:var(--muted); font:500 var(--fs-xs) var(--sans); cursor:pointer; }
   .run-toggle:hover { color:var(--accent); border-color:currentColor; }
   .run-child > td { background:color-mix(in srgb,var(--surface-2) 60%,var(--surface)); }
@@ -711,8 +710,6 @@
   .ci-whisker::before { left:0; }
   .ci-whisker::after { right:0; }
   .ci-whisker i { position:absolute; top:-2px; width:5px; height:5px; border-radius:50%; background:var(--whisker); transform:translateX(-50%); }
-  /* A model row: grey bar to the median of its runs, a hollow dot per run on a dashed line. Not an interval. */
-  .seg-median { background:light-dark(#9aa6b8,#5d6b80); }
   .run-range { position:absolute; top:18px; height:0; border-top:1px dashed var(--whisker); pointer-events:none; }
   .run-range i { position:absolute; top:-4px; width:7px; height:7px; box-sizing:border-box; border:1.5px solid var(--whisker); border-radius:50%; background:var(--surface); transform:translateX(-50%); }
   .ci-key, .range-key { display:inline-block; position:relative; width:14px; height:7px; margin:0 4px 1px 2px; vertical-align:middle; }

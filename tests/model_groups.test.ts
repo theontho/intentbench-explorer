@@ -7,6 +7,11 @@ type ModelGroups = {
   releaseKey(key: string): string;
   groupKey(run: Run): string;
   median(values: number[]): number | null;
+  medianMix(columns: number[][], total: number): {
+    medians: number[];
+    widths: number[];
+    fallback: boolean;
+  };
   summary<T extends Run>(
     runs: T[],
     value: (run: T) => number,
@@ -35,6 +40,18 @@ function load(search = ""): ModelGroups {
   return window.modelGroups!;
 }
 const groups = load();
+test("category colors preserve the median total when category medians differ", () => {
+  const mix = groups.medianMix([[0, 2, 6], [4, 8, 0]], 6);
+  expect(mix.medians).toEqual([2, 4]);
+  expect(mix.widths).toEqual([2, 4]);
+  expect(groups.medianMix([[0, 2, 8], [4, 8, 0]], 8).widths).toEqual([8 / 3, 16 / 3]);
+});
+
+test("disjoint behaviors still fill the median bar without coloring a zero total", () => {
+  const columns = [[2, 0, 0], [0, 4, 0], [0, 0, 2]];
+  expect(groups.medianMix(columns, 2).widths).toEqual([0.5, 1, 0.5]);
+  expect(groups.medianMix([[0], [0]], 0).widths).toEqual([0, 0]);
+});
 const page = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const report = JSON.parse(
   page.match(

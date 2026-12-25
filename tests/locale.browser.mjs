@@ -41,12 +41,26 @@ for (const engine of (process.env.BROWSERS || "chromium,webkit").split(",")) {
         }
         if (file === "index") {
           await page.locator("#lb-toggle").click();
+          await page.selectOption("#run-filter", { label: "非论文来源" });
+          await page.waitForURL(/filter=live/);
+          const opus = page.locator('.model-group > summary .bar-track[data-model~="opus_live"]');
+          assert.equal(await opus.locator(".seg").count(), 4);
+          assert.equal(await opus.locator(".paper-tick").count(), 1);
+          assert.match(await opus.getAttribute("aria-label"), /论文（仅未说明的改动）: 49\.7%/);
+          await page.locator('[data-rank="dd"]').click();
+          assert.equal(await page.locator(".model-group > summary .paper-tick").count(), 0);
+          await page.locator('[data-rank="departures"]').click();
           await page.locator('#lb-options [data-grouping="run"]').click();
           await page.waitForURL(/runs=every/);
+          const runs = await page.locator("#bar-chart .bar-row").count();
+          assert.ok(runs > 0);
+          assert.equal(await page.locator("#bar-chart .paper-reference").count(), 0);
           assert.equal(new URL(page.url()).searchParams.get("lang"), "zh");
           await page.locator("#lang").click();
           await page.waitForURL(u => !u.searchParams.has("lang"));
           assert.equal(new URL(page.url()).searchParams.get("runs"), "every");
+          assert.equal(await page.locator("#run-filter option:checked").innerText(), "Non-paper sources");
+          assert.equal(await page.locator("#bar-chart .bar-row").count(), runs);
           assert.equal(await page.locator("html").getAttribute("lang"), "en");
         }
         assert.deepEqual(errors, [], file);
